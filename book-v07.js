@@ -1,4 +1,4 @@
-/* V0.7: real-time low-poly pop-up journal, with V0.6 fallback. */
+/* V0.7: softly rounded real-time pop-up journal, with V0.6 fallback. */
 export async function mountJournal(){
  const T=await import('https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js');
  const el=id=>document.getElementById(id), book=el('amsBook'), desk=book?.querySelector('.book-desk');
@@ -45,9 +45,50 @@ export async function mountJournal(){
  const colors={paper:0xf1dfac,edge:0xc3a773,cover:0x344e40,brass:0xc5a062,red:0xa84c37,wood:0x895b3d,cream:0xf2d9a0,green:0x67835b,ink:0x38483d};
  const mat=(c)=>new T.MeshStandardMaterial({color:c,roughness:.82,flatShading:true});
  const mesh=(g,c,p,x=0,y=0,z=0)=>{let m=new T.Mesh(g,typeof c==='number'?mat(c):c);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;p.add(m);return m};
- const box=(p,w,h,d,c,x=0,y=0,z=0)=>mesh(new T.BoxGeometry(w,h,d),c,p,x,y,z);
- const cyl=(p,r1,r2,h,c,x=0,y=0,z=0,n=10)=>mesh(new T.CylinderGeometry(r1,r2,h,n),c,p,x,y,z);
- const ico=(p,r,c,x,y,z)=>mesh(new T.IcosahedronGeometry(r,0),c,p,x,y,z);
+ // Soft toy-like edges: reuse geometries and preserve sharp, very thin paper/print layers.
+ const geoCache=new Map();
+ function cachedGeo(key,build){let g=geoCache.get(key);if(!g){g=build();geoCache.set(key,g)}return g}
+ function softMat(c){const m=mat(c);m.flatShading=false;return m}
+ function roundedGeometry(w,h,d,r,segments){
+   const n=2*segments+1;
+   const g=new T.BoxGeometry(2,2,2,n,n,n);
+   const pos=g.attributes.position,norm=g.attributes.normal;
+   const half=[w/2,h/2,d/2],core=half.map(v=>v-r);
+   const remap=(v,k)=>{
+     const j=Math.max(0,Math.min(n,Math.round((v+1)*n/2)));
+     return j<=segments?-half[k]+r*j/segments:core[k]+r*(j-segments-1)/segments;
+   };
+   for(let i=0;i<pos.count;i++){
+     const p=[remap(pos.getX(i),0),remap(pos.getY(i),1),remap(pos.getZ(i),2)];
+     const q=p.map((v,k)=>Math.max(-core[k],Math.min(core[k],v)));
+     const dx=p[0]-q[0],dy=p[1]-q[1],dz=p[2]-q[2],len=Math.hypot(dx,dy,dz);
+     if(len<1e-8)continue;
+     const nx=dx/len,ny=dy/len,nz=dz/len;
+     pos.setXYZ(i,q[0]+r*nx,q[1]+r*ny,q[2]+r*nz);
+     norm.setXYZ(i,nx,ny,nz);
+   }
+   pos.needsUpdate=true;norm.needsUpdate=true;g.computeBoundingBox();g.computeBoundingSphere();
+   return g;
+ }
+ const box=(p,w,h,d,c,x=0,y=0,z=0)=>{
+   const small=Math.min(w,h,d),large=Math.max(w,h,d);
+   const rounded=small>=.065&&large>=.16;
+   const segments=small>=.65&&large>=2?4:small>=.25&&large>=.65?2:1;
+   const radius=Math.min(.14,small*.18);
+   const key=['box',w,h,d,rounded?segments:0].join(':');
+   const g=cachedGeo(key,()=>rounded?roundedGeometry(w,h,d,radius,segments):new T.BoxGeometry(w,h,d));
+   return mesh(g,rounded&&typeof c==='number'?softMat(c):c,p,x,y,z);
+ };
+ const cyl=(p,r1,r2,h,c,x=0,y=0,z=0,n=10)=>{
+   const sides=n===10&&Math.max(r1,r2)>=.18?16:n;
+   const g=cachedGeo(['cyl',r1,r2,h,sides].join(':'),()=>new T.CylinderGeometry(r1,r2,h,sides));
+   return mesh(g,typeof c==='number'&&sides>=10?softMat(c):c,p,x,y,z);
+ };
+ const ico=(p,r,c,x,y,z)=>{
+   const detail=r>=.12?1:0;
+   const g=cachedGeo(['ico',r,detail].join(':'),()=>new T.IcosahedronGeometry(r,detail));
+   return mesh(g,detail&&typeof c==='number'?softMat(c):c,p,x,y,z);
+ };
  const group=(p,x=0,y=0,z=0)=>{const g=new T.Group();g.position.set(x,y,z);p.add(g);return g};
  const label=(p,lines,w,h,x,y,z,opts={})=>{
    const canvas=document.createElement('canvas');canvas.width=768;canvas.height=256;
@@ -227,7 +268,7 @@ export async function mountJournal(){
  flowers(coffee,5.2,1.99,0xe2a363);flowers(coffee,-5.45,1.6,0xdca6a2);lantern(coffee,1.65,-1.75);walker(coffee,-2.3,2.06,0x779ba0);walker(coffee,3.1,2.08,0xb97157);titleGround(coffee,'树下的咖啡馆');
  // Album: a chunky retro camera, photo display and collected souvenirs.
  island(album,-3.25,-.3,5.6,4.6,0xd6c6aa);island(album,3.25,-.3,5.6,4.6,0xd7c9a0);
- const camera=hit(group(album,-3.25,.43,-.55),albumPanel,'旅途相册 · 查看收藏');box(camera,3.1,1.65,1.26,0x9c785c,0,.96,0);box(camera,3.22,.32,1.32,0xe2cc9c,0,1.88,0);box(camera,3.16,.21,1.32,0x536d65,0,.23,0);
+ const camera=hit(group(album,-3.25,.43,-.55),albumPanel,'旅途相册 · 查看收藏');box(camera,3.1,1.65,1.26,0xf1e4ca,0,.96,0);box(camera,3.22,.38,1.32,0x355c4d,0,1.88,0);box(camera,3.16,.24,1.38,0x355c4d,0,.23,0);box(camera,2.91,.83,.12,0x6c9db1,0,1.02,.66);box(camera,1.12,.34,.11,0xeee2c5,.65,1.79,.69);for(let i=0;i<5;i++)box(camera,.12,.19,.035,0xb5c7b9,.27+i*.19,1.79,.76);box(camera,2.30,.13,.08,0x34483e,0,.42,.74);box(camera,2.40,.10,.12,0x547765,0,.30,.76);for(const x of [-1.12,1.12]){box(camera,.15,.52,.04,0xdbc6a2,x,1.02,-.65);}
  const lens=cyl(camera,.68,.75,.62,0x526965,0,.99,.82,24);lens.rotation.x=Math.PI/2;const lens2=cyl(camera,.48,.48,.08,0x8faea9,0,.99,1.16,24);lens2.rotation.x=Math.PI/2;const lens3=cyl(camera,.32,.32,.08,0x3b5555,0,.99,1.21,24);lens3.rotation.x=Math.PI/2;box(camera,.48,.31,.08,0xf5e5b8,-1.01,1.55,.68);cyl(camera,.23,.23,.15,0xc7855a,.98,2.12,0,12);
  const wall=hit(group(album,2.8,.43,-.35),albumPanel,'照片墙与旅途收藏');for(const x of [-1.62,1.62])box(wall,.10,2.1,.11,0x997251,x,1.05,0);
  box(wall,3.4,.11,.11,0xb08d5c,0,1.85,0);for(let i=0;i<3;i++){const ph=group(wall,(i-1)*.98,1.33,.08);ph.rotation.z=(i-1)*.13;box(ph,.86,1.13,.08,0xf4e6bd);box(ph,.70,.70,.04,[0x8eaeab,0xc2a1a0,0x8fa77a][i],0,.10,.06);const mt=mesh(new T.ConeGeometry(.29,.48,3),0xd6cfac,ph,0,.03,.09);mt.scale.z=.08;box(ph,.12,.22,.07,0xb58c58,0,.58,.02)}
