@@ -3,12 +3,12 @@ export async function mountJournal(){
  const T=await import('https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js');
  const el=id=>document.getElementById(id), book=el('amsBook'), desk=book?.querySelector('.book-desk');
  if(!book||!desk)return;
- const host=document.createElement('div');host.id='ams3D';host.style.cssText='position:absolute;left:110px;top:0;width:1060px;height:406px;pointer-events:auto;z-index:1';
+ const host=document.createElement('div');host.id='ams3D';host.style.cssText='position:absolute;left:0;top:0;width:1280px;height:650px;pointer-events:auto;z-index:1';
  const renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});
- renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.setSize(1060,406);renderer.setClearColor(0,0);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.setSize(1280,650);renderer.setClearColor(0,0);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
  renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.3;
  host.append(renderer.domElement);renderer.domElement.style.cssText='width:100%;height:100%;display:block;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none';
- const scene=new T.Scene(), cam=new T.PerspectiveCamera(24,1060/406,.1,60);
+ const scene=new T.Scene(), cam=new T.PerspectiveCamera(36,1280/650,.1,60);
  cam.position.set(1.15,10.2,13.5);cam.lookAt(0,.75,0);
  // Orbit the camera around the actual book rather than distorting the canvas.
  const focus=new T.Vector3(0,.75,0), home=new T.Spherical().setFromVector3(cam.position.clone().sub(focus));
@@ -21,8 +21,11 @@ export async function mountJournal(){
    cam.position.copy(offset.setFromSpherical(orbit).add(focus));
    cam.lookAt(focus);
    // Small framing allowance at the extremes prevents the paper edge being clipped.
-   cam.fov=24+5*Math.max(Math.abs(yaw)/(40*rad),Math.max(0,pitch)/(Math.PI/2-home.phi),Math.max(0,-pitch)/(12*rad));
-   cam.zoom=zoom;cam.updateProjectionMatrix();cam.updateMatrixWorld(true);
+   cam.fov=36+5*Math.max(Math.abs(yaw)/(40*rad),Math.max(0,pitch)/(Math.PI/2-home.phi),Math.max(0,-pitch)/(12*rad));
+   cam.zoom=1;cam.updateProjectionMatrix();cam.updateMatrixWorld(true);
+   // Constrain magnification to the available canvas so the physical bookmarks remain reachable.
+   const bounds=new T.Box3().setFromObject(base);if(typeof groups!=='undefined')bounds.union(new T.Box3().setFromObject(groups[current]));
+   let extent=0;for(const x of [bounds.min.x,bounds.max.x])for(const y of [bounds.min.y,bounds.max.y])for(const z of [bounds.min.z,bounds.max.z]){const v=new T.Vector3(x,y,z).project(cam);extent=Math.max(extent,Math.abs(v.x),Math.abs(v.y))}cam.zoom=Math.min(zoom,extent>0?Math.max(.55,.94/extent):1.45);cam.updateProjectionMatrix();
  }
  function resetOrbit(resetZoom=false){
    if(resetZoom)zoom=1;
@@ -239,7 +242,7 @@ export async function mountJournal(){
  const actionBar=document.createElement('div');actionBar.id='ams3DActions';const hoverLabel=document.createElement('div');hoverLabel.id='ams3DHover';
  let current=el('amsDaily').hidden?2:0,target=current,raf=0,transition=null,hover=null,lastDigits='',lastNote='',lastRoute='';
  const groups=[daily,mood,atlas,coffee,album];groups.forEach((g,i)=>g.visible=i===current);away.visible=false;
- function actions(){actionBar.replaceChildren();names.forEach((name,i)=>{const b=document.createElement('button');b.type='button';b.textContent=name;b.setAttribute('aria-current',String(i===current));b.style.cssText='background:#'+palette[i].toString(16)+';color:#fff7dc;border-color:#6d674f;border-radius:2px 2px 6px 6px;padding:7px 12px;'+(i===current?'outline:2px solid #fff0bf;':'');b.onclick=()=>change(i);actionBar.append(b)});const indicator=el('amsPageIndicator');if(indicator)indicator.textContent=String(current+1).padStart(2,'0')+' / 05'}
+ function actions(){actionBar.replaceChildren();const indicator=el('amsPageIndicator');if(indicator)indicator.textContent=String(current+1).padStart(2,'0')+' / 05';tabs3D.children.forEach((g,i)=>{g.children[0].material.color.setHex(palette[i]);g.children[0].material.emissive.setHex(i===current?palette[i]:0x000000);g.children[0].material.emissiveIntensity=i===current?.15:0});applyOrbit()}
 
  function sync(){const d=el('timer').textContent;if(d!==lastDigits){lastDigits=d;digits.draw(d)} archive();try{const items=S.todos||[];const lines=items.slice(0,3).map(t=>(t.done?'✓ ':'○ ')+String(t.text??t.title??'').slice(0,14));const key=lines.join('|');if(taskBoard.key!==key){taskBoard.key=key;taskBoard.draw(lines.length?lines:['暂无小事','点击添加'])}}catch{}
  const p=el('post').textContent;if(p!==lastNote){lastNote=p;const words=p.replace(/[「」]/g,'');const lines=words.match(/.{1,12}/gu)||[''];note.draw(lines.slice(0,4))}
@@ -291,7 +294,7 @@ export async function mountJournal(){
  surface.addEventListener('wheel',e=>{
    if(book.hidden||transition||gesture)return;e.preventDefault();
    const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?400:1);
-   zoom=clamp(zoom*Math.exp(-delta*.0008),.85,1.04);
+   zoom=clamp(zoom*Math.exp(-delta*.0015),.55,1.45);
    applyOrbit();request();
  },{passive:false});
  // Preserve the original timer, task and travel state; use existing buttons and handlers.
@@ -304,6 +307,6 @@ export async function mountJournal(){
  document.addEventListener('visibilitychange',request);const walkTick=setInterval(()=>{if(!book.hidden&&!document.hidden&&!transition&&!reduceMotion()&&[0,1,3,4].includes(current))request()},125);
  renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();book.classList.remove('ams-real3d');host.hidden=true;actionBar.hidden=true;hoverLabel.hidden=true;el('amsAway').parentElement.querySelector('#amsDaily .leaf:last-child').append(sheet);obs.disconnect();clearInterval(walkTick);if(raf)cancelAnimationFrame(raf)});
  const hint=book.querySelector('.book-hint');if(hint)hint.innerHTML='<span id="amsPageIndicator">'+String(current+1).padStart(2,'0')+' / 05</span>　·　拖动至平视 · 松手保持角度 · 双击空白复位';
- style.textContent+=' #amsBook.ams-real3d .chapter-tabs,#amsBook.ams-real3d .nav-book{display:none!important} #ams3DActions{bottom:9px;gap:8px} #amsBook.ams-real3d .book-hint{bottom:0;display:none} #ams3DHover{bottom:45px}';
+ style.textContent+=' #amsBook.ams-real3d .chapter-tabs,#amsBook.ams-real3d .nav-book{display:none!important} #amsBook.ams-real3d{height:650px;z-index:20;overflow:visible} #amsBook.ams-real3d .book-room{background:transparent!important;box-shadow:none!important;border:0!important} #ams3DActions{display:none!important} #amsBook.ams-real3d .book-hint{bottom:0;display:none} #ams3DHover{bottom:8px} #amsBook.ams-real3d .book-close{z-index:10}';
  actions();request();
 }
