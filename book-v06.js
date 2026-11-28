@@ -108,6 +108,20 @@ renderPage();syncBook();openBook();
         }
       }
     }
+    if(spec.engine){
+      // Remove only near-white exterior matte connected to transparency or the lower edge.
+      const im=ctx.getImageData(0,0,width,height),p=im.data, top=Math.floor(height*.76);
+      const seen=new Uint8Array(width*height),queue=[];
+      function offer(x,y){if(x<0||x>=width||y<top||y>=height)return;
+        const i=y*width+x,k=i*4;if(seen[i])return;seen[i]=1;
+        const hi=Math.max(p[k],p[k+1],p[k+2]),lo=Math.min(p[k],p[k+1],p[k+2]);
+        if(p[k+3]<12||(lo>=231&&hi-lo<=19)){queue.push(i);p[k+3]=0}
+      }
+      for(let x=0;x<width;x++)offer(x,height-1);
+      for(let y=top;y<height;y++){offer(0,y);offer(width-1,y);for(let x=1;x<width-1;x++)if(p[(y*width+x)*4+3]===0)offer(x,y)}
+      for(let j=0;j<queue.length;j++){const i=queue[j],x=i%width,y=Math.floor(i/width);offer(x-1,y);offer(x+1,y);offer(x,y-1);offer(x,y+1)}
+      ctx.putImageData(im,0,0);
+    }
     return {key,src:canvas.toDataURL('image/png'),ratio:width/height};
   };
   const css=document.createElement('style');
@@ -142,4 +156,94 @@ renderPage();syncBook();openBook();
     new MutationObserver(()=>{if(bed.getAttribute('src')!==miniBed)bed.src=miniBed}).observe(bed,{attributes:true,attributeFilter:['src']});
     document.title='Another Me Somewhere · 远方的我 · 迷你列车';
   }).catch(error=>console.warn('Compact train unavailable; original illustrations retained',error));
+})();
+
+/* V0.9 focus station — a little rest stop for the real-life focus clock. */
+(()=>{
+ const game=$('game'),train=$('train'),frame=$('frame');if(!game||!train)return;
+ const css=document.createElement('style');css.textContent=`
+ #game #train,#game #train.miniature{scale:.8;transform-origin:50% 100%;bottom:56px}
+ #game #rails{top:220px}#game #bridge{top:227px;height:51px}
+ #game #middleLayer{display:none!important}
+ #game #nearLayer{height:46px;background-size:950px 46px}
+ #amsFocusStation{position:absolute;z-index:1;left:0;top:65px;width:820px;height:162px;pointer-events:none;will-change:transform;display:none}
+ #amsFocusStation svg{display:block;width:100%;height:100%;overflow:visible}
+ #game.focus-station-night #amsFocusStation{filter:brightness(.85)}
+ #frame.night #amsFocusStation{filter:brightness(.68) saturate(.82)}
+ #game.focus-stopped #train{animation-play-state:paused!important}
+ #game.focus-stopped #train .engine .steam{opacity:0;animation:none}
+ #amsStationGo{background:#3e6453;color:#fff0cd;border-color:#b7a16b;font-weight:bold}
+ #amsStationGo[hidden]{display:none}
+ #amsWhistlePuffs{position:absolute;left:23%;top:6%;width:12px;height:12px;pointer-events:none;z-index:8}
+ #amsWhistlePuffs i{position:absolute;left:0;top:0;width:22px;height:17px;background:radial-gradient(ellipse at 35% 40%,#fffdf0 15%,#efe3c9 65%,#c5c1b1 100%);border-radius:50%;opacity:0;filter:blur(.7px)}
+ #amsWhistlePuffs.blow i{animation:amsWhistlePuff 2.2s ease-out both;animation-delay:var(--delay)}
+ @keyframes amsWhistlePuff{0%{opacity:0;transform:translate(0,0) scale(.45)}12%{opacity:.95}55%{opacity:.8}100%{opacity:0;transform:translate(38px,-58px) scale(2.5)}}
+ @media(prefers-reduced-motion:reduce){#amsWhistlePuffs.blow i{animation:none;opacity:0}}
+ `;document.head.append(css);
+ const station=document.createElement('div');station.id='amsFocusStation';station.setAttribute('aria-hidden','true');
+ station.innerHTML=`<svg viewBox="0 0 820 162" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+ <defs><pattern id="amsStationPlanks" width="29" height="9" patternUnits="userSpaceOnUse"><path d="M0 0H29V9H0Z" fill="#aa8059"/><path d="M0 8H29M0 0V9" stroke="#735440" stroke-width="1"/><path d="M3 2H22" stroke="#c49b6a" stroke-width="1"/></pattern><pattern id="amsStationTiles" width="18" height="8" patternUnits="userSpaceOnUse"><path d="M0 0H18V8H0Z" fill="#3e5c4f"/><path d="M0 7H18M9 0V7" stroke="#293f36"/><path d="M2 1H15" stroke="#66816a"/></pattern><linearGradient id="amsStationWindow" x2="0" y2="1"><stop stop-color="#ffd68a"/><stop offset="1" stop-color="#c48343"/></linearGradient></defs>
+ <path d="M7 141H813V157H7Z" fill="#59453d"/><path d="M0 137H820V144H0Z" fill="#d2ae7f"/><path d="M8 146H812V151H8Z" fill="#aa8868"/><path d="M13 154H807" stroke="#443932" stroke-width="3"/>
+ <path d="M32 59H180V137H32Z" fill="#79523b" stroke="#4c3d33" stroke-width="2"/><path d="M38 63H174V135H38Z" fill="url(#amsStationPlanks)"/><path d="M17 60L51 34H161L194 60Z" fill="url(#amsStationTiles)" stroke="#2a3e34" stroke-width="3"/><path d="M18 60H194V65H18Z" fill="#6b4b34"/><path d="M72 86H108V137H72Z" fill="#4d6854" stroke="#4c392b" stroke-width="3"/><path d="M77 90H103V111H77Z" fill="url(#amsStationWindow)"/><path d="M130 86H161V111H130Z" fill="url(#amsStationWindow)" stroke="#684a35" stroke-width="3"/><path d="M145 87V111M130 98H161" stroke="#795336" stroke-width="2"/>
+ <path d="M188 66H779V72H188Z" fill="#694b37"/><path d="M174 61L194 36H761L794 61V66H174Z" fill="url(#amsStationTiles)" stroke="#2b4137" stroke-width="3"/><path d="M181 65H787V69H181Z" fill="#c1a272"/>
+ <g fill="#72543b" stroke="#493a31" stroke-width="2"><path d="M201 70H210V137H201Z"/><path d="M368 70H377V137H368Z"/><path d="M546 70H555V137H546Z"/><path d="M765 70H774V137H765Z"/></g>
+ <g fill="#f6cc80" stroke="#77583b" stroke-width="2"><path d="M222 75H235V91H222Z"/><path d="M391 75H404V91H391Z"/><path d="M568 75H581V91H568Z"/><path d="M740 75H753V91H740Z"/></g>
+ <path d="M409 0H571V28H409Z" fill="#344d40" stroke="#bfa374" stroke-width="3"/><path d="M419 28V36M561 28V36" stroke="#72523c" stroke-width="4"/>
+ <text x="490" y="13" text-anchor="middle" fill="#f6e2b6" font-family="Georgia, Microsoft YaHei, sans-serif" font-size="11" font-weight="bold">小憩站</text><text x="490" y="23" text-anchor="middle" fill="#e0c395" font-family="Georgia,serif" font-size="7" letter-spacing="2">A LITTLE REST</text>
+ <g stroke="#503d30" stroke-width="2"><path d="M285 118H343V125H285ZM290 125V137M338 125V137" fill="#ad8050"/><path d="M650 118H708V125H650ZM655 125V137M703 125V137" fill="#ad8050"/></g>
+ <g fill="#b97749"><path d="M14 126H26L24 137H16Z"/><path d="M794 126H806L804 137H796Z"/></g><g fill="#62885b"><path d="M20 127L10 117L18 119L20 109L23 120L30 116Z"/><path d="M800 127L790 117L798 119L800 109L803 120L810 116Z"/></g>
+ </svg>`;
+ game.insertBefore(station,$('bridge'));
+ const go=document.createElement('button');go.id='amsStationGo';go.type='button';go.textContent='继续旅行';go.hidden=true;game.querySelector('.toolbar .tools').prepend(go);
+ const puffs=document.createElement('div');puffs.id='amsWhistlePuffs';for(let i=0;i<4;i++){const p=document.createElement('i');p.style.setProperty('--delay',(i*.28)+'s');puffs.append(p)}train.querySelector('.engine').append(puffs);
+ const approachSeconds=18, stationX=(1280-820)/2, startX=-840;
+ let state='travel', previousEnd=0, raf=0, departAt=0, credit=0, restSale=0, sound=null, audioReady=false, lastPuff=0, progress=0;
+ const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function audioUnlock(){try{if(!sound){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;sound=new AC()}if(sound.state==='suspended')sound.resume().catch(()=>{});audioReady=true}catch(e){}}
+ function whistle(){if(!audioReady||!sound||sound.state!=='running')return;
+  try{const now=sound.currentTime;for(const [offset,duration] of [[.04,.62],[.82,.46]]){
+   const t=now+offset, gain=sound.createGain();gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.095,t+.09);gain.gain.setValueAtTime(.075,t+duration-.12);gain.gain.exponentialRampToValueAtTime(.0001,t+duration);gain.connect(sound.destination);
+   for(const [freq,amp] of [[392,1],[493,.32],[587,.22]]){const o=sound.createOscillator(),g=sound.createGain();o.type='sine';o.frequency.setValueAtTime(freq*.96,t);o.frequency.linearRampToValueAtTime(freq,t+.15);o.frequency.linearRampToValueAtTime(freq*.95,t+duration);g.gain.value=amp;o.connect(g);g.connect(gain);o.start(t);o.stop(t+duration+.015)}
+  }}catch(e){console.warn('Whistle unavailable',e)}}
+ function puff(){puffs.classList.remove('blow');void puffs.offsetWidth;puffs.classList.add('blow');lastPuff=performance.now()}
+ function setSpeed(v){for(const a of game.getAnimations({subtree:true})){if(['rails','bridge','mid4','near4','far4','windowmove','ride'].includes(a.animationName)){if(Math.abs(a.playbackRate-v)>.015||v===0&&a.playbackRate!==0)a.playbackRate=v}}}
+ function position(x){station.style.transform='translateX('+x+'px)'}
+ function schedule(){if(!raf&&!document.hidden)raf=requestAnimationFrame(tick)}
+ function tick(t){raf=0;if(document.hidden)return;
+  if(state==='approach'){
+   const p=Math.max(0,Math.min(1,1-(timerEnd-Date.now())/(approachSeconds*1000)));progress=p;
+   position(startX+(stationX-startX)*(1-(1-p)*(1-p)));
+   setSpeed(Math.max(0,1-p));if(timerEnd&&p<1)schedule();
+  }else if(state==='stopped'){
+   position(stationX);setSpeed(0);
+  }else if(state==='depart'){
+   const p=Math.min(1,(t-departAt)/5000);position(stationX+(1280+30-stationX)*p*p);setSpeed(Math.min(1,p*2));
+   if(p>=1){station.style.display='none';state='travel';setSpeed(1)}else schedule();
+  }
+ }
+ function approach(){if(state==='approach')return;state='approach';station.style.display='block';position(startX);progress=0;schedule()}
+ function stop(){state='stopped';station.style.display='block';position(stationX);progress=1;setSpeed(0);game.classList.add('focus-stopped');go.hidden=false;restSale=0;
+  notify('专注完成 · 小憩站到了 · 休息一下吧');whistle();puff();save();
+ }
+ function depart(){if(state!=='stopped')return;audioUnlock();game.classList.remove('focus-stopped');go.hidden=true;state='depart';departAt=performance.now();credit=0;puffs.classList.remove('blow');notify('列车出发 · 下一段旅程');schedule()}
+ function cancelApproach(){if(state==='approach'){state='travel';station.style.display='none';setSpeed(1);progress=0;credit=0}}
+ go.onclick=depart;
+ const oldToggle=timerToggle;timerToggle=function(){audioUnlock();const was=timerEnd;oldToggle();if(timerEnd&&!was){if(state==='stopped')depart();previousEnd=timerEnd;if(timerEnd-Date.now()<=approachSeconds*1000)approach()}else if(was&&!timerEnd){previousEnd=0;cancelApproach()}};
+ const oldReset=timerReset;timerReset=function(){previousEnd=0;cancelApproach();oldReset()};
+ const oldRender=renderTimer;renderTimer=function(){oldRender();if(timerEnd){previousEnd=timerEnd;if(timerEnd-Date.now()<=approachSeconds*1000)approach()}else if(previousEnd&&seconds===0){previousEnd=0;stop()}
+  if(state==='stopped'){setSpeed(0);if(!paused&&performance.now()-lastPuff>12000)puff()}
+ };
+ const oldAdvance=advance;advance=function(n,quiet=false){
+  if(n!==1||quiet)return oldAdvance(n,quiet);
+  if(state==='stopped'){
+   // Station rest pauses the route, but the little café can still serve customers.
+   if(++restSale>=12){restSale=0;if(S.beans>0){S.beans--;S.coins+=3+S.level+S.recipes.length;S.sold++;refresh()}}save();return;
+  }
+  if(state==='approach'||state==='depart'){credit+=state==='approach'?Math.max(0,1-progress):Math.min(1,(performance.now()-departAt)/2500);if(credit<1){save();return}credit-=1}
+  return oldAdvance(n,quiet);
+ };
+ const oldPause=pause;pause=function(){oldPause();if(state==='stopped'){setSpeed(0)}else if(state==='approach'||state==='depart')schedule()};
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(state==='approach'||state==='depart')schedule();if(state==='stopped')setSpeed(0)}});
+ // Keep the version visible even when the async 3D book loader completes.
+ const version=frame.querySelector('.taskbar span:nth-of-type(2)');if(version){const show=()=>{if(!version.textContent.includes('V0.9'))version.textContent='🚂 Another Me Somewhere · V0.9'};show();new MutationObserver(show).observe(version,{childList:true,characterData:true,subtree:true})}
 })();
