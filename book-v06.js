@@ -53,7 +53,7 @@ renderPage();syncBook();openBook();
  setVersion('透明景观');
  // Load the 3D prototype only when a book is needed, retaining the original working SVG UI if unavailable.
  let loading=false, loaded=false;
- async function load(){if(book.hidden||loaded||loading)return;loading=true;try{const {mountJournal}=await import('./book-v07.js?v=081-orbit');await mountJournal();loaded=true;setVersion('立体绘本')}catch(error){console.warn('3D journal unavailable; retaining V0.6 journal',error);setVersion('透明景观 · 兼容手账');}finally{loading=false}}
+ async function load(){if(book.hidden||loaded||loading)return;loading=true;try{const {mountJournal}=await import('./book-v07.js?v=082-orbit');await mountJournal();loaded=true;setVersion('立体绘本')}catch(error){console.warn('3D journal unavailable; retaining V0.6 journal',error);setVersion('透明景观 · 兼容手账');}finally{loading=false}}
  load();
  const watch=new MutationObserver(()=>{if(!book.hidden&&!loaded&&!loading)load()});watch.observe(book,{attributes:true,attributeFilter:['hidden']});
 })();
