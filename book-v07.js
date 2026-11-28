@@ -322,30 +322,30 @@ export async function mountJournal(){
  function bollard(p,x,z){cyl(p,.045,.075,.30,0x62796b,x,.57,z,10);ico(p,.07,0xd1b281,x,.74,z)}
  function poster(p,x,y,z,w,h,caption,col=tinyBlue){const g=group(p,x,y,z);box(g,w,h,.055,0xd9c398);box(g,w*.84,h*.78,.025,col,0,0,.04);label(g,caption,w*.75,h*.64,0,0,.06,{size:82,color:'#fff1d1',bold:true});return g}
  function awning(p,x,y,z,w=1.2){for(let i=0;i<7;i++){const a=box(p,w/7,.08,.48,i%2?tinyCream:tinyRed,x-w/2+(i+.5)*w/7,y,z);a.rotation.x=.25}}
- function window(p,x,y,z,w=.54,h=.62){box(p,w+.10,h+.10,.09,tinyCream,x,y,z);box(p,w,h,.035,0x547a78,x,y,z+.06);box(p,.045,h,.025,tinyCream,x,y,z+.09);box(p,w,.045,.025,tinyCream,x,y,z+.09)}
- function kiosk(p,x,z,title,c=tinyGreen){const g=group(p,x,.43,z);box(g,1.16,.90,.85,c,0,.45,0);box(g,1.22,.16,.92,tinyCream,0,.96,0);window(g,0,.61,.44,.76,.38);awning(g,0,.90,.65,1.22);poster(g,0,1.15,.32,1.05,.29,title,tinyRed);return g}
+ function miniWindow(p,x,y,z,w=.54,h=.62){box(p,w+.10,h+.10,.09,tinyCream,x,y,z);box(p,w,h,.035,0x547a78,x,y,z+.06);box(p,.045,h,.025,tinyCream,x,y,z+.09);box(p,w,.045,.025,tinyCream,x,y,z+.09)}
+ function kiosk(p,x,z,title,c=tinyGreen){const g=group(p,x,.43,z);box(g,1.16,.90,.85,c,0,.45,0);box(g,1.22,.16,.92,tinyCream,0,.96,0);miniWindow(g,0,.61,.44,.76,.38);awning(g,0,.90,.65,1.22);poster(g,0,1.15,.32,1.05,.29,title,tinyRed);return g}
  function tableSet(p,x,z){const g=group(p,x,.43,z);cyl(g,.055,.11,.55,tinyWood,0,.275,0);cyl(g,.39,.39,.09,tinyCream,0,.58,0,16);const m=mug(g,.08,.05);m.position.y=.61;m.scale.setScalar(.29);for(const a of [-1,1]){box(g,.27,.33,.30,tinyGreen,a*.57,.165,0);box(g,.27,.30,.065,tinyGreen,a*.57,.47,-.13)}return g}
  function bookStack(p,x,z){const g=group(p,x,.43,z);for(let i=0;i<3;i++){const b=box(g,.78,.13,.55,[tinyRed,tinyBlue,tinyGreen][i],0,.07+i*.14,0);b.rotation.y=(i-1)*.13;box(g,.70,.085,.51,tinyCream,.015,.07+i*.14,.02)}return g}
  function pennants(p,x,z,w=2.1){const g=group(p,x,.43,z);for(const a of [-1,1])cyl(g,.035,.045,1.55,tinyWood,a*w/2,.77,0,8);const line=box(g,w,.025,.025,tinyWood,0,1.43,0);for(let i=0;i<6;i++){const flag=mesh(new T.ConeGeometry(.13,.22,3),[tinyRed,tinyBlue,0xd7ae59][i%3],g,-w*.42+i*w*.168,1.31,.025);flag.rotation.z=Math.PI;flag.scale.z=.16}return g}
  function pave(p,x,z,n=5){for(let i=0;i<n;i++)box(p,.28,.019,.35,i%2?0xd9b98a:0xe6cda1,x+i*.32,.455,z)}
  // The clock and bulletin facade gain a walkable entrance, layered trim, side windows and garden furniture.
- box(clock,2.8,.10,1.40,tinyCream,0,1.91,0);for(const a of [-1,1]){box(clock,.13,1.48,.10,0x713f35,a*1.22,1.05,.62);window(clock,a*.68,1.02,-.57,.44,.48);poster(clock,a*.69,.55,-.61,.40,.25,'TIME',tinyGreen)}
+ box(clock,2.8,.10,1.40,tinyCream,0,1.91,0);for(const a of [-1,1]){box(clock,.13,1.48,.10,0x713f35,a*1.22,1.05,.62);miniWindow(clock,a*.68,1.02,-.57,.44,.48);poster(clock,a*.69,.55,-.61,.40,.25,'TIME',tinyGreen)}
  for(let i=0;i<6;i++)box(clock,.10,.036,.03,0xd4b27c,-.45+i*.18,.89,.73);
  step(daily,-3.25,.76,1.52,3);crate(daily,-5.23,.39,tinyWood,.72);cat(daily,-4.65,1.63);pave(daily,-4.95,1.15,5);
  box(board,3.48,.14,.94,tinyCream,0,2.61,-.24);for(let i=0;i<10;i++){box(board,.30,.09,.84,i%2?tinyGreen:0x759582,-1.45+i*.32,2.70,-.25)}
- for(const a of [-1,1]){window(board,a*1.02,1.56,-.64,.53,.64);poster(board,a*1.12,.62,-.65,.54,.36,'TODAY',tinyBlue)}
+ for(const a of [-1,1]){miniWindow(board,a*1.02,1.56,-.64,.53,.64);poster(board,a*1.12,.62,-.65,.54,.36,'TODAY',tinyBlue)}
  step(daily,2.95,.53,1.65,2);kiosk(daily,4.85,-1.25,'HABITS',tinyGreen);crate(daily,1.47,.76,tinyWood,.75);pennants(daily,3.10,-2.34,2.8);cat(daily,4.15,.76,0x8c9a91);pave(daily,1.1,.95,5);
  // Garden: stained-glass-like panes, flower stand, layered landscaping.
  for(const a of [-1,1]){box(pavilion,.11,1.26,.09,tinyCream,a*1.27,1.10,-.83);for(let i=0;i<4;i++)box(pavilion,.48,.08,.09,tinyCream,a*.71,.40+i*.15,-.86)}
  kiosk(mood,-1.55,-1.87,'FLOWERS',0x9bb59a);tableSet(mood,-3.10,1.02);cat(mood,-4.35,1.45,0xe0b178);crate(mood,4.67,-1.23,tinyWood,.7);pennants(mood,2.3,-2.23,2.65);flowers(mood,-1.0,.85,0xd9978c);pave(mood,-4.95,1.5,5);lantern(mood,.6,.65);
  for(const a of [-1,1])poster(picture,a*.85,1.45,-.13,.52,.70,'VIEW',a<0?tinyBlue:tinyRed);
  // Atlas: miniature station models, bridges, lakes and postal counter.
- function cottage(p,x,z,c=0xe1ae82){const g=group(p,x,.49,z);box(g,.72,.56,.60,c,0,.28,0);const roof=mesh(new T.CylinderGeometry(.52,.52,.72,3,1,false,Math.PI/2),tinyGreen,g,0,.64,0);roof.rotation.z=Math.PI/2;roof.rotation.y=Math.PI/2;window(g,-.13,.35,.31,.21,.23);box(g,.17,.31,.055,tinyWood,.18,.16,.32);return g}
+ function cottage(p,x,z,c=0xe1ae82){const g=group(p,x,.49,z);box(g,.72,.56,.60,c,0,.28,0);const roof=mesh(new T.CylinderGeometry(.52,.52,.72,3,1,false,Math.PI/2),tinyGreen,g,0,.64,0);roof.rotation.z=Math.PI/2;roof.rotation.y=Math.PI/2;miniWindow(g,-.13,.35,.31,.21,.23);box(g,.17,.31,.055,tinyWood,.18,.16,.32);return g}
  cottage(atlas,-4.45,-.04);cottage(atlas,-2.1,-1.80,0xd7c59a);cottage(atlas,2.0,-1.75,0xc3aaa0);cottage(atlas,4.58,-.10,0xe5c49b);
  const lake=ico(atlas,.68,0x8eafa9,0,.51,.80);lake.scale.set(1.7,.035,.78);for(let i=0;i<5;i++)box(atlas,.17,.05,.46,tinyWood,-.45+i*.22,.58,.80);for(const x of [-.59,.59])bollard(atlas,x,1.02);
  kiosk(atlas,5.1,-1.52,'POST',tinyRed);crate(atlas,4.6,1.52,tinyWood,.62);cat(atlas,-4.9,1.0,0x9b9e8e);
  // Café: dressed carriage sides, a real little terrace, coffee props and signs.
- for(const x of [-1.3,-.25,.80])window(car,x,1.42,-.97,.65,.65);
+ for(const x of [-1.3,-.25,.80])miniWindow(car,x,1.42,-.97,.65,.65);
  box(car,3.8,.12,.10,0xd2ac6c,0,.82,-.96);box(car,.56,1.17,.09,0x587e72,1.35,1.22,-.98);box(car,.09,.14,.12,0xc8a565,1.49,1.16,-1.04);
  for(const x of [-1.92,1.92]){let p=poster(car,x,1.49,0,.66,.45,'CAFÉ',tinyRed);p.rotation.y=x<0?-Math.PI/2:Math.PI/2}
  for(let i=0;i<4;i++){const x=-1.37+i*.46;cyl(car,.11,.10,.27,i%2?0xc3a16e:tinyCream,x,1.13,1.12,12);cyl(car,.12,.12,.04,0x6f8270,x,1.29,1.12,12)}
@@ -358,7 +358,7 @@ export async function mountJournal(){
  island(music,-3.25,-.23,5.65,4.82,0xd4c59c);island(music,3.25,-.23,5.65,4.82,0xc4d3ae);
  const record=hit(group(music,-3.13,.43,-.65),()=>moodPanel('music'),'留声机 · 选择音乐');
  box(record,3.58,.19,2.53,0x624d3e,0,.10,0);box(record,3.36,1.05,2.30,0xa66b4a,0,.72,0);box(record,3.51,.20,2.46,tinyCream,0,1.33,0);
- for(const a of [-1,1]){box(record,.12,.81,.10,0xe0b47d,a*1.46,.75,1.17);window(record,a*1.03,.72,-1.17,.48,.41)}
+ for(const a of [-1,1]){box(record,.12,.81,.10,0xe0b47d,a*1.46,.75,1.17);miniWindow(record,a*1.03,.72,-1.17,.48,.41)}
  box(record,2.31,.57,.08,0x415d54,0,.73,1.18);for(let i=0;i<13;i++)box(record,.07,.43,.045,0xbbad79,-1.00+i*.167,.73,1.24);
  const disc=cyl(record,1.06,1.06,.05,0x303e3d,-.49,1.48,.08,40);
  for(const r of [.40,.58,.76,.94]){const groove=mesh(new T.TorusGeometry(r,.008,4,40),0x586462,record,-.49,1.513,.08);groove.rotation.x=-Math.PI/2}
@@ -371,7 +371,7 @@ export async function mountJournal(){
  const shop=hit(group(music,3.02,.43,-.62),()=>moodPanel('music'),'唱片商店 · 选择音乐');
  box(shop,3.04,1.80,1.63,tinyGreen,0,.9,0);box(shop,3.24,.20,1.86,tinyCream,0,1.9,0);box(shop,2.95,.35,.12,tinyRed,0,1.69,.86);label(shop,'RECORDS',2.63,.28,0,1.69,.94,{size:100,bold:true,color:'#fff0cd'});
  box(shop,2.45,1.04,.10,0x324e48,0,.89,.83);for(let i=0;i<4;i++){const x=-.90+i*.60;box(shop,.49,.60,.065,[tinyRed,tinyBlue,0xd4ad65,0x9d8eae][i],x,.91,.91);const v=cyl(shop,.19,.19,.045,0x3d4947,x,.91,.963,20);v.rotation.x=Math.PI/2;const l=cyl(shop,.065,.065,.05,tinyCream,x,.91,.99,12);l.rotation.x=Math.PI/2}
- awning(shop,0,1.44,1.04,3.1);for(const x of [-.85,.85])window(shop,x,1.02,-.86,.70,.66);
+ awning(shop,0,1.44,1.04,3.1);for(const x of [-.85,.85])miniWindow(shop,x,1.02,-.86,.70,.66);
  step(music,-3.13,.85,1.7,2);tableSet(music,1.88,1.12);tableSet(music,4.46,1.65);crate(music,4.95,-.43,tinyWood,.8);pennants(music,3,-2.12,3.0);cat(music,-4.65,1.65);tree(music,5.35,-1.80,.7);lantern(music,.65,1.58);walker(music,-2.1,2.04,tinyBlue);walker(music,3.0,2.05,tinyRed);titleGround(music,'把时间听成一首歌');
  // Visible cloth tabs actually protrude from the lower paper edge.
  const tabs3D=group(base);names.forEach((n,i)=>{const g=hit(group(tabs3D,-5.05+i*2.02,.10,3.47),()=>change(i),n);box(g,1.85,.07,.82,palette[i]);label(g,n,1.70,.56,0,.06,.04,{flat:true,size:100,bold:true,color:'#fff3d7'})});
