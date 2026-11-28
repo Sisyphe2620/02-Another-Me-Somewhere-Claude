@@ -7,9 +7,36 @@ export async function mountJournal(){
  const renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.setSize(1060,406);renderer.setClearColor(0,0);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
  renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.3;
- host.append(renderer.domElement);renderer.domElement.style.cssText='width:100%;height:100%;display:block;touch-action:manipulation';
+ host.append(renderer.domElement);renderer.domElement.style.cssText='width:100%;height:100%;display:block;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none';
  const scene=new T.Scene(), cam=new T.PerspectiveCamera(24,1060/406,.1,60);
  cam.position.set(1.15,10.2,13.5);cam.lookAt(0,.75,0);
+ // Orbit the camera around the actual book rather than distorting the canvas.
+ const focus=new T.Vector3(0,.75,0), home=new T.Spherical().setFromVector3(cam.position.clone().sub(focus));
+ const orbit=new T.Spherical(), offset=new T.Vector3(), rad=Math.PI/180;
+ const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
+ let yaw=0,pitch=0,zoom=1,returning=false,lastOrbit=0,gesture=null;
+ const reduceMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function applyOrbit(){
+   orbit.set(home.radius,home.phi+pitch,home.theta+yaw);
+   cam.position.copy(offset.setFromSpherical(orbit).add(focus));
+   cam.lookAt(focus);
+   // Small framing allowance at the extremes prevents the paper edge being clipped.
+   cam.fov=24+2.2*Math.max(Math.abs(yaw)/(18*rad),Math.abs(pitch)/(10*rad));
+   cam.zoom=zoom;cam.updateProjectionMatrix();cam.updateMatrixWorld(true);
+ }
+ function resetOrbit(resetZoom=false){
+   if(resetZoom)zoom=1;
+   returning=!reduceMotion()&&(Math.abs(yaw)+Math.abs(pitch)>.0005);
+   lastOrbit=0;if(!returning){yaw=0;pitch=0}
+   applyOrbit();request();
+ }
+ function animateOrbit(t){
+   if(!returning)return;
+   const dt=lastOrbit?Math.min(50,t-lastOrbit):16;lastOrbit=t;
+   const damping=Math.exp(-dt/135);yaw*=damping;pitch*=damping;
+   if(Math.abs(yaw)+Math.abs(pitch)<.0006){yaw=pitch=0;returning=false}
+   applyOrbit();if(returning)request();
+ }
  scene.add(new T.HemisphereLight(0xfff2d4,0x697e70,2.1));
  const sun=new T.DirectionalLight(0xffe3b0,3.1);sun.position.set(-6,11,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-9,right:9,top:8,bottom:-8,near:.5,far:28});sun.shadow.bias=-.0005;sun.shadow.normalBias=.025;scene.add(sun);
  const colors={paper:0xf1dfac,edge:0xc3a773,cover:0x344e40,brass:0xc5a062,red:0xa84c37,wood:0x895b3d,cream:0xf2d9a0,green:0x67835b,ink:0x38483d};
@@ -111,19 +138,64 @@ export async function mountJournal(){
  function sync(){const d=el('timer').textContent;if(d!==lastDigits){lastDigits=d;digits.draw(d)}
  const p=el('post').textContent;if(p!==lastNote){lastNote=p;const words=p.replace(/[「」]/g,'');const lines=words.match(/.{1,12}/gu)||[''];note.draw(lines.slice(0,4))}
  const info=el('place').textContent+' · '+el('next').textContent;if(info!==lastRoute){lastRoute=info;route.draw([el('place').textContent,el('next').textContent])}}
- function paint(t){raf=0;if(book.hidden||document.hidden)return;sync();if(transition){const q=Math.min(1,(t-transition.start)/850);const old=groups[transition.from],incoming=groups[transition.to];if(q<.5){old.visible=true;old.scale.y=Math.max(.025,1-q*2);incoming.visible=false}else{old.visible=false;incoming.visible=true;incoming.scale.y=Math.max(.025,(q-.5)*2)}hinge.visible=q<1;hinge.rotation.z=(transition.to===1?1:-1)*Math.PI*q;flipPaper.position.x=transition.to===1?3.15:-3.15;if(q>=1){old.scale.y=1;incoming.scale.y=1;current=transition.to;transition=null;actions()}else request()}
+ function paint(t){raf=0;if(book.hidden||document.hidden)return;animateOrbit(t);sync();if(transition){const q=Math.min(1,(t-transition.start)/850);const old=groups[transition.from],incoming=groups[transition.to];if(q<.5){old.visible=true;old.scale.y=Math.max(.025,1-q*2);incoming.visible=false}else{old.visible=false;incoming.visible=true;incoming.scale.y=Math.max(.025,(q-.5)*2)}hinge.visible=q<1;hinge.rotation.z=(transition.to===1?1:-1)*Math.PI*q;flipPaper.position.x=transition.to===1?3.15:-3.15;if(q>=1){old.scale.y=1;incoming.scale.y=1;current=transition.to;transition=null;actions()}else request()}
  renderer.render(scene,cam)}
  function request(){if(!raf&&!book.hidden&&!document.hidden)raf=requestAnimationFrame(paint)}
  function change(){const next=el('amsDaily').hidden?1:0;if(next===target)return;if(transition){current=transition.to;groups.forEach((g,i)=>{g.visible=i===current;g.scale.y=1});transition=null;hinge.visible=false}target=next;setHover(null);if(matchMedia('(prefers-reduced-motion: reduce)').matches||book.hidden){groups.forEach((g,i)=>{g.visible=i===next;g.scale.y=1});current=next;transition=null;hinge.visible=false;actions();request();return}transition={from:current,to:next,start:performance.now()};request()}
  const ray=new T.Raycaster(), pointer=new T.Vector2();
  function pick(e){if(transition)return null;const b=renderer.domElement.getBoundingClientRect();if(!b.width||!b.height)return null;pointer.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);ray.setFromCamera(pointer,cam);const hits=ray.intersectObject(groups[current],true);if(!hits.length)return null;let p=hits[0].object;while(p&&p!==groups[current]){if(p.userData.action)return p;p=p.parent}return null}
- function setHover(g){if(g===hover)return;if(hover)hover.scale.setScalar(1);hover=g;if(g)g.scale.setScalar(1.045);hoverLabel.textContent=g?g.userData.title:'';renderer.domElement.style.cursor=g?'pointer':'default';request()}
- renderer.domElement.addEventListener('pointermove',e=>setHover(pick(e)));renderer.domElement.addEventListener('pointerleave',()=>setHover(null));renderer.domElement.addEventListener('click',e=>pick(e)?.userData.action());
+ function setHover(g){if(g===hover)return;if(hover)hover.scale.setScalar(1);hover=g;if(g)g.scale.setScalar(1.045);hoverLabel.textContent=g?g.userData.title:'';renderer.domElement.style.cursor=g?'pointer':'grab';request()}
+ // A captured pointer becomes a drag only after moving five CSS pixels.
+ const surface=renderer.domElement;
+ surface.setAttribute('aria-label','拖动手账旋转，松手回正；双击空白复位，滚轮缩放');
+ surface.title='拖动旋转 · 松手回正 · 双击空白复位 · 滚轮缩放';
+ surface.addEventListener('pointerdown',e=>{
+   if(gesture||!e.isPrimary||e.button!==0||book.hidden||transition)return;
+   returning=false;lastOrbit=0;
+   gesture={id:e.pointerId,x:e.clientX,y:e.clientY,yaw,pitch,moved:false};
+   surface.setPointerCapture(e.pointerId);
+ });
+ surface.addEventListener('pointermove',e=>{
+   if(!gesture){setHover(pick(e));return}
+   if(e.pointerId!==gesture.id)return;
+   const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;
+   if(!gesture.moved&&Math.hypot(dx,dy)<5)return;
+   gesture.moved=true;setHover(null);surface.style.cursor='grabbing';
+   const rect=surface.getBoundingClientRect();
+   yaw=clamp(gesture.yaw-dx/Math.max(1,rect.width)*Math.PI,-18*rad,18*rad);
+   pitch=clamp(gesture.pitch-dy/Math.max(1,rect.height)*.9,-10*rad,10*rad);
+   applyOrbit();request();
+ });
+ function endGesture(e,cancelled=false){
+   if(!gesture||e.pointerId!==gesture.id)return;
+   const was=gesture;gesture=null;
+   if(surface.hasPointerCapture(e.pointerId))surface.releasePointerCapture(e.pointerId);
+   surface.style.cursor='grab';
+   if(!cancelled&&!was.moved&&!transition&&Math.hypot(e.clientX-was.x,e.clientY-was.y)<5){
+     const item=pick(e);if(item)item.userData.action();
+   }
+   resetOrbit();
+ }
+ surface.addEventListener('pointerup',e=>endGesture(e));
+ surface.addEventListener('pointercancel',e=>endGesture(e,true));
+ surface.addEventListener('lostpointercapture',e=>endGesture(e,true));
+ surface.addEventListener('pointerleave',()=>{if(!gesture)setHover(null)});
+ surface.addEventListener('dblclick',e=>{if(!pick(e)&&!gesture){e.preventDefault();resetOrbit(true)}});
+ surface.addEventListener('wheel',e=>{
+   if(book.hidden||transition||gesture)return;e.preventDefault();
+   const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?400:1);
+   zoom=clamp(zoom*Math.exp(-delta*.0008),.85,1.04);
+   applyOrbit();request();
+ },{passive:false});
  // Preserve the original timer, task and travel state; use existing buttons and handlers.
  const sheet=el('amsTodoSheet');book.append(host,actionBar,hoverLabel,sheet);document.head.append(style);book.classList.add('ams-real3d');
- const obs=new MutationObserver(()=>{change();request()});obs.observe(el('amsDaily'),{attributes:true,attributeFilter:['hidden']});obs.observe(book,{attributes:true,attributeFilter:['hidden']});
+ const obs=new MutationObserver(()=>{
+   if(book.hidden){if(gesture){const id=gesture.id;gesture=null;if(surface.hasPointerCapture(id))surface.releasePointerCapture(id)}setHover(null);returning=false;yaw=pitch=0;applyOrbit()}
+   change();request()
+ });obs.observe(el('amsDaily'),{attributes:true,attributeFilter:['hidden']});obs.observe(book,{attributes:true,attributeFilter:['hidden']});
  for(const id of ['timer','start','post','place','next'])obs.observe(el(id),{childList:true,characterData:true,subtree:true});
  document.addEventListener('visibilitychange',request);
  renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();book.classList.remove('ams-real3d');host.hidden=true;actionBar.hidden=true;hoverLabel.hidden=true;el('amsAway').parentElement.querySelector('#amsDaily .leaf:last-child').append(sheet);obs.disconnect();if(raf)cancelAnimationFrame(raf)});
+ const hint=book.querySelector('.book-hint');if(hint)hint.innerHTML='<span id="amsPageIndicator">'+(current===0?'01':'02')+' / 02</span>　·　拖动旋转 · 松手回正 · 双击空白复位';
  actions();request();
 }
