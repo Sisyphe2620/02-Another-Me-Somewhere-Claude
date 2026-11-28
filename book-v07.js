@@ -21,7 +21,7 @@ export async function mountJournal(){
    cam.position.copy(offset.setFromSpherical(orbit).add(focus));
    cam.lookAt(focus);
    // Small framing allowance at the extremes prevents the paper edge being clipped.
-   cam.fov=24+2.2*Math.max(Math.abs(yaw)/(18*rad),Math.abs(pitch)/(10*rad));
+   cam.fov=24+3.5*Math.max(Math.abs(yaw)/(40*rad),Math.abs(pitch)/(10*rad));
    cam.zoom=zoom;cam.updateProjectionMatrix();cam.updateMatrixWorld(true);
  }
  function resetOrbit(resetZoom=false){
@@ -147,8 +147,8 @@ export async function mountJournal(){
  function setHover(g){if(g===hover)return;if(hover)hover.scale.setScalar(1);hover=g;if(g)g.scale.setScalar(1.045);hoverLabel.textContent=g?g.userData.title:'';renderer.domElement.style.cursor=g?'pointer':'grab';request()}
  // A captured pointer becomes a drag only after moving five CSS pixels.
  const surface=renderer.domElement;
- surface.setAttribute('aria-label','拖动手账旋转，松手回正；双击空白复位，滚轮缩放');
- surface.title='拖动旋转 · 松手回正 · 双击空白复位 · 滚轮缩放';
+ surface.setAttribute('aria-label','拖动手账旋转，松手保持角度；双击空白复位，滚轮缩放');
+ surface.title='拖动旋转 · 松手保持角度 · 双击空白复位 · 滚轮缩放';
  surface.addEventListener('pointerdown',e=>{
    if(gesture||!e.isPrimary||e.button!==0||book.hidden||transition)return;
    returning=false;lastOrbit=0;
@@ -162,7 +162,7 @@ export async function mountJournal(){
    if(!gesture.moved&&Math.hypot(dx,dy)<5)return;
    gesture.moved=true;setHover(null);surface.style.cursor='grabbing';
    const rect=surface.getBoundingClientRect();
-   yaw=clamp(gesture.yaw-dx/Math.max(1,rect.width)*Math.PI,-18*rad,18*rad);
+   yaw=clamp(gesture.yaw-dx/Math.max(1,rect.width)*Math.PI*1.35,-40*rad,40*rad);
    pitch=clamp(gesture.pitch-dy/Math.max(1,rect.height)*.9,-10*rad,10*rad);
    applyOrbit();request();
  });
@@ -174,7 +174,8 @@ export async function mountJournal(){
    if(!cancelled&&!was.moved&&!transition&&Math.hypot(e.clientX-was.x,e.clientY-was.y)<5){
      const item=pick(e);if(item)item.userData.action();
    }
-   resetOrbit();
+   // Keep the chosen viewing angle after release or cancellation.
+   request();
  }
  surface.addEventListener('pointerup',e=>endGesture(e));
  surface.addEventListener('pointercancel',e=>endGesture(e,true));
@@ -190,12 +191,12 @@ export async function mountJournal(){
  // Preserve the original timer, task and travel state; use existing buttons and handlers.
  const sheet=el('amsTodoSheet');book.append(host,actionBar,hoverLabel,sheet);document.head.append(style);book.classList.add('ams-real3d');
  const obs=new MutationObserver(()=>{
-   if(book.hidden){if(gesture){const id=gesture.id;gesture=null;if(surface.hasPointerCapture(id))surface.releasePointerCapture(id)}setHover(null);returning=false;yaw=pitch=0;applyOrbit()}
+   if(book.hidden){if(gesture){const id=gesture.id;gesture=null;if(surface.hasPointerCapture(id))surface.releasePointerCapture(id)}setHover(null);returning=false;applyOrbit()}
    change();request()
  });obs.observe(el('amsDaily'),{attributes:true,attributeFilter:['hidden']});obs.observe(book,{attributes:true,attributeFilter:['hidden']});
  for(const id of ['timer','start','post','place','next'])obs.observe(el(id),{childList:true,characterData:true,subtree:true});
  document.addEventListener('visibilitychange',request);
  renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();book.classList.remove('ams-real3d');host.hidden=true;actionBar.hidden=true;hoverLabel.hidden=true;el('amsAway').parentElement.querySelector('#amsDaily .leaf:last-child').append(sheet);obs.disconnect();if(raf)cancelAnimationFrame(raf)});
- const hint=book.querySelector('.book-hint');if(hint)hint.innerHTML='<span id="amsPageIndicator">'+(current===0?'01':'02')+' / 02</span>　·　拖动旋转 · 松手回正 · 双击空白复位';
+ const hint=book.querySelector('.book-hint');if(hint)hint.innerHTML='<span id="amsPageIndicator">'+(current===0?'01':'02')+' / 02</span>　·　拖动旋转 · 松手保持角度 · 双击空白复位';
  actions();request();
 }
