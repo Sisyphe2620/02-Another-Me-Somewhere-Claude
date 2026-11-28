@@ -1,4 +1,4 @@
-/* V0.7: softly rounded real-time pop-up journal, with V0.6 fallback. */
+/* V1.0.4: layered miniature districts, instant-camera architecture and music street. */
 export async function mountJournal(){
  const T=await import('https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js');
  const el=id=>document.getElementById(id), book=el('amsBook'), desk=book?.querySelector('.book-desk');
@@ -173,9 +173,9 @@ export async function mountJournal(){
  const route=label(away,['旅行中',''],4.9,.78,3.28,.31,2.50,{flat:true,size:62,bold:true});
  away.visible=false;
  // V1.0 five sculptural spreads; the original daily timer and game action handlers remain intact.
- const mood=group(scene), atlas=group(scene), coffee=group(scene), album=group(scene);
- const palette=[0xc77b60,0x7797a0,0x78a073,0xd8a45f,0x9a83a5];
- const names=['今日广场','心情花园','旅行地图','树下咖啡馆','旅途相册'];
+ const mood=group(scene), atlas=group(scene), coffee=group(scene), album=group(scene), music=group(scene);
+ const palette=[0xc77b60,0x7797a0,0x78a073,0xd8a45f,0x9a83a5,0x547a79];
+ const names=['今日广场','心情花园','旅行地图','树下咖啡馆','旅途相册','音乐街'];
  const storageKey='ams-journal-v10';
  let journal={habits:{},mood:'',music:'',wallpaper:'',cards:{}};try{journal={...journal,...JSON.parse(localStorage.getItem(storageKey)||'{}')}}catch{}
  const persist=()=>{try{localStorage.setItem(storageKey,JSON.stringify(journal))}catch{}};
@@ -243,7 +243,7 @@ export async function mountJournal(){
  const picture=hit(group(mood,2.2,.43,-.72),()=>moodPanel('wallpaper'),'换壁纸');
  for(const x of [-.95,.95])box(picture,.13,1.92,.13,0x936747,x,.96,0);box(picture,2.65,1.75,.19,0xae8054,0,1.50,0);box(picture,2.36,1.46,.05,0x8db4c2,0,1.50,.12);
  const mountain=mesh(new T.ConeGeometry(.88,1.15,3),0x75957b,picture,-.47,1.23,.16);mountain.scale.z=.07;ico(picture,.25,0xf4d28b,.73,1.92,.18);label(picture,'风景画框',2.15,.26,0,.49,.15,{size:112,bold:true});
- const gram=hit(group(mood,4.62,.43,1.12),()=>moodPanel('music'),'换音乐');box(gram,1.35,.64,1.15,0xb7804d,0,.32,0);cyl(gram,.48,.48,.06,0x3d514b,0,.68,0,24);cyl(gram,.11,.11,.07,0xd3a95e,0,.72,0);const horn=cyl(gram,.43,.12,.70,0xe1b95d,.18,1.20,-.12,12);horn.rotation.z=-.62;box(gram,.1,.58,.10,0xb58e4e,-.05,.91,-.10);
+ const gram=hit(group(mood,4.62,.43,1.12),()=>change(5),'前往音乐街');box(gram,1.35,.64,1.15,0xb7804d,0,.32,0);cyl(gram,.48,.48,.06,0x3d514b,0,.68,0,24);cyl(gram,.11,.11,.07,0xd3a95e,0,.72,0);const horn=cyl(gram,.43,.12,.70,0xe1b95d,.18,1.20,-.12,12);horn.rotation.z=-.62;box(gram,.1,.58,.10,0xb58e4e,-.05,.91,-.10);
  tree(mood,-5.35,-2.1,.9);tree(mood,5.4,-2.1,1.0);bench(mood,-1.45,1.25,.25);flowers(mood,-4.95,2.05,0xe3a4a3);flowers(mood,1.3,2.2,0xe4bd62);bush(mood,5.45,.2);walker(mood,-3.5,1.85,0xb9a066);titleGround(mood,'心情花园');
  function syncMood(){const v=journal.mood||'今天的心情';moodLabel.draw(v);sunMood.visible=!['疲惫','低落'].includes(v);cloud.visible=!sunMood.visible;canopy.material.color.setHex(v==='低落'?0x879aaa:v==='有干劲'?0xd1a45c:0x729b83)}
  syncMood();
@@ -268,28 +268,127 @@ export async function mountJournal(){
  flowers(coffee,5.2,1.99,0xe2a363);flowers(coffee,-5.45,1.6,0xdca6a2);lantern(coffee,1.65,-1.75);walker(coffee,-2.3,2.06,0x779ba0);walker(coffee,3.1,2.08,0xb97157);titleGround(coffee,'树下的咖啡馆');
  // Album: a chunky retro camera, photo display and collected souvenirs.
  island(album,-3.25,-.3,5.6,4.6,0xd6c6aa);island(album,3.25,-.3,5.6,4.6,0xd7c9a0);
- const camera=hit(group(album,-3.25,.43,-.55),albumPanel,'旅途相册 · 查看收藏');box(camera,3.1,1.65,1.26,0xf1e4ca,0,.96,0);box(camera,3.22,.38,1.32,0x355c4d,0,1.88,0);box(camera,3.16,.24,1.38,0x355c4d,0,.23,0);box(camera,2.91,.83,.12,0x6c9db1,0,1.02,.66);box(camera,1.12,.34,.11,0xeee2c5,.65,1.79,.69);for(let i=0;i<5;i++)box(camera,.12,.19,.035,0xb5c7b9,.27+i*.19,1.79,.76);box(camera,2.30,.13,.08,0x34483e,0,.42,.74);box(camera,2.40,.10,.12,0x547765,0,.30,.76);for(const x of [-1.12,1.12]){box(camera,.15,.52,.04,0xdbc6a2,x,1.02,-.65);}
- const lens=cyl(camera,.68,.75,.62,0x526965,0,.99,.82,24);lens.rotation.x=Math.PI/2;const lens2=cyl(camera,.48,.48,.08,0x8faea9,0,.99,1.16,24);lens2.rotation.x=Math.PI/2;const lens3=cyl(camera,.32,.32,.08,0x3b5555,0,.99,1.21,24);lens3.rotation.x=Math.PI/2;box(camera,.48,.31,.08,0xf5e5b8,-1.01,1.55,.68);cyl(camera,.23,.23,.15,0xc7855a,.98,2.12,0,12);
+ // Camera architecture: stepped instant camera, original painted woodland accents.
+ const camera=hit(group(album,-3.24,.43,-.66),albumPanel,'旅途相册 · 查看收藏');
+ camera.rotation.y=.08;camera.scale.setScalar(1.05);
+ const forest=0x305749, ivory=0xf4e6cc, blue=0x6b99b5, dark=0x35433e, trim=0x244539;
+ box(camera,3.55,.22,2.16,trim,0,.15,.10);box(camera,3.49,.50,2.10,forest,0,.46,.10);
+ box(camera,3.33,1.48,1.79,ivory,0,1.35,-.05);
+ box(camera,3.38,.45,1.64,forest,0,2.16,-.14);
+ box(camera,2.52,.25,1.34,forest,-.37,2.46,-.24);
+ box(camera,3.21,.83,.12,blue,0,1.28,.89);
+ box(camera,3.23,.10,.13,0xb9c5ae,0,1.75,.89);
+ box(camera,3.17,.08,.13,trim,0,.86,.91);
+ box(camera,1.50,.49,.13,dark,.66,2.09,.72);
+ box(camera,1.36,.38,.14,ivory,.66,2.09,.79);
+ for(let i=0;i<9;i++)box(camera,.025,.29,.014,0xc5c6ad,.08+i*.145,2.09,.87);
+ box(camera,.59,.39,.13,dark,-1.08,2.09,.72);
+ box(camera,.43,.26,.05,0x91b1a7,-1.08,2.09,.80);
+ box(camera,.15,.12,.04,0xe7dfbd,-1.18,2.14,.84);
+ for(const [r,depth,z,c] of [[.70,.24,1.00,trim],[.62,.29,1.18,0x516e67],[.53,.12,1.37,ivory],[.46,.10,1.45,dark],[.34,.055,1.52,0x42676e],[.23,.035,1.56,0x233e4a]]){
+   const ring=cyl(camera,r,r,depth,c,-.13,1.29,z,32);ring.rotation.x=Math.PI/2;
+ }
+ const glint=ico(camera,.095,0xa6c8c3,-.23,1.42,1.59);glint.scale.set(1.3,.58,.12);
+ for(let i=0;i<14;i++){let a=i*Math.PI/7;box(camera,.028,.08,.045,0xa2b3a4,-.13+Math.cos(a)*.59,1.29+Math.sin(a)*.59,1.34).rotation.z=a-Math.PI/2}
+ const shutter=cyl(camera,.18,.18,.115,0xc86f51,1.27,2.46,-.18,20);
+ box(camera,.50,.075,.24,0x426858,-.95,2.62,-.15);
+ box(camera,2.65,.145,.10,dark,0,.52,1.18);box(camera,2.8,.09,.23,ivory,0,.37,1.21);
+ box(camera,1.48,.035,.87,0xf8eaca,.10,.49,1.54);
+ box(camera,1.20,.018,.59,0x8eaba0,.10,.515,1.59);
+ // Original printed face artwork follows the case instead of floating labels.
+ function cameraDecal(side){const cv=document.createElement('canvas');cv.width=512;cv.height=256;const c=cv.getContext('2d');
+ c.clearRect(0,0,512,256);c.lineCap='round';c.lineJoin='round';
+ function stem(x,y,h){c.strokeStyle='#e6e4bd';c.lineWidth=8;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+10,y-h/2,x,y-h);c.stroke()}
+ function daisy(x,y,r){for(let j=0;j<7;j++){const a=j*Math.PI*2/7;c.fillStyle='#f4e8ca';c.beginPath();c.ellipse(x+Math.cos(a)*r*.63,y+Math.sin(a)*r*.63,r*.47,r*.26,a,0,Math.PI*2);c.fill()}c.fillStyle='#d4a34d';c.beginPath();c.arc(x,y,r*.28,0,Math.PI*2);c.fill()}
+ function fungus(x,y,r){c.fillStyle='#f0d8ac';c.fillRect(x-r*.16,y-r*.15,r*.32,r*.65);c.fillStyle='#a96048';c.beginPath();c.ellipse(x,y,r,r*.55,0,Math.PI,2*Math.PI);c.closePath();c.fill();c.fillStyle='#f0d8ac';for(let j=0;j<3;j++){c.beginPath();c.arc(x+(j-1)*r*.45,y-r*.22-(j%2)*r*.14,r*.10,0,Math.PI*2);c.fill()}}
+ stem(80,220,100);daisy(80,120,34);stem(155,230,78);daisy(155,152,25);fungus(333,174,55);fungus(421,195,37);
+ c.fillStyle='#d0deb5';for(let i=0;i<17;i++){const x=18+(i*83)%475,y=27+(i*67)%205;c.beginPath();c.arc(x,y,3+i%3,0,Math.PI*2);c.fill()}
+ const t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;const m=new T.Mesh(new T.PlaneGeometry(side?1.58:3.10,side?.68:.79),new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,side:T.DoubleSide}));if(side){m.rotation.y=Math.PI/2;m.position.set(1.685,1.3,-.05)}else m.position.set(0,1.28,.957);camera.add(m)}
+ cameraDecal(false);cameraDecal(true);
+ label(camera,'SOMEWHERE',1.39,.20,-.76,.73,1.135,{color:'#fff0cc',size:92,bold:true});
+ for(const x of [-1.35,1.35]){box(camera,.15,.45,.13,0x39564a,x,1.22,-.96);box(camera,.22,.12,.15,ivory,x,1.55,-.98)}
+ box(camera,2.30,.86,.08,0x416458,0,1.25,-.97);
+ for(let i=0;i<5;i++)box(camera,1.77,.035,.04,0x789080,0,.99+i*.11,-1.025);
+ box(camera,.42,.24,.07,0xc5b18c,1.18,.72,-1.01);
  const wall=hit(group(album,2.8,.43,-.35),albumPanel,'照片墙与旅途收藏');for(const x of [-1.62,1.62])box(wall,.10,2.1,.11,0x997251,x,1.05,0);
  box(wall,3.4,.11,.11,0xb08d5c,0,1.85,0);for(let i=0;i<3;i++){const ph=group(wall,(i-1)*.98,1.33,.08);ph.rotation.z=(i-1)*.13;box(ph,.86,1.13,.08,0xf4e6bd);box(ph,.70,.70,.04,[0x8eaeab,0xc2a1a0,0x8fa77a][i],0,.10,.06);const mt=mesh(new T.ConeGeometry(.29,.48,3),0xd6cfac,ph,0,.03,.09);mt.scale.z=.08;box(ph,.12,.22,.07,0xb58c58,0,.58,.02)}
  const suitcase=hit(group(album,4.95,.43,1.27),albumPanel,'旅途纪念物');box(suitcase,1.42,.78,.82,0xb8855e,0,.39,0);for(const x of [-.44,.44])box(suitcase,.10,.80,.86,0xe0c28b,x,.40,0);box(suitcase,.47,.10,.10,0x765a41,0,.86,0);
  mug(album,-1.23,1.63);flowers(album,-5.2,1.8,0xd5a1a6);tree(album,5.35,-2.0,.7);walker(album,1.2,1.85,0x7c9b8a);titleGround(album,'把远方收藏起来');
+ // V1.0.4: miniature street accessories, layered architectural detail and a dedicated record district.
+ const tinyWood=0x96684c,tinyCream=0xf1d9ac,tinyRed=0xb96d52,tinyGreen=0x648b79,tinyBlue=0x729aa8;
+ function step(p,x,z,w=1.1,levels=2){for(let i=0;i<levels;i++)box(p,w,.11*(i+1),.22,0xc9aa80,x,.42+.055*(i+1),z-i*.20)}
+ function crate(p,x,z,c=tinyWood,scale=1){const g=group(p,x,.43,z);g.scale.setScalar(scale);box(g,.68,.46,.53,c,0,.23,0);for(const xx of [-.26,.26])box(g,.065,.48,.57,0xb98e64,xx,.24,0);for(let i=0;i<3;i++)box(g,.56,.035,.025,0x785d49,0,.1+i*.14,.28);return g}
+ function cat(p,x,z,c=0xdd9e68){const g=group(p,x,.43,z);let b=ico(g,.20,c,0,.20,0);b.scale.set(1.1,.84,1.4);ico(g,.15,c,0,.33,.19);for(const a of [-1,1]){let e=mesh(new T.ConeGeometry(.078,.16,5),c,g,a*.095,.48,.18);e.rotation.z=a*-.22;ico(g,.024,0x41483c,a*.06,.34,.322)}let tail=mesh(new T.TorusGeometry(.16,.039,6,14,Math.PI*1.1),c,g,.12,.19,-.24);tail.rotation.y=Math.PI/2;return g}
+ function bollard(p,x,z){cyl(p,.045,.075,.30,0x62796b,x,.57,z,10);ico(p,.07,0xd1b281,x,.74,z)}
+ function poster(p,x,y,z,w,h,caption,col=tinyBlue){const g=group(p,x,y,z);box(g,w,h,.055,0xd9c398);box(g,w*.84,h*.78,.025,col,0,0,.04);label(g,caption,w*.75,h*.64,0,0,.06,{size:82,color:'#fff1d1',bold:true});return g}
+ function awning(p,x,y,z,w=1.2){for(let i=0;i<7;i++){const a=box(p,w/7,.08,.48,i%2?tinyCream:tinyRed,x-w/2+(i+.5)*w/7,y,z);a.rotation.x=.25}}
+ function window(p,x,y,z,w=.54,h=.62){box(p,w+.10,h+.10,.09,tinyCream,x,y,z);box(p,w,h,.035,0x547a78,x,y,z+.06);box(p,.045,h,.025,tinyCream,x,y,z+.09);box(p,w,.045,.025,tinyCream,x,y,z+.09)}
+ function kiosk(p,x,z,title,c=tinyGreen){const g=group(p,x,.43,z);box(g,1.16,.90,.85,c,0,.45,0);box(g,1.22,.16,.92,tinyCream,0,.96,0);window(g,0,.61,.44,.76,.38);awning(g,0,.90,.65,1.22);poster(g,0,1.15,.32,1.05,.29,title,tinyRed);return g}
+ function tableSet(p,x,z){const g=group(p,x,.43,z);cyl(g,.055,.11,.55,tinyWood,0,.275,0);cyl(g,.39,.39,.09,tinyCream,0,.58,0,16);const m=mug(g,.08,.05);m.position.y=.61;m.scale.setScalar(.29);for(const a of [-1,1]){box(g,.27,.33,.30,tinyGreen,a*.57,.165,0);box(g,.27,.30,.065,tinyGreen,a*.57,.47,-.13)}return g}
+ function bookStack(p,x,z){const g=group(p,x,.43,z);for(let i=0;i<3;i++){const b=box(g,.78,.13,.55,[tinyRed,tinyBlue,tinyGreen][i],0,.07+i*.14,0);b.rotation.y=(i-1)*.13;box(g,.70,.085,.51,tinyCream,.015,.07+i*.14,.02)}return g}
+ function pennants(p,x,z,w=2.1){const g=group(p,x,.43,z);for(const a of [-1,1])cyl(g,.035,.045,1.55,tinyWood,a*w/2,.77,0,8);const line=box(g,w,.025,.025,tinyWood,0,1.43,0);for(let i=0;i<6;i++){const flag=mesh(new T.ConeGeometry(.13,.22,3),[tinyRed,tinyBlue,0xd7ae59][i%3],g,-w*.42+i*w*.168,1.31,.025);flag.rotation.z=Math.PI;flag.scale.z=.16}return g}
+ function pave(p,x,z,n=5){for(let i=0;i<n;i++)box(p,.28,.019,.35,i%2?0xd9b98a:0xe6cda1,x+i*.32,.455,z)}
+ // The clock and bulletin facade gain a walkable entrance, layered trim, side windows and garden furniture.
+ box(clock,2.8,.10,1.40,tinyCream,0,1.91,0);for(const a of [-1,1]){box(clock,.13,1.48,.10,0x713f35,a*1.22,1.05,.62);window(clock,a*.68,1.02,-.57,.44,.48);poster(clock,a*.69,.55,-.61,.40,.25,'TIME',tinyGreen)}
+ for(let i=0;i<6;i++)box(clock,.10,.036,.03,0xd4b27c,-.45+i*.18,.89,.73);
+ step(daily,-3.25,.76,1.52,3);crate(daily,-5.23,.39,tinyWood,.72);cat(daily,-4.65,1.63);pave(daily,-4.95,1.15,5);
+ box(board,3.48,.14,.94,tinyCream,0,2.61,-.24);for(let i=0;i<10;i++){box(board,.30,.09,.84,i%2?tinyGreen:0x759582,-1.45+i*.32,2.70,-.25)}
+ for(const a of [-1,1]){window(board,a*1.02,1.56,-.64,.53,.64);poster(board,a*1.12,.62,-.65,.54,.36,'TODAY',tinyBlue)}
+ step(daily,2.95,.53,1.65,2);kiosk(daily,4.85,-1.25,'HABITS',tinyGreen);crate(daily,1.47,.76,tinyWood,.75);pennants(daily,3.10,-2.34,2.8);cat(daily,4.15,.76,0x8c9a91);pave(daily,1.1,.95,5);
+ // Garden: stained-glass-like panes, flower stand, layered landscaping.
+ for(const a of [-1,1]){box(pavilion,.11,1.26,.09,tinyCream,a*1.27,1.10,-.83);for(let i=0;i<4;i++)box(pavilion,.48,.08,.09,tinyCream,a*.71,.40+i*.15,-.86)}
+ kiosk(mood,-1.55,-1.87,'FLOWERS',0x9bb59a);tableSet(mood,-3.10,1.02);cat(mood,-4.35,1.45,0xe0b178);crate(mood,4.67,-1.23,tinyWood,.7);pennants(mood,2.3,-2.23,2.65);flowers(mood,-1.0,.85,0xd9978c);pave(mood,-4.95,1.5,5);lantern(mood,.6,.65);
+ for(const a of [-1,1])poster(picture,a*.85,1.45,-.13,.52,.70,'VIEW',a<0?tinyBlue:tinyRed);
+ // Atlas: miniature station models, bridges, lakes and postal counter.
+ function cottage(p,x,z,c=0xe1ae82){const g=group(p,x,.49,z);box(g,.72,.56,.60,c,0,.28,0);const roof=mesh(new T.CylinderGeometry(.52,.52,.72,3,1,false,Math.PI/2),tinyGreen,g,0,.64,0);roof.rotation.z=Math.PI/2;roof.rotation.y=Math.PI/2;window(g,-.13,.35,.31,.21,.23);box(g,.17,.31,.055,tinyWood,.18,.16,.32);return g}
+ cottage(atlas,-4.45,-.04);cottage(atlas,-2.1,-1.80,0xd7c59a);cottage(atlas,2.0,-1.75,0xc3aaa0);cottage(atlas,4.58,-.10,0xe5c49b);
+ const lake=ico(atlas,.68,0x8eafa9,0,.51,.80);lake.scale.set(1.7,.035,.78);for(let i=0;i<5;i++)box(atlas,.17,.05,.46,tinyWood,-.45+i*.22,.58,.80);for(const x of [-.59,.59])bollard(atlas,x,1.02);
+ kiosk(atlas,5.1,-1.52,'POST',tinyRed);crate(atlas,4.6,1.52,tinyWood,.62);cat(atlas,-4.9,1.0,0x9b9e8e);
+ // Café: dressed carriage sides, a real little terrace, coffee props and signs.
+ for(const x of [-1.3,-.25,.80])window(car,x,1.42,-.97,.65,.65);
+ box(car,3.8,.12,.10,0xd2ac6c,0,.82,-.96);box(car,.56,1.17,.09,0x587e72,1.35,1.22,-.98);box(car,.09,.14,.12,0xc8a565,1.49,1.16,-1.04);
+ for(const x of [-1.92,1.92]){let p=poster(car,x,1.49,0,.66,.45,'CAFÉ',tinyRed);p.rotation.y=x<0?-Math.PI/2:Math.PI/2}
+ for(let i=0;i<4;i++){const x=-1.37+i*.46;cyl(car,.11,.10,.27,i%2?0xc3a16e:tinyCream,x,1.13,1.12,12);cyl(car,.12,.12,.04,0x6f8270,x,1.29,1.12,12)}
+ step(coffee,-1.27,1.05,.64,2);tableSet(coffee,2.3,.77);tableSet(coffee,4.25,1.89);crate(coffee,.47,-1.42,tinyWood,.82);crate(coffee,1.08,-1.42,tinyWood,.68);cat(coffee,3.22,.85);pennants(coffee,3.32,-2.20,3.1);pave(coffee,1.14,1.92,4);
+ // Album: film shop, postcard rack, stacked luggage and an entrance beneath the big camera.
+ step(album,-3.24,1.04,1.40,2);const film=kiosk(album,4.82,-1.18,'FILM',tinyBlue);for(let i=0;i<3;i++)cyl(film,.09,.09,.27,tinyCream,-.33+i*.26,.45,.52,12);
+ crate(album,1.45,1.1,tinyWood,.78);bookStack(album,2.28,1.32);pennants(album,2.8,-2.18,2.8);cat(album,-4.92,1.35,0xe0a36b);lantern(album,.73,-1.52);pave(album,-5.05,1.67,5);
+ for(let i=0;i<3;i++){const g=group(album,4.92,.43+i*.16,1.29);box(g,.86,.16,.54,[tinyGreen,tinyRed,tinyBlue][i],0,.9,0);box(g,.09,.17,.57,tinyCream,-.25,.9,0)}
+ // Music district: monumental horn gramophone, independent six-tab navigation, record store and listening terrace.
+ island(music,-3.25,-.23,5.65,4.82,0xd4c59c);island(music,3.25,-.23,5.65,4.82,0xc4d3ae);
+ const record=hit(group(music,-3.13,.43,-.65),()=>moodPanel('music'),'留声机 · 选择音乐');
+ box(record,3.58,.19,2.53,0x624d3e,0,.10,0);box(record,3.36,1.05,2.30,0xa66b4a,0,.72,0);box(record,3.51,.20,2.46,tinyCream,0,1.33,0);
+ for(const a of [-1,1]){box(record,.12,.81,.10,0xe0b47d,a*1.46,.75,1.17);window(record,a*1.03,.72,-1.17,.48,.41)}
+ box(record,2.31,.57,.08,0x415d54,0,.73,1.18);for(let i=0;i<13;i++)box(record,.07,.43,.045,0xbbad79,-1.00+i*.167,.73,1.24);
+ const disc=cyl(record,1.06,1.06,.05,0x303e3d,-.49,1.48,.08,40);
+ for(const r of [.40,.58,.76,.94]){const groove=mesh(new T.TorusGeometry(r,.008,4,40),0x586462,record,-.49,1.513,.08);groove.rotation.x=-Math.PI/2}
+ cyl(record,.27,.27,.045,tinyRed,-.49,1.52,.08,24);cyl(record,.035,.035,.09,tinyCream,-.49,1.57,.08,10);
+ const hornMount=group(record,.83,1.47,-.45);cyl(hornMount,.16,.19,.78,0xb68d48,0,.39,0,16);
+ const hornShape=[];for(let i=0;i<=12;i++){const u=i/12;hornShape.push(new T.Vector2(.12+.79*Math.pow(u,2.4),u*1.65))}
+ const hornBell=mesh(new T.LatheGeometry(hornShape,32),new T.MeshStandardMaterial({color:0xd8a95b,roughness:.46,metalness:.22,side:T.DoubleSide}),hornMount,0,.63,0);hornBell.rotation.z=-.88;hornBell.rotation.x=.24;
+ const bellRim=mesh(new T.TorusGeometry(.91,.065,8,32),0xf0cb80,hornBell,0,1.65,0);bellRim.rotation.x=Math.PI/2;
+ box(record,1.20,.28,.075,tinyGreen,0,.24,1.23);label(record,'SOMEWHERE',1.08,.22,0,.24,1.28,{size:85,bold:true,color:'#fff1d0'});
+ const shop=hit(group(music,3.02,.43,-.62),()=>moodPanel('music'),'唱片商店 · 选择音乐');
+ box(shop,3.04,1.80,1.63,tinyGreen,0,.9,0);box(shop,3.24,.20,1.86,tinyCream,0,1.9,0);box(shop,2.95,.35,.12,tinyRed,0,1.69,.86);label(shop,'RECORDS',2.63,.28,0,1.69,.94,{size:100,bold:true,color:'#fff0cd'});
+ box(shop,2.45,1.04,.10,0x324e48,0,.89,.83);for(let i=0;i<4;i++){const x=-.90+i*.60;box(shop,.49,.60,.065,[tinyRed,tinyBlue,0xd4ad65,0x9d8eae][i],x,.91,.91);const v=cyl(shop,.19,.19,.045,0x3d4947,x,.91,.963,20);v.rotation.x=Math.PI/2;const l=cyl(shop,.065,.065,.05,tinyCream,x,.91,.99,12);l.rotation.x=Math.PI/2}
+ awning(shop,0,1.44,1.04,3.1);for(const x of [-.85,.85])window(shop,x,1.02,-.86,.70,.66);
+ step(music,-3.13,.85,1.7,2);tableSet(music,1.88,1.12);tableSet(music,4.46,1.65);crate(music,4.95,-.43,tinyWood,.8);pennants(music,3,-2.12,3.0);cat(music,-4.65,1.65);tree(music,5.35,-1.80,.7);lantern(music,.65,1.58);walker(music,-2.1,2.04,tinyBlue);walker(music,3.0,2.05,tinyRed);titleGround(music,'把时间听成一首歌');
  // Visible cloth tabs actually protrude from the lower paper edge.
- const tabs3D=group(base);names.forEach((n,i)=>{const g=hit(group(tabs3D,-4.8+i*2.4,.10,3.47),()=>change(i),n);box(g,2.10,.07,.82,palette[i]);label(g,n,1.94,.56,0,.06,.04,{flat:true,size:100,bold:true,color:'#fff3d7'})});
+ const tabs3D=group(base);names.forEach((n,i)=>{const g=hit(group(tabs3D,-5.05+i*2.02,.10,3.47),()=>change(i),n);box(g,1.85,.07,.82,palette[i]);label(g,n,1.70,.56,0,.06,.04,{flat:true,size:100,bold:true,color:'#fff3d7'})});
 
  // Real geometry page flip: paper rotates around the spine while old props fold down.
  const hinge=group(scene,0,.33,0);const flipPaper=box(hinge,6.30,.036,6.28,colors.paper,3.15,0,0);hinge.visible=false;
  const style=document.createElement('style');style.textContent='#amsBook.ams-real3d .book-desk{display:none}#amsBook.ams-real3d .book-room{background:linear-gradient(180deg,#142b27ce,#233f32aa 62%,transparent);border:0;box-shadow:none;pointer-events:none}#amsBook.ams-real3d .chapter-tabs{z-index:4;right:21px;top:112px}#amsBook.ams-real3d .masthead{z-index:3;left:28px;top:19px}#amsBook.ams-real3d .masthead b{font-size:17px}#amsBook.ams-real3d .nav-book{z-index:4;left:44px;right:44px;bottom:25px}#amsBook.ams-real3d .book-hint{z-index:4;bottom:7px}#amsBook.ams-real3d .todo-sheet{left:50%;top:42px;right:auto;bottom:auto;width:365px;min-height:260px;transform:translateX(-50%);z-index:12;pointer-events:auto}#amsBook.ams-real3d .todo-sheet .todo{height:170px}#ams3DActions{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);display:flex;gap:6px;z-index:3;pointer-events:auto}#ams3DActions button{font-size:11px;padding:4px 9px;border-radius:3px;background:#ead5a4;color:#40513e;border:1px solid #a58a57}#ams3DHover{position:absolute;bottom:57px;left:50%;transform:translateX(-50%);color:#fff2c9;text-shadow:0 1px 4px #142b27;font-size:13px;pointer-events:none;z-index:3;white-space:nowrap}';
  const actionBar=document.createElement('div');actionBar.id='ams3DActions';const hoverLabel=document.createElement('div');hoverLabel.id='ams3DHover';
  let current=el('amsDaily').hidden?2:0,target=current,raf=0,transition=null,hover=null,lastDigits='',lastNote='',lastRoute='';
- const groups=[daily,mood,atlas,coffee,album];groups.forEach((g,i)=>g.visible=i===current);away.visible=false;
- function actions(){actionBar.replaceChildren();const indicator=el('amsPageIndicator');if(indicator)indicator.textContent=String(current+1).padStart(2,'0')+' / 05';tabs3D.children.forEach((g,i)=>{g.children[0].material.color.setHex(palette[i]);g.children[0].material.emissive.setHex(i===current?palette[i]:0x000000);g.children[0].material.emissiveIntensity=i===current?.15:0});applyOrbit()}
+ const groups=[daily,mood,atlas,coffee,album,music];groups.forEach((g,i)=>g.visible=i===current);away.visible=false;
+ function actions(){actionBar.replaceChildren();const indicator=el('amsPageIndicator');if(indicator)indicator.textContent=String(current+1).padStart(2,'0')+' / 06';tabs3D.children.forEach((g,i)=>{g.children[0].material.color.setHex(palette[i]);g.children[0].material.emissive.setHex(i===current?palette[i]:0x000000);g.children[0].material.emissiveIntensity=i===current?.15:0});applyOrbit()}
 
  function sync(){const d=el('timer').textContent;if(d!==lastDigits){lastDigits=d;digits.draw(d)} archive();try{const items=S.todos||[];const lines=items.slice(0,3).map(t=>(t.done?'✓ ':'○ ')+String(t.text??t.title??'').slice(0,14));const key=lines.join('|');if(taskBoard.key!==key){taskBoard.key=key;taskBoard.draw(lines.length?lines:['暂无小事','点击添加'])}}catch{}
  const p=el('post').textContent;if(p!==lastNote){lastNote=p;const words=p.replace(/[「」]/g,'');const lines=words.match(/.{1,12}/gu)||[''];note.draw(lines.slice(0,4))}
  const info=el('place').textContent+' · '+el('next').textContent;if(info!==lastRoute){lastRoute=info;route.draw([el('place').textContent,el('next').textContent])}}
  function paint(t){raf=0;if(book.hidden||document.hidden)return;animateOrbit(t);sync();if(transition){const q=Math.min(1,(t-transition.start)/850);const old=groups[transition.from],incoming=groups[transition.to];if(q<.5){old.visible=true;old.scale.y=Math.max(.025,1-q*2);incoming.visible=false}else{old.visible=false;incoming.visible=true;incoming.scale.y=Math.max(.025,(q-.5)*2)}hinge.visible=q<1;hinge.rotation.z=(transition.to>transition.from?1:-1)*Math.PI*q;flipPaper.position.x=transition.to>transition.from?3.15:-3.15;if(q>=1){old.scale.y=1;incoming.scale.y=1;current=transition.to;transition=null;actions()}else request()}
- if(!reduceMotion()&&[0,1,3,4].includes(current)){for(const w of walkers){if(w.g.parent===groups[current]){w.g.position.x=w.x+Math.sin(t*.00065+w.phase)*.47;w.g.rotation.y=Math.cos(t*.00065+w.phase)>0?Math.PI/2:-Math.PI/2}}} renderer.render(scene,cam)}
+ if(!reduceMotion()&&[0,1,3,4,5].includes(current)){for(const w of walkers){if(w.g.parent===groups[current]){w.g.position.x=w.x+Math.sin(t*.00065+w.phase)*.47;w.g.rotation.y=Math.cos(t*.00065+w.phase)>0?Math.PI/2:-Math.PI/2}}} renderer.render(scene,cam)}
  function request(){if(!raf&&!book.hidden&&!document.hidden)raf=requestAnimationFrame(paint)}
  function change(next){if(!Number.isInteger(next)||next<0||next>=groups.length||next===target)return;el('amsV10Panel')?.remove();if(!el('amsTodoSheet').hidden)el('amsTaskClose')?.click();if(transition){current=transition.to;groups.forEach((g,i)=>{g.visible=i===current;g.scale.y=1});transition=null;hinge.visible=false}target=next;setHover(null);if(matchMedia('(prefers-reduced-motion: reduce)').matches||book.hidden){groups.forEach((g,i)=>{g.visible=i===next;g.scale.y=1});current=next;transition=null;hinge.visible=false;actions();request();return}transition={from:current,to:next,start:performance.now()};request()}
  const ray=new T.Raycaster(), pointer=new T.Vector2();
@@ -345,9 +444,9 @@ export async function mountJournal(){
    if(book.hidden)el('amsV10Panel')?.remove();request()
  });obs.observe(el('amsDaily'),{attributes:true,attributeFilter:['hidden']});obs.observe(book,{attributes:true,attributeFilter:['hidden']});
  for(const id of ['timer','start','post','place','next'])obs.observe(el(id),{childList:true,characterData:true,subtree:true});
- document.addEventListener('visibilitychange',request);const walkTick=setInterval(()=>{if(!book.hidden&&!document.hidden&&!transition&&!reduceMotion()&&[0,1,3,4].includes(current))request()},125);
+ document.addEventListener('visibilitychange',request);const walkTick=setInterval(()=>{if(!book.hidden&&!document.hidden&&!transition&&!reduceMotion()&&[0,1,3,4,5].includes(current))request()},125);
  renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();book.classList.remove('ams-real3d');host.hidden=true;actionBar.hidden=true;hoverLabel.hidden=true;el('amsAway').parentElement.querySelector('#amsDaily .leaf:last-child').append(sheet);obs.disconnect();clearInterval(walkTick);if(raf)cancelAnimationFrame(raf)});
- const hint=book.querySelector('.book-hint');if(hint)hint.innerHTML='<span id="amsPageIndicator">'+String(current+1).padStart(2,'0')+' / 05</span>　·　拖动至平视 · 松手保持角度 · 双击空白复位';
+ const hint=book.querySelector('.book-hint');if(hint)hint.innerHTML='<span id="amsPageIndicator">'+String(current+1).padStart(2,'0')+' / 06</span>　·　拖动至平视 · 松手保持角度 · 双击空白复位';
  style.textContent+=' #amsBook.ams-real3d .chapter-tabs,#amsBook.ams-real3d .nav-book{display:none!important} #amsBook.ams-real3d{height:650px;z-index:20;overflow:visible} #amsBook.ams-real3d .book-room{background:transparent!important;box-shadow:none!important;border:0!important} #ams3DActions{display:none!important} #amsBook.ams-real3d .book-hint{bottom:0;display:none} #ams3DHover{bottom:8px} #amsBook.ams-real3d .book-close{z-index:10}';
  actions();request();
 }
