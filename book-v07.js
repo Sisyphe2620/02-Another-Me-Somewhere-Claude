@@ -8,7 +8,7 @@ export async function mountJournal(){
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.setSize(1060,406);renderer.setClearColor(0,0);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
  renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.3;
  host.append(renderer.domElement);renderer.domElement.style.cssText='width:100%;height:100%;display:block;touch-action:manipulation';
- const scene=new T.Scene(), cam=new T.PerspectiveCamera(27,1060/406,.1,60);
+ const scene=new T.Scene(), cam=new T.PerspectiveCamera(24,1060/406,.1,60);
  cam.position.set(1.15,10.2,13.5);cam.lookAt(0,.75,0);
  scene.add(new T.HemisphereLight(0xfff2d4,0x697e70,2.1));
  const sun=new T.DirectionalLight(0xffe3b0,3.1);sun.position.set(-6,11,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-9,right:9,top:8,bottom:-8,near:.5,far:28});sun.shadow.bias=-.0005;sun.shadow.normalBias=.025;scene.add(sun);
@@ -22,7 +22,7 @@ export async function mountJournal(){
  const label=(p,lines,w,h,x,y,z,opts={})=>{
    const canvas=document.createElement('canvas');canvas.width=768;canvas.height=256;
    const ctx=canvas.getContext('2d'), tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;
-   const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tex,transparent:true,side:T.DoubleSide,depthWrite:false}));m.position.set(x,y,z);if(opts.flat)m.rotation.x=-Math.PI/2;p.add(m);
+   const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tex,transparent:true,side:T.DoubleSide,depthWrite:false}));m.position.set(x,y,z);if(opts.flat){m.rotation.x=-Math.PI/2;m.position.y+=.065}p.add(m);
    function draw(words){ctx.clearRect(0,0,768,256);if(opts.bg){ctx.fillStyle=opts.bg;ctx.fillRect(0,0,768,256)}ctx.fillStyle=opts.color||'#425342';ctx.textAlign='center';ctx.textBaseline='middle';const rows=Array.isArray(words)?words:[words];rows.forEach((l,i)=>{ctx.font=(opts.bold?'bold ':'')+(opts.size|| (rows.length>1?60:100))+'px '+(opts.font||'Georgia, Microsoft YaHei, sans-serif');ctx.fillText(l,384,256*(i+.5)/rows.length,730)});tex.needsUpdate=true}
    draw(lines);return {mesh:m,draw};
  };
@@ -114,7 +114,7 @@ export async function mountJournal(){
  function paint(t){raf=0;if(book.hidden||document.hidden)return;sync();if(transition){const q=Math.min(1,(t-transition.start)/850);const old=groups[transition.from],incoming=groups[transition.to];if(q<.5){old.visible=true;old.scale.y=Math.max(.025,1-q*2);incoming.visible=false}else{old.visible=false;incoming.visible=true;incoming.scale.y=Math.max(.025,(q-.5)*2)}hinge.visible=q<1;hinge.rotation.z=(transition.to===1?1:-1)*Math.PI*q;flipPaper.position.x=transition.to===1?3.15:-3.15;if(q>=1){old.scale.y=1;incoming.scale.y=1;current=transition.to;transition=null;actions()}else request()}
  renderer.render(scene,cam)}
  function request(){if(!raf&&!book.hidden&&!document.hidden)raf=requestAnimationFrame(paint)}
- function change(){const next=el('amsDaily').hidden?1:0;if(next===target)return;target=next;setHover(null);if(matchMedia('(prefers-reduced-motion: reduce)').matches||book.hidden){groups.forEach((g,i)=>{g.visible=i===next;g.scale.y=1});current=next;transition=null;hinge.visible=false;actions();request();return}transition={from:current,to:next,start:performance.now()};request()}
+ function change(){const next=el('amsDaily').hidden?1:0;if(next===target)return;if(transition){current=transition.to;groups.forEach((g,i)=>{g.visible=i===current;g.scale.y=1});transition=null;hinge.visible=false}target=next;setHover(null);if(matchMedia('(prefers-reduced-motion: reduce)').matches||book.hidden){groups.forEach((g,i)=>{g.visible=i===next;g.scale.y=1});current=next;transition=null;hinge.visible=false;actions();request();return}transition={from:current,to:next,start:performance.now()};request()}
  const ray=new T.Raycaster(), pointer=new T.Vector2();
  function pick(e){if(transition)return null;const b=renderer.domElement.getBoundingClientRect();if(!b.width||!b.height)return null;pointer.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);ray.setFromCamera(pointer,cam);const hits=ray.intersectObject(groups[current],true);if(!hits.length)return null;let p=hits[0].object;while(p&&p!==groups[current]){if(p.userData.action)return p;p=p.parent}return null}
  function setHover(g){if(g===hover)return;if(hover)hover.scale.setScalar(1);hover=g;if(g)g.scale.setScalar(1.045);hoverLabel.textContent=g?g.userData.title:'';renderer.domElement.style.cursor=g?'pointer':'default';request()}
