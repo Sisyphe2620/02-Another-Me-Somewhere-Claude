@@ -49,11 +49,11 @@ renderPage();syncBook();openBook();
  const css=document.createElement('style');
  css.textContent='#game{background:transparent!important;border-top:0!important;box-shadow:none!important}#game #land,#game #farLayer{display:none!important}#game.japan #middleLayer,#game.japan #nearLayer{display:block}#game.sea #middleLayer,#game.sea #nearLayer{display:none}';
  document.head.append(css);
- const setVersion=(suffix)=>{document.title='Another Me Somewhere · 远方的我 · V0.7 '+suffix;const version=frame.querySelector('.taskbar span:nth-of-type(2)');if(version)version.textContent='🚂 Another Me Somewhere · V0.7'};
+ const setVersion=(suffix)=>{document.title='Another Me Somewhere · 远方的我 · V1.0 '+suffix;const version=frame.querySelector('.taskbar span:nth-of-type(2)');if(version)version.textContent='🚂 Another Me Somewhere · V1.0'};
  setVersion('透明景观');
  // Load the 3D prototype only when a book is needed, retaining the original working SVG UI if unavailable.
  let loading=false, loaded=false;
- async function load(){if(book.hidden||loaded||loading)return;loading=true;try{const {mountJournal}=await import('./book-v07.js?v=082-orbit');await mountJournal();loaded=true;setVersion('立体绘本')}catch(error){console.warn('3D journal unavailable; retaining V0.6 journal',error);setVersion('透明景观 · 兼容手账');}finally{loading=false}}
+ async function load(){if(book.hidden||loaded||loading)return;loading=true;try{const {mountJournal}=await import('./book-v07.js?v=100-five-spreads');await mountJournal();loaded=true;setVersion('立体绘本')}catch(error){console.warn('3D journal unavailable; retaining V0.6 journal',error);setVersion('透明景观 · 兼容手账');}finally{loading=false}}
  load();
  const watch=new MutationObserver(()=>{if(!book.hidden&&!loaded&&!loading)load()});watch.observe(book,{attributes:true,attributeFilter:['hidden']});
 })();
