@@ -57,3 +57,89 @@ renderPage();syncBook();openBook();
  load();
  const watch=new MutationObserver(()=>{if(!book.hidden&&!loaded&&!loading)load()});watch.observe(book,{attributes:true,attributeFilter:['hidden']});
 })();
+
+/* V0.8 compact miniature train: recompose original painted artwork at its
+   native scale. The full-size artwork A.* remains unchanged for inspection. */
+(()=>{
+  const frame=document.getElementById('frame'), game=document.getElementById('game');
+  if(!frame||!game||!document.getElementById('train'))return;
+  const specs={
+    engine:{w:900,h:261,body:[[0,286],[390,684]],engine:true},
+    view:{w:1086,h:335,body:[[0,112],[258,707],[976,1086]],floor:286,ends:296},
+    cafe:{w:1086,h:335,body:[[0,110],[378,705],[852,973],[976,1086]],floor:286,ends:296},
+    bed:{w:900,h:274,body:[[0,95],[350,630],[805,900]],floor:235,ends:245}
+  };
+  const make=async(key,spec)=>{
+    const source=new Image();
+    // Keep a stable copy of the original embedded illustration for the miniature.
+    source.src=A[key];
+    if(source.decode)await source.decode();
+    else if(!source.complete)await new Promise((resolve,reject)=>{source.onload=resolve;source.onerror=reject});
+    if(!source.naturalWidth||!source.naturalHeight)throw Error('Missing '+key+' illustration');
+    if(Math.abs(source.naturalWidth/source.naturalHeight-spec.w/spec.h)>.12)throw Error('Unexpected illustration ratio for '+key);
+    const sx=source.naturalWidth/spec.w,sy=source.naturalHeight/spec.h;
+    const width=spec.body.reduce((n,p)=>n+p[1]-p[0],0), height=spec.h;
+    const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
+    const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;
+    const draw=(a,b,y,h,x)=>ctx.drawImage(source,a*sx,y*sy,(b-a)*sx,h*sy,x,y,b-a,h);
+    let dx=0;
+    if(spec.engine){
+      for(const [a,b] of spec.body){draw(a,b,0,height,dx);dx+=b-a}
+      // A small rear coupling replaces the discarded coal tender.
+      ctx.fillStyle='#40352d';ctx.fillRect(width-7,201,7,9);
+    }else{
+      // Remove excess room modules rather than scaling the chairs, bed or barista.
+      // Retain both complete original bogies, and shorten only the straight chassis.
+      for(const [a,b] of spec.body){draw(a,b,0,spec.floor,dx);dx+=b-a}
+      const end=Math.min(spec.ends,Math.floor((width-26)/2));
+      draw(0,end,spec.floor,height-spec.floor,0);
+      const middle=width-2*end;
+      if(middle>0)draw(Math.floor((spec.w-middle)/2),Math.floor((spec.w-middle)/2)+middle,spec.floor,height-spec.floor,end);
+      draw(spec.w-end,spec.w,spec.floor,height-spec.floor,width-end);
+      // Narrow timber trims conceal the room-module joints, like structural posts.
+      let seam=0;
+      for(let i=0;i<spec.body.length-1;i++){
+        seam+=spec.body[i][1]-spec.body[i][0];
+        if(i===0||i===spec.body.length-2||key==='cafe'){
+          const top=key==='bed'?50:58, bottom=spec.floor-8;
+          const g=ctx.createLinearGradient(seam-3,0,seam+4,0);
+          g.addColorStop(0,'#69472c');g.addColorStop(.38,'#bc8850');g.addColorStop(1,'#5b3b26');
+          ctx.fillStyle=g;ctx.fillRect(seam-3,top,7,bottom-top);
+        }
+      }
+    }
+    return {key,src:canvas.toDataURL('image/png'),ratio:width/height};
+  };
+  const css=document.createElement('style');
+  css.textContent=`
+  #game #train.miniature{left:220px;right:220px;bottom:76px;height:145px;gap:5px;align-items:flex-end}
+  #frame #game #train.miniature>.engine,#frame #game #train.miniature>.car{flex:var(--mini-ratio) 1 0!important;aspect-ratio:var(--mini-ratio)!important;width:auto;height:auto;min-width:0;max-width:none;position:relative}
+  #game #train.miniature>.engine>img,#game #train.miniature>.car>img:not(#cat){display:block;width:100%;height:auto;object-fit:contain;object-position:bottom;filter:drop-shadow(0 3px 1px #27332f55)}
+  #game #train.miniature>.engine .steam{left:25%;top:5%}
+  #game #train.miniature>.view .window{left:22%;top:18%;width:60%;height:45%}
+  #game #train.miniature>.cafe .window,#game #train.miniature>.bed .window{display:none}
+  #game #train.miniature>.cafe .steam{left:49%;top:49%}
+  #game #train.miniature>.view .steam{left:43%;top:56%}
+  #game #train.miniature #cat{width:19%;bottom:20%}
+  #game #train.miniature .tag{top:-19px;font-size:11px;background:#5d4533e8}
+  #game #train.miniature>.car:before{left:-6px;bottom:12%;width:10px;height:4px;border-radius:2px;background:#514235}
+  #game #train.miniature>.car:hover>img:not(#cat){filter:brightness(1.06) drop-shadow(0 3px 1px #27332f55)}
+  #frame.bedDark #game #train.miniature>.bed>img{filter:brightness(.52) saturate(.78)}
+  /* One shared desktop background; do not reintroduce a second sky. */
+  #game{background:transparent!important;border-top:0!important;box-shadow:none!important}
+  #game #land,#game #farLayer{display:none!important}
+  `;
+  document.head.append(css);
+  const train=document.getElementById('train');
+  Promise.all(Object.entries(specs).map(([key,spec])=>make(key,spec))).then(results=>{
+    for(const item of results){
+      const img=document.getElementById(item.key);
+      img.src=item.src;img.parentElement.style.setProperty('--mini-ratio',String(item.ratio));
+    }
+    train.classList.add('miniature');
+    // Guard against the optional bedroom image loader replacing the mini artwork.
+    const bed=document.getElementById('bed'),miniBed=results.find(r=>r.key==='bed').src;
+    new MutationObserver(()=>{if(bed.getAttribute('src')!==miniBed)bed.src=miniBed}).observe(bed,{attributes:true,attributeFilter:['src']});
+    document.title='Another Me Somewhere · 远方的我 · 迷你列车';
+  }).catch(error=>console.warn('Compact train unavailable; original illustrations retained',error));
+})();
