@@ -151,8 +151,8 @@ export async function mountJournal(){
    for(const v of choices[kind])uiButton(p,(journal[kind]===v?'✓ ':'')+v,()=>{journal[kind]=v;if(kind==='mood'){const i=choices.mood.indexOf(v);journal.wallpaper=choices.wallpaper[i];journal.music=choices.music[i];}persist();syncMood();moodPanel(kind);request()});
  })}
  function currentPlace(){try{return String(places[S.place]?.name||el('place').textContent)}catch{return el('place')?.textContent||'当前站点'}}
- function archive(){try{const n=currentPlace(),msg=String(el('post')?.textContent||'');if(!n||!msg)return;let picture='';try{picture=A[places[S.place].scene]||''}catch{};const old=journal.cards[n];if(!old||old.message!==msg){journal.cards[n]={message:msg,picture,date:old?.date||localDay()};persist()}}catch{}}
- function postcard(n){panel(n+' · 明信片',p=>{const c=journal.cards[n];if(!c){ptext(p,'尚未收藏。');return}if(c.picture){const im=document.createElement('img');im.src=c.picture;im.alt=n;im.style.cssText='width:100%;max-height:155px;object-fit:cover;border:5px solid #fff6dd;box-sizing:border-box';p.append(im)}ptext(p,c.message);ptext(p,c.date)})}
+ function archive(){try{const n=currentPlace(),msg=String(el('post')?.textContent||'');if(!n||!msg)return;let sceneKey='';try{sceneKey=places[S.place].scene||''}catch{};const old=journal.cards[n];if(!old||old.message!==msg||old.sceneKey!==sceneKey){journal.cards[n]={message:msg,sceneKey,date:old?.date||localDay()};persist()}}catch{}}
+ function postcard(n){panel(n+' · 明信片',p=>{const c=journal.cards[n];if(!c){ptext(p,'尚未收藏。');return}let src=c.picture||'';try{src=A[c.sceneKey]||src}catch{};if(src){const im=document.createElement('img');im.src=src;im.alt=n;im.style.cssText='width:100%;max-height:155px;object-fit:cover;border:5px solid #fff6dd;box-sizing:border-box';p.append(im)}ptext(p,c.message);ptext(p,c.date)})}
  function mapPanel(){archive();panel('展开旅行地图',p=>{
    let list=[];try{list=Array.from(places).map(x=>String(x.name))}catch{};if(!list.length)list=[...new Set([...Object.keys(journal.cards),currentPlace()])];
    ptext(p,'拖动地图探索 · 点击已收藏站点的邮票打开明信片。路线是示意，未到访站点保持锁定。');
@@ -175,7 +175,7 @@ export async function mountJournal(){
  function lantern(p,x,z){const g=group(p,x,.42,z);cyl(g,.035,.055,1.45,0x695d43,0,.72,0,8);box(g,.27,.34,.27,0xe9c88a,0,1.38,0);box(g,.36,.08,.36,0x596c55,0,1.59,0);return g}
  function titleGround(p,t,x=0,z=2.64){label(p,t,4.7,.48,x,.39,z,{flat:true,size:95,bold:true})}
  // Focus square: oversized clock, civic noticeboard, habit garden and a shared path.
- notes.visible=false;clock.position.set(-3.25,.43,-.75);clock.scale.setScalar(1.12);
+ daily.remove(notes);clock.position.set(-3.25,.43,-.75);clock.scale.setScalar(1.12);
  island(daily,-3.25,-.65,5.55,4.45,0xd5cb9c);island(daily,3.25,-.65,5.55,4.45,0xc6d1a1);
  walkway(daily,-5.6,1.8,-.45,1.8);walkway(daily,.45,1.8,5.7,1.8);
  const board=hit(group(daily,2.95,.43,-.35),()=>el('amsTaskOpen').click(),'今日小事 · 打开清单');
@@ -301,8 +301,8 @@ export async function mountJournal(){
    if(book.hidden)el('amsV10Panel')?.remove();request()
  });obs.observe(el('amsDaily'),{attributes:true,attributeFilter:['hidden']});obs.observe(book,{attributes:true,attributeFilter:['hidden']});
  for(const id of ['timer','start','post','place','next'])obs.observe(el(id),{childList:true,characterData:true,subtree:true});
- document.addEventListener('visibilitychange',request);
- renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();book.classList.remove('ams-real3d');host.hidden=true;actionBar.hidden=true;hoverLabel.hidden=true;el('amsAway').parentElement.querySelector('#amsDaily .leaf:last-child').append(sheet);obs.disconnect();if(raf)cancelAnimationFrame(raf)});
+ document.addEventListener('visibilitychange',request);const walkTick=setInterval(()=>{if(!book.hidden&&!document.hidden&&!transition&&!reduceMotion()&&[0,1,3,4].includes(current))request()},125);
+ renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();book.classList.remove('ams-real3d');host.hidden=true;actionBar.hidden=true;hoverLabel.hidden=true;el('amsAway').parentElement.querySelector('#amsDaily .leaf:last-child').append(sheet);obs.disconnect();clearInterval(walkTick);if(raf)cancelAnimationFrame(raf)});
  const hint=book.querySelector('.book-hint');if(hint)hint.innerHTML='<span id="amsPageIndicator">'+String(current+1).padStart(2,'0')+' / 05</span>　·　拖动至平视 · 松手保持角度 · 双击空白复位';
  style.textContent+=' #amsBook.ams-real3d .chapter-tabs,#amsBook.ams-real3d .nav-book{display:none!important} #ams3DActions{bottom:9px;gap:8px} #amsBook.ams-real3d .book-hint{bottom:0;display:none} #ams3DHover{bottom:45px}';
  actions();request();
