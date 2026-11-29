@@ -1,4 +1,4 @@
-/* V1.0.4: layered miniature districts, instant-camera architecture and music street. */
+/* V1.0.5: ambient audio, real miniature photo album, shared materials. */
 export async function mountJournal(){
  const T=await import('https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js');
  const el=id=>document.getElementById(id), book=el('amsBook'), desk=book?.querySelector('.book-desk');
@@ -43,12 +43,13 @@ export async function mountJournal(){
  scene.add(new T.HemisphereLight(0xfff2d4,0x697e70,2.1));
  const sun=new T.DirectionalLight(0xffe3b0,3.1);sun.position.set(-6,11,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-9,right:9,top:8,bottom:-8,near:.5,far:28});sun.shadow.bias=-.0005;sun.shadow.normalBias=.025;scene.add(sun);
  const colors={paper:0xf1dfac,edge:0xc3a773,cover:0x344e40,brass:0xc5a062,red:0xa84c37,wood:0x895b3d,cream:0xf2d9a0,green:0x67835b,ink:0x38483d};
- const mat=(c)=>new T.MeshStandardMaterial({color:c,roughness:.82,flatShading:true});
+ const materialCache=new Map();
+ const mat=(c,flat=true)=>{const k=c+':'+flat;let m=materialCache.get(k);if(!m){m=new T.MeshStandardMaterial({color:c,roughness:.82,flatShading:flat});materialCache.set(k,m)}return m};
  const mesh=(g,c,p,x=0,y=0,z=0)=>{let m=new T.Mesh(g,typeof c==='number'?mat(c):c);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;p.add(m);return m};
  // Soft toy-like edges: reuse geometries and preserve sharp, very thin paper/print layers.
  const geoCache=new Map();
  function cachedGeo(key,build){let g=geoCache.get(key);if(!g){g=build();geoCache.set(key,g)}return g}
- function softMat(c){const m=mat(c);m.flatShading=false;return m}
+ function softMat(c){return mat(c,false)}
  function roundedGeometry(w,h,d,r,segments){
    const n=2*segments+1;
    const g=new T.BoxGeometry(2,2,2,n,n,n);
@@ -177,8 +178,10 @@ export async function mountJournal(){
  const palette=[0xc77b60,0x7797a0,0x78a073,0xd8a45f,0x9a83a5,0x547a79];
  const names=['今日广场','心情花园','旅行地图','树下咖啡馆','旅途相册','音乐街'];
  const storageKey='ams-journal-v10';
- let journal={habits:{},mood:'',music:'',wallpaper:'',cards:{}};try{journal={...journal,...JSON.parse(localStorage.getItem(storageKey)||'{}')}}catch{}
- const persist=()=>{try{localStorage.setItem(storageKey,JSON.stringify(journal))}catch{}};
+ let journal={habits:{},mood:'',music:'',wallpaper:'',cards:{},photos:[],volume:.35};try{journal={...journal,...JSON.parse(localStorage.getItem(storageKey)||'{}')}}catch{}
+ const persist=()=>{try{localStorage.setItem(storageKey,JSON.stringify(journal));return true}catch{return false}};
+ if(!Array.isArray(journal.photos))journal.photos=[];
+ if(!Number.isFinite(journal.volume))journal.volume=.35;
  const localDay=()=>new Date().toLocaleDateString('en-CA');
  function panel(title,build){
    const old=el('amsV10Panel');if(old)old.remove();
@@ -189,10 +192,55 @@ export async function mountJournal(){
  function ptext(p,t){const e=document.createElement('p');e.textContent=t;p.append(e);return e}
  function uiButton(p,t,fn){const b=document.createElement('button');b.type='button';b.textContent=t;b.style.cssText='background:#e7d2a0;border:1px solid #aa9264;border-radius:5px;padding:7px 10px;margin:4px;color:#344c40;cursor:pointer';b.onclick=fn;p.append(b);return b}
  function habitsPanel(){panel('今天的小习惯',p=>{const day=localDay(),items=journal.habits[day]||{};for(const name of ['喝水','散步或运动','阅读 / 学习','好好休息']){const line=document.createElement('label');line.style.cssText='display:block;padding:9px';const c=document.createElement('input');c.type='checkbox';c.checked=!!items[name];c.onchange=()=>{items[name]=c.checked;journal.habits[day]=items;persist();request()};line.append(c,' '+name);p.append(line)}})}
+
+ // Original procedural ambience, opt-in only; no external sound files or autoplay.
+ let audioCtx=null, audioBus=null, audioSources=[], audioTimer=null, playing='', audioError='';
+ function stopSound(){
+   if(audioTimer!==null){clearInterval(audioTimer);audioTimer=null}
+   if(audioBus){const bus=audioBus, sources=audioSources.slice();const t=audioCtx.currentTime;
+     bus.gain.cancelScheduledValues(t);bus.gain.setTargetAtTime(0,t,.06);
+     for(const n of sources){try{n.stop(t+.28)}catch{}}
+     setTimeout(()=>{for(const n of sources){try{n.disconnect()}catch{}}try{bus.disconnect()}catch{}},350)}
+   audioSources=[];audioBus=null;playing='';
+ }
+ let audioRevision=0;
+ async function playSound(name){
+   const revision=++audioRevision;stopSound();audioError='';
+   try{
+     const C=window.AudioContext||window.webkitAudioContext;if(!C)throw Error('此浏览器不支持 Web Audio');
+     if(!audioCtx)audioCtx=new C();await audioCtx.resume();if(revision!==audioRevision)return;
+     if(audioCtx.state!=='running')throw Error('音频未获浏览器许可');
+     const ctx=audioCtx,bus=ctx.createGain();audioBus=bus;bus.gain.value=0;bus.connect(ctx.destination);
+     bus.gain.setTargetAtTime(Math.max(0,Math.min(1,journal.volume))*.38,ctx.currentTime,.09);
+     playing=name;
+     if(name==='轻柔钢琴'){
+       const chords=[[48,55,60,64],[45,52,57,60],[41,48,53,57],[43,50,55,59]];
+       let step=0;const beat=()=>{if(audioBus!==bus)return;const chord=chords[Math.floor(step/4)%4], midi=chord[step%4]+(step%8===7?12:0),t=ctx.currentTime+.03;step++;
+         for(const [harm,amp] of [[1,.16],[2,.027],[3,.012]]){
+           const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=440*2**((midi-69)/12)*harm;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(amp,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+1.8);o.connect(g);g.connect(bus);o.start(t);o.stop(t+1.9);o.onended=()=>{o.disconnect();g.disconnect()};}
+       };beat();audioTimer=setInterval(beat,720);
+     }else{
+       const n=ctx.sampleRate*4,buffer=ctx.createBuffer(1,n,ctx.sampleRate),data=buffer.getChannelData(0);
+       let brown=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;brown=(brown+.025*w)/1.025;data[i]=name==='雨声'?w*.45+brown*2:brown*5+w*.09}
+       // Crossfade the loop boundary to avoid a repeated click.
+       const fade=Math.floor(ctx.sampleRate*.06);for(let i=0;i<fade;i++){const q=i/fade;data[i]=data[n-fade+i]*(1-q)+data[i]*q}
+       const src=ctx.createBufferSource();src.buffer=buffer;src.loop=true;const f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=({'雨声':3200,'森林':1450,'海浪':570,'火车白噪音':310})[name]||900;const level=ctx.createGain();level.gain.value=.55;src.connect(f);f.connect(level);level.connect(bus);src.start();audioSources.push(src);
+       const lfo=ctx.createOscillator(),depth=ctx.createGain();lfo.frequency.value=({'雨声':.13,'森林':.21,'海浪':.095,'火车白噪音':1.8})[name]||.12;depth.gain.value=name==='海浪'?.34:.12;lfo.connect(depth);depth.connect(level.gain);lfo.start();audioSources.push(lfo);
+     }
+   }catch(e){if(revision===audioRevision){stopSound();audioError='无法播放：'+(e.message||'浏览器音频限制')}}
+ }
+ function setSoundVolume(v){journal.volume=v;persist();if(audioBus)audioBus.gain.setTargetAtTime(v*.38,audioCtx.currentTime,.07)}
+
  function moodPanel(kind='mood'){panel(kind==='music'?'留声机 · 音乐偏好':kind==='wallpaper'?'风景画框 · 壁纸偏好':'心情花园',p=>{
    const choices={mood:['晴朗','平静','疲惫','低落','有干劲'],music:['轻柔钢琴','雨声','森林','海浪','火车白噪音'],wallpaper:['晴日花园','静谧湖边','雨夜车窗','温暖夕阳','清晨山野']};
-   ptext(p,kind==='mood'?'今天的心情不需要打分。选择一种就好。':'先保存偏好；实际音乐和壁纸资源待接入。');
-   for(const v of choices[kind])uiButton(p,(journal[kind]===v?'✓ ':'')+v,()=>{journal[kind]=v;if(kind==='mood'){const i=choices.mood.indexOf(v);journal.wallpaper=choices.wallpaper[i];journal.music=choices.music[i];}persist();syncMood();moodPanel(kind);request()});
+   ptext(p,kind==='mood'?'今天的心情不需要打分。选择一种就好。':kind==='music'?'原创合成氛围音 · 点击曲目播放，不自动播放。':'壁纸偏好会保存；高清壁纸资源尚未接入。');
+   for(const v of choices[kind])uiButton(p,(journal[kind]===v?'✓ ':'')+v,async()=>{journal[kind]=v;if(kind==='mood'){const i=choices.mood.indexOf(v);journal.wallpaper=choices.wallpaper[i];journal.music=choices.music[i];}persist();syncMood();request();if(kind==='music'||(kind==='mood'&&playing))await playSound(journal.music);if(el('amsV10Panel')===p)moodPanel(kind)});
+   if(kind==='music'){
+     ptext(p,audioError|| (playing?'正在播放：'+playing:'当前未播放'));
+     uiButton(p,'停止播放',()=>{audioRevision++;stopSound();moodPanel(kind)});
+     const label=document.createElement('label');label.style.cssText='display:block;margin:12px 4px';label.textContent='音量 ';
+     const vol=document.createElement('input');vol.type='range';vol.min='0';vol.max='1';vol.step='.05';vol.value=String(journal.volume);vol.oninput=()=>setSoundVolume(Number(vol.value));label.append(vol);p.append(label);
+   }
  })}
  function currentPlace(){try{return String(places[S.place]?.name||el('place').textContent)}catch{return el('place')?.textContent||'当前站点'}}
  function archive(){try{const n=currentPlace(),msg=String(el('post')?.textContent||'');if(!n||!msg)return;let sceneKey='';try{sceneKey=places[S.place].scene||''}catch{};const old=journal.cards[n];if(!old||old.message!==msg||old.sceneKey!==sceneKey){journal.cards[n]={message:msg,sceneKey,date:old?.date||localDay()};persist()}}catch{}}
@@ -206,7 +254,40 @@ export async function mountJournal(){
    list.forEach((n,i)=>{const b=document.createElement('button');b.textContent=(journal.cards[n]?'▣ ':n===currentPlace()?'● ':'○ ')+n;b.disabled=!journal.cards[n];b.style.cssText='position:absolute;left:'+(15+i*135)+'px;top:'+(i%2?100:50)+'px;width:110px;min-height:32px;background:#f6e6bd;border:1px solid #b49c72;border-radius:6px;color:#435444';b.onclick=()=>postcard(n);mapBody.append(b)});
    view.append(mapBody);p.append(view);let drag=null;view.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;drag={x:e.clientX,y:e.clientY,l:view.scrollLeft,t:view.scrollTop};view.setPointerCapture(e.pointerId);view.style.cursor='grabbing'});view.addEventListener('pointermove',e=>{if(drag){view.scrollLeft=drag.l+drag.x-e.clientX;view.scrollTop=drag.t+drag.y-e.clientY}});for(const ev of ['pointerup','pointercancel','lostpointercapture'])view.addEventListener(ev,()=>{drag=null;view.style.cursor='grab'});uiButton(p,'原旅行路线 / 进度',()=>{el('amsV10Panel')?.remove();el('amsMap').click()});
  })}
- function albumPanel(){archive();panel('旅途相册 · 收藏',p=>{ptext(p,'这里保存本版使用期间收到的明信片。合影、地方纪念物与拍照系统留作后续。');for(const n of Object.keys(journal.cards))uiButton(p,n+' · 明信片',()=>postcard(n));if(!Object.keys(journal.cards).length)ptext(p,'暂时没有收藏。')})}
+
+ function takeMiniPhoto(index){
+   if(transition||book.hidden)return '正在翻页，请稍后再拍。';
+   const visible=groups.map(g=>g.visible),oldClear=renderer.getClearColor(new T.Color()),oldAlpha=renderer.getClearAlpha();
+   try{
+     groups.forEach((g,i)=>g.visible=i===index);
+     renderer.setClearColor(0x344e40,1);renderer.render(scene,cam);
+     const canvas=document.createElement('canvas');canvas.width=640;canvas.height=325;
+     const ctx=canvas.getContext('2d');ctx.drawImage(renderer.domElement,0,0,640,325);
+     const photo={name:names[index],place:currentPlace(),date:localDay(),src:canvas.toDataURL('image/jpeg',.78),id:Date.now()+':'+Math.random().toString(36).slice(2,7)};
+     const old=journal.photos;journal.photos=[photo,...old].slice(0,12);
+     if(!persist()){journal.photos=old;return '存储空间不足，请删除旧照片再试。'}
+     return '已拍摄 '+names[index]+'，保存到旅途相册。';
+   }catch(e){return '拍摄失败：'+(e.message||'浏览器限制')}
+   finally{groups.forEach((g,i)=>g.visible=visible[i]);renderer.setClearColor(oldClear,oldAlpha);renderer.render(scene,cam);request()}
+ }
+ function cameraPanel(){panel('复古相机 · 拍立得',p=>{
+   ptext(p,'选择一个小镇场景，拍摄真实 3D 模型的照片。相册保留最近 12 张，存储在此浏览器。');
+   const status=ptext(p,'请选择拍摄对象。');status.setAttribute('role','status');
+   names.forEach((name,i)=>uiButton(p,'拍摄 '+name,()=>{status.textContent=takeMiniPhoto(i)}));
+   uiButton(p,'打开照片墙',albumPanel);
+ })}
+ function albumPanel(){archive();panel('旅途相册 · 收藏',p=>{
+   uiButton(p,'打开相机',cameraPanel);
+   ptext(p,'拍立得照片（'+journal.photos.length+'/12）');
+   const grid=document.createElement('div');grid.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px';
+   for(const item of journal.photos){const card=document.createElement('div');card.style.cssText='background:#fff7de;padding:6px;border:1px solid #d4bc8c';
+     const im=document.createElement('img');im.src=item.src;im.alt=item.name;im.loading='lazy';im.style.cssText='width:100%;aspect-ratio:640/325;object-fit:cover;display:block';card.append(im);
+     ptext(card,item.name+' · '+item.date);uiButton(card,'查看',()=>panel(item.name+' · 拍立得',v=>{const full=document.createElement('img');full.src=item.src;full.alt=item.name;full.style.cssText='width:100%;border:6px solid #fff7df;box-sizing:border-box';v.append(full);ptext(v,item.place+' · '+item.date);uiButton(v,'返回相册',albumPanel)}));
+     uiButton(card,'删除',()=>{if(!window.confirm('删除这张照片？'))return;const old=journal.photos;journal.photos=old.filter(x=>x.id!==item.id);if(!persist()){journal.photos=old;return}albumPanel()});grid.append(card)}
+   p.append(grid);if(!journal.photos.length)ptext(p,'还没有拍立得照片，点击相机拍第一张。');
+   ptext(p,'旅行明信片');for(const n of Object.keys(journal.cards))uiButton(p,n+' · 明信片',()=>postcard(n));if(!Object.keys(journal.cards).length)ptext(p,'暂时没有明信片。');
+ })}
+
  function island(p,x,z,w,d,c=0xc7c996){box(p,w,.065,d,c,x,.355,z);box(p,w,.035,.07,0xd8c18b,x,.40,z+d/2)}
  function walkway(p,x1,z1,x2,z2,w=.60){const dx=x2-x1,dz=z2-z1;const b=box(p,w,.028,Math.hypot(dx,dz),0xd4b98c,(x1+x2)/2,.42,(z1+z2)/2);b.rotation.y=Math.atan2(dx,dz)}
  function bush(p,x,z,c=0x79945f){const g=group(p,x,.40,z);for(let i=0;i<3;i++){const b=ico(g,.21,c,(i-1)*.19,.18,Math.sin(i)*.08);b.scale.set(1.15,.85,1)}return g}
@@ -237,7 +318,7 @@ export async function mountJournal(){
  const pavilion=hit(group(mood,-3.1,.42,-.65),()=>moodPanel(),'选择今天的心情');
  box(pavilion,3.05,.16,2.25,0xd3b68d,0,.08,0);
  for(const x of [-1.26,1.26])for(const z of [-.82,.82])box(pavilion,.14,1.85,.14,0xad7b57,x,1.04,z);
- const canopy=cyl(pavilion,0,1.95,.75,0x729b83,0,2.24,0,6);canopy.rotation.y=Math.PI/6;
+ const canopy=cyl(pavilion,0,1.95,.75,0x729b83,0,2.24,0,6);canopy.material=canopy.material.clone();canopy.rotation.y=Math.PI/6;
  const sunMood=ico(pavilion,.48,0xeab95a,0,1.52,0);const cloud=group(pavilion,0,1.39,.03);for(let i=0;i<3;i++)ico(cloud,.31,0xdbe6dd,(i-1)*.33,Math.sin(i)*.09,0);cloud.visible=false;
  const moodLabel=label(pavilion,'今天的心情',2.35,.38,0,.65,1.03,{size:100,bold:true});
  const picture=hit(group(mood,2.2,.43,-.72),()=>moodPanel('wallpaper'),'换壁纸');
@@ -269,7 +350,7 @@ export async function mountJournal(){
  // Album: a chunky retro camera, photo display and collected souvenirs.
  island(album,-3.25,-.3,5.6,4.6,0xd6c6aa);island(album,3.25,-.3,5.6,4.6,0xd7c9a0);
  // Camera architecture: stepped instant camera, original painted woodland accents.
- const camera=hit(group(album,-3.24,.43,-.66),albumPanel,'旅途相册 · 查看收藏');
+ const camera=hit(group(album,-3.24,.43,-.66),cameraPanel,'复古相机 · 拍摄照片');
  camera.rotation.y=.08;camera.scale.setScalar(1.05);
  const forest=0x305749, ivory=0xf4e6cc, blue=0x6b99b5, dark=0x35433e, trim=0x244539;
  box(camera,3.55,.22,2.16,trim,0,.15,.10);box(camera,3.49,.50,2.10,forest,0,.46,.10);
@@ -374,7 +455,7 @@ export async function mountJournal(){
  awning(shop,0,1.44,1.04,3.1);for(const x of [-.85,.85])miniWindow(shop,x,1.02,-.86,.70,.66);
  step(music,-3.13,.85,1.7,2);tableSet(music,1.88,1.12);tableSet(music,4.46,1.65);crate(music,4.95,-.43,tinyWood,.8);pennants(music,3,-2.12,3.0);cat(music,-4.65,1.65);tree(music,5.35,-1.80,.7);lantern(music,.65,1.58);walker(music,-2.1,2.04,tinyBlue);walker(music,3.0,2.05,tinyRed);titleGround(music,'把时间听成一首歌');
  // Visible cloth tabs actually protrude from the lower paper edge.
- const tabs3D=group(base);names.forEach((n,i)=>{const g=hit(group(tabs3D,-5.05+i*2.02,.10,3.47),()=>change(i),n);box(g,1.85,.07,.82,palette[i]);label(g,n,1.70,.56,0,.06,.04,{flat:true,size:100,bold:true,color:'#fff3d7'})});
+ const tabs3D=group(base);names.forEach((n,i)=>{const g=hit(group(tabs3D,-5.05+i*2.02,.10,3.47),()=>change(i),n);const cloth=box(g,1.85,.07,.82,palette[i]);cloth.material=cloth.material.clone();label(g,n,1.70,.56,0,.06,.04,{flat:true,size:100,bold:true,color:'#fff3d7'})});
 
  // Real geometry page flip: paper rotates around the spine while old props fold down.
  const hinge=group(scene,0,.33,0);const flipPaper=box(hinge,6.30,.036,6.28,colors.paper,3.15,0,0);hinge.visible=false;
@@ -444,7 +525,7 @@ export async function mountJournal(){
    if(book.hidden)el('amsV10Panel')?.remove();request()
  });obs.observe(el('amsDaily'),{attributes:true,attributeFilter:['hidden']});obs.observe(book,{attributes:true,attributeFilter:['hidden']});
  for(const id of ['timer','start','post','place','next'])obs.observe(el(id),{childList:true,characterData:true,subtree:true});
- document.addEventListener('visibilitychange',request);const walkTick=setInterval(()=>{if(!book.hidden&&!document.hidden&&!transition&&!reduceMotion()&&[0,1,3,4,5].includes(current))request()},125);
+ document.addEventListener('visibilitychange',request);window.addEventListener('pagehide',()=>{audioRevision++;stopSound()});const walkTick=setInterval(()=>{if(!book.hidden&&!document.hidden&&!transition&&!reduceMotion()&&[0,1,3,4,5].includes(current))request()},125);
  renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();book.classList.remove('ams-real3d');host.hidden=true;actionBar.hidden=true;hoverLabel.hidden=true;el('amsAway').parentElement.querySelector('#amsDaily .leaf:last-child').append(sheet);obs.disconnect();clearInterval(walkTick);if(raf)cancelAnimationFrame(raf)});
  const hint=book.querySelector('.book-hint');if(hint)hint.innerHTML='<span id="amsPageIndicator">'+String(current+1).padStart(2,'0')+' / 06</span>　·　拖动至平视 · 松手保持角度 · 双击空白复位';
  style.textContent+=' #amsBook.ams-real3d .chapter-tabs,#amsBook.ams-real3d .nav-book{display:none!important} #amsBook.ams-real3d{height:650px;z-index:20;overflow:visible} #amsBook.ams-real3d .book-room{background:transparent!important;box-shadow:none!important;border:0!important} #ams3DActions{display:none!important} #amsBook.ams-real3d .book-hint{bottom:0;display:none} #ams3DHover{bottom:8px} #amsBook.ams-real3d .book-close{z-index:10}';
