@@ -1,4 +1,4 @@
-/* V1.0.6: original pixel wallpapers, linked mood lighting and refined camera finishes. */
+/* V1.0.7: handcrafted diorama finishes and batched miniature details. */
 import {makeWallpaper,getWallpaper,applyWallpaper} from './wallpaper-v106.js?v=106';
 export async function mountJournal(){
  const T=await import('https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js');
@@ -467,6 +467,97 @@ export async function mountJournal(){
  box(shop,2.45,1.04,.10,0x324e48,0,.89,.83);for(let i=0;i<4;i++){const x=-.90+i*.60;box(shop,.49,.60,.065,[tinyRed,tinyBlue,0xd4ad65,0x9d8eae][i],x,.91,.91);const v=cyl(shop,.19,.19,.045,0x3d4947,x,.91,.963,20);v.rotation.x=Math.PI/2;const l=cyl(shop,.065,.065,.05,tinyCream,x,.91,.99,12);l.rotation.x=Math.PI/2}
  awning(shop,0,1.44,1.04,3.1);for(const x of [-.85,.85])miniWindow(shop,x,1.02,-.86,.70,.66);
  step(music,-3.13,.85,1.7,2);tableSet(music,1.88,1.12);tableSet(music,4.46,1.65);crate(music,4.95,-.43,tinyWood,.8);pennants(music,3,-2.12,3.0);cat(music,-4.65,1.65);tree(music,5.35,-1.80,.7);lantern(music,.65,1.58);walker(music,-2.1,2.04,tinyBlue);walker(music,3.0,2.05,tinyRed);titleGround(music,'把时间听成一首歌');
+
+ // V1.0.7: detailed miniature architecture. Small repeated ornaments are instanced
+ // per parent and material; all interactive buildings retain their original hit group.
+ const detailBatches=new Map(), detailMatrix=new T.Object3D();
+ const detailCube=cachedGeo('v107-ornament',()=>roundedGeometry(1,1,1,.12,1));
+ const detailSphere=cachedGeo('v107-bead',()=>new T.IcosahedronGeometry(1,1));
+ function detail(p,c,x,y,z,w,h,d,rot=0,shape='box'){
+   if(!detailBatches.has(p))detailBatches.set(p,new Map());
+   const key=shape+':'+c, batches=detailBatches.get(p);
+   if(!batches.has(key))batches.set(key,{shape,c,matrices:[]});
+   detailMatrix.position.set(x,y,z);detailMatrix.rotation.set(0,rot,0);detailMatrix.scale.set(w,h,d);detailMatrix.updateMatrix();
+   batches.get(key).matrices.push(detailMatrix.matrix.clone());
+ }
+ function flushDetails(){
+   for(const [p,batches] of detailBatches)for(const {shape,c,matrices} of batches.values()){
+     const m=new T.InstancedMesh(shape==='bead'?detailSphere:detailCube,softMat(c),matrices.length);
+     matrices.forEach((matrix,i)=>m.setMatrixAt(i,matrix));m.instanceMatrix.needsUpdate=true;m.computeBoundingSphere();
+     m.castShadow=false;m.receiveShadow=true;m.raycast=()=>{};p.add(m);
+   }
+   detailBatches.clear();
+ }
+ const creamTrim=0xf0dcb2, warmBrass=0xc9a263, darkWood=0x795d47;
+ function plankWall(p,x0,x1,y0,y1,z,c){
+   for(let y=y0;y<=y1+.0001;y+=.17)detail(p,c,(x0+x1)/2,y,z,x1-x0,.018,.014);
+ }
+ function windowBox(p,x,y,z,w=.62){
+   detail(p,darkWood,x,y,z,w,.17,.18);
+   detail(p,0xb78e64,x,y+.085,z,w+.06,.06,.20);
+   for(let i=0;i<5;i++){
+     const xx=x+(i-2)*w*.17;detail(p,i%2?0x749261:0x8da56b,xx,y+.16,z,.10,.105,.11,0,'bead');
+     detail(p,i%2?0xe4a58b:0xf0d38f,xx,y+.25,z+.025,.045,.045,.045,0,'bead');
+   }
+ }
+ function brassRivet(p,x,y,z){detail(p,warmBrass,x,y,z,.033,.033,.021,0,'bead')}
+ function pavement(p,x,z,n=5){
+   for(let i=0;i<n;i++){const offset=(i%2)*.07;detail(p,i%2?0xbda98a:0xe0c8a0,x+i*.19,.452,z+offset,.16,.022,.15,(i%3-1)*.04)}
+ }
+ function gardenBorder(p,x,z,n=5){
+   for(let i=0;i<n;i++){let xx=x+i*.18;detail(p,0xbba582,xx,.47,z,.16,.10,.14);detail(p,i%2?0x78935f:0x66864f,xx,.55,z-.10,.11,.10,.12,0,'bead')}
+ }
+ function trimPanel(p,x,y,z,w,h,c=creamTrim){
+   for(const xx of [-1,1])detail(p,c,x+xx*w/2,y,z,.045,h,.036);
+   for(const yy of [-1,1])detail(p,c,x,y+yy*h/2,z,w,.045,.036);
+ }
+ // 01 · Focus square: molded clock base, noticeboard trim and stone paths.
+ for(const x of [-1.14,1.14])for(const y of [.43,.64,1.73])brassRivet(clock,x,y,.70);
+ for(const y of [.30,.36])detail(clock,0xb47f5b,0,y,.68,2.47,.045,.045);
+ trimPanel(board,0,1.25,.013,2.91,1.70,0xae835e);
+ for(const x of [-1.43,1.43]){detail(board,warmBrass,x,1.97,.075,.035,.035,.025,0,'bead');detail(board,warmBrass,x,.55,.075,.035,.035,.025,0,'bead')}
+ for(const x of [-1.43,1.43])windowBox(board,x,.53,-.71,.49);
+ pavement(daily,-5.45,2.12,5);pavement(daily,1.65,2.12,5);
+ gardenBorder(daily,-5.65,-2.45,7);
+ // 02 · Mood garden: veranda rail, ornamental roof and flowers.
+ for(const x of [-1.26,1.26])for(const z of [-.82,.82]){detail(pavilion,creamTrim,x,.20,z,.23,.12,.23);detail(pavilion,creamTrim,x,1.94,z,.22,.10,.22)}
+ for(const x of [-.95,-.63,.63,.95])detail(pavilion,darkWood,x,.43,-.83,.065,.53,.065);
+ detail(pavilion,creamTrim,0,.70,-.83,2.50,.07,.08);
+ cyl(pavilion,.07,.12,.18,warmBrass,0,2.70,0,12);
+ trimPanel(picture,0,1.50,.233,2.49,1.52,creamTrim);
+ for(const x of [-1.27,1.27])for(const y of [.71,2.29])brassRivet(picture,x,y,.25);
+ gardenBorder(mood,-5.75,-2.42,6);gardenBorder(mood,3.85,2.28,7);
+ // 03 · Atlas: inked rails and embankments on the existing folded map.
+ for(let i=0;i<4;i++){const x=-4.7+i*2.32,z=Math.sin(i*1.6)*.7,nz=Math.sin((i+1)*1.6)*.7;
+   const dx=2.32,dz=nz-z,ang=-Math.atan2(dz,dx),length=Math.hypot(dx,dz);
+   for(const side of [-1,1]){const ox=side*.068*Math.sin(ang),oz=side*.068*Math.cos(ang);detail(bigmap,0x7c7866,x+dx*.5+ox,.133,z+dz*.5+oz,length,.023,.025,ang)}
+ }
+ // 04 · Café: horizontal carriage seams, brass corners and tiny cups/pastries.
+ plankWall(car,-1.83,1.83,.76,.82,.925,0xb0d0bd);
+ for(const x of [-1.91,1.91])for(const y of [.73,1.87])brassRivet(car,x,y,.97);
+ for(const x of [-1.4,1.35])for(const z of [-1.00,1.00])detail(car,warmBrass,x,.35,z,.065,.065,.035,0,'bead');
+ for(let i=0;i<3;i++){const x=-1.06+i*.30;detail(car,0xbc8653,x,.98,1.28,.11,.065,.08,0,'bead');detail(car,creamTrim,x,.99,1.27,.07,.035,.06,0,'bead')}
+ pavement(coffee,-5.35,2.24,5);gardenBorder(coffee,4.00,-2.35,6);
+ // 05 · Album: tactile case trim and luggage corner protectors; keep the lens clear.
+ for(const x of [-1.57,1.57])for(const y of [.93,1.67])brassRivet(camera,x,y,1.00);
+ for(const x of [-1.64,1.64])for(const y of [.40,2.28])detail(camera,creamTrim,x,y,.87,.13,.10,.085);
+ for(const x of [-.56,.56])for(const z of [-.35,.35])detail(suitcase,warmBrass,x,.76,z,.17,.095,.17);
+ for(const x of [-.56,.56]){detail(suitcase,darkWood,x,.38,.425,.11,.10,.035);brassRivet(suitcase,x,.38,.451)}
+ pavement(album,-5.35,2.16,5);
+ // 06 · Music street: furniture-style walnut panels, brass horn ribs, shop roof coping.
+ trimPanel(record,0,.73,1.29,2.48,.71,0xc49b65);
+ for(const x of [-1.46,1.46])for(const y of [.34,1.10])brassRivet(record,x,y,1.25);
+ for(const u of [.35,.59,.79]){
+   const r=.12+.79*Math.pow(u,2.4);
+   const rib=mesh(cachedGeo('v107-horn:'+r,()=>new T.TorusGeometry(r,.014,4,24)),0xb98b47,hornBell,0,u*1.65,0);
+   rib.rotation.x=Math.PI/2;rib.castShadow=false;
+ }
+ for(let i=0;i<9;i++)detail(shop,i%2?0xe4c69b:0xf3deb5,-1.44+i*.36,2.04,0,.33,.08,1.82);
+ trimPanel(shop,0,.88,.85,2.55,1.14,creamTrim);
+ for(const x of [-.85,.85])windowBox(shop,x,.61,-.96,.70);
+ pavement(music,1.05,2.28,6);
+ flushDetails();
+
  // Visible cloth tabs actually protrude from the lower paper edge.
  const tabs3D=group(base);names.forEach((n,i)=>{const g=hit(group(tabs3D,-5.05+i*2.02,.10,3.47),()=>change(i),n);const cloth=box(g,1.85,.07,.82,palette[i]);cloth.material=cloth.material.clone();label(g,n,1.70,.56,0,.06,.04,{flat:true,size:100,bold:true,color:'#fff3d7'})});
 
