@@ -1,4 +1,5 @@
-/* V1.0.5: ambient audio, real miniature photo album, shared materials. */
+/* V1.0.6: original pixel wallpapers, linked mood lighting and refined camera finishes. */
+import {makeWallpaper,getWallpaper,applyWallpaper} from './wallpaper-v106.js?v=106';
 export async function mountJournal(){
  const T=await import('https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js');
  const el=id=>document.getElementById(id), book=el('amsBook'), desk=book?.querySelector('.book-desk');
@@ -40,7 +41,7 @@ export async function mountJournal(){
    if(Math.abs(yaw)+Math.abs(pitch)<.0006){yaw=pitch=0;returning=false}
    applyOrbit();if(returning)request();
  }
- scene.add(new T.HemisphereLight(0xfff2d4,0x697e70,2.1));
+ const skyLight=new T.HemisphereLight(0xfff2d4,0x697e70,2.1);scene.add(skyLight);
  const sun=new T.DirectionalLight(0xffe3b0,3.1);sun.position.set(-6,11,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-9,right:9,top:8,bottom:-8,near:.5,far:28});sun.shadow.bias=-.0005;sun.shadow.normalBias=.025;scene.add(sun);
  const colors={paper:0xf1dfac,edge:0xc3a773,cover:0x344e40,brass:0xc5a062,red:0xa84c37,wood:0x895b3d,cream:0xf2d9a0,green:0x67835b,ink:0x38483d};
  const materialCache=new Map();
@@ -233,7 +234,8 @@ export async function mountJournal(){
 
  function moodPanel(kind='mood'){panel(kind==='music'?'留声机 · 音乐偏好':kind==='wallpaper'?'风景画框 · 壁纸偏好':'心情花园',p=>{
    const choices={mood:['晴朗','平静','疲惫','低落','有干劲'],music:['轻柔钢琴','雨声','森林','海浪','火车白噪音'],wallpaper:['晴日花园','静谧湖边','雨夜车窗','温暖夕阳','清晨山野']};
-   ptext(p,kind==='mood'?'今天的心情不需要打分。选择一种就好。':kind==='music'?'原创合成氛围音 · 点击曲目播放，不自动播放。':'壁纸偏好会保存；高清壁纸资源尚未接入。');
+   if(kind==='wallpaper'){ptext(p,'选择一张原创像素风景，桌面和立体画框会同步更新。也可恢复随旅行站点自动切换。');const automatic=uiButton(p,(!journal.wallpaper?'✓ ':'')+'跟随旅行站点',()=>{journal.wallpaper='';persist();syncMood();moodPanel(kind);request()});automatic.setAttribute('aria-pressed',String(!journal.wallpaper));const gallery=document.createElement('div');gallery.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:10px';for(const name of choices.wallpaper){const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',String(journal.wallpaper===name));b.style.cssText='display:block;text-align:left;padding:5px;background:#fff2d2;border:2px solid '+(journal.wallpaper===name?'#527b69':'#c5aa79')+';border-radius:6px;color:#435444';const img=document.createElement('img');img.src=getWallpaper(name);img.alt='';img.style.cssText='display:block;width:100%;aspect-ratio:16/9;object-fit:cover;image-rendering:pixelated;border-radius:3px;margin-bottom:6px';b.append(img,document.createTextNode((journal.wallpaper===name?'✓ ':'')+name));b.onclick=()=>{journal.wallpaper=name;persist();syncMood();moodPanel(kind);request()};gallery.append(b)}p.append(gallery);return}
+   ptext(p,kind==='mood'?'今天的心情不需要打分。选择一种就好。':kind==='music'?'原创合成氛围音 · 点击曲目播放，不自动播放。':'选择桌面风景。');
    for(const v of choices[kind])uiButton(p,(journal[kind]===v?'✓ ':'')+v,async()=>{journal[kind]=v;if(kind==='mood'){const i=choices.mood.indexOf(v);journal.wallpaper=choices.wallpaper[i];journal.music=choices.music[i];}persist();syncMood();request();if(kind==='music'||(kind==='mood'&&playing))await playSound(journal.music);if(el('amsV10Panel')===p)moodPanel(kind)});
    if(kind==='music'){
      ptext(p,audioError|| (playing?'正在播放：'+playing:'当前未播放'));
@@ -323,10 +325,21 @@ export async function mountJournal(){
  const moodLabel=label(pavilion,'今天的心情',2.35,.38,0,.65,1.03,{size:100,bold:true});
  const picture=hit(group(mood,2.2,.43,-.72),()=>moodPanel('wallpaper'),'换壁纸');
  for(const x of [-.95,.95])box(picture,.13,1.92,.13,0x936747,x,.96,0);box(picture,2.65,1.75,.19,0xae8054,0,1.50,0);box(picture,2.36,1.46,.05,0x8db4c2,0,1.50,.12);
- const mountain=mesh(new T.ConeGeometry(.88,1.15,3),0x75957b,picture,-.47,1.23,.16);mountain.scale.z=.07;ico(picture,.25,0xf4d28b,.73,1.92,.18);label(picture,'风景画框',2.15,.26,0,.49,.15,{size:112,bold:true});
+ const mountain=mesh(new T.ConeGeometry(.88,1.15,3),0x75957b,picture,-.47,1.23,.16);mountain.scale.z=.07;const pictureSun=ico(picture,.25,0xf4d28b,.73,1.92,.18);
+ const pictureArt=new T.Mesh(new T.PlaneGeometry(2.31,1.30),new T.MeshBasicMaterial({toneMapped:false}));pictureArt.position.set(0,1.50,.23);picture.add(pictureArt);pictureArt.visible=false;const frameTextures=new Map();let lastWallpaper=null;label(picture,'风景画框',2.15,.26,0,.49,.15,{size:112,bold:true});
  const gram=hit(group(mood,4.62,.43,1.12),()=>change(5),'前往音乐街');box(gram,1.35,.64,1.15,0xb7804d,0,.32,0);cyl(gram,.48,.48,.06,0x3d514b,0,.68,0,24);cyl(gram,.11,.11,.07,0xd3a95e,0,.72,0);const horn=cyl(gram,.43,.12,.70,0xe1b95d,.18,1.20,-.12,12);horn.rotation.z=-.62;box(gram,.1,.58,.10,0xb58e4e,-.05,.91,-.10);
  tree(mood,-5.35,-2.1,.9);tree(mood,5.4,-2.1,1.0);bench(mood,-1.45,1.25,.25);flowers(mood,-4.95,2.05,0xe3a4a3);flowers(mood,1.3,2.2,0xe4bd62);bush(mood,5.45,.2);walker(mood,-3.5,1.85,0xb9a066);titleGround(mood,'心情花园');
- function syncMood(){const v=journal.mood||'今天的心情';moodLabel.draw(v);sunMood.visible=!['疲惫','低落'].includes(v);cloud.visible=!sunMood.visible;canopy.material.color.setHex(v==='低落'?0x879aaa:v==='有干劲'?0xd1a45c:0x729b83)}
+ function syncMood(){const v=journal.mood||'今天的心情';moodLabel.draw(v);sunMood.visible=!['疲惫','低落'].includes(v);cloud.visible=!sunMood.visible;canopy.material.color.setHex(v==='低落'?0x879aaa:v==='有干劲'?0xd1a45c:0x729b83);
+   const name=journal.wallpaper||'';
+   if(name!==lastWallpaper){
+     lastWallpaper=name;applyWallpaper(name);
+     if(!frameTextures.has(name)){const canvas=makeWallpaper(name);if(canvas){const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;tex.magFilter=T.NearestFilter;tex.minFilter=T.LinearMipmapLinearFilter;frameTextures.set(name,tex)}}
+     const tex=frameTextures.get(name);pictureArt.visible=!!tex;mountain.visible=pictureSun.visible=!tex;if(tex){pictureArt.material.map=tex;pictureArt.material.needsUpdate=true}
+     // Keep the miniature readable at night; only subtle changes to the studio illumination.
+     const look={'晴日花园':[0xffe3b0,0xfff2d4,3.1,2.1],'静谧湖边':[0xe6edff,0xe3eef1,2.8,2.2],'雨夜车窗':[0xd8e4ff,0xe2e9f5,2.15,2.25],'温暖夕阳':[0xffc18a,0xffedd7,3.0,2.1],'清晨山野':[0xffeccc,0xe8f4ed,3.0,2.2]}[name]||[0xffe3b0,0xfff2d4,3.1,2.1];
+     sun.color.setHex(look[0]);skyLight.color.setHex(look[1]);sun.intensity=look[2];skyLight.intensity=look[3];
+   }
+ }
  syncMood();
  // Atlas: unfolded paper, tiny mountain relief, tracks and raised stamp posts.
  const bigmap=hit(group(atlas,0,.42,-.30),mapPanel,'展开 / 拖拽旅行地图');
@@ -367,11 +380,11 @@ export async function mountJournal(){
  box(camera,.43,.26,.05,0x91b1a7,-1.08,2.09,.80);
  box(camera,.15,.12,.04,0xe7dfbd,-1.18,2.14,.84);
  for(const [r,depth,z,c] of [[.70,.24,1.00,trim],[.62,.29,1.18,0x516e67],[.53,.12,1.37,ivory],[.46,.10,1.45,dark],[.34,.055,1.52,0x42676e],[.23,.035,1.56,0x233e4a]]){
-   const ring=cyl(camera,r,r,depth,c,-.13,1.29,z,32);ring.rotation.x=Math.PI/2;
+   const ring=cyl(camera,r,r,depth,c,-.13,1.29,z,32);ring.rotation.x=Math.PI/2;ring.material=ring.material.clone();ring.material.roughness=r<=.34?.18:.36;ring.material.metalness=r<=.34?.18:.32;if(r<=.34){ring.material.emissive.setHex(0x172f3c);ring.material.emissiveIntensity=.12}
  }
  const glint=ico(camera,.095,0xa6c8c3,-.23,1.42,1.59);glint.scale.set(1.3,.58,.12);
  for(let i=0;i<14;i++){let a=i*Math.PI/7;box(camera,.028,.08,.045,0xa2b3a4,-.13+Math.cos(a)*.59,1.29+Math.sin(a)*.59,1.34).rotation.z=a-Math.PI/2}
- const shutter=cyl(camera,.18,.18,.115,0xc86f51,1.27,2.46,-.18,20);
+ const shutter=cyl(camera,.18,.18,.115,0xc86f51,1.27,2.46,-.18,20);shutter.material=shutter.material.clone();shutter.material.roughness=.34;shutter.material.metalness=.16;
  box(camera,.50,.075,.24,0x426858,-.95,2.62,-.15);
  box(camera,2.65,.145,.10,dark,0,.52,1.18);box(camera,2.8,.09,.23,ivory,0,.37,1.21);
  box(camera,1.48,.035,.87,0xf8eaca,.10,.49,1.54);
