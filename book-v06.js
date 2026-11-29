@@ -49,11 +49,11 @@ renderPage();syncBook();openBook();
  const css=document.createElement('style');
  css.textContent='#game{background:transparent!important;border-top:0!important;box-shadow:none!important}#game #land,#game #farLayer{display:none!important}#game.japan #middleLayer,#game.japan #nearLayer{display:block}#game.sea #middleLayer,#game.sea #nearLayer{display:none}';
  document.head.append(css);
- const setVersion=(suffix)=>{document.title='Another Me Somewhere · 远方的我 · V1.0.6 '+suffix;const version=frame.querySelector('.taskbar span:nth-of-type(2)');if(version)version.textContent='🚂 Another Me Somewhere · V1.0.6'};
+ const setVersion=(suffix)=>{document.title='Another Me Somewhere · 远方的我 · V1.0.7 '+suffix;const version=frame.querySelector('.taskbar span:nth-of-type(2)');if(version)version.textContent='🚂 Another Me Somewhere · V1.0.7'};
  setVersion('透明景观');
  // Load the 3D prototype only when a book is needed, retaining the original working SVG UI if unavailable.
  let loading=false, loaded=false;
- async function load(){if(book.hidden||loaded||loading)return;loading=true;try{const {mountJournal}=await import('./book-v07.js?v=106-wallpaper-moods');await mountJournal();loaded=true;setVersion('立体绘本')}catch(error){console.warn('3D journal unavailable; retaining V0.6 journal',error);setVersion('透明景观 · 兼容手账');}finally{loading=false}}
+ async function load(){if(book.hidden||loaded||loading)return;loading=true;try{const {mountJournal}=await import('./book-v07.js?v=107-diorama-details');await mountJournal();loaded=true;setVersion('立体绘本')}catch(error){console.warn('3D journal unavailable; retaining V0.6 journal',error);setVersion('透明景观 · 兼容手账');}finally{loading=false}}
  load();
  const watch=new MutationObserver(()=>{if(!book.hidden&&!loaded&&!loading)load()});watch.observe(book,{attributes:true,attributeFilter:['hidden']});
 })();
@@ -245,10 +245,10 @@ renderPage();syncBook();openBook();
  const oldPause=pause;pause=function(){oldPause();if(state==='stopped'){setSpeed(0)}else if(state==='approach'||state==='depart')schedule()};
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(state==='approach'||state==='depart')schedule();if(state==='stopped')setSpeed(0)}});
  // Keep the version visible even when the async 3D book loader completes.
- const version=frame.querySelector('.taskbar span:nth-of-type(2)');if(version){const show=()=>{if(!version.textContent.includes('V1.0.6'))version.textContent='🚂 Another Me Somewhere · V1.0.6'};show();new MutationObserver(show).observe(version,{childList:true,characterData:true,subtree:true})}
+ const version=frame.querySelector('.taskbar span:nth-of-type(2)');if(version){const show=()=>{if(!version.textContent.includes('V1.0.7'))version.textContent='🚂 Another Me Somewhere · V1.0.7'};show();new MutationObserver(show).observe(version,{childList:true,characterData:true,subtree:true})}
 })();
 
-/* V1.0.6 — share the desktop sky; keep ground-level scenery and train motion. */
+/* V1.0.7 — share the desktop sky; keep ground-level scenery and train motion. */
 (()=>{const css=document.createElement('style');css.textContent='#game{background:transparent!important;background-image:none!important;border-top:0!important;box-shadow:none!important}#game #land,#game #farLayer{display:none!important}#game:before,#game:after{background:none!important;box-shadow:none!important}#amsBook.ams-real3d{z-index:20!important;overflow:visible!important}';document.head.append(css)})();
 
 /* Restore the wallpaper before the user opens the book. Preserve the original travel-driven wallpaper when no preference is set. */
