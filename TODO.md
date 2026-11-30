@@ -26,3 +26,7 @@
 - [x] 确认 Codex 云环境及仓库访问。
 - [ ] CORE-001：[技术架构审计](docs/ARCHITECTURE.md)已提交，待用户验收。
 - [ ] JOURNAL-001：修复外部投影，按验收标准检查。
+
+## CAFE-001 — 咖啡馆
+- [x] 核对正式页咖啡章占位并建立 [独立档案](docs/modules/CAFE.md) 与 [任务](tasks/pending/CAFE-001.md)（PR 候选）。
+- [ ] 确认首场景双页概念、资产拆分、配方与经营闭环；明确共享事件/存档后再执行 CAFE-002。
