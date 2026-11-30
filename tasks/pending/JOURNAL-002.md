@@ -1,7 +1,7 @@
 # JOURNAL-002 · 手账底部六条皮革书签
 
 - 唯一执行者 Codex。分支 `docs/journal-002-ribbon-design-checkpoint`，沿用 [PR #12](https://github.com/Sisyphe2620/Another-Me-Somewhere/pull/12)。
-- 基线 `b00d0db` / V2.9.1。JOURNAL-001 已合并，CORE-002（PR #11）独立推进。当前 V2.9.2 候选待总控和用户验收。
+- 基线 `b00d0db` / V2.9.1。JOURNAL-001 已合并，CORE-002（PR #11）独立推进。V2.9.2 模型已通过用户验收，实现提交 `da4438b1`。等待总控技术验收及合并协调，Safari、硬件 GPU、真实设备触控待测。
 
 ## 目标与参考
 

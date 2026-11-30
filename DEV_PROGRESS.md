@@ -1,9 +1,9 @@
 # 当前开发进度
 更新：2026-11-30（Winnipeg 本地日期）
-## V2.9.2 候选 · JOURNAL-002
+## V2.9.2 模型已验收 · JOURNAL-002
 - [PR #12](https://github.com/Sisyphe2620/Another-Me-Somewhere/pull/12) 沿用设计检查点分支，Codex 完成正式入口六条底部书签和章页映射。专注入口待迁移，现有专注内容保留。
-- Chromium 双路径回归、模拟触控、几何抽样及局部截图见 [JOURNAL](docs/modules/JOURNAL.md#v292--journal-002-六条底部皮革书签)。待总控和用户视觉验收、真实设备测试及合并后的 Pages 核对。
-- 正式 Pages 入口为 `sticker-lab-02.html`。候选预览需打开 PR 分支源码，详见 [任务记录](tasks/pending/JOURNAL-002.md)。
+- Chromium 双路径回归、模拟触控、几何抽样及局部截图见 [JOURNAL](docs/modules/JOURNAL.md#v292--journal-002-六条底部皮革书签)。用户已通过模型效果验收，对应实现 `da4438b1`。PR 等待总控最终技术验收与合并。Safari、硬件 GPU 和真机触控仍待验证。
+- [正式 Pages 入口](https://sisyphe2620.github.io/Another-Me-Somewhere/sticker-lab-02.html) 实测 HTTP 200，当前页面仍为 V2.9.1。V2.9.2 源码位于 PR 分支，发布需在合并后验证。见 [任务记录](tasks/pending/JOURNAL-002.md)。
 
 ## V2.9.0 历史基线
 - 游戏 V2.9.0；main / sticker-lab-02.html。
