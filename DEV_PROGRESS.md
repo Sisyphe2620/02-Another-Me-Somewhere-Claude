@@ -1,6 +1,6 @@
 # 当前开发进度
 更新：2026-11-30（Winnipeg 本地日期）
-## 基线
+## V2.9.0 历史基线
 - 游戏 V2.9.0；main / sticker-lab-02.html。
 - 基线代码提交 [ababc945](https://github.com/Sisyphe2620/Another-Me-Somewhere/commit/ababc945d5b565d2b5762a1b3f93baf17beaeb42)。
 - 正确预览：https://sisyphe2620.github.io/Another-Me-Somewhere/sticker-lab-02.html
@@ -23,7 +23,15 @@
 - 首个待执行任务：CORE-001（只读技术审计及渐进模块化建议）；后续 JOURNAL-001（外部投影修复与回归）。不得提前开展未经确认的重构。
 - Codex 云环境、真实浏览器测试、部署状态仍未确认；本轮只修改文档。
 
-## Phase 0 — CORE-001 技术架构审计（待验收）
+## Phase 0 — CORE-001 技术架构审计（总控审核通过，PR #2 已合并）
 - 以最新 main `f918a16` 核对正式入口及旧版引用链，详见 [架构审计](docs/ARCHITECTURE.md)。V2.9.0 源码、资源与版本号保持原样。
 - 本地 Chromium 软件 WebGL 通过启动、开合、七章/页码及列车停止与重启的状态检查；CDN 阻断时通过 CSS 打开及切章检查。Pages 正式入口文件与基线 blob 一致。
 - 实际指针、触控、键盘焦点和视觉仍待验收。下一项为 JOURNAL-001，先记录同姿态截图并验证外部接收面及书内自阴影。
+
+## 2026-11-30 — V2.9.1 · JOURNAL-001 总控协调
+- CORE-001 [PR #2](https://github.com/Sisyphe2620/Another-Me-Somewhere/pull/2) 已合并（f9a63df）；保留原审计及历史基线。
+- 采用 [PR #4](https://github.com/Sisyphe2620/Another-Me-Somewhere/pull/4) 的 Codex 修复及 Chromium 测试证据；候选提交 504ed5b，正式入口 blob 513a26ca273e4f330b230cbc70134eca8f40071a。总控独立比较完整源码，确认仅版本标题、外部 ShadowMaterial 接收面及说明/空白变化，其他实际代码和内嵌素材不变。CSS 中 V2.9.0 的章节历史注释保留。
+- [PR #3](https://github.com/Sisyphe2620/Another-Me-Somewhere/pull/3) 是重复静态检查候选；保留其有用的模块档案及实施记录，采用 PR #4 源码和截图，不重复合并代码。
+- 两种渲染路径的同姿态对比与七书签指针、开合、列车停启由 Codex 实测通过；见 [验证记录](docs/modules/journal-001/README.md)。总控未独立重跑浏览器；Safari、硬件 GPU、触控、键盘、小屏、旧入口、运行中 WebGL 丢失及动态穿模仍待验收。
+- 当前为经总控范围及测试报告审核的 V2.9.1 合并候选；合并后主分支版本生效，Pages 仍须单独核对。模块档案见 [JOURNAL](docs/modules/JOURNAL.md)。
+- 下一步建议 CORE-002 可重复测试机制，暂不开展未经用户确认的大规模重构；V2.10.0 专注与今日小事待设计/工程任务。长期总控授权与单任务单执行者规则已纳入 AGENTS.md。

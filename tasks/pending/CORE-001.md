@@ -1,5 +1,5 @@
 # CORE-001 — 技术基础审计（Phase 0）
-状态：待执行。正式入口 sticker-lab-02.html，基线由最新 main 确定；文档记录 V2.9.0。
+状态：总控审核通过，PR #2 已合并（f9a63df）；任务完成，设备验收另记。正式入口 sticker-lab-02.html，基线由最新 main 确定；文档记录 V2.9.0。
 ## 目标
 厘清真实代码、资源依赖及运行方式，为后续安全拆分模块和可重复测试建立依据。
 ## 范围
@@ -12,3 +12,6 @@
 本任务只读审计并提交文档；不重写、不拆分源码、不修 Bug、不升级游戏版本、不修改实验入口、不新增未经批准的运行依赖。
 ## 交付和验收
 在 docs/ARCHITECTURE.md 提交真实代码位置、依赖图或文字说明、运行及测试结果、风险和阶段建议。更新 DEV_PROGRESS.md、TODO.md、CHANGELOG.md，开独立 PR。未经用户确认不合并 main。浏览器无法执行时如实报告，并提供手动验收步骤。
+
+## 交付记录
+- [架构审计](../../docs/ARCHITECTURE.md)；[PR #2](https://github.com/Sisyphe2620/Another-Me-Somewhere/pull/2)。
