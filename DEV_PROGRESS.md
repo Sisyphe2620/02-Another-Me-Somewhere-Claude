@@ -33,5 +33,5 @@
 - 采用 [PR #4](https://github.com/Sisyphe2620/Another-Me-Somewhere/pull/4) 的 Codex 修复及 Chromium 测试证据；候选提交 504ed5b，正式入口 blob 513a26ca273e4f330b230cbc70134eca8f40071a。总控独立比较完整源码，确认仅版本标题、外部 ShadowMaterial 接收面及说明/空白变化，其他实际代码和内嵌素材不变。CSS 中 V2.9.0 的章节历史注释保留。
 - [PR #3](https://github.com/Sisyphe2620/Another-Me-Somewhere/pull/3) 是重复静态检查候选；保留其有用的模块档案及实施记录，采用 PR #4 源码和截图，不重复合并代码。
 - 两种渲染路径的同姿态对比与七书签指针、开合、列车停启由 Codex 实测通过；见 [验证记录](docs/modules/journal-001/README.md)。总控未独立重跑浏览器；Safari、硬件 GPU、触控、键盘、小屏、旧入口、运行中 WebGL 丢失及动态穿模仍待验收。
-- 当前为经总控范围及测试报告审核的 V2.9.1 合并候选；合并后主分支版本生效，Pages 仍须单独核对。模块档案见 [JOURNAL](docs/modules/JOURNAL.md)。
+- V2.9.1 已经总控范围及测试报告审核并通过 PR #4 合并至 main（ed81eea）；PR #3 已关闭未合并，保留分支历史。Pages 部署工作流已启动，线上实际文件与设备视觉仍须单独核对。模块档案见 [JOURNAL](docs/modules/JOURNAL.md)。
 - 下一步建议 CORE-002 可重复测试机制，暂不开展未经用户确认的大规模重构；V2.10.0 专注与今日小事待设计/工程任务。长期总控授权与单任务单执行者规则已纳入 AGENTS.md。
