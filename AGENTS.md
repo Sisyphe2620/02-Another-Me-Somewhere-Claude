@@ -9,6 +9,14 @@
 3. 同步更新游戏版本标识、DEV_PROGRESS.md（版本、状态、测试、下一步）、CHANGELOG.md（本版记录）、TODO.md（待办与完成情况）；设计或美术变化时更新 GAME_DESIGN.md / ART_GUIDE.md，规则变化时更新本文件。
 4. 优先代码与文档同一提交；工具限制时可分开提交，但须在同一轮完成并核验。纯文档变更不升级游戏版本。
 5. 汇报实际提交、正确预览入口、未验证事项及下一步。源码提交不代表 Pages 已部署。不得虚报完成。
+## 文件结构（V2.9.3 起）
+- `sticker-lab-02.html`：页面骨架（DOM 与内联 SVG），按顺序加载下面的文件。
+- `css/game.css`：全部样式。图片路径相对本文件写作 `../assets/...`。
+- `js/assets.js`：图片路径表；`js/journal.js`：CSS 手账、章节与翻页；`js/train.js`：列车运动；`js/controls.js`：视角拖动与缩放；`js/journal-3d.js`（module）：Three.js 手账。
+- 经典脚本共享全局 `const/let`，顺序不可调换；module 最后执行并读取这些全局。
+- `assets/`：图片素材，新增素材放这里，不再内嵌 base64。
+- 旧入口 `index.html`、`book-v06/07.js`、`wallpaper-v106.js` 与两个实验页保持原样。
+
 ## 回归检查
 - 六条底部书签、开合、翻页、旋转后点击；书签、书页与书内贴纸不穿模。
 - 指南针随封面翻转，封底布纹正常，封面及封底薄侧边沿圆角连续。

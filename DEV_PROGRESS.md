@@ -1,5 +1,14 @@
 # 当前开发进度
 更新：2026-11-30（Winnipeg 本地日期）
+
+## 本仓库说明
+`Sisyphe2620/02-Another-Me-Somewhere-Claude` 是从 `Another-Me-Somewhere` 导入的独立副本，由 Claude 接手开发，与 ChatGPT/Codex 仓库并行、互不合并，用于对比效果。下方 V2.9.2 及以前的记录是导入时的历史。
+
+## V2.9.3 · 瘦身拆分（已提交 main）
+- 图片拆到 `assets/`，样式到 `css/`，脚本到 `js/`；画面与交互不变。详见 CHANGELOG。
+- 已验证：CSS 手账模式下新旧版本像素对比一致（Chrome 无头，两种屏幕尺寸）。
+- 未验证：Three.js 立体模式（测试环境连不上 CDN）、Safari、真机触控。
+- 下一步：V2.10.0 专注功能——可用的番茄钟（默认专注 25 分钟、休息 5 分钟，用户已确认）、今日小事、本地存档，倒计时结束时列车减速停站。
 ## V2.9.2 已合并 · JOURNAL-002
 - [PR #12](https://github.com/Sisyphe2620/Another-Me-Somewhere/pull/12) 沿用设计检查点分支，Codex 完成正式入口六条底部书签和章页映射。专注入口待迁移，现有专注内容保留。
 - Chromium 双路径回归、模拟触控、几何抽样及局部截图见 [JOURNAL](docs/modules/JOURNAL.md#v292--journal-002-六条底部皮革书签)。用户已通过模型效果验收，对应实现 `da4438b1`。总控已审核源码范围、用户验收版本一致性及 Codex 回归证据，并合并 PR #12（1731caa）。Safari、硬件 GPU 和真机触控仍待验证。
