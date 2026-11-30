@@ -37,12 +37,12 @@
 - 用户补充了带红圈的概念图。取其红棕与浅皮色、窄直身、两侧针脚、压深的边缘及浅燕尾，扩展为六个低饱和色，省略图上的星星和飞机。贴图由代码生成并共享给两种渲染路径。
 - Three.js 六枚书签各自具有闭合体积、薄边、轻微自然下弯和凹口，从固定右侧纸堆的页缝伸出并接收书内阴影。拾取以暴露部分为准。CSS 备用模式缩放并上移整本书，为末端和现有控件留出空间。
 - 书签依次通往习惯、心情、地图、咖啡、相册、设置。合书时点击直接打开所选页，展开时走现有翻页动画。保留专注的原索引、定义、素材及桌面内容。键盘可操作，页码重排为 01–12。
-- 浏览器与几何检查见下文。截图来自 Chromium 156、SwiftShader、1440 × 900、DPR 1。用户已验收六条皮革书签的模型效果。总控最终技术验收与合并待确认。Safari、硬件 GPU 和真实设备触控仍待验证。
+- 浏览器与几何检查见下文。截图来自 Chromium 156、SwiftShader、1440 × 900、DPR 1。用户已验收六条皮革书签的模型效果。总控已通过源码范围和测试证据审核，PR #12 已合并。Safari、硬件 GPU 和真实设备触控仍待验证。
 
 ### 发布前核对
 
 - 用户视觉验收对应实现提交 `da4438b1`。[PR #12](https://github.com/Sisyphe2620/Another-Me-Somewhere/pull/12) 作为总控技术验收及合并协调的交接入口。GitHub 报告候选与 `main` 基线 `b00d0db` 可合并。
-- [正式 Pages 入口](https://sisyphe2620.github.io/Another-Me-Somewhere/sticker-lab-02.html) 返回 HTTP 200 和 V2.9.1，响应 Git blob 为 `513a26ca273e4f330b230cbc70134eca8f40071a`。V2.9.2 待总控验收及合并后验证发布。
+- [正式 Pages 入口](https://sisyphe2620.github.io/Another-Me-Somewhere/sticker-lab-02.html) 返回 HTTP 200 和 V2.9.1，响应 Git blob 为 `513a26ca273e4f330b230cbc70134eca8f40071a`。以上为合并前记录。总控已合并 PR #12（1731caa），主分支标题确认为 V2.9.2。GitHub Pages 工作流成功；线上 HTTP/响应 blob 尚待独立核对（当前总控网络访问失败）。[Pages 工作流](https://github.com/Sisyphe2620/Another-Me-Somewhere/actions/runs/46483086794)。
 
 ### 本地验证
 
@@ -52,3 +52,8 @@
 - 源码对比确认桌面专注内容、章节定义、贴纸、封面、封底、书脊、指南针、壁纸与列车实现保持原样。无外部投影接收面。
 
 [浏览器截图](journal-002/bookmarks.jpg) · [任务和回退方式](../../tasks/pending/JOURNAL-002.md)
+
+
+### 总控最终技术验收（2026-11-30）
+- 核对 PR #12 全部 12 个文件、完整正式入口源码、18 项内嵌素材及章节导航，确认用户验收的实现与最终 PR 头源码完全一致。无阻塞问题，采用普通 merge 保留历史。总控未独立重跑 Chromium；Codex 双路径、模拟触控和几何抽样证据保留，Safari、硬件 GPU、真机触控和窄竖屏体验仍待验证。
+- 合并提交：`1731caa810194c0737801b6ae8a5e31a33935372`。GitHub Pages 工作流成功；线上 HTTP/响应 blob 尚待独立核对（当前总控网络访问失败）。[Pages 工作流](https://github.com/Sisyphe2620/Another-Me-Somewhere/actions/runs/46483086794)。

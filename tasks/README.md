@@ -15,5 +15,5 @@ ChatGPT 设计讨论与资产确认 → 建立任务文档 → Codex 在独立�
 ## 任务认领
 执行者开始前检查开放 PR 和本索引；写明任务 ID、唯一执行者、分支、依赖及状态。已交给 Codex 的任务不再由模块聊天窗口改代码。共享文件及重复任务由总控统一协调。代码合并与 Pages 发布及用户视觉验收分开记录。
 
-## 当前执行任务
-- JOURNAL-002：[六条底部皮革书签](pending/JOURNAL-002.md)；唯一执行者 Codex；独立分支 `docs/journal-002-ribbon-design-checkpoint`，沿用 [PR #12](https://github.com/Sisyphe2620/Another-Me-Somewhere/pull/12)；JOURNAL-001 已合并，CORE-002 测试基础另行处理；用户已验收模型效果，待总控最终技术验收与合并。
+## 近期已合并任务
+- JOURNAL-002：[六条底部皮革书签](pending/JOURNAL-002.md)；唯一执行者 Codex；独立分支 `docs/journal-002-ribbon-design-checkpoint`，沿用 [PR #12](https://github.com/Sisyphe2620/Another-Me-Somewhere/pull/12)；JOURNAL-001 已合并，CORE-002 测试基础另行处理；用户已验收模型效果，总控已审核并合并（1731caa）；Pages 线上响应与设备验证仍待完成。
