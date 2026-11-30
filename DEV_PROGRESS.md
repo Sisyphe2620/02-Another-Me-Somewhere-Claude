@@ -16,3 +16,9 @@
 先修阴影；再做 V2.10.0 番茄钟与今日小事、计时和列车停站联动。其余章节逐步实现。每次版本迭代按 AGENTS.md 维护档案。
 ## 本轮范围
 建立六份开发文档，不修改游戏源码，不升级版本。
+
+## Phase 0 — Codex 交接准备
+- 基线仓库目录已检查：正式入口 sticker-lab-02.html，另有 index.html、journal-3d-preview.html、sticker-popup-test.html、book-v06.js、book-v07.js、wallpaper-v106.js 及两张 SVG 壁纸。文件引用和运行时依赖仍需源码审计。
+- 交接规范：tasks/README.md；模块索引：docs/modules/README.md。
+- 首个待执行任务：CORE-001（只读技术审计及渐进模块化建议）；后续 JOURNAL-001（外部投影修复与回归）。不得提前开展未经确认的重构。
+- Codex 云环境、真实浏览器测试、部署状态仍未确认；本轮只修改文档。
