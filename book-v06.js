@@ -39,7 +39,7 @@ const oldRender=renderTodos;renderTodos=function(){oldRender();syncBook()};const
 document.addEventListener('keydown',e=>{if(book.hidden||el('modal').classList.contains('open')||e.target.matches?.('input,textarea,button'))return;if(e.key==='ArrowRight'){e.preventDefault();flip(1)}if(e.key==='ArrowLeft'){e.preventDefault();flip(0)}});
 const workBtn=frame.querySelector('.taskbar button');if(workBtn)workBtn.addEventListener('click',()=>{if(el('work').classList.contains('visible'))closeBook()});
 document.title='Another Me Somewhere · 远方的我 · V0.6 立体手账';const version=frame.querySelector('.taskbar span:nth-of-type(2)');if(version)version.textContent='🚂 Another Me Somewhere · V0.6';
-renderPage();syncBook();openBook();
+renderPage();syncBook();closeBook();
 })();
 
 /* V0.7 integration: one desktop sky, original transparent middle and foreground. */
@@ -253,3 +253,48 @@ renderPage();syncBook();openBook();
 
 /* Restore the wallpaper before the user opens the book. Preserve the original travel-driven wallpaper when no preference is set. */
 import('./wallpaper-v106.js?v=106').then(({applyWallpaper})=>{let saved='';try{saved=JSON.parse(localStorage.getItem('ams-journal-v10')||'{}').wallpaper||''}catch{}applyWallpaper(saved)}).catch(error=>console.warn('Wallpaper unavailable; retaining travel background',error));
+
+/* V2.8.3 shell integration: keep the original live journal and use the approved
+   CSS 3D shell for the closed view and cover animations. */
+(()=>{
+ const frame=document.getElementById('frame'),book=document.getElementById('amsBook'),launch=document.getElementById('amsBookLaunch'),close=document.getElementById('amsCloseBook');
+ if(!frame||!book||!launch||!close)return;
+ const nativeOpen=launch.onclick,nativeClose=close.onclick;
+ if(typeof nativeOpen!=='function'||typeof nativeClose!=='function')return;
+ let phase='desktop',ready=false,observer=null,watchdog=0;
+ const shell=document.createElement('section');shell.id='amsJournalShell';shell.hidden=true;shell.setAttribute('aria-label','旅行手账封面');
+ const style=document.createElement('style');style.textContent='#amsJournalShell{position:absolute;inset:0 0 36px;z-index:25;background:linear-gradient(180deg,#142b27ce,#233f32aa 62%,#142b2740);opacity:1;transition:opacity .22s;pointer-events:auto}#amsJournalShell[hidden]{display:none!important}#amsJournalShell iframe{position:absolute;inset:0;border:0;width:100%;height:100%;background:transparent}#amsShellExit{position:absolute;right:38px;top:22px;z-index:2;background:#233e35;color:#f1deb1;border:1px solid #cbb67b77;border-radius:3px;padding:8px 14px}#amsShellLoading{position:absolute;top:46%;left:0;right:0;text-align:center;color:#fff0c7;font-size:16px;pointer-events:none}';
+ document.head.append(style);
+ const view=document.createElement('iframe');view.title='V2.8.3 旅行手账模型';view.setAttribute('allow','autoplay');
+ const exit=document.createElement('button');exit.id='amsShellExit';exit.type='button';exit.textContent='返回桌面';
+ const loading=document.createElement('div');loading.id='amsShellLoading';loading.textContent='正在打开旅行手账…';
+ shell.append(view,loading,exit);frame.append(shell);
+ function stopWatch(){clearTimeout(watchdog);watchdog=0}
+ function releaseShell(){stopWatch();observer?.disconnect();observer=null;ready=false;view.removeAttribute('src');shell.hidden=true;loading.hidden=false;}
+ function showInterior(){stopWatch();phase='interior';if(book.hidden)nativeOpen.call(launch);shell.hidden=true;try{view.contentWindow?.postMessage({type:'ams-shell-visible',visible:false},location.origin)}catch{}}
+ function desktop(){stopWatch();phase='desktop';if(!book.hidden)nativeClose.call(close);releaseShell();launch.focus({preventScroll:true});}
+ function fallback(){releaseShell();showInterior()}
+ function ensureShell(){if(!view.hasAttribute('src'))view.src='./journal-3d-preview.html?v=283';}
+ function showShell(){shell.hidden=false;loading.hidden=ready;try{view.contentWindow?.dispatchEvent(new view.contentWindow.Event('resize'))}catch{}}
+ function shellStatus(){
+   const status=view.contentDocument?.getElementById('status')?.textContent;
+   if(status==='已打开'&&phase==='cover'){phase='handoff';setTimeout(()=>{if(phase==='handoff')showInterior()},120)}
+   if(status==='已扣合'&&phase==='closing'){desktop()}
+ }
+ view.addEventListener('load',()=>{
+   if(phase==='desktop'||!view.hasAttribute('src'))return;
+   try{
+    const doc=view.contentDocument,status=doc?.getElementById('status'),toggle=doc?.getElementById('toggle');
+    if(!status||!toggle){fallback();return}
+    const css=doc.createElement('style');css.textContent='html,body{background:transparent!important}header,.label{display:none!important}.hint{color:#f1dfb5!important}.toolbar{background:#f9efdce8!important}.ground{opacity:.8}';doc.head.append(css);
+    observer?.disconnect();observer=new MutationObserver(shellStatus);observer.observe(status,{childList:true,characterData:true,subtree:true});ready=true;loading.hidden=true;stopWatch();
+    if(phase==='closing'){if(status.textContent==='已打开')toggle.click();else desktop()}
+   }catch(e){console.warn('Journal shell unavailable',e);fallback()}
+ });
+ function openCover(){if(phase!=='desktop')return;phase='cover';showShell();ensureShell();watchdog=setTimeout(()=>{if(phase==='cover'&&!ready)fallback()},6500)}
+ function closeInterior(){if(phase!=='interior'){desktop();return}if(!ready){desktop();return}phase='closing';showShell();if(!book.hidden)nativeClose.call(close);try{const status=view.contentDocument.getElementById('status'),toggle=view.contentDocument.getElementById('toggle');if(status.textContent==='已打开')toggle.click();else {desktop();return}watchdog=setTimeout(()=>{if(phase==='closing')desktop()},2500)}catch{desktop()}}
+ launch.onclick=()=>{if(phase==='desktop')openCover();else if(phase==='interior')closeInterior();else desktop()};
+ close.onclick=closeInterior;exit.onclick=desktop;
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElementById('modal')?.classList.contains('open')){if(phase==='interior')closeInterior();else if(phase!=='desktop')desktop()}});
+ new MutationObserver(()=>{if(book.hidden&&phase==='interior'){phase='desktop';releaseShell()}}).observe(book,{attributes:true,attributeFilter:['hidden']});
+})();
