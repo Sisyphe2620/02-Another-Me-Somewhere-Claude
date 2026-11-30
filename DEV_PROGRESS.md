@@ -1,5 +1,10 @@
 # 当前开发进度
 更新：2026-11-30（Winnipeg 本地日期）
+## V2.9.2 模型已验收 · JOURNAL-002
+- [PR #12](https://github.com/Sisyphe2620/Another-Me-Somewhere/pull/12) 沿用设计检查点分支，Codex 完成正式入口六条底部书签和章页映射。专注入口待迁移，现有专注内容保留。
+- Chromium 双路径回归、模拟触控、几何抽样及局部截图见 [JOURNAL](docs/modules/JOURNAL.md#v292--journal-002-六条底部皮革书签)。用户已通过模型效果验收，对应实现 `da4438b1`。PR 等待总控最终技术验收与合并。Safari、硬件 GPU 和真机触控仍待验证。
+- [正式 Pages 入口](https://sisyphe2620.github.io/Another-Me-Somewhere/sticker-lab-02.html) 实测 HTTP 200，当前页面仍为 V2.9.1。V2.9.2 源码位于 PR 分支，发布需在合并后验证。见 [任务记录](tasks/pending/JOURNAL-002.md)。
+
 ## V2.9.0 历史基线
 - 游戏 V2.9.0；main / sticker-lab-02.html。
 - 基线代码提交 [ababc945](https://github.com/Sisyphe2620/Another-Me-Somewhere/commit/ababc945d5b565d2b5762a1b3f93baf17beaeb42)。
@@ -35,3 +40,6 @@
 - 两种渲染路径的同姿态对比与七书签指针、开合、列车停启由 Codex 实测通过；见 [验证记录](docs/modules/journal-001/README.md)。总控未独立重跑浏览器；Safari、硬件 GPU、触控、键盘、小屏、旧入口、运行中 WebGL 丢失及动态穿模仍待验收。
 - V2.9.1 已经总控范围及测试报告审核并通过 PR #4 合并至 main（ed81eea）；PR #3 已关闭未合并，保留分支历史。Pages 部署工作流已启动，线上实际文件与设备视觉仍须单独核对。模块档案见 [JOURNAL](docs/modules/JOURNAL.md)。
 - 下一步建议 CORE-002 可重复测试机制，暂不开展未经用户确认的大规模重构；V2.10.0 专注与今日小事待设计/工程任务。长期总控授权与单任务单执行者规则已纳入 AGENTS.md。
+
+## 2026-11-30 — JOURNAL-002 设计检查点（候选）
+- 在 V2.9.1 核对手账底部双飘带与七章导航的不同实现，记录 [JOURNAL-002](tasks/pending/JOURNAL-002.md)。具体美术修改待用户确认；CORE-002 浏览器基线另行执行。未改正式源码、资产或版本，未开展视觉/部署验收。
