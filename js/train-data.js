@@ -5,14 +5,15 @@
 // cargo: 平板货车上的货物 [名称, 图片, 左边 x, 底边 y, 宽度]。
 // wallRect: 后墙位置（只有咖啡车厢和邮政车厢有背景墙） [x0,y0,x1,y1]，背景墙贴在这里，盖住原来的墙面和窗户；wall: 默认背景墙（空表示用车厢原墙）。
 // items: 默认家具 [文件名, 左边 x, 底边 y]；pets: 宠物 [种类, 动作, 左边 x, 底边 y, 缩放]。
-const TRAIN_SHELLS={"locomotive":{"w":798,"h":471,"bottom":455.7,"hookL":[13.1,328.5],"hookR":[783.9,406.6]},"entertainment":{"w":817,"h":536,"bottom":511.2,"hookL":[13.9,458.9],"hookR":[802.9,460.4]},"living":{"w":816,"h":484,"bottom":457.9,"hookL":[2.3,406.3],"hookR":[802.3,406.9]},"bedroom":{"w":815,"h":486,"bottom":463.4,"hookL":[12.3,414.0],"hookR":[802.9,414.3]},"postal":{"w":813,"h":503,"bottom":477.7,"hookL":[11.7,431.6],"hookR":[801.2,430.4]},"observation":{"w":807,"h":422,"bottom":405.4,"hookL":[10.2,358.5],"hookR":[802.2,359.0]},"cafe":{"w":815,"h":518,"bottom":492.5,"hookL":[12.8,445.4],"hookR":[802.4,446.6]},"greenhouse":{"w":821,"h":459,"bottom":431.5,"hookL":[15.7,384.3],"hookR":[805.4,384.6]},"lab":{"w":812,"h":499,"bottom":476.1,"hookL":[12.2,409.7],"hookR":[790.3,409.7]},"flatbed":{"w":649,"h":128,"bottom":110.2,"hookL":[7.8,72.7],"hookR":[641.0,73.0]}};
+const TRAIN_SHELLS={"locomotive":{"w":798,"h":471,"bottom":455.7,"hookL":[13.1,328.5],"hookR":[783.9,406.6]},"entertainment":{"w":817,"h":536,"bottom":511.2,"hookL":[13.9,458.9],"hookR":[802.9,460.4]},"living":{"w":816,"h":484,"bottom":457.9,"hookL":[2.3,406.3],"hookR":[802.3,406.9]},"bedroom":{"w":815,"h":486,"bottom":463.4,"hookL":[12.3,414.0],"hookR":[802.9,414.3]},"postal":{"w":813,"h":503,"bottom":477.7,"hookL":[11.7,431.6],"hookR":[801.2,430.4]},"observation":{"w":807,"h":422,"bottom":405.4,"hookL":[10.2,358.5],"hookR":[802.2,359.0]},"cafe":{"w":815,"h":518,"bottom":492.5,"hookL":[12.8,445.4],"hookR":[802.4,446.6]},"greenhouse":{"w":821,"h":459,"bottom":431.5,"hookL":[15.7,384.3],"hookR":[805.4,384.6]},"lab":{"w":812,"h":499,"bottom":476.1,"hookL":[12.2,409.7],"hookR":[790.3,409.7]},"aquarium":{"w": 814, "h": 400, "bottom": 380.0, "hookL": [9.6, 336.3], "hookR": [801.9, 336.3]},"flatbed":{"w":649,"h":128,"bottom":110.2,"hookL":[7.8,72.7],"hookR":[641.0,73.0]}};
 
 // 挂车顺序（开发阶段全部挂上）。unlock: start 初始 / coins 后期金币解锁。
-const TRAIN_ORDER=['locomotive','bedroom','living','postal','observation','cafe','greenhouse','lab','entertainment','flatbed'];
+const TRAIN_ORDER=['locomotive','bedroom','living','postal','observation','cafe','greenhouse','lab','entertainment','aquarium','flatbed'];
 
 const TRAIN_CARS={
  locomotive:{name:'火车头',unlock:'start',
   wheels:[[.40,78,'big'],[.62,78,'big'],[.19,46,'small']],chimney:[190,22],rod:[0,1]},
+ aquarium:{name:'鱼缸车厢',unlock:'start',tank:[158,112,734,302]},
  flatbed:{name:'平板货车',unlock:'start',wheels:[[.2,34,'small'],[.8,34,'small']],
   cargo:[['clock','train/nixie-clock.webp',81,56,488]]},
  bedroom:{name:'卧室',unlock:'start',opening:[145,125,665,380],
@@ -92,4 +93,9 @@ const trainLayout=(()=>{
 })();
 
 // 12 个时段车站的招牌位置（图片宽高百分比 [左,上,宽,高]）。新车站图放进 assets/stations/station-NN.webp 后在这里登记，未登记的站用默认叠楼车站。
-var STATION_SIGNS={};
+var STATION_SIGNS={"1":{"main":[35.22,47.77,30.33,10.75]},"2":{"main":[35.22,58.1,29.33,6.15]},"3":{"main":[30.78,33.75,37.11,7.84]},"4":{"main":[27.67,51.25,44.22,9.58]},"5":{"main":[31.78,54.79,36.78,9.15]},"6":{"main":[29.44,48.75,41.11,10.28]},"7":{"main":[31.0,50.14,38.11,9.83]},"8":{"main":[31.44,37.35,37.33,10.87]},"9":{"main":[30.78,62.17,38.22,7.93]},"10":{"main":[31.0,60.28,37.67,7.36]},"11":{"main":[30.78,45.39,38.22,7.38]},"12":{"main":[28.56,49.86,43.0,9.58]}};
+
+// 整点大站（1 点樱花坡 … 12 点云朵站）与番茄钟途经的小站
+const HOUR_STATIONS=['樱花坡','枫叶镇','雾湖','蘑菇谷','星星岬','风车村','灯塔湾','苔原','雪松林','晴空岭','萤火渡','云朵站'];
+const SMALL_STATIONS=['野菊','松果','小溪','苹果','竹林','石桥','萤草','蒲公英','木屋','风铃','栗子','云杉'];
+const hourIndex=(d=new Date())=>(d.getHours()+11)%12;
