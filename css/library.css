@@ -1,0 +1,69 @@
+/* Another Me Somewhere · 娱乐室书柜与游戏机 */
+.lib-board{position:relative;width:1060px;max-width:96%;background:#3a2416 url(../assets/ui/desk-walnut.webp) center/cover;border-radius:28px;padding:18px 22px 20px;box-shadow:0 22px 60px #0e1f1f8c,inset 0 0 0 3px #2a180e,inset 0 0 40px #1a0d0699;
+ opacity:0;transform:translateY(16px) scale(.97);transition:opacity .2s,transform .2s;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#4b3b28}
+.lib-overlay.on .lib-board{opacity:1;transform:none}
+.lib-board .pb-head{display:flex;align-items:baseline;gap:12px;margin:0 4px 14px}
+.lib-board .pb-head h2{margin:0;font:600 26px Georgia,"Songti SC",serif;color:#f6e7c8;text-shadow:0 2px 0 #1a0d06}
+.lib-board .pb-sub{font:italic 14px Georgia,serif;color:#cdb48b}
+.lib-board .pb-head .carview-close{margin-left:auto;align-self:center}
+.lib-board .pb-card{background:#fbf4e2;border-radius:20px;box-shadow:0 0 0 5px #fff,0 12px 20px #1a0d0675;padding:20px}
+.lib-board h3{margin:0 0 8px;font:600 19px Georgia,"Songti SC",serif;color:#5a4630}
+.lb-grid{display:grid;grid-template-columns:470px minmax(0,1fr);gap:26px;align-items:start}
+.lb-shelf{position:relative;width:470px;filter:drop-shadow(0 12px 14px #1a0d0688)}
+.lb-shelf>img{display:block;width:100%}
+.lb-plate{position:absolute;left:40%;top:6.8%;width:17.9%;height:4.6%;display:grid;place-items:center;font:700 12px "Songti SC",Georgia,serif;color:#5b3c14;letter-spacing:3px}
+.lb-books{position:absolute;inset:0}
+.lb-book{position:absolute;border:0;padding:0;background:center/100% 100% no-repeat;cursor:pointer;transform-origin:50% 100%;transition:transform .15s}
+.lb-book span{position:absolute;inset:12% 4% 14%;writing-mode:vertical-rl;text-orientation:upright;display:flex;align-items:center;justify-content:center;font:700 12px/1 "Songti SC",Georgia,serif;color:#fff8e6;text-shadow:0 1px 1px #0009,0 0 3px #0007;overflow:hidden;letter-spacing:0;white-space:nowrap}
+.lb-book i{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);font:700 8px/1 system-ui;font-style:normal;color:#5b3c14;background:#ffe9b0;border-radius:3px;padding:1px 2px}
+.lb-book:hover,.lb-book:focus-visible{transform:translateY(-8px);outline:none;filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 -2px 0 #fff)}
+.lb-book.sel{transform:translateY(-12px);filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 4px 4px #0006)}
+.lb-empty{position:absolute;left:15%;right:15%;top:38%;text-align:center;color:#fff3d6;font-size:14px;line-height:1.7;text-shadow:0 1px 2px #0008}
+.lb-panel{min-height:300px}
+.lb-meta{font-size:14px;color:#6f5f49;line-height:1.7;overflow-wrap:anywhere}
+.lb-count{font-size:12px;color:#a39279;margin:14px 0 0}
+.lb-form{display:flex;flex-direction:column;gap:12px}
+.lb-form label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:#7a6a55}
+.lb-form label[hidden]{display:none}
+.lb-form input[type=text],.lb-form input:not([type]),.lb-form input[name=url],.lb-form input[name=title]{font-size:16px;padding:9px 12px;border:2px solid #e2d3b3;border-radius:12px;background:#fff;color:#4b3b28}
+.lb-form input:focus{outline:none;border-color:#507164}
+.lb-form small{font-size:12px;color:#a39279}
+.lb-kind{display:flex;gap:16px}
+.lb-kind label{flex-direction:row;align-items:center;gap:6px;font-size:14px;color:#4b3b28}
+.lb-note{font-size:12px;color:#a39279;margin:0}
+.lb-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.lb-btns.col{flex-direction:column;align-items:stretch;max-width:220px}
+.lb-btns button{border:0;border-radius:999px;padding:0 20px;min-height:44px;background:#efe2c6;color:#4b3b28;font:600 14px inherit;font-family:inherit;cursor:pointer;box-shadow:0 3px 0 #cdb486}
+.lb-btns .pb-main-btn{background:linear-gradient(#f08a75,#e0634f);color:#fff;box-shadow:0 3px 0 #a9452f}
+.lb-btns .lb-danger{background:none;box-shadow:none;color:#b0503e;text-decoration:underline;margin-left:auto}
+.lb-btns button:focus-visible{outline:3px solid #f2c46b;outline-offset:2px}
+.lb-reader{position:absolute;inset:0;z-index:5;border-radius:28px;background:#2a180e;padding:14px;display:flex;flex-direction:column;gap:10px}
+.lb-reader[hidden]{display:none}
+.lb-rhead{display:flex;align-items:center;gap:12px;color:#f6e7c8}
+.lb-rhead b{font:600 18px Georgia,"Songti SC",serif;flex:1;text-align:center}
+.lb-rhead button{border:0;border-radius:999px;padding:0 16px;min-height:38px;background:#efe2c6;color:#4b3b28;font:600 13px system-ui,sans-serif;cursor:pointer}
+.lb-frame{flex:1;width:100%;border:0;border-radius:14px;background:#fff;min-height:560px}
+
+/* 游戏机 */
+.arc-board{width:980px}
+.ar-top{display:grid;grid-template-columns:480px minmax(0,1fr);gap:26px;align-items:center}
+.ar-console{position:relative;width:466px;margin:6px auto 0;filter:drop-shadow(0 14px 14px #1a0d0688)}
+.ar-console img{display:block;width:100%}
+.ar-slot{position:absolute;left:21%;top:15%;width:61%;height:13%;border-radius:6px}
+.ar-slot.click{animation:slotclick .3s ease-out}
+@keyframes slotclick{50%{box-shadow:0 0 0 4px #ffe7a8,0 0 18px 6px #ffd36e}}
+.ar-panel{min-height:200px}
+.ar-rack{display:flex;flex-wrap:wrap;gap:16px;margin-top:24px;padding:18px;border-radius:20px;background:#00000033;box-shadow:inset 0 2px 8px #0006}
+.ar-cart{position:relative;width:150px;height:97px;background:center/100% 100% no-repeat;filter:drop-shadow(0 4px 4px #0006);transition:transform .15s}
+.ar-cart:hover{transform:translateY(-6px);filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 6px 5px #0006)}
+.ar-play{position:absolute;inset:0;border:0;background:none;cursor:pointer;padding:0}
+.ar-play span{position:absolute;left:16%;right:16%;top:16%;height:48%;display:grid;place-items:center;text-align:center;font:700 14px/1.2 "Songti SC",Georgia,serif;color:#4b3b28;overflow:hidden;padding:0 4px}
+.ar-play:focus-visible{outline:3px solid #f2c46b;outline-offset:2px;border-radius:12px}
+.ar-edit{position:absolute;right:-6px;top:-8px;width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:#507164;color:#fff4dc;font-size:13px;cursor:pointer;opacity:0;transition:opacity .15s}
+.ar-cart:hover .ar-edit,.ar-edit:focus-visible{opacity:1}
+@media(hover:none){.ar-edit{opacity:1}}
+.ar-add{width:150px;height:97px;border:3px dashed #e8d6ae99;border-radius:14px;background:#ffffff14;color:#f2e3c4;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:600 13px system-ui,sans-serif}
+.ar-add b{font-size:26px;font-weight:400}
+.ar-add:hover{background:#ffffff26}
+.ar-ghost{position:absolute;z-index:9;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.lb-book,.ar-cart,.lib-board{transition:none}.ar-slot.click{animation:none}}
