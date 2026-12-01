@@ -138,7 +138,7 @@ const trainMotion=(()=>{
    if(speed<.02){stationDist=dist;goal=0;speed=0;phase='stopped';status();wake();return}
    stationEl.querySelector('.st-main').textContent=opt.name||'';stationEl.querySelector('.st-next').textContent=opt.next?'→ '+opt.next:'';stationName=opt.name||'';
    stationDist=dist+Math.max(speed*3.1*speed/2,(stationX()+STATION_W+30)/GROUND);pendingBrake=true;label.textContent='● ON THE RAIL · 即将进站…';wake();return}
-  pendingBrake=false;goal=v;from=speed;elapsed=0;hold=v===1&&speed<.06?.38:0;duration=(v===0?3.1:4.0)*Math.abs(v-speed);duration=Math.max(.18,duration);phase=v===0?'braking':'starting';if(v===1){burst=[0,.19,.41,.68];puff(1);burst.shift()}else burst=[];status();wake()}
+  pendingBrake=false;goal=v;from=speed;elapsed=0;hold=v===1&&speed<.06?.38:0;duration=(v===0?3.1:4.0)*Math.abs(v-speed);duration=Math.max(.18,duration);phase=v===0?'braking':'starting';if(v===1){burst=[0,.19,.41,.68];puff(1);burst.shift();if(from<.06)whistle(1)}else burst=[];status();wake()}
  function step(dt){
   if(pendingBrake&&stationDist-dist<=speed*(3.1*speed)/2){pendingBrake=false;targetSpeed(0)}
   if(phase==='braking'||phase==='starting'){
