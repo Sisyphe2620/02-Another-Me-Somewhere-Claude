@@ -6,15 +6,16 @@
  stage.append(overlay);
  const title=overlay.querySelector('h2'),body=overlay.querySelector('.carview-car'),tip=overlay.querySelector('.carview-tip'),closeBtn=overlay.querySelector('.carview-close');
  const SOON={clock:'辉光管番茄钟：下一步就做，点它会弹出计时窗口。',notebook:'今日小事：下一步就做，点它会打开任务清单。','library-shelf':'书柜：以后每本书都能绑定网址或 PDF。','tv-cart':'游戏机：以后每张游戏卡都能存一个网页游戏。',arcade:'街机：以后可以放你喜欢的网页小游戏。'};
- const TIPS={living:'把鼠标放在小猫小狗身上轻轻来回移动，就能撸它们。',flatbed:'平板货车载着辉光管时钟和记事本。'};
+ const TIPS={living:'把鼠标放在小猫小狗身上轻轻来回移动，就能撸它们。',flatbed:'平板货车载着辉光管时钟，点它就是番茄钟。'};
  let pets=[],lastFocus=null;
 
  function build(key){
   const shell=TRAIN_SHELLS[key],cfg=TRAIN_CARS[key],H=shell.bottom+44;
-  const fit=Math.min(1.12,1080/shell.w,(key==='flatbed'?420:620)/H);
-  body.innerHTML='';body.style.width=shell.w*fit+'px';body.style.height=(key==='flatbed'?H+260:H)*fit+'px';
+  const extra=Math.max(0,...(cfg.cargo||[]).map(([,,,b,w])=>w*334/480-b+10));
+  const fit=Math.min(1.12,1080/shell.w,620/(H+extra));
+  body.innerHTML='';body.style.width=shell.w*fit+'px';body.style.height=(H+extra)*fit+'px';
   const car=document.createElement('div');car.className='cv-car';car.style.width=shell.w+'px';car.style.height=H+'px';car.style.transform='scale('+fit+')';
-  if(key==='flatbed')car.style.top=260*fit+'px';
+  car.style.top=extra*fit+'px';
   const img=document.createElement('img');img.src='assets/train/'+key+'.webp';img.alt='';img.style.width=shell.w+'px';car.append(img);
   if(cfg.opening){
    const [x0,y0,x1,y1]=cfg.opening,room=document.createElement('div');room.className='troom';
@@ -31,7 +32,7 @@
    car.append(room);
   }else pets=[];
   for(const [name,src,x,b,w] of cfg.cargo||[]){
-   const c=document.createElement('img');c.src='assets/'+src;c.alt=name==='clock'?'辉光管时钟':'记事本';c.draggable=false;c.className='tcargo cv-click';c.dataset.item=name;
+   const c=document.createElement('img');c.src='assets/'+src;c.alt='辉光管时钟';c.draggable=false;c.className='tcargo cv-click';c.dataset.item=name;
    c.style.left=x+'px';c.style.width=w+'px';c.style.bottom=(H-b)+'px';car.append(c);
   }
   body.append(car);

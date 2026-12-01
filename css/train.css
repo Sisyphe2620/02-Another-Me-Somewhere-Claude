@@ -1,6 +1,6 @@
 /* Another Me Somewhere · 分层列车与车厢内部视图 */
 .railscene{clip-path:inset(-480px 0 0 0)}
-.newtrain{position:absolute;inset:0;z-index:3;pointer-events:none}
+.newtrain{position:absolute;inset:0;z-index:6;pointer-events:none}
 .tcar{position:absolute;left:0;bottom:40px;transform-origin:0 100%;pointer-events:auto;cursor:pointer;outline:none;filter:drop-shadow(0 6px 4px #485b4048);will-change:transform}
 .tcar:focus-visible{filter:drop-shadow(0 0 6px #fff6c8) drop-shadow(0 6px 4px #485b4048)}
 .tshell,.twheel,.tcargo,.trod{position:absolute;user-select:none;-webkit-user-drag:none}
