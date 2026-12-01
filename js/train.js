@@ -121,9 +121,9 @@ const trainMotion=(()=>{
  function puff(strength){if(reduce)return;const el=pool.find(e=>e.style.display==='none');if(!el)return;const i=particles.length;el.style.display='';particles.push({el,age:0,life:2.3+strength*.65,size:.36+strength*.18+(i%3)*.045,dx:19+strength*27,dy:26+strength*11,twist:(i%2?1:-1)*7})}
  function status(){button.textContent=goal===0?'继续列车':'暂停列车';button.setAttribute('aria-pressed',String(goal===0));const msg={running:'慢慢旅行',braking:'缓慢减速中…',stopped:'列车已停靠',starting:'列车启动中…'}[phase];label.textContent='● ON THE RAIL · '+msg+(stationDist!==null&&stationName&&phase!=='running'?' · '+stationName:'')}
  // 小车站：番茄钟专注结束时从左边驶入，与车头对齐后停下；出发后向右退出画面。
- const STATION_W=230,stationEl=document.createElement('div');stationEl.className='tstation';stationEl.style.width=STATION_W+'px';
- // 两块空白站牌（坐标是 station.webp 640px 宽时的像素）：主站牌写本站名，路牌写下一站
- stationEl.innerHTML='<img src="assets/train/station.webp" alt="" draggable="false"><span class="st-main" style="left:'+(297/6.4)+'%;top:'+(187/4.19)+'%;width:'+(128/6.4)+'%;height:'+(32/4.19)+'%"></span><span class="st-next" style="left:'+(539/6.4)+'%;top:'+(178/4.19)+'%;width:'+(70/6.4)+'%;height:'+(22/4.19)+'%"></span>';
+ const STATION_W=280,stationEl=document.createElement('div');stationEl.className='tstation';stationEl.style.width=STATION_W+'px';
+ // 叠楼车站（station-big.webp，900×714）：楼前大招牌写本站名，雨棚吊牌写下一站
+ stationEl.innerHTML='<img src="assets/train/station-big.webp" alt="" draggable="false"><span class="st-main" style="left:8.89%;top:53.22%;width:44.00%;height:7.00%"></span><span class="st-next" style="left:64.44%;top:69.05%;width:13.78%;height:4.20%"></span>';
  scene.insertBefore(stationEl,host);
  // 汽笛：两音和弦 + 蒸汽噪声，进站开始减速时响一声
  let wac=null;

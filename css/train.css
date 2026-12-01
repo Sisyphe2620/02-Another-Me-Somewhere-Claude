@@ -50,8 +50,9 @@
 .wl-item:focus-visible{outline:3px solid #f2c46b;outline-offset:1px}
 .tstation{position:absolute;left:0;bottom:44px;z-index:2;display:none;pointer-events:none;filter:drop-shadow(0 4px 3px #3d2a1450)}
 .tstation img{display:block;width:100%}
-.tstation span{position:absolute;display:grid;place-items:center;font:700 13px/1 "Songti SC","STSong",Georgia,serif;color:#5b3c1c;letter-spacing:1px;white-space:nowrap;overflow:hidden}
+.tstation span{position:absolute;display:grid;place-items:center;font:700 14px/1 "Songti SC","STSong",Georgia,serif;color:#5b3c1c;letter-spacing:1px;white-space:nowrap;overflow:hidden}
 .tstation .st-next{font-size:8px;letter-spacing:0}
+.tstation .st-main{letter-spacing:4px}
 .railscene .tunnel{transition:opacity .6s}
 /* 摆放家具 */
 .carview-head .cv-edit{margin-left:auto;border:0;border-radius:999px;padding:0 16px;min-height:38px;background:#efe2c6;color:#5a4630;font:600 14px system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 0 #cdb486}
