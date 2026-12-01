@@ -21,7 +21,7 @@
  const dayKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
  const hhmm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 
- // 每日奖励贴纸：做完一件小事贴一张，第二天清空。素材到位前先用占位图案。
+ // 每日奖励贴纸：做完一件小事贴一张，第二天清空。图片在 assets/stickers/。
  const REWARDS=[['mushroom','🍄'],['leaf','🍁'],['ticket','🎫'],['stamp','📮'],['coffee','☕'],['paw','🐾'],['letter','✉️'],['daisy','🌼'],['star','⭐'],['compass','🧭']];
  const stickerCount=()=>today.stickers.day===dayKey(Date.now())?today.stickers.n:0;
  function addSticker(d){const k=dayKey(Date.now());if(today.stickers.day!==k)today.stickers={day:k,n:0};today.stickers.n=clamp(today.stickers.n+d,0,REWARDS.length)}
@@ -193,7 +193,7 @@
   const mins=Math.round(rows.reduce((a,r)=>a+(r.sec||r.min*60||0),0)/60);
   stats.innerHTML=`<span><b>${rows.length}</b> 番茄</span><span><b>${mins}</b> 分钟</span><span><b>${streak()}</b> 天连续</span>`;
   const n=stickerCount();rcount.textContent=n+' / '+REWARDS.length;
-  rgrid.innerHTML=REWARDS.map(([id,em],i)=>i<n?`<span class="pb-sticker s-${id}${i===n-1&&n>lastStickers&&lastStickers>=0?' new':''}" style="--r:${((i*37)%17-8)}deg" title="第 ${i+1} 张">${em}</span>`:'<span class="pb-slot"></span>').join('');
+  rgrid.innerHTML=REWARDS.map(([id,em],i)=>i<n?`<span class="pb-sticker s-${id}${i===n-1&&n>lastStickers&&lastStickers>=0?' new':''}" style="--r:${((i*37)%17-8)}deg" title="第 ${i+1} 张"><img src="assets/stickers/${id}.webp" alt="" draggable="false"></span>`:'<span class="pb-slot"></span>').join('');
   lastStickers=n;
   table.innerHTML=rows.length?rows.slice(-3).reverse().map(r=>`<div class="pb-tr"><span>${hhmm(r.at)}</span><span>${r.task?esc(r.task):'<i>自由专注</i>'}</span><span>${Math.round((r.sec||r.min*60)/60)} 分钟</span></div>`).join('')
    :'<p class="pb-empty">完成一轮专注后，会记在这里。</p>';

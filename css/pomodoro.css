@@ -263,3 +263,8 @@
 .pb-log .pb-empty{padding:8px;font-size:12px}
 .pb-log .pb-link{align-self:flex-end;margin-top:auto}
 @media(prefers-reduced-motion:reduce){.pb-sticker.new{animation:none}.carview-close,.pb-chev{transition:none}}
+
+/* 奖励贴纸图片（自带白边） */
+.pb-sticker{width:60px;height:60px;background:none;box-shadow:none;border-radius:0;filter:drop-shadow(0 3px 3px #4b3b2850)}
+.pb-sticker img{width:100%;height:100%;object-fit:contain}
+.pb-rgrid{gap:4px 10px}
