@@ -269,3 +269,10 @@
 .pb-sticker img{width:100%;height:100%;object-fit:contain}
 .pb-rgrid{gap:4px 10px}
 .pb-clockcard .pb-flag.pb-station{width:58px;height:auto;border-radius:0;background:none;box-shadow:none;left:-10px;bottom:10px;filter:drop-shadow(0 2px 2px #0005)}
+
+/* 进度条：车站和小火车在铁轨前面，小火车装上轮子 */
+.pb-rail{z-index:0}
+.pb-clockcard .pb-flag.pb-station{z-index:2;bottom:8px}
+.pb-loco{position:absolute;bottom:9px;z-index:3;transition:left .25s linear}
+.pb-mini-body{position:absolute;left:0;top:0;display:block}
+.pb-mini-wheel{position:absolute;display:block;height:auto}

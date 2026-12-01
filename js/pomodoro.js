@@ -63,7 +63,7 @@
     <p class="pb-hint"></p>
     <p class="pb-state" aria-live="polite"></p>
     <p class="pb-task"></p>
-    <div class="pb-track" aria-hidden="true"><img class="pb-flag pb-station" src="assets/train/station.webp" alt=""><div class="pb-rail"><i class="pb-fill"></i></div><img class="pb-loco" src="assets/train/locomotive.webp" alt=""></div>
+    <div class="pb-track" aria-hidden="true"><img class="pb-flag pb-station" src="assets/train/station.webp" alt=""><div class="pb-rail"><i class="pb-fill"></i></div><div class="pb-loco"></div></div>
     <div class="pb-ctrl"><button class="pb-main" data-act="toggle">开始专注</button><button data-act="reset">重置</button><button data-act="skip">跳过</button></div>
    </section>
    <div class="pb-right">
@@ -85,8 +85,14 @@
  stage.append(box);
  const q=s=>box.querySelector(s);
  mountClock(q('.pb-clock'));
+ // 进度条上的迷你火车头：车身 + 正圆轮子（和桌面列车同一套素材与轮位）
+ const MINI_W=56;
+ {const sh=TRAIN_SHELLS.locomotive,H=sh.bottom+44,k=MINI_W/sh.w,box2=q('.pb-loco');
+  box2.style.width=MINI_W+'px';box2.style.height=(H*k).toFixed(1)+'px';
+  box2.innerHTML='<img class="pb-mini-body" src="assets/train/locomotive.webp" alt="" style="width:100%">'+
+   TRAIN_CARS.locomotive.wheels.map(([fx,r,kind])=>'<img class="pb-mini-wheel" src="assets/train/wheel-'+kind+'.webp" alt="" style="left:'+((fx*sh.w-r)*k).toFixed(1)+'px;top:'+((H-2*r)*k).toFixed(1)+'px;width:'+(2*r*k).toFixed(1)+'px">').join('');}
  const stateEl=q('.pb-state'),taskEl=q('.pb-task'),mainBtn=q('.pb-main'),tickets=q('.pb-tickets'),sumEl=q('.pb-sum'),hintEl=q('.pb-hint'),
-       fan=q('.pb-fan'),addRow=q('.pb-addrow'),fill=q('.pb-fill'),loco=q('.pb-loco'),stats=q('.pb-stats'),table=q('.pb-table'),rgrid=q('.pb-rgrid'),rcount=q('.pb-rcount');
+       miniWheels=[],fan=q('.pb-fan'),addRow=q('.pb-addrow'),fill=q('.pb-fill'),loco=q('.pb-loco'),stats=q('.pb-stats'),table=q('.pb-table'),rgrid=q('.pb-rgrid'),rcount=q('.pb-rcount');
  let lastFocus=null,adding=false,lastStickers=-1;
 
  function open(){lastFocus=document.activeElement;window.trainMotion?.unhover?.();box.hidden=false;requestAnimationFrame(()=>{box.classList.add('on');layoutFan()});renderAll();mainBtn.focus()}
@@ -137,7 +143,8 @@
   const ms=remaining(),[m,s]=fmt(ms),txt=m+s,blink=pomo.running&&Math.floor(ms/500)%2===0,p=clamp(1-ms/total());
   for(const c of clocks){c.digits.forEach((d,i)=>{if(d.textContent!==txt[i])d.textContent=txt[i]});c.colon.forEach(o=>o.style.opacity=pomo.running&&blink?.35:1)}
   // 小火车从右往左开向车站
-  fill.style.width=(p*100).toFixed(2)+'%';loco.style.left='calc('+((1-p)*100).toFixed(2)+'% - '+((1-p)*56).toFixed(1)+'px)';
+  fill.style.width=(p*100).toFixed(2)+'%';loco.style.left='calc('+((1-p)*100).toFixed(2)+'% - '+((1-p)*MINI_W).toFixed(1)+'px)';
+  {const deg=(p*total()/1000*24)%360;loco.querySelectorAll('.pb-mini-wheel').forEach(w=>w.style.transform='rotate(-'+deg.toFixed(1)+'deg)')}
   if(side){side.querySelector('strong').textContent=m+':'+s;const bar=side.querySelector('.progressline i');if(bar)bar.style.width=(p*100).toFixed(1)+'%'}
  }
  function renderAll(){
