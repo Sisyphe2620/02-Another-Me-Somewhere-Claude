@@ -10,8 +10,55 @@
   strawcake:{name:'草莓蛋糕',price:15,dessert:true,cup:'#f0a0ae'},
   sakura:{name:'樱花拿铁',price:18,cup:'#f2b8c6',art:true,secret:true},
   mint:{name:'雾湖薄荷茶',price:16,cup:'#a9d6c2',secret:true},
-  seasalt:{name:'海盐焦糖拿铁',price:18,cup:'#d6a46a',art:true,secret:true}
+  seasalt:{name:'海盐焦糖拿铁',price:18,cup:'#d6a46a',art:true,secret:true},
+  // 实验室配方（img:false 表示还没有正式图）
+  'sakura-shake':{name:'樱花草莓奶昔',price:20,cup:'#f6b6c4',lab:true},
+  'maple-latte':{name:'枫糖香草拿铁',price:20,cup:'#c98a4a',art:true,lab:true},
+  'honey-lemon':{name:'蜂蜜柠檬茶',price:17,cup:'#f2c45a',lab:true},
+  'star-soda':{name:'星星糖苏打',price:18,cup:'#bfe3f2',lab:true},
+  'butter-cookie':{name:'黄油曲奇',price:16,dessert:true,cup:'#e8c27a',lab:true},
+  'berry-muffin':{name:'越橘玛芬',price:19,dessert:true,cup:'#b0445a',lab:true},
+  'pine-tart':{name:'松子蜂蜜挞',price:22,dessert:true,cup:'#d8a54e',lab:true},
+  'lavender-tea':{name:'薰衣草奶茶',price:19,cup:'#c2a8dc',art:true,lab:true},
+  'yuzu-tea':{name:'柚子茶',price:18,cup:'#f4cf3c',lab:true},
+  'cloud-cocoa':{name:'云朵可可',price:20,cup:'#8a5038',lab:true},
+  'salt-butter-roll':{name:'海盐黄油卷',price:18,dessert:true,cup:'#e6b870',lab:true},
+  'mint-lemonade':{name:'薄荷柠檬水',price:17,cup:'#d8eeb0',lab:true}
  };
+ // 食材：12 种车站特产（from = HOUR_STATIONS 序号）+ 4 种温室作物（crop = 成熟小时数）
+ const INGREDIENTS={
+  'sakura-jam':{name:'樱花酱',from:0,price:20,color:'#f3a6b8',desc:'樱花坡的花瓣熬成的果酱，淡淡的粉色。'},
+  'maple-syrup':{name:'枫糖浆',from:1,price:22,color:'#c8742c',desc:'枫叶镇秋天收的糖浆，琥珀色。'},
+  'wild-mint':{name:'野薄荷',from:2,price:18,color:'#7cc49a',desc:'雾湖岸边长的野薄荷，清凉。'},
+  'wild-honey':{name:'野蜂蜜',from:3,price:24,color:'#e8b23a',desc:'蘑菇谷树洞里的野蜂蜜。'},
+  'star-sugar':{name:'星星糖',from:4,price:20,color:'#f5d76e',desc:'星星岬夜里结晶的小糖粒，会微微发光。'},
+  'butter':{name:'风车黄油',from:5,price:22,color:'#f3dc8a',desc:'风车村牧场的新鲜黄油。'},
+  'sea-salt':{name:'海盐',from:6,price:16,color:'#cfe3ea',desc:'灯塔湾晒出来的海盐。'},
+  'lingonberry':{name:'越橘',from:7,price:24,color:'#c8344a',desc:'苔原上的小红果，酸甜。'},
+  'pine-nut':{name:'松子',from:8,price:26,color:'#d9b27a',desc:'雪松林松鼠藏起来的松子。'},
+  'mountain-tea':{name:'高山茶叶',from:9,price:22,color:'#6f9a4e',desc:'晴空岭云雾里长的茶。'},
+  'yuzu':{name:'柚子',from:10,price:24,color:'#f2c230',desc:'萤火渡渡口边的柚子树结的果。'},
+  'cloud-marshmallow':{name:'云朵棉花糖',from:11,price:20,color:'#efe9f6',desc:'云朵站的棉花糖，轻得像要飘走。'},
+  strawberry:{name:'草莓',crop:2,color:'#e2384d',desc:'温室种的草莓。'},
+  vanilla:{name:'香草荚',crop:3,color:'#5a3a26',desc:'温室种的香草，黑色的豆荚很香。'},
+  lemon:{name:'柠檬',crop:2,color:'#f5e04a',desc:'温室种的柠檬。'},
+  lavender:{name:'薰衣草',crop:4,color:'#a58ad0',desc:'温室种的薰衣草，紫色小花。'}
+ };
+ // 实验室：两样食材 → 新配方（顺序无关）；hint 显示在配方本里
+ const LAB=[
+  ['sakura-jam','strawberry','sakura-shake','樱花酱 + 一种红红的果子'],
+  ['maple-syrup','vanilla','maple-latte','枫糖浆 + 温室里一种黑色的豆荚'],
+  ['wild-honey','lemon','honey-lemon','野蜂蜜 + 一种酸酸的黄色果子'],
+  ['star-sugar','lemon','star-soda','星星糖 + 一种会让人皱眉的水果'],
+  ['butter','vanilla','butter-cookie','风车黄油 + 一种香甜的豆荚'],
+  ['lingonberry','butter','berry-muffin','越橘 + 风车村的特产'],
+  ['pine-nut','wild-honey','pine-tart','松子 + 蘑菇谷来的甜东西'],
+  ['mountain-tea','lavender','lavender-tea','高山茶叶 + 一种紫色的花'],
+  ['yuzu','mountain-tea','yuzu-tea','柚子 + 晴空岭的特产'],
+  ['cloud-marshmallow','vanilla','cloud-cocoa','云朵棉花糖 + 温室里的豆荚'],
+  ['sea-salt','butter','salt-butter-roll','海盐 + 一种奶香的特产'],
+  ['wild-mint','lemon','mint-lemonade','野薄荷 + 一种酸酸的果子']
+ ];
  const BASE=['latte','americano','cocoa','matcha','cinnamon','strawcake'];
  // 熟客：每人对应一座整点大站（HOUR_STATIONS 的序号），好感 3/6/10 来信，6 时附赠独家配方。
  const REGULARS={
@@ -29,6 +76,7 @@
  const hourKey=(d=new Date())=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()+'T'+d.getHours();
  let st;try{st=JSON.parse(localStorage.getItem(KEY))}catch{}
  if(!st||!st.menu)st={coins:0,slots:3,menu:['latte','americano','strawcake'],unlocked:[...BASE],aff:{},letters:[],riders:[],ledger:[],lastHour:null,lastAt:0,seq:0};
+ st.inv=st.inv||{};st.cars=st.cars||{greenhouse:false,lab:false};st.plots=st.plots||[null,null,null];st.stall=st.stall||{key:'',n:0};
  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};
  const rnd=a=>a[Math.floor(Math.random()*a.length)];
  const toast=msg=>{let t=document.querySelector('.pomo-toast');if(!t){t=document.createElement('div');t.className='pomo-toast';stage.append(t)}t.textContent=msg;t.classList.add('on');clearTimeout(t.t);t.t=setTimeout(()=>t.classList.remove('on'),4600)};
@@ -49,11 +97,16 @@
  }
  function cupSvg(id,size=40){
   const r=RECIPES[id];if(!r)return'';
-  return `<img class="cf-dish" src="assets/cafe/m-${id}.webp" alt="" draggable="false" style="width:${size}px;height:${size}px">`;
+  if(!r.lab)return `<img class="cf-dish" src="assets/cafe/m-${id}.webp" alt="" draggable="false" style="width:${size}px;height:${size}px">`;
   if(r.dessert)return `<svg viewBox="0 0 40 40" width="${size}" height="${size}" aria-hidden="true"><ellipse cx="20" cy="33" rx="16" ry="4" fill="#fff" stroke="#d7c6a6"/><path d="M8 30V20l24-6v16Z" fill="${r.cup}" stroke="#8a5a34" stroke-width="1.2"/><path d="M8 20l24-6" stroke="#fff" stroke-width="3"/>${id==='strawcake'?'<circle cx="24" cy="12" r="4" fill="#e2384d"/>':''}</svg>`;
   return `<svg viewBox="0 0 40 40" width="${size}" height="${size}" aria-hidden="true"><path d="M30 17q7 0 7 6t-8 6" fill="none" stroke="#e8dcc6" stroke-width="3"/><path d="M7 14h24l-3 20q-1 3-4 3H14q-3 0-4-3Z" fill="#fbf6ec" stroke="#d7c6a6"/><ellipse cx="19" cy="14" rx="12" ry="3.2" fill="${r.cup}"/>${r.art?'<path d="M15 14q4-3 8 0q-4 2-8 0Z" fill="#fff8ec" opacity=".85"/>':''}<path d="M14 9q2-3 0-6M20 9q2-3 0-6M26 9q2-3 0-6" stroke="#cbbfa9" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>`;
  }
 
+ function ingSvg(id,size=40){
+  const g=INGREDIENTS[id];if(!g)return'';
+  if(g.img)return `<img class="cf-dish" src="assets/cafe/i-${id}.webp" alt="" draggable="false" style="width:${size}px;height:${size}px">`;
+  return `<svg viewBox="0 0 40 40" width="${size}" height="${size}" aria-hidden="true"><rect x="9" y="5" width="22" height="6" rx="2" fill="#b98a52" stroke="#7a5430"/><path d="M8 12h24v20q0 5-5 5H13q-5 0-5-5Z" fill="#fffdf7" stroke="#cdb894" stroke-width="1.5"/><path d="M10 18h20v13q0 4-4 4H14q-4 0-4-4Z" fill="${g.color}"/><rect x="12" y="20" width="16" height="8" rx="2" fill="#fbf4e2" opacity=".85"/><text x="20" y="26.8" font-size="7" text-anchor="middle" fill="#5b3c14" font-family="sans-serif">${g.name[0]}</text></svg>`;
+ }
  // ---------- 经营逻辑 ----------
  function makeRider(stationIdx,opts={}){
   const reg=opts.regular?REGULARS[opts.regular]:null;
@@ -116,7 +169,8 @@
   <div class="cf-grid">
    <div class="cf-left"><div class="cf-chalk"><h3>今日菜单</h3><div class="cf-slots" data-slots></div><p class="cf-chalk-tip">点一格换菜 · 菜单对上客人喜好会多给小费</p></div>
     <div class="pb-card cf-picker" data-picker hidden></div>
-    <div class="pb-card cf-ledger"><h3>账本</h3><div data-ledger></div></div></div>
+    <div class="pb-card cf-ledger"><h3>账本</h3><div data-ledger></div></div>
+    <div class="pb-card cf-pantry"><h3>食材柜 <small>车站小摊买 · 温室种</small></h3><div data-pantry></div></div></div>
    <div class="cf-right"><div class="pb-card"><h3>车上的乘客 <small data-next></small></h3><div class="cf-riders" data-riders></div></div>
     <div class="pb-card"><h3>熟客</h3><div class="cf-regs" data-regs></div></div></div>
   </div></div>`;
@@ -147,6 +201,8 @@
   q('[data-ledger]').innerHTML=st.ledger.length?st.ledger.slice(0,5).map(l=>{const d=new Date(l.at);return `<p><span>${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')} ${esc(l.station)}</span><span>${l.n} 位</span><b>+${l.total}</b></p>`}).join(''):'<p class="cf-empty">还没有结过账。</p>';
   q('[data-regs]').innerHTML=Object.entries(REGULARS).map(([id,r])=>{const a=st.aff[id]||0,ls=st.letters.filter(l=>l.id===id),unread=ls.some(l=>!l.read);
    return `<div class="cf-reg"><div class="cf-face sm">${face(r.look,44)}</div><div><b>${r.name}</b><small>${r.role} · ${HOUR_STATIONS[r.station]} · 爱点${RECIPES[r.fav].name}</small><div class="cf-hearts">${[0,1,2,3,4,5,6,7,8,9].map(k=>`<i class="${k<a?'on':''}"></i>`).join('')}</div></div>${ls.length?`<button class="cf-mini${unread?' new':''}" data-letters="${id}">信 ${ls.length}</button>`:''}</div>`}).join('');
+  const inv=Object.entries(st.inv).filter(([,n])=>n>0);
+  q('[data-pantry]').innerHTML=inv.length?'<div class="cf-inv">'+inv.map(([id,n])=>`<span title="${INGREDIENTS[id].name}">${ingSvg(id,34)}<b>${n}</b></span>`).join('')+'</div>':'<p class="cf-empty">还没有食材。整点停站时去站台小摊看看。</p>';
   badge();
  }
  o.addEventListener('click',e=>{
@@ -218,5 +274,5 @@
  setInterval(()=>{if(st.lastHour!==hourKey())onHour(false)},5000);
  render();
  window.openCafe=open;
- window.cafe={state:()=>st,onHour,onFocusDone,settle,board,face,RECIPES,REGULARS,open,openLatte};
+ window.cafe={save,render,toast,ingSvg,cupSvg,INGREDIENTS,LAB,hourKey,state:()=>st,onHour,onFocusDone,settle,board,face,RECIPES,REGULARS,open,openLatte};
 })();

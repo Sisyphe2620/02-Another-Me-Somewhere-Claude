@@ -69,3 +69,45 @@
 @media(prefers-reduced-motion:reduce){.cf-artbtn{animation:none}}
 .cf-dish{display:block;object-fit:contain;filter:drop-shadow(0 2px 2px #0003)}
 .cf-art{object-fit:cover}
+/* 车站小摊、温室、实验室 */
+.cf-inv{display:flex;flex-wrap:wrap;gap:8px}
+.cf-inv>span,.cf-inv>button{position:relative;display:grid;place-items:center;width:48px;height:48px;border:0;border-radius:12px;background:#fff;box-shadow:0 0 0 2px #efe3c8;padding:0;cursor:default}
+.cf-inv>button{cursor:pointer}.cf-inv>button:hover{box-shadow:0 0 0 2px #507164}
+.cf-inv b{position:absolute;right:-4px;bottom:-4px;min-width:18px;height:18px;border-radius:9px;background:#507164;color:#fff;font:700 11px/18px system-ui;text-align:center;padding:0 4px}
+.ws-board{width:1000px}
+.ws-board .pb-head{align-items:center}
+.ws-lock{text-align:center;padding:34px}.ws-lock p{color:#6f5f49}
+.ws-meta{font-size:13px;color:#8a7658;margin:6px 0}
+.ws-stallcard{display:flex;gap:28px;align-items:center}
+.ws-stallcard h3{font-size:24px}
+.ws-stall .ws-board{width:640px}
+.fp-btn:disabled{opacity:.5;cursor:default;animation:none}
+.ws-stallbtn{position:absolute;left:478px;bottom:104px;z-index:9;pointer-events:auto;border:0;padding:0 16px 8px;background:#fbf4e2;border-radius:0 0 12px 12px;box-shadow:0 0 0 3px #fff,0 6px 12px #0004;cursor:pointer;font:700 14px "Songti SC",Georgia,serif;color:#5b3c14;animation:wsbob 1.6s ease-in-out infinite}
+.ws-stallbtn[hidden]{display:none}
+.ws-awning{display:block;height:18px;margin:0 -16px 8px;border-radius:6px 6px 0 0;background:repeating-linear-gradient(90deg,#e0634f 0 16px,#fff5e2 16px 32px);clip-path:polygon(0 0,100% 0,100% 70%,96% 100%,92% 70%,88% 100%,84% 70%,80% 100%,76% 70%,72% 100%,68% 70%,64% 100%,60% 70%,56% 100%,52% 70%,48% 100%,44% 70%,40% 100%,36% 70%,32% 100%,28% 70%,24% 100%,20% 70%,16% 100%,12% 70%,8% 100%,4% 70%,0 100%)}
+@keyframes wsbob{50%{transform:translateY(-5px)}}
+.ws-pots{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.ws-pot{display:flex;flex-direction:column;align-items:center;gap:8px;min-height:300px;justify-content:flex-end;background:#fbf4e2 linear-gradient(#e9f3e0,#fbf4e2 55%)}
+.ws-pot.ripe{box-shadow:0 0 0 5px #fff,0 0 0 8px #f2c46b,0 12px 20px #1a0d0675}
+.ws-soil{width:120px;height:40px;border-radius:0 0 40px 40px;background:#8a5c34;box-shadow:inset 0 6px 0 #5a3a1e}
+.ws-plant{transform:scale(var(--g));transform-origin:50% 100%;transition:transform .6s;margin-top:auto}
+.ws-seeds{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}
+.ws-bar{width:80%;height:10px;border-radius:5px;background:#e6dccb;overflow:hidden}.ws-bar i{display:block;height:100%;background:linear-gradient(90deg,#8ab86a,#5f9a4e)}
+.ws-labgrid{display:grid;grid-template-columns:430px minmax(0,1fr);gap:20px;align-items:start}
+.ws-bench{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0 14px}
+.ws-bench>b{font:700 28px Georgia;color:#a07a3a}
+.ws-flask{width:130px;height:150px;border:3px dashed #d7c6a6;border-radius:50% 50% 24px 24px/40% 40% 24px 24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#a39279;font-size:13px;background:#fff8}
+.ws-flask.full{border-style:solid;border-color:#9cc9c0;background:radial-gradient(circle at 50% 70%,#e3f4ef,#fff);cursor:pointer;font:600 14px system-ui;color:#4b3b28}
+.ws-labgrid .fp-btn{display:block;margin:0 auto}
+.ws-result{min-height:20px;margin-top:10px}
+.ws-fail{color:#8a7658;font-size:14px;text-align:center}
+.ws-win{display:flex;align-items:center;gap:12px;background:#fff6e3;border-radius:14px;padding:10px 14px;box-shadow:0 0 0 2px #f2c46b}
+.ws-win p{margin:0;font-size:14px;color:#4b3b28}
+.ws-inv{margin-top:4px}
+.ws-book{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:430px;overflow:auto}
+.ws-recipe{display:flex;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:8px 10px;box-shadow:0 0 0 2px #efe3c8}
+.ws-recipe.got{background:#fff6e3}
+.ws-recipe b{font:600 14px "Songti SC",Georgia,serif;display:block}
+.ws-recipe small{font-size:11.5px;color:#a39279}
+.ws-q{width:40px;height:40px;border-radius:50%;background:#efe3c8;display:grid;place-items:center;font:700 20px Georgia;color:#b8a47c;flex:none}
+@media(prefers-reduced-motion:reduce){.ws-stallbtn{animation:none}}
