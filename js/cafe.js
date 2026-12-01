@@ -15,14 +15,14 @@
  const BASE=['latte','americano','cocoa','matcha','cinnamon','strawcake'];
  // 熟客：每人对应一座整点大站（HOUR_STATIONS 的序号），好感 3/6/10 来信，6 时附赠独家配方。
  const REGULARS={
-  xiaoying:{name:'小樱',role:'美术生',station:0,fav:'strawcake',gift:'sakura',look:{skin:'#f6d6bd',hair:'#3b2a2a',style:2,top:'#f3a6b8',acc:'beret'},
+  xiaoying:{name:'小樱',role:'美术生',station:0,fav:'strawcake',gift:'sakura',look:{img:'xiaoying',skin:'#f6d6bd',hair:'#3b2a2a',style:2,top:'#f3a6b8',acc:'beret'},
    letters:['今天在樱花坡写生，画到一半花瓣落满了画板。谢谢你的草莓蛋糕，酸酸甜甜的，像春天。','老师说我的画"太安静"。可是我觉得安静也很好呀。下次想画你的咖啡车厢，可以吗？','附上一张樱花拿铁的做法——我外婆的秘方。把春天装进杯子里，送给总在路上的你。'] },
-  laozhou:{name:'老周',role:'雾湖船夫',station:2,fav:'americano',gift:'mint',look:{skin:'#e3b994',hair:'#8d8d8d',style:1,top:'#5f7f8c',acc:'cap'},
+  laozhou:{name:'老周',role:'雾湖船夫',station:2,fav:'americano',gift:'mint',look:{img:'laozhou',skin:'#e3b994',hair:'#8d8d8d',style:1,top:'#5f7f8c',acc:'cap'},
    letters:['雾湖今早的雾特别浓，撑船的时候只听得见水声。一杯黑咖啡，刚刚好。','年轻时我也想坐火车去远方，后来就留在湖上了。替我多看看风景。','湖边长着野薄荷，煮水泡开，雾天喝最舒服。配方写在背面了。'] },
-  adeng:{name:'阿灯',role:'灯塔守护人',station:6,fav:'cocoa',gift:'seasalt',look:{skin:'#c99573',hair:'#2a2a33',style:0,top:'#e9c25a',acc:'scarf'},
+  adeng:{name:'阿灯',role:'灯塔守护人',station:6,fav:'cocoa',gift:'seasalt',look:{img:'adeng',skin:'#c99573',hair:'#2a2a33',style:0,top:'#e9c25a',acc:'scarf'},
    letters:['灯塔的灯每晚亮到天亮，我就在旁边看书。热可可让守夜变得很短。','今晚海上有船回港，我对它闪了三下灯。那是"欢迎回家"的意思。','海盐焦糖——海风和甜味放在一起。你的列车经过时，我也给你闪三下灯。'] }
  };
- const ROLES=[['背包客','#7c9a6a'],['摄影师','#5b6f8a'],['邮差','#3f6b8f'],['园丁','#8aa45a'],['作家','#8a6a8f'],['音乐家','#c07a52'],['上班族','#5d6670'],['老奶奶','#b48aa0'],['厨师','#e8e2d6'],['学生','#6f8fb8'],['画家','#d08a6a'],['旅行家','#a08060']];
+ const ROLES=[['背包客','#7c9a6a','backpacker'],['摄影师','#5b6f8a','photographer'],['邮差','#3f6b8f','mail'],['园丁','#8aa45a','gardener'],['作家','#8a6a8f','writer'],['音乐家','#c07a52','musician'],['上班族','#5d6670','office'],['老奶奶','#b48aa0','grandma'],['厨师','#e8e2d6','chef'],['学生','#6f8fb8','student'],['画家','#d08a6a','painter'],['旅行家','#a08060','traveler']];
  const SKINS=['#f6d6bd','#eec4a2','#e3b994','#c99573','#a8724f'],HAIRS=['#2b2220','#5a3a26','#a0683a','#d8b26a','#8d8d8d','#3b2a2a'],ACCS=['','','glasses','cap','scarf','beret'];
  const ART_TIP=.5,FAV_TIP=.5,BASE_TIP=.1,FOCUS_MULT=2,MAX_OFFLINE=8,SLOT_COST=120;
 
@@ -35,6 +35,7 @@
 
  // ---------- Q 版人物（占位，等正式贴纸图） ----------
  function face(look,size=84){
+  if(look.img)return `<img src="assets/cafe/p-${look.img}.webp" alt="" draggable="false" style="width:${size}px">`;
   const {skin,hair,style,top,acc}=look;
   const hairs=['<path d="M20 40Q20 14 42 13Q64 14 64 40Q60 26 42 24Q24 26 20 40Z" fill="H"/>',
    '<path d="M21 38Q22 16 42 15Q62 16 63 38Q56 28 42 27Q28 28 21 38Z" fill="H"/>',
@@ -48,6 +49,7 @@
  }
  function cupSvg(id,size=40){
   const r=RECIPES[id];if(!r)return'';
+  return `<img class="cf-dish" src="assets/cafe/m-${id}.webp" alt="" draggable="false" style="width:${size}px;height:${size}px">`;
   if(r.dessert)return `<svg viewBox="0 0 40 40" width="${size}" height="${size}" aria-hidden="true"><ellipse cx="20" cy="33" rx="16" ry="4" fill="#fff" stroke="#d7c6a6"/><path d="M8 30V20l24-6v16Z" fill="${r.cup}" stroke="#8a5a34" stroke-width="1.2"/><path d="M8 20l24-6" stroke="#fff" stroke-width="3"/>${id==='strawcake'?'<circle cx="24" cy="12" r="4" fill="#e2384d"/>':''}</svg>`;
   return `<svg viewBox="0 0 40 40" width="${size}" height="${size}" aria-hidden="true"><path d="M30 17q7 0 7 6t-8 6" fill="none" stroke="#e8dcc6" stroke-width="3"/><path d="M7 14h24l-3 20q-1 3-4 3H14q-3 0-4-3Z" fill="#fbf6ec" stroke="#d7c6a6"/><ellipse cx="19" cy="14" rx="12" ry="3.2" fill="${r.cup}"/>${r.art?'<path d="M15 14q4-3 8 0q-4 2-8 0Z" fill="#fff8ec" opacity=".85"/>':''}<path d="M14 9q2-3 0-6M20 9q2-3 0-6M26 9q2-3 0-6" stroke="#cbbfa9" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>`;
  }
@@ -57,7 +59,7 @@
   const reg=opts.regular?REGULARS[opts.regular]:null;
   let look,name,role;
   if(reg){look=reg.look;name=reg.name;role=reg.role}
-  else{const [r,top]=rnd(ROLES);role=r;name=r;look={skin:rnd(SKINS),hair:role==='老奶奶'?'#d9d4cc':rnd(HAIRS),style:Math.floor(Math.random()*4),top,acc:rnd(ACCS)}}
+  else{const [r,top,img]=rnd(ROLES);role=r;name=r;look={img,skin:rnd(SKINS),hair:role==='老奶奶'?'#d9d4cc':rnd(HAIRS),style:Math.floor(Math.random()*4),top,acc:rnd(ACCS)}}
   if(opts.focus){name='专注时段客人';role='和你一起安静工作的人'}
   const fav=reg?reg.fav:rnd(st.unlocked);
   const onMenu=st.menu.includes(fav),order=onMenu?fav:rnd(st.menu);
@@ -132,14 +134,14 @@
   q('[data-sub]').textContent='正在开往 '+HOUR_STATIONS[(i+1)%12];
   q('[data-coins]').innerHTML='<i></i>'+st.coins;
   q('[data-next]').textContent='· 到'+HOUR_STATIONS[(i+1)%12]+'结账';
-  let s='';for(let k=0;k<st.slots;k++){const id=st.menu[k];s+=`<button class="cf-slot${pickSlot===k?' sel':''}" data-slot="${k}">${id?cupSvg(id,44)+'<b>'+RECIPES[id].name+'</b><em>'+RECIPES[id].price+'</em>':'<b>空</b>'}</button>`}
+  let s='';for(let k=0;k<st.slots;k++){const id=st.menu[k];s+=`<button class="cf-slot${pickSlot===k?' sel':''}" data-slot="${k}">${id?cupSvg(id,58)+'<b>'+RECIPES[id].name+'</b><em>'+RECIPES[id].price+'</em>':'<b>空</b>'}</button>`}
   if(st.slots<5)s+=`<button class="cf-slot add" data-buyslot>＋ 加一格<em>${SLOT_COST} 金币</em></button>`;
   q('[data-slots]').innerHTML=s;
   const pk=q('[data-picker]');pk.hidden=pickSlot<0;
-  if(pickSlot>=0)pk.innerHTML='<h3>换成…</h3><div class="cf-picks">'+st.unlocked.map(id=>`<button class="cf-pick" data-pick="${id}" ${st.menu.includes(id)?'disabled':''}>${cupSvg(id,34)}<span>${RECIPES[id].name}</span><em>${RECIPES[id].price}</em></button>`).join('')+'</div>';
+  if(pickSlot>=0)pk.innerHTML='<h3>换成…</h3><div class="cf-picks">'+st.unlocked.map(id=>`<button class="cf-pick" data-pick="${id}" ${st.menu.includes(id)?'disabled':''}>${cupSvg(id,44)}<span>${RECIPES[id].name}</span><em>${RECIPES[id].price}</em></button>`).join('')+'</div>';
   q('[data-riders]').innerHTML=st.riders.length?st.riders.map(r=>`<div class="cf-rider${r.regular?' reg':''}${r.focus?' focus':''}">
-   <div class="cf-face">${face(r.look,62)}</div><div class="cf-rinfo"><b>${esc(r.name)}</b><small>${esc(r.regular?REGULARS[r.regular].role:r.role)}</small>
-   <span class="cf-order">${cupSvg(r.order,28)}${RECIPES[r.order].name}${r.favHit?' <i title="点到了最爱">♥</i>':''}</span></div>
+   <div class="cf-face">${face(r.look,66)}</div><div class="cf-rinfo"><b>${esc(r.name)}</b><small>${esc(r.regular?REGULARS[r.regular].role:r.role)}</small>
+   <span class="cf-order">${cupSvg(r.order,30)}${RECIPES[r.order].name}${r.favHit?' <i title="点到了最爱">♥</i>':''}</span></div>
    ${r.art?`<img class="cf-art" src="${r.art}" alt="你做的拉花">`:r.wantsArt?`<button class="cf-artbtn" data-art="${r.id}">想要拉花</button>`:''}
    <span class="cf-pay">+${riderPay(r)}</span></div>`).join(''):'<p class="cf-empty">车厢里还没有客人。整点到站时会有乘客上车。</p>';
   q('[data-ledger]').innerHTML=st.ledger.length?st.ledger.slice(0,5).map(l=>{const d=new Date(l.at);return `<p><span>${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')} ${esc(l.station)}</span><span>${l.n} 位</span><b>+${l.total}</b></p>`}).join(''):'<p class="cf-empty">还没有结过账。</p>';
@@ -164,10 +166,14 @@
 
  // ---------- 拉花 ----------
  const lat=document.createElement('div');lat.className='cf-latte';lat.hidden=true;
- lat.innerHTML=`<div class="cf-lcard"><h3 data-lt></h3><p class="cf-ltip">按住拖动倒奶：慢一点出大奶泡，快一点拉出细线。画成什么样都可以。</p><canvas width="440" height="440"></canvas><div class="cf-lbtns"><button class="cf-mini" data-lreset>重来</button><button class="fp-btn" data-ldone>端给客人</button></div></div>`;
+ lat.innerHTML=`<div class="cf-lcard"><h3 data-lt></h3><p class="cf-ltip">按住拖动倒奶：慢一点出大奶泡，快一点拉出细线。画成什么样都可以。</p><canvas width="560" height="560"></canvas><div class="cf-lbtns"><button class="cf-mini" data-lreset>重来</button><button class="fp-btn" data-ldone>端给客人</button></div></div>`;
  o.append(lat);
  const cv=lat.querySelector('canvas'),cx=cv.getContext('2d');let artRider=null,pouring=false,lastPt=null,lastT=0,strokes=0;
+ const cupImg=new Image();cupImg.src='assets/cafe/cup-top.webp';cupImg.onload=()=>{if(!lat.hidden)drawCup()};
+ const C=560,CUP={x:.4838,y:.4838,r:.26};let CX=280,CY=280,CR=146;
  function drawCup(){
+  if(cupImg.complete&&cupImg.naturalWidth){const h=C*cupImg.naturalHeight/cupImg.naturalWidth,oy=(C-h)/2;cx.clearRect(0,0,C,C);cx.drawImage(cupImg,0,oy,C,h);CX=CUP.x*C;CY=oy+CUP.y*h;CR=CUP.r*C;
+   const id=artRider?.order;if(id&&id!=='latte'&&id!=='seasalt'){cx.save();cx.globalCompositeOperation='color';cx.fillStyle=RECIPES[id].cup;cx.beginPath();cx.arc(CX,CY,CR,0,7);cx.fill();cx.restore()}return}
   const c=cx;c.clearRect(0,0,440,440);
   c.fillStyle='#efe6d6';c.beginPath();c.arc(220,220,210,0,7);c.fill();c.strokeStyle='#d8c8ad';c.lineWidth=3;c.stroke();
   c.fillStyle='#fbf8f1';c.beginPath();c.arc(220,220,180,0,7);c.fill();
@@ -176,11 +182,11 @@
   c.fillStyle=g;c.beginPath();c.arc(220,220,160,0,7);c.fill();
  }
  function shade(hex,p){const n=parseInt(hex.slice(1),16),f=v=>Math.max(0,Math.min(255,v+p));return `rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`}
- function pt(e){const b=cv.getBoundingClientRect();return {x:(e.clientX-b.left)*440/b.width,y:(e.clientY-b.top)*440/b.height}}
+ function pt(e){const b=cv.getBoundingClientRect();return {x:(e.clientX-b.left)*C/b.width,y:(e.clientY-b.top)*C/b.height}}
  function pour(p,now){
   const d=lastPt?Math.hypot(p.x-lastPt.x,p.y-lastPt.y):0,dt=Math.max(1,now-lastT),v=d/dt;
-  const rad=Math.max(3,Math.min(26,22-v*14)),steps=Math.max(1,Math.ceil(d/3));
-  cx.save();cx.beginPath();cx.arc(220,220,158,0,7);cx.clip();
+  const rad=Math.max(3,Math.min(24,20-v*13)),steps=Math.max(1,Math.ceil(d/3));
+  cx.save();cx.beginPath();cx.arc(CX,CY,CR,0,7);cx.clip();
   for(let k=0;k<steps;k++){const t=(k+1)/steps,x=lastPt?lastPt.x+(p.x-lastPt.x)*t:p.x,y=lastPt?lastPt.y+(p.y-lastPt.y)*t:p.y;
    const g=cx.createRadialGradient(x,y,rad*.2,x,y,rad);g.addColorStop(0,'rgba(255,250,240,.95)');g.addColorStop(.75,'rgba(255,248,236,.8)');g.addColorStop(1,'rgba(255,248,236,0)');
    cx.fillStyle=g;cx.beginPath();cx.arc(x,y,rad,0,7);cx.fill()}
@@ -194,7 +200,7 @@
  lat.querySelector('[data-lreset]').onclick=()=>{strokes=0;drawCup()};
  lat.querySelector('[data-ldone]').onclick=()=>{
   if(!artRider)return;if(!strokes){toast('先倒一点奶泡吧');return}
-  const sm=document.createElement('canvas');sm.width=sm.height=120;sm.getContext('2d').drawImage(cv,0,0,120,120);
+  const sm=document.createElement('canvas');sm.width=sm.height=120;sm.getContext('2d').drawImage(cv,CX-CR-6,CY-CR-6,2*CR+12,2*CR+12,0,0,120,120);
   artRider.art=sm.toDataURL('image/webp',.8);const name=artRider.name;save();closeLatte();render();toast(name+'很喜欢这杯拉花 · 小费 +50%');
  };
 
