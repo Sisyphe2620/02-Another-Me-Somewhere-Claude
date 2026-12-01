@@ -11,7 +11,7 @@ const trainMotion=(()=>{
   const shell=TRAIN_SHELLS[key],cfg=TRAIN_CARS[key],H=shell.bottom+44;
   const el=document.createElement('div');el.className='tcar tcar-'+key;el.dataset.car=key;
   el.style.width=shell.w+'px';el.style.height=H+'px';
-  el.setAttribute('role','button');el.tabIndex=0;el.setAttribute('aria-label',cfg.name+'，点击进入');
+  el.setAttribute('role','button');el.tabIndex=0;el.setAttribute('aria-label',key==='flatbed'?'辉光管番茄钟，点击打开':cfg.name+'，点击进入');
   const img=document.createElement('img');img.className='tshell';img.src='assets/train/'+key+'.webp';img.alt='';img.draggable=false;
   img.style.width=shell.w+'px';img.style.height=shell.h+'px';el.append(img);
   if(cfg.opening){
@@ -108,10 +108,10 @@ const trainMotion=(()=>{
    if(e.pointerType==='touch'||c.touchPending){ // touch: first tap magnifies, second tap enters
     if(focus!==c){focus=c;mx=c.base;zoomTo(1);return}
    }
-   window.openCarView?.(c.key);
+   c.key==='flatbed'?window.openPomodoro?.('focus'):window.openCarView?.(c.key);
   });
   c.el.addEventListener('pointerdown',e=>{c.touchPending=e.pointerType==='touch'});
-  c.el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();window.openCarView?.(c.key)}});
+  c.el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();c.key==='flatbed'?window.openPomodoro?.('focus'):window.openCarView?.(c.key)}});
   c.el.addEventListener('focus',()=>{mx=c.base;zoomTo(1)});
   c.el.addEventListener('blur',()=>{if(!c.el.matches(':hover'))zoomTo(0)});
  }

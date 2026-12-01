@@ -62,7 +62,7 @@
  body.addEventListener('pointermove',e=>{const p=pets.find(p=>p.el===e.target);if(p)pet(p,e)});
  body.addEventListener('click',e=>{
   const p=pets.find(p=>p.el===e.target);if(p){pet(p,e);return}
-  const it=e.target.closest('[data-item]');if(it&&SOON[it.dataset.item])tip.textContent=SOON[it.dataset.item];
+  const it=e.target.closest('[data-item]');if(it?.dataset.item==='clock'){close();window.openPomodoro?.('focus');return}if(it&&SOON[it.dataset.item])tip.textContent=SOON[it.dataset.item];
  });
  body.addEventListener('keydown',e=>{const it=e.target.closest('[data-item]');if(it&&(e.key==='Enter'||e.key===' ')&&SOON[it.dataset.item]){e.preventDefault();tip.textContent=SOON[it.dataset.item]}});
  function open(key){lastFocus=document.activeElement;trainMotion.unhover?.();build(key);overlay.hidden=false;requestAnimationFrame(()=>overlay.classList.add('on'));closeBtn.focus()}

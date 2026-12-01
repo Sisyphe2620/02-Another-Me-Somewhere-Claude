@@ -16,6 +16,7 @@
 - 经典脚本共享全局 `const/let`，顺序不可调换；module 最后执行并读取这些全局。
 - `assets/`：图片素材，新增素材放这里，不再内嵌 base64。`assets/train` 车厢外壳与轮子（尺寸和挂钩数据见 train.json），`assets/furniture/<车厢>` 家具，`assets/pets` 宠物动作，`assets/ui` 书柜、书脊、游戏机界面，`assets/walls` 可替换背景墙（平视、铺满，代码按后墙矩形裁切）。
 - `js/train-data.js`：车厢顺序、开口、轮子、默认家具与宠物摆放；`js/train.js` 读取它搭建列车；`js/car-view.js`：点击车厢后的内部视图；`css/train.css`：列车与内部视图样式。
+- `js/pomodoro.js` + `css/pomodoro.css`：辉光管番茄钟与今日小事（弹窗、平板车实时数字、桌面两张卡片、列车停站联动），本机存储键 `ams-pomo-v1`、`ams-today-v1`。
 - 旧入口 `index.html`、`book-v06/07.js`、`wallpaper-v106.js` 与两个实验页保持原样。
 
 ## 回归检查
