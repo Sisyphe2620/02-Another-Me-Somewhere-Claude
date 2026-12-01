@@ -35,6 +35,7 @@
  // ---------- the desk panel ----------
  const box=document.createElement('div');box.className='carview pomo';box.hidden=true;
  box.innerHTML=`<div class="pomo-board" role="dialog" aria-modal="true" aria-labelledby="pb-title">
+  <div class="pb-stickers" aria-hidden="true"></div>
   <div class="pb-head"><h2 id="pb-title">专注台</h2><span class="pb-sub">Focus Desk · 远方的我</span><button type="button" class="carview-close" aria-label="关闭">✕</button></div>
   <div class="pb-grid">
    <section class="pb-card pb-clockcard" aria-label="辉光管番茄钟">
@@ -55,8 +56,9 @@
    </section>
    <div class="pb-right">
     <section class="pb-card pb-today" aria-label="今日小事">
-     <div class="pb-row"><h3>今日小事</h3><span class="pb-sum"></span><span class="pb-spacer"></span><button type="button" class="pb-nav" data-scroll="-1" aria-label="向左">‹</button><button type="button" class="pb-nav" data-scroll="1" aria-label="向右">›</button></div>
-     <div class="pb-tickets"></div>
+     <div class="pb-row"><h3>今日小事</h3><button type="button" class="pb-addbtn" data-act="add" aria-label="添加一件小事" title="添加一件小事">＋</button><span class="pb-sum"></span></div>
+     <form class="pb-addrow" hidden><input type="text" maxlength="40" placeholder="写一件小事，回车添加" aria-label="新的小事"><button type="submit">添加</button><button type="button" data-act="cancel-add">完成</button></form>
+     <div class="pb-tickets"><div class="pb-fan"></div></div>
     </section>
     <section class="pb-card pb-log" aria-label="今天的专注记录">
      <div class="pb-row"><h3>今天的专注</h3><span class="pb-spacer"></span><button type="button" class="pb-link" data-act="clear">清除已完成的小事</button></div>
@@ -71,10 +73,10 @@
  const q=s=>box.querySelector(s);
  mountClock(q('.pb-clock'));
  const stateEl=q('.pb-state'),taskEl=q('.pb-task'),mainBtn=q('.pb-main'),tickets=q('.pb-tickets'),sumEl=q('.pb-sum'),hintEl=q('.pb-hint'),
-       fill=q('.pb-fill'),loco=q('.pb-loco'),stats=q('.pb-stats'),table=q('.pb-table'),dial=q('.pb-dial'),adjust=q('.pb-adjust');
+       fan=q('.pb-fan'),addRow=q('.pb-addrow'),fill=q('.pb-fill'),loco=q('.pb-loco'),stats=q('.pb-stats'),table=q('.pb-table'),dial=q('.pb-dial'),adjust=q('.pb-adjust');
  let lastFocus=null,adding=false;
 
- function open(){lastFocus=document.activeElement;window.trainMotion?.unhover?.();box.hidden=false;requestAnimationFrame(()=>box.classList.add('on'));renderAll();mainBtn.focus()}
+ function open(){lastFocus=document.activeElement;window.trainMotion?.unhover?.();box.hidden=false;requestAnimationFrame(()=>{box.classList.add('on');layoutFan()});renderAll();mainBtn.focus()}
  function close(){box.classList.remove('on');setTimeout(()=>box.hidden=true,200);lastFocus?.focus?.()}
  q('.carview-close').onclick=close;
  box.addEventListener('click',e=>{if(e.target===box)close()});
@@ -149,18 +151,33 @@
  function renderToday(){
   const items=today.items,done=items.filter(t=>t.done).length;
   sumEl.textContent=items.length?`已完成 ${done} / ${items.length}`:'';
-  const add=adding?`<form class="pb-ticket pb-new"><input type="text" maxlength="40" placeholder="写一件小事" aria-label="新的小事"><div class="pb-newbtns"><button type="submit">添加</button><button type="button" data-act="cancel-add">取消</button></div></form>`
-   :`<button type="button" class="pb-ticket pb-add" data-act="add"><b>＋</b><span>新的小事</span></button>`;
   const order=[...items.filter(t=>!t.done),...items.filter(t=>t.done)];
-  tickets.innerHTML=add+order.map((t,i)=>`<div class="pb-ticket c${t.id%5}${t.done?' done':''}${t.id===pomo.taskId&&!t.done?' current':''}" data-id="${t.id}" role="button" tabindex="0" aria-label="${esc(t.text)}${t.done?'，已完成':'，点击设为正在专注'}">
+  fan.innerHTML=order.length?order.map((t,i)=>`<div class="pb-ticket c${t.id%5}${t.done?' done':''}${t.id===pomo.taskId&&!t.done?' current':''}" data-id="${t.id}" role="button" tabindex="0" aria-label="${esc(t.text)}${t.done?'，已完成':'，点击设为正在专注'}">
     <span class="pb-tno">No.${String(t.id).padStart(3,'0')}</span><p>${esc(t.text)}</p>
     <span class="pb-pomos">${t.pomos?'🍅'.repeat(Math.min(4,t.pomos))+(t.pomos>4?' ×'+t.pomos:''):'<i>还没有番茄</i>'}</span>
     <button type="button" class="pb-check" data-act="check" aria-label="${t.done?'改回未完成':'标记完成'}" aria-pressed="${t.done}">✓</button>
-    <button type="button" class="pb-del" data-act="del" aria-label="删除">✕</button>${t.done?'<span class="pb-stamp">完成</span>':''}</div>`).join('');
-  if(adding)tickets.querySelector('input').focus();
+    <button type="button" class="pb-del" data-act="del" aria-label="删除">✕</button>${t.done?'<span class="pb-stamp">完成</span>':''}</div>`).join(''):'<p class="pb-empty">点标题旁边的 ＋，写下今天的第一件小事。</p>';
+  layoutFan();
+  addRow.hidden=!adding;
+  if(adding)addRow.querySelector('input').focus();
   if(work){const ps=work.querySelectorAll('p'),open=items.filter(t=>!t.done).slice(0,3);
    ps.forEach((p,i)=>{const t=open[i];p.innerHTML='<i></i> '+(t?esc(t.text):['写下今天的第一件小事','点平板车上的辉光钟','慢慢来'][i]);p.style.opacity=t?1:.55})}
  }
+ // fanned "hand of cards": each ticket shows at least ~55% of itself
+ const CARD_W=150;
+ function layoutFan(){
+  const cards=[...fan.querySelectorAll('.pb-ticket')],n=cards.length;if(!n){fan.style.width='';return}
+  const avail=tickets.clientWidth-44,step=n>1?Math.max(CARD_W*.4,Math.min(CARD_W*.8,(avail-CARD_W)/(n-1))):0;
+  fan.style.width=(CARD_W+step*(n-1)+30)+'px';
+  cards.forEach((c,i)=>{const mid=(n-1)/2,rot=n>1?(i-mid)*Math.min(3,10/n):0;
+   c.style.left=(14+i*step)+'px';c.style.setProperty('--rot',rot.toFixed(2)+'deg');c.style.setProperty('--lift',(Math.abs(i-mid)*1.4).toFixed(1)+'px');c.style.zIndex=String(i+1)});
+ }
+ new ResizeObserver(()=>{if(!box.hidden)layoutFan()}).observe(tickets);
+ let touchLift=null;
+ fan.addEventListener('pointerdown',e=>{
+  const c=e.target.closest('.pb-ticket');if(!c||e.pointerType!=='touch'||e.target.closest('button'))return;
+  if(touchLift!==c){fan.querySelectorAll('.lifted').forEach(x=>x.classList.remove('lifted'));c.classList.add('lifted');touchLift=c;c.dataset.skip='1'}
+ });
  function streak(){
   const days=new Set(log.map(r=>dayKey(r.at)));let n=0,d=new Date();
   if(!days.has(dayKey(d)))d.setDate(d.getDate()-1);
@@ -182,20 +199,20 @@
    if(act==='toggle')pomo.running?pause():start();
    else if(act==='reset')reset();
    else if(act==='skip'){pomo.mode==='focus'?setMode('rest',false):setMode('focus',false)}
-   else if(act==='add'){adding=true;renderToday()}
+   else if(act==='add'){adding=!adding;renderToday()}
    else if(act==='cancel-add'){adding=false;renderToday()}
    else if(act==='check'&&t){t.done=!t.done;if(t.done&&pomo.taskId===id&&!pomo.running)pomo.taskId=null;saveToday();savePomo();renderAll()}
    else if(act==='del'&&t){today.items=today.items.filter(x=>x!==t);if(pomo.taskId===id)pomo.taskId=null;saveToday();savePomo();renderAll()}
    else if(act==='clear'){today.items=today.items.filter(t=>!t.done);saveToday();renderAll()}
    return;
   }
+  if(card?.dataset.skip){delete card.dataset.skip;return}
   if(t&&!t.done){pomo.taskId=pomo.taskId===id?null:id;savePomo();renderAll()}
-  const nav=e.target.closest('[data-scroll]');if(nav)tickets.scrollBy({left:+nav.dataset.scroll*220,behavior:'smooth'});
  });
  tickets.addEventListener('keydown',e=>{const c=e.target.closest('.pb-ticket[data-id]');if(c&&e.target===c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();c.click()}});
- tickets.addEventListener('submit',e=>{e.preventDefault();const inp=e.target.querySelector('input'),text=inp.value.trim();if(!text){adding=false;renderToday();return}
-  const t={id:today.nextId++,text,done:false,pomos:0};today.items.push(t);if(!pomo.taskId)pomo.taskId=t.id;saveToday();savePomo();adding=true;renderAll()});
- tickets.addEventListener('keydown',e=>{if(e.key==='Escape'&&adding){e.stopPropagation();adding=false;renderToday()}});
+ addRow.addEventListener('submit',e=>{e.preventDefault();const inp=addRow.querySelector('input'),text=inp.value.trim();if(!text){adding=false;renderToday();return}
+  const t={id:today.nextId++,text,done:false,pomos:0};today.items.push(t);if(!pomo.taskId)pomo.taskId=t.id;inp.value='';saveToday();savePomo();adding=true;renderAll()});
+ addRow.addEventListener('keydown',e=>{if(e.key==='Escape'&&adding){e.stopPropagation();adding=false;renderToday()}});
  box.querySelector('.pb-modes').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(b&&b.dataset.mode!==pomo.mode)setMode(b.dataset.mode,false)});
  box.addEventListener('change',e=>{if(e.target.dataset.set==='autoNext'){pomo.autoNext=e.target.checked;savePomo()}});
  if(work){work.style.cursor='pointer';work.title='打开专注台';work.addEventListener('click',open)}

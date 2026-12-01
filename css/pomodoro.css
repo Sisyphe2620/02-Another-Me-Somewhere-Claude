@@ -125,3 +125,74 @@
 .work,.side{transition:transform .15s}
 .work:hover,.side:hover{transform:translateY(-2px)}
 @media(prefers-reduced-motion:reduce){.pomo-toast,.work,.side,.pomo-board,.pb-loco,.pb-tri{transition:none}.pb-dial.bump{animation:none}}
+
+/* ===== V2.13 书桌版：深胡桃木桌面、完整圆角、深青绿钟卡、扑克牌式小事 ===== */
+.pomo-board{position:relative;background:#3a2416 url(../assets/ui/desk-walnut.webp) center/cover;box-shadow:0 22px 60px #0e1f1f8c,inset 0 0 0 3px #2a180e,inset 0 0 40px #1a0d0699;color:#4b3b28}
+.pb-stickers{position:absolute;inset:0;pointer-events:none;z-index:0}
+.pb-head,.pb-grid,.pb-foot{position:relative;z-index:1}
+.pb-head h2{color:#f6e7c8;text-shadow:0 2px 0 #1a0d06}
+.pb-sub{color:#cdb48b}
+.pb-card::before{display:none}
+.pb-card{box-shadow:0 10px 18px #1a0d0670,0 2px 0 #c9b28a}
+/* 便签纸感：右侧两张纸略微倾斜 */
+.pb-today{background:#fbf4e2;transform:rotate(-.6deg)}
+.pb-log{background:#fff8e6;transform:rotate(.5deg)}
+.pb-today::after,.pb-log::after{content:"";position:absolute;top:-10px;left:28px;width:84px;height:22px;background:#e8a07fcc;transform:rotate(-4deg);border-radius:2px;box-shadow:0 1px 2px #0002}
+.pb-log::after{left:auto;right:36px;background:#94bcd6cc;transform:rotate(5deg)}
+/* 深青绿钟卡（手账布面） */
+.pb-clockcard{background:linear-gradient(180deg,#0c3a3fcc,#164d51aa,#092e33dd),var(--lab-cloth);background-size:100% 100%,128px 128px;box-shadow:0 12px 22px #1a0d0680,inset 0 0 0 3px #c9a25a,inset 0 0 0 6px #0c3a3f}
+.pb-clockcard .pb-modes{background:#0a2f33}
+.pb-clockcard .pb-modes button{color:#cfe0d2}
+.pb-clockcard .pb-modes button[aria-checked=true]{background:#e8c27a;color:#3d2a14;box-shadow:0 2px 0 #9b7637}
+.pb-clockcard .pb-hint{color:#9fbdb4}
+.pb-clockcard .pb-state{color:#fbecc8}
+.pb-clockcard .pb-task{color:#d9e7de}
+.pb-clockcard .pb-task b{color:#ffd59a}
+.pb-clockcard .pb-task .muted{color:#8fb0a6}
+.pb-clockcard .pb-rail{background:repeating-linear-gradient(90deg,#4f7a73 0 10px,#2f5550 10px 13px)}
+.pb-clockcard .pb-flag{background:#e8c27a;color:#3d2a14;box-shadow:0 2px 0 #9b7637}
+.pb-clockcard .pb-ctrl button:not(.pb-main){background:#21585c;color:#f2e6cb;box-shadow:0 3px 0 #082a2e}
+.pb-clockcard .pb-clock>img{filter:drop-shadow(0 10px 12px #00000055)}
+/* 扑克牌式叠放 */
+.pb-addbtn{width:30px;height:30px;border:0;border-radius:50%;background:#507164;color:#fff4dc;font-size:18px;line-height:1;cursor:pointer;box-shadow:0 2px 0 #34503f;flex:none}
+.pb-addbtn:hover{background:#5d8574}
+.pb-addbtn:focus-visible{outline:3px solid #f2c46b;outline-offset:2px}
+.pb-row .pb-sum{margin-left:auto}
+.pb-addrow{display:flex;gap:8px;margin:10px 0 0}
+.pb-addrow[hidden]{display:none}
+.pb-addrow input{flex:1;font-size:16px;padding:8px 12px;border:2px solid #e2d3b3;border-radius:12px;background:#fff;color:#4b3b28}
+.pb-addrow input:focus{outline:none;border-color:#507164}
+.pb-addrow button{border:0;border-radius:12px;padding:0 14px;min-height:40px;font:600 13px inherit;font-family:inherit;cursor:pointer;background:#efe2c6;color:#5a4630}
+.pb-addrow button[type=submit]{background:#507164;color:#fff4dc}
+.pb-tickets{display:block;position:relative;height:196px;overflow-x:auto;overflow-y:hidden;padding:0;margin-top:6px;scroll-snap-type:none}
+.pb-fan{position:relative;height:100%;min-width:100%}
+.pb-fan .pb-ticket{position:absolute;top:30px;transform:translateY(var(--lift,0)) rotate(var(--rot,0deg));transform-origin:50% 120%;transition:transform .18s ease,box-shadow .18s;box-shadow:inset 0 0 0 2px #ead9b5,inset 0 -3px 0 #dfcca4,-6px 4px 10px #4b3b2833}
+.pb-fan .pb-ticket:hover,.pb-fan .pb-ticket:focus-visible,.pb-fan .pb-ticket.lifted{z-index:60!important;transform:translateY(-22px) rotate(0deg) scale(1.04)}
+.pb-fan .pb-ticket.current{transform:translateY(calc(var(--lift,0px) - 10px)) rotate(var(--rot,0deg));box-shadow:inset 0 0 0 3px #e8735f,inset 0 -4px 0 #c75c48,-6px 4px 10px #4b3b2833}
+.pb-fan .pb-ticket.current:hover,.pb-fan .pb-ticket.current.lifted{transform:translateY(-22px) rotate(0deg) scale(1.04)}
+.pb-fan .pb-empty{padding:60px 0 0;text-align:center}
+/* 底栏在木桌上 */
+.pb-foot{color:#f2e3c4}
+.pb-note{color:#c9b38e}
+.pb-switch span{background:#6b4a33}
+@media(prefers-reduced-motion:reduce){.pb-fan .pb-ticket{transition:none}}
+/* 叠放时右边会被下一张盖住：重要内容都放在左侧露出的部分 */
+.pb-fan .pb-ticket p{width:92px;height:60px;-webkit-line-clamp:3;font-size:14px;line-height:1.4;margin-top:14px}
+.pb-fan .pb-ticket::after{top:auto;bottom:56px}
+.pb-fan .pb-pomos{left:14px;bottom:52px;font-size:11px}
+.pb-fan .pb-check{left:12px;right:auto;bottom:10px}
+.pb-fan .pb-stamp{left:54px;right:auto;bottom:8px}
+.pb-fan .pb-del{left:auto;right:6px}
+.pb-fan .pb-ticket:hover p,.pb-fan .pb-ticket.lifted p,.pb-fan .pb-ticket:focus-visible p{width:auto}
+.pb-tickets{height:236px}
+.pb-fan .pb-ticket{top:42px;height:172px}
+.pb-fan .pb-ticket::after{bottom:50px}
+.pb-fan .pb-pomos{bottom:58px}
+.pb-fan .pb-check{bottom:8px}
+.pb-fan .pb-stamp{bottom:4px}
+.pb-fan .pb-ticket.current .pb-tno::after{content:''}
+.pb-tickets{overflow:visible;height:244px}
+.pb-fan{min-width:0;width:auto!important}
+.pb-fan .pb-ticket{width:150px;top:30px}
+.pb-tickets{height:226px}
+.pb-fan .pb-ticket p{width:80px}
