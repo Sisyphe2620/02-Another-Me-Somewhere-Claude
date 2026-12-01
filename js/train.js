@@ -17,6 +17,8 @@ const trainMotion=(()=>{
   if(cfg.opening){
    const [x0,y0,x1,y1]=cfg.opening,room=document.createElement('div');room.className='troom';
    Object.assign(room.style,{left:x0+'px',top:y0+'px',width:(x1-x0)+'px',height:(y1-y0)+'px'});
+   if(cfg.wall){const [src,wx0,wy0,wx1,wy1]=cfg.wall,w=document.createElement('img');w.src='assets/walls/'+src+'.webp';w.alt='';w.draggable=false;w.className='twall';
+    Object.assign(w.style,{left:(wx0-x0)+'px',top:(wy0-y0)+'px',width:(wx1-wx0)+'px',height:(wy1-wy0)+'px'});room.append(w)}
    for(const [name,x,b] of cfg.items||[]){
     const f=document.createElement('img');f.src='assets/furniture/'+key+'/'+name+'.webp';f.alt='';f.draggable=false;f.className='tfurn';
     f.style.left=(x-x0)+'px';f.style.bottom=(y1-b)+'px';room.append(f);
