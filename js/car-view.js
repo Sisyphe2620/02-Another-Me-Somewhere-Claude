@@ -11,7 +11,7 @@
  const q=s=>overlay.querySelector(s);
  const title=q('h2'),body=q('.carview-car'),tip=q('.carview-tip'),closeBtn=q('.carview-close'),editBtn=q('.cv-edit'),tools=q('.cv-tools'),tray=q('.cv-tray'),tabs=q('.cv-tabs'),trayItems=q('.cv-items'),selLabel=q('.cv-sel');
  const SOON={'library-shelf':'书柜：以后每本书都能绑定网址或 PDF。','tv-cart':'游戏机：以后每张游戏卡都能存一个网页游戏。',arcade:'街机：以后可以放你喜欢的网页小游戏。'};
- const TIPS={living:'把鼠标放在小猫小狗身上轻轻来回移动，就能撸它们。',flatbed:'平板货车载着辉光管时钟，点它就是番茄钟。'};
+ const TIPS={locomotive:'火车头：锅炉烧得正旺，驾驶室里有仪表、操纵杆和司机座椅。',living:'把鼠标放在小猫小狗身上轻轻来回移动，就能撸它们。',flatbed:'平板货车载着辉光管时钟，点它就是番茄钟。'};
  const ROOM_NAMES={bedroom:'卧室',living:'起居室',postal:'邮政',observation:'观景',cafe:'咖啡',greenhouse:'温室',lab:'实验室',entertainment:'娱乐室'};
  let pets=[],lastFocus=null,curKey=null,curRoom=null,fit=1,editing=false,layout=[],sel=-1,trayTab=null;
 
@@ -50,6 +50,12 @@
    const c=document.createElement('img');c.src='assets/'+src;c.alt='辉光管时钟';c.draggable=false;c.className='tcargo cv-click';c.dataset.item=name;c.tabIndex=0;c.setAttribute('role','button');
    c.style.left=x+'px';c.style.width=w+'px';c.style.bottom=(H-b)+'px';car.append(c);
   }
+  // 轮子和连杆：和桌面列车同一套轮位
+  const wheels=(cfg.wheels||[[.17,40,'small'],[.30,40,'small'],[.70,40,'small'],[.83,40,'small']]).map(([fx,r,kind])=>{
+   const w=document.createElement('img');w.src='assets/train/wheel-'+kind+'.webp';w.alt='';w.draggable=false;w.className='twheel';
+   Object.assign(w.style,{left:(fx*shell.w-r)+'px',top:(H-2*r)+'px',width:2*r+'px',height:2*r+'px'});car.append(w);return {fx,r}});
+  if(cfg.rod){const [a,b]=cfg.rod.map(i=>wheels[i]),rod=document.createElement('div');rod.className='trod';
+   Object.assign(rod.style,{left:(a.fx*shell.w)+'px',width:((b.fx-a.fx)*shell.w)+'px',top:(H-a.r-8)+'px'});car.append(rod)}
   body.append(car);
   curKey=key;renderWallPicker(key);
   title.textContent=cfg.name;tip.textContent=TIPS[key]||'点右上角“摆放家具”，可以拖动、翻转、收起家具，或从家具箱里添加。';

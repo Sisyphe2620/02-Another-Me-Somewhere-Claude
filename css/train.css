@@ -86,3 +86,4 @@
 /* 摆放模式下鼠标悬停：同样的贴纸白边（不浮起、无投影） */
 .cv-editing .cv-car .tfurn:not(.tpet):hover{filter:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff)}
 .cv-editing .cv-car .tfurn.cv-lifted:hover{filter:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 6px 5px #4b3b2855)}
+.carview-body{margin-bottom:6px}
