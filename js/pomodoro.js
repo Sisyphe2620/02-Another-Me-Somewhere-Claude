@@ -63,7 +63,7 @@
     <p class="pb-hint"></p>
     <p class="pb-state" aria-live="polite"></p>
     <p class="pb-task"></p>
-    <div class="pb-track" aria-hidden="true"><span class="pb-flag">站</span><div class="pb-rail"><i class="pb-fill"></i></div><img class="pb-loco" src="assets/train/locomotive.webp" alt=""></div>
+    <div class="pb-track" aria-hidden="true"><img class="pb-flag pb-station" src="assets/train/station.webp" alt=""><div class="pb-rail"><i class="pb-fill"></i></div><img class="pb-loco" src="assets/train/locomotive.webp" alt=""></div>
     <div class="pb-ctrl"><button class="pb-main" data-act="toggle">开始专注</button><button data-act="reset">重置</button><button data-act="skip">跳过</button></div>
    </section>
    <div class="pb-right">
@@ -107,7 +107,7 @@
   if(pomo.mode==='focus'){
    const t=today.items.find(t=>t.id===pomo.taskId);if(t){t.pomos=(t.pomos||0)+1;saveToday()}
    log.push({at:pomo.startedAt||Date.now()-pomo.focusSec*1e3,sec:pomo.focusSec,task:t?t.text:''});log=log.slice(-500);saveLog();
-   trainMotion.targetSpeed(0);toast('专注完成 · 列车慢慢停站，休息一下吧');setMode('rest',true);
+   trainMotion.targetSpeed(0,{station:true});toast('专注完成 · 列车慢慢停站，休息一下吧');setMode('rest',true);
   }else{
    trainMotion.targetSpeed(1);toast(pomo.autoNext?'休息结束 · 列车出发，下一轮开始':'休息结束 · 列车重新出发');setMode('focus',pomo.autoNext);
   }

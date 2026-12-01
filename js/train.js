@@ -123,20 +123,30 @@ const trainMotion=(()=>{
  const pool=Array.from({length:18},()=>{const e=document.createElementNS(svgNS,'use');e.setAttribute('href','#steam-cloud');e.style.display='none';smokeRoot.append(e);return e});
  function puff(strength){if(reduce)return;const el=pool.find(e=>e.style.display==='none');if(!el)return;const i=particles.length;el.style.display='';particles.push({el,age:0,life:2.3+strength*.65,size:.36+strength*.18+(i%3)*.045,dx:19+strength*27,dy:26+strength*11,twist:(i%2?1:-1)*7})}
  function status(){button.textContent=goal===0?'继续列车':'暂停列车';button.setAttribute('aria-pressed',String(goal===0));const msg={running:'慢慢旅行',braking:'缓慢减速中…',stopped:'列车已停靠',starting:'列车启动中…'}[phase];label.textContent='● ON THE RAIL · '+msg}
- function targetSpeed(v){goal=v;from=speed;elapsed=0;hold=v===1&&speed<.06?.38:0;duration=(v===0?3.1:4.0)*Math.abs(v-speed);duration=Math.max(.18,duration);phase=v===0?'braking':'starting';if(v===1){burst=[0,.19,.41,.68];puff(1);burst.shift()}else burst=[];status();wake()}
+ // 小车站：番茄钟专注结束时从左边驶入，与车头对齐后停下；出发后向右退出画面。
+ const STATION_W=230,stationEl=document.createElement('img');stationEl.src='assets/train/station.webp';stationEl.alt='';stationEl.className='tstation';stationEl.draggable=false;stationEl.style.width=STATION_W+'px';scene.insertBefore(stationEl,host);
+ let stationDist=null,pendingBrake=false;
+ const stationX=()=>cars[0].base-cars[0].shell.w*s0/2+70;
+ function targetSpeed(v,opt){
+  if(v===0&&opt?.station){ // 先保持速度让车站从画面左边外驶入，剩下刚好一段刹车距离时再开始减速
+   if(speed<.02){stationDist=dist;goal=0;speed=0;phase='stopped';status();wake();return}
+   stationDist=dist+Math.max(speed*3.1*speed/2,(stationX()+STATION_W+30)/GROUND);pendingBrake=true;label.textContent='● ON THE RAIL · 即将进站…';wake();return}
+  pendingBrake=false;goal=v;from=speed;elapsed=0;hold=v===1&&speed<.06?.38:0;duration=(v===0?3.1:4.0)*Math.abs(v-speed);duration=Math.max(.18,duration);phase=v===0?'braking':'starting';if(v===1){burst=[0,.19,.41,.68];puff(1);burst.shift()}else burst=[];status();wake()}
  function step(dt){
+  if(pendingBrake&&stationDist-dist<=speed*(3.1*speed)/2){pendingBrake=false;targetSpeed(0)}
   if(phase==='braking'||phase==='starting'){
     elapsed+=dt;
     if(phase==='starting'){while(burst.length&&elapsed>=burst[0]){burst.shift();puff(1)}}
     const f=clamp((elapsed-hold)/duration);const previous=speed;speed=from+(goal-from)*smooth(f);
     dist+=dt*(previous+speed)/2;
-    if(f>=1){speed=goal;phase=goal?'running':'stopped';status()}
+    if(f>=1){speed=goal;phase=goal?'running':'stopped';if(!goal&&stationDist!==null)stationDist=dist;status()}
   }else dist+=dt*speed;
   if(speed>.12){regular-=dt*speed;if(regular<=0){puff(.35+speed*.2);regular+=1.4}}
   for(const p of particles){p.age+=dt;let f=clamp(p.age/p.life);if(f>=1){p.el.style.display='none';continue}const opacity=Math.min(1,f*11)*(1-smooth((f-.58)/.42));p.el.setAttribute('transform','translate('+(chx+K*p.dx*f*f).toFixed(2)+' '+(chy-K*(p.dy*f+10*f*f)).toFixed(2)+') rotate('+(p.twist*f).toFixed(2)+') scale('+(K*p.size*(.58+1.1*f)).toFixed(3)+')');p.el.setAttribute('opacity',opacity.toFixed(3))}
   particles=particles.filter(p=>p.age<p.life);
  }
  function render(){
+  if(stationDist!==null){const x=stationX()-(stationDist-dist)*GROUND;if(x>STAGE_W+40){stationDist=null;stationEl.style.display='none'}else{stationEl.style.display='block';stationEl.style.transform='translateX('+x.toFixed(1)+'px)'}}
   farEl.style.transform='translateX('+(-1440+mod(dist*1440/34,1440))+'px)';nearEl.style.transform='translateX('+(-1440+mod(dist*GROUND,1440))+'px)';railEl.style.backgroundPosition=mod(dist*GROUND,70)+'px 0';tunnelEl.style.transform='translateX('+(-225+mod((dist+14)*GROUND,1680))+'px)';
   host.style.transform='translateY('+(-.65*(1-Math.cos(dist*2*Math.PI/1.8))/2*speed)+'px)';
   for(const c of cars){

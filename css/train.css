@@ -48,3 +48,4 @@
 .wl-item i.wl-none{background:repeating-linear-gradient(45deg,#e9dcc0 0 6px,#f6eedb 6px 12px)}
 .wl-item[aria-checked=true]{border-color:#507164;background:#fff8e8}
 .wl-item:focus-visible{outline:3px solid #f2c46b;outline-offset:1px}
+.tstation{position:absolute;left:0;bottom:44px;z-index:2;display:none;pointer-events:none;filter:drop-shadow(0 4px 3px #3d2a1450)}
