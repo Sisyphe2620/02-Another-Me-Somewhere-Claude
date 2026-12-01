@@ -90,3 +90,6 @@ const trainLayout=(()=>{
   }
  };
 })();
+
+// 12 个时段车站的招牌位置（图片宽高百分比 [左,上,宽,高]）。新车站图放进 assets/stations/station-NN.webp 后在这里登记，未登记的站用默认叠楼车站。
+var STATION_SIGNS={};

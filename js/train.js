@@ -123,7 +123,7 @@ const trainMotion=(()=>{
  // 小车站：番茄钟专注结束时从左边驶入，与车头对齐后停下；出发后向右退出画面。
  const STATION_W=280,stationEl=document.createElement('div');stationEl.className='tstation';stationEl.style.width=STATION_W+'px';
  // 叠楼车站（station-big.webp，900×714）：楼前大招牌写本站名，雨棚吊牌写下一站
- stationEl.innerHTML='<img src="assets/train/station-big.webp" alt="" draggable="false"><span class="st-main" style="left:8.89%;top:53.22%;width:44.00%;height:7.00%"></span><span class="st-next" style="left:64.44%;top:69.05%;width:13.78%;height:4.20%"></span>';
+ stationEl.innerHTML='<img class="st-img" src="assets/train/station-big.webp" alt="" draggable="false"><span class="st-main" style="left:8.89%;top:53.22%;width:44.00%;height:7.00%"></span><span class="st-next" style="left:64.44%;top:69.05%;width:13.78%;height:4.20%"></span>';
  scene.insertBefore(stationEl,host);
  // 汽笛：两音和弦 + 蒸汽噪声，进站开始减速时响一声
  let wac=null;
@@ -136,6 +136,12 @@ const trainMotion=(()=>{
  function targetSpeed(v,opt){
   if(v===0&&opt?.station){ // 先保持速度让车站从画面左边外驶入，剩下刚好一段刹车距离时再开始减速
    if(speed<.02){stationDist=dist;goal=0;speed=0;phase='stopped';status();wake();return}
+   // 每站的房子结构不同：招牌位置按站读取（STATION_SIGNS，以图片宽高的百分比计），没配的站用默认叠楼车站
+   {const im=stationEl.querySelector('.st-img'),sg=(window.STATION_SIGNS||{})[opt.id],m=stationEl.querySelector('.st-main'),nx=stationEl.querySelector('.st-next');
+    const def={main:[8.89,53.22,44,7],next:[64.44,69.05,13.78,4.2]},use=sg&&opt.img?sg:def;
+    im.onerror=()=>{im.onerror=null;im.src='assets/train/station-big.webp';place(def)};im.src=sg&&opt.img?opt.img:'assets/train/station-big.webp';
+    function place(u){[[m,u.main],[nx,u.next]].forEach(([el,r])=>{if(!r){el.style.display='none';return}el.style.display='';Object.assign(el.style,{left:r[0]+'%',top:r[1]+'%',width:r[2]+'%',height:r[3]+'%'})})}
+    place(use)}
    stationEl.querySelector('.st-main').textContent=opt.name||'';stationEl.querySelector('.st-next').textContent=opt.next?'→ '+opt.next:'';stationName=opt.name||'';
    stationDist=dist+Math.max(speed*3.1*speed/2,(stationX()+STATION_W+30)/GROUND);pendingBrake=true;label.textContent='● ON THE RAIL · 即将进站…';wake();return}
   pendingBrake=false;goal=v;from=speed;elapsed=0;hold=v===1&&speed<.06?.38:0;duration=(v===0?3.1:4.0)*Math.abs(v-speed);duration=Math.max(.18,duration);phase=v===0?'braking':'starting';if(v===1){burst=[0,.19,.41,.68];puff(1);burst.shift();if(from<.06)whistle(1)}else burst=[];status();wake()}
