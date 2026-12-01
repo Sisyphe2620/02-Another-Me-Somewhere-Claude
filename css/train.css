@@ -39,3 +39,12 @@
 @keyframes heart{from{opacity:0;transform:translateY(0) scale(.6)}20%{opacity:1}to{opacity:0;transform:translateY(-60px) scale(1.15)}}
 .carview-tip{margin:8px 0 0;text-align:center;color:#7a6a55;font-size:14px;min-height:20px}
 @media(prefers-reduced-motion:reduce){.cv-pet.purr,.cv-heart{animation:none}.carview,.carview-card{transition:none}}
+.carview-walls{display:flex;align-items:center;gap:12px;justify-content:center;margin-top:10px}
+.carview-walls[hidden]{display:none}
+.wl-label{font-size:13px;color:#7a6a55}
+.wl-list{display:flex;gap:8px;flex-wrap:wrap}
+.wl-item{display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px;border:2px solid transparent;border-radius:10px;background:#f1e7d1;cursor:pointer;font-size:12px;color:#5a4630;min-width:64px}
+.wl-item i{display:block;width:72px;height:30px;border-radius:5px;background:center/cover no-repeat}
+.wl-item i.wl-none{background:repeating-linear-gradient(45deg,#e9dcc0 0 6px,#f6eedb 6px 12px)}
+.wl-item[aria-checked=true]{border-color:#507164;background:#fff8e8}
+.wl-item:focus-visible{outline:3px solid #f2c46b;outline-offset:1px}
