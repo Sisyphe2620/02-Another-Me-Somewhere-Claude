@@ -18,15 +18,11 @@ const trainMotion=(()=>{
    const [x0,y0,x1,y1]=cfg.opening,room=document.createElement('div');room.className='troom';
    Object.assign(room.style,{left:x0+'px',top:y0+'px',width:(x1-x0)+'px',height:(y1-y0)+'px'});
    trainWalls.render(room,key);
-   for(const [name,x,b] of cfg.items||[]){
-    const f=document.createElement('img');f.src='assets/furniture/'+key+'/'+name+'.webp';f.alt='';f.draggable=false;f.className='tfurn';
-    f.style.left=(x-x0)+'px';f.style.bottom=(y1-b)+'px';room.append(f);
-   }
    for(const [kind,pose,x,b,sc] of cfg.pets||[]){
     const p=document.createElement('img');p.src='assets/pets/'+kind+'-'+pose+'.webp';p.alt='';p.draggable=false;p.className='tfurn tpet';
     p.style.left=(x-x0)+'px';p.style.bottom=(y1-b)+'px';p.style.transform='scale('+sc+')';room.append(p);
    }
-   el.append(room);el.room=room;
+   trainLayout.render(room,key);el.append(room);el.room=room;
   }
   for(const [name,src,x,b,w] of cfg.cargo||[]){
    const c=document.createElement('img');c.src='assets/'+src;c.alt='';c.draggable=false;c.className='tcargo tcargo-'+name;
@@ -50,6 +46,7 @@ const trainMotion=(()=>{
   return {key,el,shell,cfg,wheels,rod,steam,s:0,x:0,base:0};
  });
 
+ trainLayout.onChange(key=>{const c=cars.find(c=>c.key===key);if(c?.el.room)trainLayout.render(c.el.room,key)});
  trainWalls.onChange(key=>{const c=cars.find(c=>c.key===key);if(c?.el.room)trainWalls.render(c.el.room,key)});
 
  // ---------- layout & Dock magnification ----------
@@ -122,18 +119,27 @@ const trainMotion=(()=>{
  let speed=1,dist=0,goal=1,phase='running',elapsed=0,from=1,duration=0,hold=0,burst=[],particles=[],regular=.7,last=0,handle=0;
  const pool=Array.from({length:18},()=>{const e=document.createElementNS(svgNS,'use');e.setAttribute('href','#steam-cloud');e.style.display='none';smokeRoot.append(e);return e});
  function puff(strength){if(reduce)return;const el=pool.find(e=>e.style.display==='none');if(!el)return;const i=particles.length;el.style.display='';particles.push({el,age:0,life:2.3+strength*.65,size:.36+strength*.18+(i%3)*.045,dx:19+strength*27,dy:26+strength*11,twist:(i%2?1:-1)*7})}
- function status(){button.textContent=goal===0?'继续列车':'暂停列车';button.setAttribute('aria-pressed',String(goal===0));const msg={running:'慢慢旅行',braking:'缓慢减速中…',stopped:'列车已停靠',starting:'列车启动中…'}[phase];label.textContent='● ON THE RAIL · '+msg}
+ function status(){button.textContent=goal===0?'继续列车':'暂停列车';button.setAttribute('aria-pressed',String(goal===0));const msg={running:'慢慢旅行',braking:'缓慢减速中…',stopped:'列车已停靠',starting:'列车启动中…'}[phase];label.textContent='● ON THE RAIL · '+msg+(stationDist!==null&&stationName&&phase!=='running'?' · '+stationName:'')}
  // 小车站：番茄钟专注结束时从左边驶入，与车头对齐后停下；出发后向右退出画面。
- const STATION_W=230,stationEl=document.createElement('img');stationEl.src='assets/train/station.webp';stationEl.alt='';stationEl.className='tstation';stationEl.draggable=false;stationEl.style.width=STATION_W+'px';scene.insertBefore(stationEl,host);
- let stationDist=null,pendingBrake=false;
+ const STATION_W=230,stationEl=document.createElement('div');stationEl.className='tstation';stationEl.style.width=STATION_W+'px';
+ // 两块空白站牌（坐标是 station.webp 640px 宽时的像素）：主站牌写本站名，路牌写下一站
+ stationEl.innerHTML='<img src="assets/train/station.webp" alt="" draggable="false"><span class="st-main" style="left:'+(297/6.4)+'%;top:'+(187/4.19)+'%;width:'+(128/6.4)+'%;height:'+(32/4.19)+'%"></span><span class="st-next" style="left:'+(539/6.4)+'%;top:'+(178/4.19)+'%;width:'+(70/6.4)+'%;height:'+(22/4.19)+'%"></span>';
+ scene.insertBefore(stationEl,host);
+ // 汽笛：两音和弦 + 蒸汽噪声，进站开始减速时响一声
+ let wac=null;
+ function whistle(){if(reduce)return;try{wac=wac||new (window.AudioContext||window.webkitAudioContext)();const t=wac.currentTime,out=wac.createGain();out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(.09,t+.08);out.gain.setValueAtTime(.09,t+.9);out.gain.exponentialRampToValueAtTime(.001,t+1.5);out.connect(wac.destination);
+  for(const f of [523,659,784]){const o=wac.createOscillator();o.type='triangle';o.frequency.setValueAtTime(f*.96,t);o.frequency.linearRampToValueAtTime(f,t+.12);o.connect(out);o.start(t);o.stop(t+1.55)}
+  const n=wac.createBuffer(1,wac.sampleRate*1.5,wac.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*.35;const ns=wac.createBufferSource(),bp=wac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=2400;bp.Q.value=.8;ns.buffer=n;ns.connect(bp).connect(out);ns.start(t)}catch(e){}}
+ let stationDist=null,pendingBrake=false,stationName='';
  const stationX=()=>cars[0].base-cars[0].shell.w*s0/2+70;
  function targetSpeed(v,opt){
   if(v===0&&opt?.station){ // 先保持速度让车站从画面左边外驶入，剩下刚好一段刹车距离时再开始减速
    if(speed<.02){stationDist=dist;goal=0;speed=0;phase='stopped';status();wake();return}
+   stationEl.querySelector('.st-main').textContent=opt.name||'';stationEl.querySelector('.st-next').textContent=opt.next?'→ '+opt.next:'';stationName=opt.name||'';
    stationDist=dist+Math.max(speed*3.1*speed/2,(stationX()+STATION_W+30)/GROUND);pendingBrake=true;label.textContent='● ON THE RAIL · 即将进站…';wake();return}
   pendingBrake=false;goal=v;from=speed;elapsed=0;hold=v===1&&speed<.06?.38:0;duration=(v===0?3.1:4.0)*Math.abs(v-speed);duration=Math.max(.18,duration);phase=v===0?'braking':'starting';if(v===1){burst=[0,.19,.41,.68];puff(1);burst.shift()}else burst=[];status();wake()}
  function step(dt){
-  if(pendingBrake&&stationDist-dist<=speed*(3.1*speed)/2){pendingBrake=false;targetSpeed(0)}
+  if(pendingBrake&&stationDist-dist<=speed*(3.1*speed)/2){pendingBrake=false;targetSpeed(0);whistle()}
   if(phase==='braking'||phase==='starting'){
     elapsed+=dt;
     if(phase==='starting'){while(burst.length&&elapsed>=burst[0]){burst.shift();puff(1)}}
@@ -147,6 +153,7 @@ const trainMotion=(()=>{
  }
  function render(){
   if(stationDist!==null){const x=stationX()-(stationDist-dist)*GROUND;if(x>STAGE_W+40){stationDist=null;stationEl.style.display='none'}else{stationEl.style.display='block';stationEl.style.transform='translateX('+x.toFixed(1)+'px)'}}
+  tunnelEl.style.opacity=stationDist!==null?'0':'';
   farEl.style.transform='translateX('+(-1440+mod(dist*1440/34,1440))+'px)';nearEl.style.transform='translateX('+(-1440+mod(dist*GROUND,1440))+'px)';railEl.style.backgroundPosition=mod(dist*GROUND,70)+'px 0';tunnelEl.style.transform='translateX('+(-225+mod((dist+14)*GROUND,1680))+'px)';
   host.style.transform='translateY('+(-.65*(1-Math.cos(dist*2*Math.PI/1.8))/2*speed)+'px)';
   for(const c of cars){

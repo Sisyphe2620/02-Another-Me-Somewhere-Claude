@@ -49,3 +49,34 @@
 .wl-item[aria-checked=true]{border-color:#507164;background:#fff8e8}
 .wl-item:focus-visible{outline:3px solid #f2c46b;outline-offset:1px}
 .tstation{position:absolute;left:0;bottom:44px;z-index:2;display:none;pointer-events:none;filter:drop-shadow(0 4px 3px #3d2a1450)}
+.tstation img{display:block;width:100%}
+.tstation span{position:absolute;display:grid;place-items:center;font:700 13px/1 "Songti SC","STSong",Georgia,serif;color:#5b3c1c;letter-spacing:1px;white-space:nowrap;overflow:hidden}
+.tstation .st-next{font-size:8px;letter-spacing:0}
+.railscene .tunnel{transition:opacity .6s}
+/* 摆放家具 */
+.carview-head .cv-edit{margin-left:auto;border:0;border-radius:999px;padding:0 16px;min-height:38px;background:#efe2c6;color:#5a4630;font:600 14px system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 0 #cdb486}
+.carview-head .cv-edit[aria-pressed=true]{background:linear-gradient(#f08a75,#e0634f);color:#fff;box-shadow:0 2px 0 #a9452f}
+.carview-head .cv-edit[hidden]{display:none}
+.carview-head .carview-close{margin-left:10px}
+.cv-editing .cv-car .troom{pointer-events:auto;outline:2px dashed #e8735f88;outline-offset:-2px}
+.cv-editing .cv-car .tfurn:not(.tpet){pointer-events:auto;cursor:grab;touch-action:none}
+.cv-editing .cv-car .tfurn:not(.tpet):hover{filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 2px #e8735f)}
+.cv-car .tfurn.cv-sel-on{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 3px #e8735f) drop-shadow(0 0 3px #e8735f)}
+.tfurn.flip{transform:scaleX(-1);transform-origin:50% 100%}
+.cv-tools{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.cv-tools[hidden],.cv-tray[hidden]{display:none}
+.cv-sel{font-size:13px;color:#7a6a55;min-width:150px}
+.cv-sp{flex:1}
+.cv-tools button{border:0;border-radius:10px;padding:0 12px;min-height:34px;background:#efe2c6;color:#4b3b28;font:600 13px system-ui,sans-serif;cursor:pointer}
+.cv-tools button:disabled{opacity:.4;cursor:default}
+.cv-tools button:focus-visible,.cv-piece:focus-visible,.cv-tabs button:focus-visible,.cv-edit:focus-visible{outline:3px solid #f2c46b;outline-offset:2px}
+.cv-tray{margin-top:8px;background:#f1e5c9;border-radius:14px;padding:8px}
+.cv-tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px}
+.cv-tabs button{border:0;background:none;border-radius:8px;padding:4px 10px;font:600 12px system-ui,sans-serif;color:#7a6a55;cursor:pointer}
+.cv-tabs button[aria-selected=true]{background:#507164;color:#fff4dc}
+.cv-items{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.cv-piece{flex:none;width:84px;height:84px;border:0;border-radius:12px;background:#fffaf0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;box-shadow:0 2px 0 #dcc8a0}
+.cv-piece img{max-width:64px;max-height:52px;object-fit:contain}
+.cv-piece span{font-size:11px;color:#6f5f49}
+.cv-piece:hover{background:#fff}
+.cv-pet{transition:none}

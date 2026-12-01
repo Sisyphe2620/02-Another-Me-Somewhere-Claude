@@ -20,8 +20,8 @@ const TRAIN_CARS={
  living:{name:'起居室',unlock:'start',opening:[139,125,674,402],
   items:[['rug',250,411],['floor-lamp',145,399],['sofa',210,391],['armchair',470,397],['cat-tree',585,399],['coffee-table',330,413],['pet-bowls',160,410],['pet-bed',560,406]],
   pets:[['cat','sleep',572,398,.38],['dog','lie',420,412,.38]]},
- postal:{name:'邮政车厢',unlock:'start',opening:[125,145,675,395],wallRect:[180,182,625,355],
-  items:[['stamp-board',565,300],['sorting-cabinet',140,386],['desk',395,386],['stool',352,390],['parcels',600,392],['mail-sack',132,398]]},
+ postal:{name:'邮政车厢',unlock:'start',opening:[125,145,675,395],wallRect:[180,182,625,355],wall:'postal-letters',
+  items:[['sorting-cabinet',140,386],['desk',395,386],['stool',352,390],['parcels',600,392],['mail-sack',132,398]]},
  observation:{name:'观景车厢',unlock:'start',opening:[130,92,690,340],
   items:[['floor-lamp',140,334],['plant',210,334],['sofa',250,334],['tea-table',470,336],['telescope',572,334]]},
  cafe:{name:'咖啡车厢',unlock:'start',opening:[125,137,680,414],wallRect:[190,191,619,369],wall:'cafe-shelves',
@@ -35,7 +35,7 @@ const TRAIN_CARS={
 };
 
 // 背景墙目录与玩家选择（保存在本机浏览器）。
-const TRAIN_WALLS=[{id:'',name:'原墙'},{id:'cafe-shelves',name:'咖啡置物墙'},{id:'brick',name:'红砖墙'},{id:'floral',name:'花朵墙纸'},{id:'starry-books',name:'星空书墙'}];
+const TRAIN_WALLS=[{id:'',name:'原墙'},{id:'cafe-shelves',name:'咖啡置物墙'},{id:'postal-letters',name:'邮局信件墙'},{id:'brick',name:'红砖墙'},{id:'floral',name:'花朵墙纸'},{id:'starry-books',name:'星空书墙'}];
 const trainWalls=(()=>{
  const KEY='ams-walls-v1';let saved={};
  try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){saved={}}
@@ -51,6 +51,42 @@ const trainWalls=(()=>{
    const [x0,y0]=cfg.opening,[a,b,c,d]=cfg.wallRect,w=document.createElement('div');w.className='twall';
    w.style.backgroundImage='url(assets/walls/'+id+'.webp)';
    Object.assign(w.style,{left:(a-x0)+'px',top:(b-y0)+'px',width:(c-a)+'px',height:(d-b)+'px'});room.prepend(w);
+  }
+ };
+})();
+
+// 家具目录（每节车厢切好的全部家具，摆放时可以跨车厢使用）
+const FURNITURE_CATALOG={
+ bedroom:['bed','bookshelf','curtains','nightstand','picture','plant','rug'],
+ living:['sofa','armchair','coffee-table','rug','floor-lamp','pet-bed','cat-tree','pet-bowls'],
+ postal:['sorting-cabinet','desk','mail-sack','stamp-board','stool','parcels'],
+ observation:['sofa','tea-table','telescope','floor-lamp','plant','cushion-square','cushion-round'],
+ cafe:['counter','wall-shelves','chalkboard','cake-display','table','chair-left','chair-right','string-lights'],
+ greenhouse:['plant-stand','herb-planter','watering-can','hanging-basket','hydrangea','veg-crate'],
+ lab:['workbench','crystal-shelf','brass-machine','capsule-dome','cauldron','stool'],
+ entertainment:['arcade','tv-cart','library-shelf','claw-machine','gramophone','cushion-pile','marquee-sign']
+};
+const FURNITURE_NAMES={bed:'床',bookshelf:'书架',curtains:'窗帘',nightstand:'床头柜',picture:'挂画',plant:'绿植',rug:'地毯',sofa:'沙发',armchair:'扶手椅','coffee-table':'茶几','floor-lamp':'落地灯','pet-bed':'宠物窝','cat-tree':'猫爬架','pet-bowls':'食盆','sorting-cabinet':'分拣柜',desk:'书桌','mail-sack':'邮袋','stamp-board':'邮票板',stool:'小凳',parcels:'包裹','tea-table':'茶桌',telescope:'望远镜','cushion-square':'方靠垫','cushion-round':'圆靠垫',counter:'吧台','wall-shelves':'墙架',chalkboard:'小黑板','cake-display':'蛋糕柜',table:'小圆桌','chair-left':'椅子','chair-right':'椅子','string-lights':'串灯','plant-stand':'花架','herb-planter':'香草盆','watering-can':'水壶','hanging-basket':'吊篮',hydrangea:'绣球花','veg-crate':'菜筐',workbench:'工作台','crystal-shelf':'矿石架','brass-machine':'黄铜机器','capsule-dome':'胶囊罩',cauldron:'坩埚',arcade:'街机','tv-cart':'电视游戏机','library-shelf':'大书架','claw-machine':'抓娃娃机',gramophone:'留声机','cushion-pile':'坐垫堆','marquee-sign':'灯牌'};
+
+// 家具摆放（保存在本机浏览器）。每件：{src:'车厢/名字', x:左边, b:底边, flip:是否翻转}，坐标是车厢图片像素。
+const trainLayout=(()=>{
+ const KEY='ams-layout-v1';let saved={};
+ try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){saved={}}
+ const listeners=[];
+ const defaults=key=>(TRAIN_CARS[key].items||[]).map(([name,x,b])=>({src:key+'/'+name,x,b,flip:false}));
+ const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}};
+ return {
+  get:key=>(saved[key]||defaults(key)).map(o=>({...o})),
+  isCustom:key=>!!saved[key],
+  set(key,list){saved[key]=list.map(o=>({...o}));persist();listeners.forEach(f=>f(key))},
+  reset(key){delete saved[key];persist();listeners.forEach(f=>f(key))},
+  onChange:f=>listeners.push(f),
+  // 在房间里重建家具（不动宠物和背景墙）；返回家具元素数组
+  render(room,key){
+   const [x0,,,y1]=TRAIN_CARS[key].opening;room.querySelectorAll('.tfurn:not(.tpet)').forEach(e=>e.remove());
+   const firstPet=room.querySelector('.tpet');
+   return this.get(key).map((o,i)=>{const f=document.createElement('img');f.src='assets/furniture/'+o.src+'.webp';f.alt='';f.draggable=false;f.className='tfurn'+(o.flip?' flip':'');f.dataset.item=o.src.split('/')[1];f.dataset.idx=i;
+    f.style.left=(o.x-x0)+'px';f.style.bottom=(y1-o.b)+'px';room.insertBefore(f,firstPet);return f});
   }
  };
 })();

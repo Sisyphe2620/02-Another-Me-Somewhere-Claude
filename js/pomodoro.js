@@ -26,6 +26,9 @@
  const stickerCount=()=>today.stickers.day===dayKey(Date.now())?today.stickers.n:0;
  function addSticker(d){const k=dayKey(Date.now());if(today.stickers.day!==k)today.stickers={day:k,n:0};today.stickers.n=clamp(today.stickers.n+d,0,REWARDS.length)}
 
+ // 沿途小站：每完成一轮专注停靠下一站，循环使用
+ const STATIONS=['樱花坡','枫叶镇','雾湖','蘑菇谷','星星岬','风车村','灯塔湾','苔原','雪松林','晴空岭','萤火渡','云朵站'];
+
  // ---------- nixie digits ----------
  const TUBES=[[104,129],[185,131],[291,141],[375,143]],COLON=[241,118,241,150];
  const nixieSVG=()=>'<svg class="nixie-digits" viewBox="0 0 480 334" aria-hidden="true"><defs><filter id="nx-glow" x="-60%" y="-60%" width="220%" height="220%">'+
@@ -113,7 +116,7 @@
   if(pomo.mode==='focus'){
    const t=today.items.find(t=>t.id===pomo.taskId);if(t){t.pomos=(t.pomos||0)+1;saveToday()}
    log.push({at:pomo.startedAt||Date.now()-pomo.focusSec*1e3,sec:pomo.focusSec,task:t?t.text:''});log=log.slice(-500);saveLog();
-   trainMotion.targetSpeed(0,{station:true});toast('专注完成 · 列车慢慢停站，休息一下吧');setMode('rest',true);
+   {const n=log.filter(r=>r.sec||r.min).length,S=STATIONS;trainMotion.targetSpeed(0,{station:true,name:S[(n-1)%S.length],next:S[n%S.length]})}toast('专注完成 · 列车即将到站：'+STATIONS[(log.length-1)%STATIONS.length]+'，休息一下吧');setMode('rest',true);
   }else{
    trainMotion.targetSpeed(1);toast(pomo.autoNext?'休息结束 · 列车出发，下一轮开始':'休息结束 · 列车重新出发');setMode('focus',pomo.autoNext);
   }
