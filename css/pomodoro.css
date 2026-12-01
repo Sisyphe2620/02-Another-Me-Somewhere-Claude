@@ -196,3 +196,70 @@
 .pb-fan .pb-ticket{width:150px;top:30px}
 .pb-tickets{height:226px}
 .pb-fan .pb-ticket p{width:80px}
+
+/* ===== V2.14 调整 ===== */
+/* 辉光数字：中心更亮（近白的暖黄），外圈橙色辉光 */
+.nx-d{fill:#fff4cf;stroke:#ffc46b;stroke-width:1.1}
+.nx-c{fill:#ffe2a0}
+/* 每根管子各自的折线箭头 */
+.pb-adjust,.pb-tri,.pb-dial{display:none!important}
+.pb-tube{position:absolute;top:4%;width:15.8%;height:57%;border-radius:40px}
+.pb-chev{position:absolute;left:50%;width:44px;height:30px;margin-left:-22px;border:0;padding:4px 8px;background:none;cursor:pointer;opacity:0;transition:opacity .15s,transform .15s}
+.pb-chev svg{width:100%;height:100%;overflow:visible}
+.pb-chev path{fill:none;stroke:#f3d48a;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 3px #ff9a2e)}
+.pb-chev.up{top:-30px}.pb-chev.down{bottom:-26px}.pb-chev.down svg{transform:rotate(180deg)}
+.pb-chev:hover path{stroke:#fff4cf}
+.pb-chev.up:hover{transform:translateY(-2px)}.pb-chev.down:hover{transform:translateY(2px)}
+.pb-tube:hover .pb-chev,.pb-chev:focus-visible{opacity:1}
+.pb-chev:focus-visible{outline:2px solid #f2c46b;border-radius:8px}
+.pb-tube.bump{animation:tubebump .22s ease-out}
+@keyframes tubebump{50%{box-shadow:0 0 22px 6px #ffb04a44}}
+@media(hover:none){.pb-chev{opacity:.85}}
+.pb-running .pb-chev{opacity:0!important;pointer-events:none}
+/* 进度条：车站在左，小火车从右往左开 */
+.pb-flag{right:auto;left:-4px}
+.pb-fill{left:auto;right:0;background:linear-gradient(270deg,#f0b45e,#e8735f)}
+.pb-loco{transform:none}
+/* 黄铜螺丝关闭按钮 */
+.carview-close{background:radial-gradient(circle at 34% 28%,#fff3c8 0,#ecc068 28%,#c08a38 62%,#8a5c22 100%);color:#5b3c14;font-size:20px;font-weight:700;border:2px solid #6b4a1f;
+ text-shadow:0 1px 0 #ffe7a8,0 -1px 0 #4a2f0c;box-shadow:0 3px 0 #4f3311,0 5px 10px #0006,inset 0 -3px 4px #6b4a1f88,inset 0 2px 3px #fff8;transition:transform .35s}
+.carview-close:hover{transform:rotate(90deg)}
+/* 开关小圆点：黄铜 */
+.pb-switch span::after{background:radial-gradient(circle at 35% 30%,#fff3c8,#e0b05a 45%,#9b6a28);box-shadow:0 1px 2px #0006,inset 0 0 0 1px #6b4a1f}
+.pb-switch input:checked+span{background:#2f5a52}
+/* ＋按钮：和开始专注同色 */
+.pb-addbtn{background:linear-gradient(#f08a75,#e0634f);color:#fff;box-shadow:0 2px 0 #a9452f}
+.pb-addbtn:hover{background:linear-gradient(#f49a86,#e66f5b)}
+/* 所有卡片、便签都有一圈白色贴纸边 */
+.pb-card{box-shadow:0 0 0 5px #fff,0 12px 20px #1a0d0675}
+.pb-clockcard{box-shadow:0 0 0 5px #fff,0 12px 22px #1a0d0680,inset 0 0 0 3px #c9a25a,inset 0 0 0 6px #0c3a3f}
+.pb-fan .pb-ticket{-webkit-mask:none;mask:none;border:4px solid #fff;box-shadow:inset 0 -3px 0 #e8d6ae,4px 6px 10px #4b3b2840}
+.pb-fan .pb-ticket::before{left:0;right:0;top:0}
+.pb-fan .pb-ticket.current{border-color:#fff;box-shadow:inset 0 0 0 3px #e8735f,inset 0 -4px 0 #c75c48,4px 6px 10px #4b3b2840}
+/* 左压右：每张露出的是右半边，内容靠右放 */
+.pb-fan .pb-ticket p{margin-left:auto;text-align:right;width:84px}
+.pb-fan .pb-tno{display:block;text-align:right;padding-right:22px}
+.pb-fan .pb-pomos{left:auto;right:12px}
+.pb-fan .pb-check{left:auto;right:10px}
+.pb-fan .pb-stamp{left:auto;right:50px}
+.pb-fan .pb-ticket:hover p,.pb-fan .pb-ticket.lifted p{width:auto;text-align:left;margin-left:0}
+.pb-fan .pb-ticket:hover .pb-tno,.pb-fan .pb-ticket.lifted .pb-tno{text-align:left}
+/* 今天的专注：统计缩小放进标题行，下面是今日贴纸 */
+.pb-log .pb-row{flex-wrap:wrap}
+.pb-log .pb-stats{display:flex;gap:6px;margin:0 0 0 auto}
+.pb-log .pb-stats span{background:#f4e8cf;border-radius:999px;padding:3px 10px;font-size:12px;color:#7a6a55;display:inline}
+.pb-log .pb-stats b{font:600 15px Georgia,serif;color:#c0583f}
+.pb-reward{margin:12px 0 8px;padding:10px 12px 12px;border-radius:14px;background:repeating-linear-gradient(0deg,#fffdf5 0 23px,#efe2c2 23px 24px)}
+.pb-rhead{display:flex;align-items:baseline;gap:8px;font-size:13px;color:#7a6a55}
+.pb-rhead b{color:#c0583f;font:600 14px Georgia,serif}
+.pb-rtip{margin-left:auto;font-size:11px;color:#a39279}
+.pb-rgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px 10px;margin-top:8px;justify-items:center}
+.pb-slot{width:46px;height:46px;border-radius:50%;border:2px dashed #dccaa4}
+.pb-sticker{width:50px;height:50px;display:grid;place-items:center;font-size:30px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px #fff,0 3px 5px #4b3b2840;transform:rotate(var(--r,0deg))}
+.pb-sticker.new{animation:stick .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes stick{from{transform:rotate(var(--r)) scale(1.8);opacity:0}to{transform:rotate(var(--r)) scale(1);opacity:1}}
+.pb-table{max-height:none;background:none}
+.pb-tr{padding:5px 6px;font-size:13px}
+.pb-log .pb-empty{padding:8px;font-size:12px}
+.pb-log .pb-link{align-self:flex-end;margin-top:auto}
+@media(prefers-reduced-motion:reduce){.pb-sticker.new{animation:none}.carview-close,.pb-chev{transition:none}}
