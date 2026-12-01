@@ -80,3 +80,6 @@
 .cv-piece span{font-size:11px;color:#6f5f49}
 .cv-piece:hover{background:#fff}
 .cv-pet{transition:none}
+/* 拖动时像拿起一张贴纸：一圈白边，放下后消失；不发光 */
+.cv-editing .cv-car .tfurn:not(.tpet):hover,.cv-car .tfurn.cv-sel-on{filter:none}
+.cv-car .tfurn.cv-lifted{filter:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 6px 5px #4b3b2855);cursor:grabbing;z-index:5}

@@ -57,7 +57,7 @@
  }
  function drawFurniture(){
   const els=trainLayout.render(curRoom,curKey);layout=trainLayout.get(curKey);
-  els.forEach((f,i)=>{if(SOON[f.dataset.item]&&!editing){f.classList.add('cv-click');f.tabIndex=0;f.setAttribute('role','button')}if(editing&&i===sel)f.classList.add('cv-sel-on')});
+  els.forEach((f,i)=>{if(SOON[f.dataset.item]&&!editing){f.classList.add('cv-click');f.tabIndex=0;f.setAttribute('role','button')}});
  }
  const saveLayout=()=>{trainLayout.set(curKey,layout);drawFurniture()};
 
@@ -99,7 +99,7 @@
  body.addEventListener('pointerdown',e=>{
   if(!editing)return;const f=e.target.closest('.tfurn:not(.tpet)');if(!f)return;
   e.preventDefault();sel=+f.dataset.idx;const o=layout[sel];drag={id:e.pointerId,sx:e.clientX,sy:e.clientY,ox:o.x,ob:o.b,el:f,moved:false};
-  body.setPointerCapture(e.pointerId);body.querySelectorAll('.cv-sel-on').forEach(x=>x.classList.remove('cv-sel-on'));f.classList.add('cv-sel-on');updateTools();
+  body.setPointerCapture(e.pointerId);f.classList.add('cv-lifted');updateTools();
  });
  body.addEventListener('pointermove',e=>{
   if(drag&&e.pointerId===drag.id){
@@ -109,7 +109,7 @@
   }
   if(!editing){const p=pets.find(p=>p.el===e.target);if(p)pet(p,e)}
  });
- const endDrag=e=>{if(drag&&e.pointerId===drag.id){if(drag.moved)saveLayout();drag=null}};
+ const endDrag=e=>{if(drag&&e.pointerId===drag.id){drag.el.classList.remove('cv-lifted');if(drag.moved)saveLayout();drag=null}};
  body.addEventListener('pointerup',endDrag);body.addEventListener('pointercancel',endDrag);
  overlay.addEventListener('keydown',e=>{
   if(!editing||sel<0||e.target.closest('input'))return;const o=layout[sel],d={ArrowLeft:[-6,0],ArrowRight:[6,0],ArrowUp:[0,-6],ArrowDown:[0,6]}[e.key];if(!d)return;
