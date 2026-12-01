@@ -106,10 +106,10 @@ const trainMotion=(()=>{
    if(e.pointerType==='touch'||c.touchPending){ // touch: first tap magnifies, second tap enters
     if(focus!==c){focus=c;mx=c.base;zoomTo(1);return}
    }
-   (c.key==='flatbed'?window.openPomodoro?.('focus'):c.key==='aquarium'?window.openAquarium?.():window.openCarView?.(c.key));
+   (c.key==='flatbed'?window.openPomodoro?.('focus'):c.key==='aquarium'?window.openAquarium?.():c.key==='cafe'&&window.openCafe?window.openCafe():window.openCarView?.(c.key));
   });
   c.el.addEventListener('pointerdown',e=>{c.touchPending=e.pointerType==='touch'});
-  c.el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();(c.key==='flatbed'?window.openPomodoro?.('focus'):c.key==='aquarium'?window.openAquarium?.():window.openCarView?.(c.key))}});
+  c.el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();(c.key==='flatbed'?window.openPomodoro?.('focus'):c.key==='aquarium'?window.openAquarium?.():c.key==='cafe'&&window.openCafe?window.openCafe():window.openCarView?.(c.key))}});
   c.el.addEventListener('focus',()=>{mx=c.base;zoomTo(1)});
   c.el.addEventListener('blur',()=>{if(!c.el.matches(':hover'))zoomTo(0)});
  }

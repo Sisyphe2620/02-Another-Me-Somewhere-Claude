@@ -10,7 +10,7 @@
  stage.append(overlay);
  const q=s=>overlay.querySelector(s);
  const title=q('h2'),body=q('.carview-car'),tip=q('.carview-tip'),closeBtn=q('.carview-close'),editBtn=q('.cv-edit'),tools=q('.cv-tools'),tray=q('.cv-tray'),tabs=q('.cv-tabs'),trayItems=q('.cv-items'),selLabel=q('.cv-sel');
- const SOON={'library-shelf':'书柜','tv-cart':'游戏机',arcade:'街机'},OPENERS={'library-shelf':()=>window.openLibrary?.(),'tv-cart':()=>window.openArcade?.(),arcade:()=>window.openArcade?.()};
+ const SOON={'library-shelf':'书柜','tv-cart':'游戏机',arcade:'街机'},OPENERS={'library-shelf':()=>window.openLibrary?.(),'tv-cart':()=>window.openArcade?.(),arcade:()=>window.openArcade?.(),chalkboard:()=>window.openCafe?.(),counter:()=>window.openCafe?.()};
  const TIPS={entertainment:'点大书架打开书柜，点电视游戏机或街机打开游戏机。',locomotive:'火车头：锅炉烧得正旺，驾驶室里有仪表、操纵杆和司机座椅。',living:'把鼠标放在小猫小狗身上轻轻来回移动，就能撸它们。',flatbed:'平板货车载着辉光管时钟，点它就是番茄钟。'};
  const ROOM_NAMES={bedroom:'卧室',living:'起居室',postal:'邮政',observation:'观景',cafe:'咖啡',greenhouse:'温室',lab:'实验室',entertainment:'娱乐室'};
  let pets=[],lastFocus=null,curKey=null,curRoom=null,fit=1,editing=false,layout=[],sel=-1,trayTab=null;

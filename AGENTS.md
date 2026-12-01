@@ -19,6 +19,8 @@
 - `js/pomodoro.js` + `css/pomodoro.css`：辉光管番茄钟与今日小事（弹窗、平板车实时数字、桌面两张卡片、列车停站联动），本机存储键 `ams-pomo-v1`（时长按秒 focusSec/restSec）、`ams-today-v1`（含当日贴纸 stickers）、`ams-pomo-log-v1`。V2.12.0 起为"专注台"大面板（左辉光管、右上小事卡片、右下专注记录）。
 - `js/library.js` + `css/library.css`：娱乐室书柜和游戏机，存储键 `ams-library-v1`，PDF 存 IndexedDB `ams-files`。
 - `js/fishing.js` + `css/fishing.css`：休息时钓鱼、鱼缸车厢、全屏看鱼，存储键 `ams-fish-v1`，鱼图在 `assets/fish/`。
+- `js/cafe.js` + `css/cafe.css`：咖啡车厢经营（菜单、整点结账、熟客、拉花），存储键 `ams-cafe-v1`；`window.cafe.onFocusDone` 由 pomodoro.js 在专注结束时调用。
+- 列车对象是全局常量 `trainMotion`（不在 window 上），其他脚本直接写 `trainMotion`，不要写 `window.trainMotion`。
 - 车站：整点大站 `HOUR_STATIONS` + `assets/stations/station-NN.webp`，招牌位置登记在 `STATION_SIGNS`（train-data.js，百分比 [左,上,宽,高]）；番茄钟小站 `SMALL_STATIONS` 用 `assets/train/station.webp`。
 - 旧入口 `index.html`、`book-v06/07.js`、`wallpaper-v106.js` 与两个实验页保持原样。
 

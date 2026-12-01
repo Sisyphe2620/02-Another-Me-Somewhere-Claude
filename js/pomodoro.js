@@ -106,7 +106,7 @@
        miniWheels=[],fan=q('.pb-fan'),addRow=q('.pb-addrow'),fill=q('.pb-fill'),loco=q('.pb-loco'),stats=q('.pb-stats'),table=q('.pb-table'),rgrid=q('.pb-rgrid'),rcount=q('.pb-rcount');
  let lastFocus=null,adding=false,lastStickers=-1;
 
- function open(){lastFocus=document.activeElement;window.trainMotion?.unhover?.();box.hidden=false;requestAnimationFrame(()=>{box.classList.add('on');layoutFan()});renderAll();mainBtn.focus()}
+ function open(){lastFocus=document.activeElement;trainMotion?.unhover?.();box.hidden=false;requestAnimationFrame(()=>{box.classList.add('on');layoutFan()});renderAll();mainBtn.focus()}
  function close(){box.classList.remove('on');setTimeout(()=>box.hidden=true,200);lastFocus?.focus?.()}
  q('.carview-close').onclick=close;
  box.addEventListener('click',e=>{if(e.target===box)close()});
@@ -124,7 +124,7 @@
   if(pomo.mode==='focus'){
    const t=today.items.find(t=>t.id===pomo.taskId);if(t){t.pomos=(t.pomos||0)+1;saveToday()}
    log.push({at:pomo.startedAt||Date.now()-pomo.focusSec*1e3,sec:pomo.focusSec,task:t?t.text:''});log=log.slice(-500);saveLog();
-   {const i=(log.length-1)%SMALL_STATIONS.length,S=SMALL_STATIONS;trainMotion.targetSpeed(0,{station:true,kind:'small',name:S[i]+'站',next:S[(i+1)%S.length]})}toast('专注完成 · 列车在'+SMALL_STATIONS[(log.length-1)%SMALL_STATIONS.length]+'站停靠，休息一下吧');setMode('rest',true);
+   {const i=(log.length-1)%SMALL_STATIONS.length,S=SMALL_STATIONS;trainMotion.targetSpeed(0,{station:true,kind:'small',name:S[i]+'站',next:S[(i+1)%S.length]})}window.cafe?.onFocusDone?.();toast('专注完成 · 列车在'+SMALL_STATIONS[(log.length-1)%SMALL_STATIONS.length]+'站停靠，休息一下吧');setMode('rest',true);
   }else{
    trainMotion.targetSpeed(1);toast(pomo.autoNext?'休息结束 · 列车出发，下一轮开始':'休息结束 · 列车重新出发');setMode('focus',pomo.autoNext);
   }

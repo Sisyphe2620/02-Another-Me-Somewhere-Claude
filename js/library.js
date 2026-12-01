@@ -20,7 +20,7 @@
  function makeOverlay(cls,html){
   const o=document.createElement('div');o.className='carview lib-overlay '+cls;o.hidden=true;o.innerHTML=html;stage.append(o);
   let last=null;
-  const api={el:o,open(){last=document.activeElement;window.trainMotion?.unhover?.();o.hidden=false;requestAnimationFrame(()=>o.classList.add('on'));o.querySelector('.carview-close').focus()},
+  const api={el:o,open(){last=document.activeElement;trainMotion?.unhover?.();o.hidden=false;requestAnimationFrame(()=>o.classList.add('on'));o.querySelector('.carview-close').focus()},
    close(){o.classList.remove('on');setTimeout(()=>o.hidden=true,200);last?.focus?.()}};
   o.querySelector('.carview-close').onclick=()=>api.close();
   o.addEventListener('click',e=>{if(e.target===o)api.close()});

@@ -36,7 +36,7 @@
  }
 
  // train tank: show up to 8 newest fish
- const aqCar=window.trainMotion?.cars.find(c=>c.key==='aquarium'),tank=aqCar?.el.tank;
+ const aqCar=trainMotion?.cars.find(c=>c.key==='aquarium'),tank=aqCar?.el.tank;
  let tankFish=[];
  function fillTank(){
   if(!tank)return;tank.innerHTML='';const W=tank.offsetWidth||576,H=tank.offsetHeight||190;
@@ -51,7 +51,7 @@
  const seaFish=sea.querySelector('.fs-fish'),card=sea.querySelector('.fs-card');
  let seaList=[],pointer=null,lastFocus=null;
  function openSea(){
-  lastFocus=document.activeElement;window.trainMotion?.unhover?.();sea.hidden=false;requestAnimationFrame(()=>sea.classList.add('on'));
+  lastFocus=document.activeElement;trainMotion?.unhover?.();sea.hidden=false;requestAnimationFrame(()=>sea.classList.add('on'));
   seaFish.innerHTML='';card.hidden=true;const W=()=>({w:sea.clientWidth,h:sea.clientHeight});
   seaList=caught.slice(-60).map(f=>makeSwimmer(seaFish,f,INFO[f.type]?.rare?150:120,W));
   sea.querySelector('.fs-count').textContent='共 '+caught.length+' 条'+(caught.length>60?'（显示最近 60 条）':'')+' · '+new Set(caught.map(f=>f.type)).size+' / 16 种';
@@ -88,13 +88,13 @@
  function setState(s,text){fstate=s;pond.dataset.state=s;msg.textContent=text;
   btn.textContent={idle:'抛竿',waiting:'收竿',bite:'收竿！',caught:'放进鱼缸',missed:'再抛一次',done:'好的'}[s];}
  function openPond(){
-  if(usedThisRest)return;lastPondFocus=document.activeElement;window.trainMotion?.unhover?.();
+  if(usedThisRest)return;lastPondFocus=document.activeElement;trainMotion?.unhover?.();
   P('.fp-where').textContent='在 '+currentStationName()+' 的站台边';
   pond.hidden=false;requestAnimationFrame(()=>pond.classList.add('on'));setState('idle','点“抛竿”把浮漂甩进水里，等它往下一沉，马上点“收竿”。');setLine();catchImg.hidden=true;bob.hidden=true;btn.focus();
  }
  function closePond(){clearTimeout(biteT);clearTimeout(missT);pond.classList.remove('on');setTimeout(()=>pond.hidden=true,200);lastPondFocus?.focus?.();
   if(fstate==='caught'||fstate==='done'){usedThisRest=true;rod.hidden=true}else if(fstate!=='idle')setState('idle','')}
- function currentStationName(){return window.trainMotion?.stationName?.()||HOUR_STATIONS[hourIndex()]+'附近'}
+ function currentStationName(){return trainMotion?.stationName?.()||HOUR_STATIONS[hourIndex()]+'附近'}
  function cast(){
   setState('waiting','浮漂落水了……耐心等一等。');bob.hidden=false;line.parentNode.style.opacity=1;
   biteT=setTimeout(()=>{setState('bite','浮漂沉下去了！快收竿！');missT=setTimeout(()=>{setState('missed','鱼溜走了……再试一次吧。');bob.hidden=true},1600)},2200+Math.random()*4200);
