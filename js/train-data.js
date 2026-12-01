@@ -24,7 +24,7 @@ const TRAIN_CARS={
   items:[['stamp-board',565,300],['sorting-cabinet',140,386],['desk',395,386],['stool',352,390],['parcels',600,392],['mail-sack',132,398]]},
  observation:{name:'观景车厢',unlock:'start',opening:[130,92,690,340],
   items:[['floor-lamp',140,334],['plant',210,334],['sofa',250,334],['tea-table',470,336],['telescope',572,334]]},
- cafe:{name:'咖啡车厢',unlock:'start',opening:[125,137,680,414],wall:['cafe-shelves',177,202,632,369],
+ cafe:{name:'咖啡车厢',unlock:'start',opening:[125,137,680,414],wall:['cafe-shelves',190,191,619,369],
   items:[['string-lights',265,200],['counter',135,406],['cake-display',325,410],['chair-left',470,406],['table',520,406],['chair-right',600,406]]},
  greenhouse:{name:'温室',unlock:'coins',opening:[148,125,680,345],
   items:[['hanging-basket',400,278],['plant-stand',155,338],['herb-planter',330,342],['veg-crate',470,344],['hydrangea',560,340]]},
