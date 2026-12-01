@@ -112,7 +112,7 @@
  function reset(){pomo.running=false;pomo.left=total();savePomo();renderAll()}
  function setMode(m,autostart){pomo.mode=m;pomo.running=false;pomo.left=total();savePomo();if(autostart)start();else renderAll()}
  function finish(){
-  chime();
+  if(pomo.mode==='focus'){trainMotion.whistle?.(3)}else chime();
   if(pomo.mode==='focus'){
    const t=today.items.find(t=>t.id===pomo.taskId);if(t){t.pomos=(t.pomos||0)+1;saveToday()}
    log.push({at:pomo.startedAt||Date.now()-pomo.focusSec*1e3,sec:pomo.focusSec,task:t?t.text:''});log=log.slice(-500);saveLog();

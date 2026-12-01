@@ -14,7 +14,7 @@ const TRAIN_CARS={
  locomotive:{name:'火车头',unlock:'start',
   wheels:[[.40,78,'big'],[.62,78,'big'],[.19,46,'small']],chimney:[190,22],rod:[0,1]},
  flatbed:{name:'平板货车',unlock:'start',wheels:[[.2,34,'small'],[.8,34,'small']],
-  cargo:[['clock','train/nixie-clock.webp',20,56,610]]},
+  cargo:[['clock','train/nixie-clock.webp',81,56,488]]},
  bedroom:{name:'卧室',unlock:'start',opening:[145,125,665,380],
   items:[['rug',330,380],['curtains',316,262],['picture',545,245],['bookshelf',160,372],['plant',255,374],['bed',345,372],['nightstand',575,370]]},
  living:{name:'起居室',unlock:'start',opening:[139,125,674,402],

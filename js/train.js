@@ -127,9 +127,10 @@ const trainMotion=(()=>{
  scene.insertBefore(stationEl,host);
  // 汽笛：两音和弦 + 蒸汽噪声，进站开始减速时响一声
  let wac=null;
- function whistle(){if(reduce)return;try{wac=wac||new (window.AudioContext||window.webkitAudioContext)();const t=wac.currentTime,out=wac.createGain();out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(.09,t+.08);out.gain.setValueAtTime(.09,t+.9);out.gain.exponentialRampToValueAtTime(.001,t+1.5);out.connect(wac.destination);
-  for(const f of [523,659,784]){const o=wac.createOscillator();o.type='triangle';o.frequency.setValueAtTime(f*.96,t);o.frequency.linearRampToValueAtTime(f,t+.12);o.connect(out);o.start(t);o.stop(t+1.55)}
-  const n=wac.createBuffer(1,wac.sampleRate*1.5,wac.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*.35;const ns=wac.createBufferSource(),bp=wac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=2400;bp.Q.value=.8;ns.buffer=n;ns.connect(bp).connect(out);ns.start(t)}catch(e){}}
+ function whistle(times=1){if(reduce)return;try{wac=wac||new (window.AudioContext||window.webkitAudioContext)();if(wac.state==='suspended')wac.resume();
+  for(let k=0;k<times;k++){const t=wac.currentTime+k*1.05,len=times>1?.75:1.4,out=wac.createGain();out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(.09,t+.06);out.gain.setValueAtTime(.09,t+len-.35);out.gain.exponentialRampToValueAtTime(.001,t+len);out.connect(wac.destination);
+   for(const f of [523,659,784]){const o=wac.createOscillator();o.type='triangle';o.frequency.setValueAtTime(f*.96,t);o.frequency.linearRampToValueAtTime(f,t+.1);o.connect(out);o.start(t);o.stop(t+len+.05)}
+   const n=wac.createBuffer(1,Math.ceil(wac.sampleRate*len),wac.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*.35;const ns=wac.createBufferSource(),bp=wac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=2400;bp.Q.value=.8;ns.buffer=n;ns.connect(bp).connect(out);ns.start(t)}}catch(e){}}
  let stationDist=null,pendingBrake=false,stationName='';
  const stationX=()=>cars[0].base-cars[0].shell.w*s0/2+70;
  function targetSpeed(v,opt){
@@ -139,7 +140,7 @@ const trainMotion=(()=>{
    stationDist=dist+Math.max(speed*3.1*speed/2,(stationX()+STATION_W+30)/GROUND);pendingBrake=true;label.textContent='● ON THE RAIL · 即将进站…';wake();return}
   pendingBrake=false;goal=v;from=speed;elapsed=0;hold=v===1&&speed<.06?.38:0;duration=(v===0?3.1:4.0)*Math.abs(v-speed);duration=Math.max(.18,duration);phase=v===0?'braking':'starting';if(v===1){burst=[0,.19,.41,.68];puff(1);burst.shift()}else burst=[];status();wake()}
  function step(dt){
-  if(pendingBrake&&stationDist-dist<=speed*(3.1*speed)/2){pendingBrake=false;targetSpeed(0);whistle()}
+  if(pendingBrake&&stationDist-dist<=speed*(3.1*speed)/2){pendingBrake=false;targetSpeed(0)}
   if(phase==='braking'||phase==='starting'){
     elapsed+=dt;
     if(phase==='starting'){while(burst.length&&elapsed>=burst[0]){burst.shift();puff(1)}}
@@ -164,5 +165,5 @@ const trainMotion=(()=>{
  function frame(now){handle=0;const dt=last?Math.min(.1,Math.max(0,(now-last)/1000)):0;last=now;step(dt);render();if(phase!=='stopped'||particles.length)handle=requestAnimationFrame(frame);else last=0}
  function wake(){if(!handle){last=0;handle=requestAnimationFrame(frame)}}
  button.onclick=()=>targetSpeed(1-goal);status();layout();render();wake();
- return {getState:()=>({speed,dist,phase,particles:particles.length,hover,scales:cars.map(c=>+c.s.toFixed(3))}),targetSpeed,step,render,cars,hoverAt:x=>{mx=x;zoomTo(1)},unhover:()=>zoomTo(0),baseScale:s0};
+ return {whistle,getState:()=>({speed,dist,phase,particles:particles.length,hover,scales:cars.map(c=>+c.s.toFixed(3))}),targetSpeed,step,render,cars,hoverAt:x=>{mx=x;zoomTo(1)},unhover:()=>zoomTo(0),baseScale:s0};
 })();
