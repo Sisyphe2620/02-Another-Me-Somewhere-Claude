@@ -38,7 +38,12 @@
   {name:'咖啡庄园',cap:16,speed:1.25,roast:true,autosell:true,cost:{beans:500,coins:1000,gold:5},desc:'住 16 只；干活快 25%；每个整点把每种豆多出 30 颗的部分自动拿去卖'}
  ];
  const H=()=>HOME[st.home?.lv||0];
- const homeCells=()=>{const h=st.home;if(!h)return[];const o=[];for(let r=h.r;r<h.r+2;r++)for(let c=h.c;c<h.c+3;c++)o.push({c,r});return o};
+ // 树桩屋、蘑菇屋占 2×2，烘焙坊、庄园占 3×2
+ const homeW=()=>st.home&&st.home.lv>=2?3:2;
+ const homeCells=()=>{const h=st.home;if(!h)return[];const o=[];for(let r=h.r;r<h.r+2;r++)for(let c=h.c;c<h.c+homeW();c++)o.push({c,r});return o};
+ // 按当前等级重新标出主建筑占的格子；被占到的建筑按造价退还咖啡豆
+ function markHome(){if(!st.home)return 0;let back=0;for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(st.g[r][c]==='home')st.g[r][c]='grass';
+  for(const {c,r} of homeCells()){const v=st.g[r][c];if(COST[v])back+=COST[v];delete st.plots[c+','+r];st.g[r][c]='home'}if(back)st.bag.arabica=(st.bag.arabica||0)+back;return back}
  const homeDoor=()=>st.home?{c:st.home.c+1,r:st.home.r+1}:null;
  const nests=()=>{const d=homeDoor();return d?[d,...cellsOf('nest')]:cellsOf('nest')};
  const capacity=()=>H().cap+countType('nest')*NEST_CAP;
@@ -49,7 +54,7 @@
   const lo=14,hi=31;
   for(let c=lo;c<hi;c++)g[3][c]='path';for(let r=1;r<6;r++)g[r][18]='path';
   for(let c=20;c<26;c++){g[1][c]='plot';g[2][c]='plot'}
-  for(let r=0;r<2;r++)for(let c=14;c<17;c++)g[r][c]='home';g[2][15]='path';g[2][16]='path';g[4][16]='well';g[4][20]='silo';g[1][28]='prism';g[2][17]='path';
+  for(let r=0;r<2;r++)for(let c=14;c<16;c++)g[r][c]='home';g[2][15]='path';g[2][16]='path';g[4][16]='well';g[4][20]='silo';g[1][28]='prism';g[2][17]='path';
   return {v:4,light:0,home:{c:14,r:0,lv:0,h2:1},lo,hi,g,plots:{},bag:old?.bag||{arabica:10,robusta:0,cacao:0,geisha:0},seeds:old?.seeds||['arabica','robusta'],seed:old?.seed||'arabica',gold:old?.gold||0,sun:30,ants:(old?.ants||[{role:'plant'},{role:'water'},{role:'haul'}]).map(a=>({role:a.role})),lastAt:Date.now(),total:old?.total||0,hatching:null};
  }
  let st;try{st=JSON.parse(localStorage.getItem(KEY))}catch{}
@@ -59,6 +64,7 @@
  if(st&&st.home&&!st.home.h2){const {c,r}=st.home;for(let k=c;k<c+3;k++)if(st.g[r+2]?.[k]==='home')st.g[r+2][k]=k>c?'path':'grass';st.home.h2=1}
  if(st&&st.v===4&&!st.home){const c0=st.lo;let back=0;for(let r=0;r<2;r++)for(let c=c0;c<c0+3;c++){const v=st.g[r][c];if(COST[v])back+=COST[v];delete st.plots[c+','+r];st.g[r][c]='home'}st.home={c:c0,r:0,lv:0,h2:1};if(st.bag)st.bag.arabica=(st.bag.arabica||0)+back}
  if(!st||st.v!==4){if(st&&!st.bag)st.bag={arabica:st.beans||10,robusta:0,cacao:0,geisha:0};st=fresh(st)}
+ markHome();
  const beans=()=>Object.values(st.bag).reduce((a,b)=>a+b,0);
  // 花豆：先用便宜的豆，瑰夏最后用
  function spend(k){if(beans()<k)return false;for(const v of ['robusta','arabica','cacao','geisha']){const d=Math.min(k,st.bag[v]);st.bag[v]-=d;k-=d;if(!k)break}return true}
@@ -229,9 +235,9 @@
   if(si===3){g.fillStyle='#ffffffdd';g.fillRect(cx-3,by-23,6,1)}
   if(f>=1&&Math.floor(tt*2)%2){px(cx+6,by-20,'#fff6b0');px(cx-7,by-14,'#fff6b0')}
  }
- const HOME_W=[46,50,54,58];let upAt=0;
+ const HOME_W=[34,38,54,58];let upAt=0;
  function drawHome(tt,si){
-  const h=st.home,n='home'+(h.lv+1);if(!ok(n))return;const i=IMG[n],cx=(h.c+1.5)*T,by=(h.r+2)*T+1;
+  const h=st.home,n='home'+(h.lv+1);if(!ok(n))return;const i=IMG[n],cx=(h.c+homeW()/2)*T,by=(h.r+2)*T+1;
   let w=HOME_W[h.lv],ht=w*i.naturalHeight/i.naturalWidth;if(ht>by+HEAD-1){ht=by+HEAD-1;w=ht*i.naturalWidth/i.naturalHeight}
   const k=performance.now()-upAt<900?1+.12*Math.sin((performance.now()-upAt)/900*Math.PI):1;w*=k;ht*=k;
   g.fillStyle='#00000030';g.beginPath();g.ellipse(cx,by-2,w*.48,3.5,0,0,7);g.fill();
@@ -384,7 +390,7 @@
  }
  pop.addEventListener('click',e=>{const r=e.target.closest('[data-role]');if(r){const k=hatchCost(st.ants.length);if(!spend(k)){toast('咖啡豆不够，需要 '+k+' 颗');return}st.hatching={role:r.dataset.role,at:Date.now()+30e3};window.sfx?.pop();save();pop.hidden=true;hud();return}
   if(e.target.closest('[data-x]'))pop.hidden=true;
-  if(e.target.closest('[data-upgrade]')){const nx=HOME[st.home.lv+1];if(!nx)return;const cs=window.cafe?.state();if(!cs||cs.coins<nx.cost.coins||st.gold<(nx.cost.gold||0)||!spend(nx.cost.beans))return;cs.coins-=nx.cost.coins;st.gold-=nx.cost.gold||0;st.home.lv++;upAt=performance.now();window.cafe.save();window.sfx?.sparkle();setTimeout(()=>window.sfx?.bell(),300);toast('精灵之家升级成了'+nx.name+'！');st.ants.forEach(a=>{a.wait=Math.max(a.wait,.6)});save();pop.hidden=true;hud()}
+  if(e.target.closest('[data-upgrade]')){const nx=HOME[st.home.lv+1];if(!nx)return;const cs=window.cafe?.state();if(!cs||cs.coins<nx.cost.coins||st.gold<(nx.cost.gold||0)||!spend(nx.cost.beans))return;cs.coins-=nx.cost.coins;st.gold-=nx.cost.gold||0;st.home.lv++;const back=markHome();if(back)setTimeout(()=>toast('房子变大了，占到的建筑已拆掉，退还 '+back+' 颗咖啡豆'),1200);upAt=performance.now();window.cafe.save();window.sfx?.sparkle();setTimeout(()=>window.sfx?.bell(),300);toast('精灵之家升级成了'+nx.name+'！');st.ants.forEach(a=>{a.wait=Math.max(a.wait,.6)});save();pop.hidden=true;hud()}
   if(e.target.closest('[data-doexpand]')){const w=st.hi-st.lo,k=expandCost(w);if(!spend(k)){toast('咖啡豆不够，需要 '+k+' 颗');return}if(st.lo>0)st.lo--;if(st.hi<COLS)st.hi++;window.sfx?.sparkle();save();pop.hidden=true;hud()}});
  q('[data-hatch]').onclick=showHatch;
  q('[data-expand]').onclick=()=>{const w=st.hi-st.lo;pop.innerHTML=w>=COLS?'<b>沙盘已经铺满了</b><button data-x>关闭</button>':`<b>扩建沙盘</b><p>左右各开垦 1 列（现在 ${w} 列，最多 ${COLS}）· 需要 ${expandCost(w)} 颗咖啡豆</p><button data-doexpand>扩建</button><button data-x>关闭</button>`;pop.hidden=false};
