@@ -1,0 +1,110 @@
+// Another Me Somewhere · 旅程目标：桌面左侧一张小卡片。
+// 1) 新手旅程：前 10 分钟一步步带你走一遍咖啡车厢 → 沙盘农场 → 精灵之家地下 → 专注；
+// 2) 今日小目标：每天 3 个，按精灵之家等级调整数量，全完成再送一颗金豆；
+// 3) 里程碑：长期目标清单，领取小奖励。
+// 进度全部靠读取各玩法的存档算出来（不改其他玩法的代码），存储键 ams-goals-v1。
+(()=>{
+ const KEY='ams-goals-v1',stage=$('stage');
+ const C=()=>window.cafe,F=()=>window.farm;
+ if(!C()||!F())return;
+ let G;try{G=JSON.parse(localStorage.getItem(KEY))}catch{}
+ if(!G)G={tut:0,tutBase:null,flags:{},acc:{earned:0,served:0,light:0,sold:0},last:null,day:null,ms:{}};
+ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G))}catch{}};
+ const toast=m=>(C().toast||console.log)(m);
+ // ---------- 读取进度 ----------
+ const fishN=()=>{try{return (JSON.parse(localStorage.getItem('ams-fish-v1')||'[]')||[]).length}catch{return 0}};
+ function raw(){const cs=C().state(),fs=F().state();let deco=0,plots=0;
+  for(const row of fs.g)for(const v of row){if(v.startsWith('x-')||v.startsWith('f-')||v.startsWith('d-'))deco++;if(v==='plot')plots++}
+  return {coins:cs.coins,ledgerAt:cs.ledger?.[0]?.at||0,stallKey:cs.stall?.key||'',stallSold:cs.stall?.sold||0,light:fs.light||0,
+   beans:fs.total||0,focus:cs.focusCount||0,rooms:Object.keys(fs.col?.rooms||{}).length,lv:fs.home?.lv||0,ants:fs.ants.length,deco,plots,
+   seeds:fs.seeds.length,cups:(cs.cups||[]).length,letters:(cs.letters||[]).length,fish:fishN(),width:fs.hi-fs.lo,gold:fs.gold||0}}
+ // 累计型数据（金币赚了多少、招待多少人、接了多少光、卖了多少豆）：每次轮询比较上一次
+ function track(){const r=raw(),L=G.last,cs=C().state();
+  if(L){if(r.coins>L.coins)G.acc.earned+=r.coins-L.coins;
+   if(r.ledgerAt>L.ledgerAt)for(const e of cs.ledger||[])if(e.at>L.ledgerAt)G.acc.served+=e.n||0;
+   if(r.light>L.light+.5)G.acc.light+=r.light-L.light;
+   if(r.stallKey===L.stallKey){if(r.stallSold>L.stallSold)G.acc.sold+=r.stallSold-L.stallSold}else G.acc.sold+=r.stallSold}
+  G.last=r;
+  if(F().isOpen())G.flags.farm=1;if(window.colony?.isOpen())G.flags.colony=1;
+  const pm=window.pomodoro?.state?.();if(pm&&pm.running&&pm.mode==='focus')G.flags.focusStart=1;
+  return {...r,...G.acc}}
+ const oc=window.openCafe;if(oc)window.openCafe=(...a)=>{G.flags.cafe=1;save();return oc(...a)};
+ // 发奖励：金币进咖啡车厢，豆子进豆仓，金豆进农场
+ function give(rw){const cs=C().state(),fs=F().state();
+  if(rw.coins){cs.coins+=rw.coins;C().save()}
+  if(rw.beans){fs.bag.arabica=(fs.bag.arabica||0)+rw.beans}
+  if(rw.gold)fs.gold=(fs.gold||0)+rw.gold;
+  if(rw.beans||rw.gold)F().save();
+  if(G.last)G.last.coins=cs.coins; // 奖励的金币不算"赚到的"
+  window.sfx?.coin?.();C().render?.()}
+ const rwText=rw=>[rw.coins&&rw.coins+' 金币',rw.beans&&rw.beans+' 颗豆',rw.gold&&rw.gold+' 颗金豆'].filter(Boolean).join(' + ');
+ // ---------- 新手旅程 ----------
+ const TUT=[
+  {t:'点开咖啡车厢',h:'列车上挂着"几位客人"小牌子的那节。看看菜单，乘客每到整点下车结账。',pulse:'.tcar-cafe',ok:s=>G.flags.cafe,rw:{coins:20}},
+  {t:'打开玻璃沙盘农场',h:'点温室车厢，再点"打开玻璃沙盘农场"。',pulse:'.tcar-greenhouse,.ws-farmbtn',ok:s=>G.flags.farm,rw:{beans:10}},
+  {t:'开一块新的咖啡田',h:'农场上方点"规划"，选"咖啡田"，再点一块空草地。',pulse:'.fm-tools [data-mode=build]',ok:(s,b)=>s.plots>b.plots,rw:{beans:10}},
+  {t:'等小精灵收第一批豆',h:'阿拉比卡大约 5 分钟熟。可以先去做别的，小精灵会自己播种、浇水、收豆。',ok:(s,b)=>s.beans>=b.beans+2,rw:{coins:15}},
+  {t:'看看精灵之家的地下',h:'在农场里点左边的小树桩屋，右边会升起地下剖面。',ok:s=>G.flags.colony,rw:{beans:10}},
+  {t:'挖一间新房间',h:'点虚线格子挖开，再给它选个用途。挖够房间，房子就能升级。',ok:(s,b)=>s.rooms>b.rooms,rw:{beans:15}},
+  {t:'开一次专注',h:'点列车最后的辉光管时钟开始专注。专注时的乘客会多付小费。',pulse:'.tcar-flatbed',ok:(s,b)=>G.flags.focusStart||s.focus>b.focus,rw:{coins:30}}
+ ];
+ // ---------- 今日小目标 ----------
+ const N=(lv,a)=>a[Math.min(lv,a.length-1)];
+ const POOL={
+  beans:{t:n=>`收 ${n} 颗咖啡豆`,n:lv=>N(lv,[30,80,160,320,600]),k:'beans'},
+  earned:{t:n=>`咖啡车厢赚 ${n} 金币`,n:lv=>N(lv,[60,140,300,600,1000]),k:'earned'},
+  served:{t:n=>`招待 ${n} 位乘客`,n:lv=>8+lv*3,k:'served'},
+  focus:{t:()=>'完成 1 次专注',n:()=>1,k:'focus'},
+  light:{t:n=>`用光之瓶接 ${n} 点光`,n:lv=>20+lv*10,k:'light',avail:s=>F().state().g.some(r=>r.includes('jar'))},
+  sold:{t:n=>`在站台卖 ${n} 颗豆`,n:lv=>15+lv*8,k:'sold',avail:s=>s.beans>=30},
+  dig:{t:()=>'挖 1 间地下房间',n:()=>1,k:'rooms',avail:s=>s.rooms<30},
+  deco:{t:n=>`在农场摆 ${n} 件装饰`,n:()=>2,k:'deco'},
+  fish:{t:()=>'钓 1 条鱼',n:()=>1,k:'fish',avail:s=>s.focus>=1}
+ };
+ const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+ function newDay(s){const lv=s.lv,ids=Object.keys(POOL).filter(k=>!POOL[k].avail||POOL[k].avail(s));
+  let seed=[...dayKey()].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);const pick=[];
+  while(pick.length<3&&ids.length){seed=(seed*1103515245+12345)>>>0;pick.push(ids.splice(seed%ids.length,1)[0])}
+  G.day={key:dayKey(),bonus:false,list:pick.map(id=>({id,n:POOL[id].n(lv),base:s[POOL[id].k]||0,done:false})),rw:{coins:30+30*lv,beans:10+10*lv}};save()}
+ // ---------- 里程碑 ----------
+ const MS=[
+  ['beans100','收获 100 颗咖啡豆',s=>s.beans>=100,{coins:50}],['beans1k','收获 1000 颗咖啡豆',s=>s.beans>=1000,{coins:200}],['beans10k','收获 10000 颗咖啡豆',s=>s.beans>=1e4,{gold:3}],
+  ['lv2','精灵之家升到树桩大屋',s=>s.lv>=1,{beans:30}],['lv3','精灵之家升到蘑菇小屋',s=>s.lv>=2,{beans:100}],['lv4','精灵之家升到咖啡烘焙坊',s=>s.lv>=3,{gold:2}],['lv5','精灵之家升到咖啡庄园',s=>s.lv>=4,{gold:5}],
+  ['rooms10','地下挖出 10 间房',s=>s.rooms>=10,{coins:120}],['rooms25','地下挖出 25 间房',s=>s.rooms>=25,{gold:2}],
+  ['ants10','有 10 只咖啡小精灵',s=>s.ants>=10,{beans:80}],['seeds4','解锁全部 4 种咖啡豆',s=>s.seeds>=4,{coins:150}],
+  ['deco10','农场摆满 10 件装饰',s=>s.deco>=10,{beans:60}],['wide','沙盘扩建到 25 列',s=>s.width>=25,{coins:150}],
+  ['served50','招待 50 位乘客',s=>s.served>=50,{coins:100}],['served300','招待 300 位乘客',s=>s.served>=300,{gold:2}],
+  ['cups5','收藏 5 只咖啡杯',s=>s.cups>=5,{coins:100}],['cups20','收藏全部 20 只咖啡杯',s=>s.cups>=20,{gold:5}],
+  ['letter','收到第一封熟客来信',s=>s.letters>=1,{coins:60}],['fish10','钓到 10 条鱼',s=>s.fish>=10,{coins:100}],['focus20','完成 20 次专注',s=>s.focus>=20,{gold:2}]
+ ];
+ // ---------- 卡片 ----------
+ const el=document.createElement('section');el.className='goals';el.setAttribute('aria-label','旅程目标');stage.append(el);
+ const pop=document.createElement('div');pop.className='gl-pop';pop.hidden=true;stage.append(pop);
+ let pulsed=[];
+ function setPulse(sel){pulsed.forEach(e=>e.classList.remove('gl-pulse'));pulsed=sel?[...document.querySelectorAll(sel)]:[];pulsed.forEach(e=>e.classList.add('gl-pulse'))}
+ function render(){const s=track();
+  if(G.tut<TUT.length){const T=TUT[G.tut];if(!G.tutBase){G.tutBase=s;save()}
+   if(T.ok(s,G.tutBase)){give(T.rw);toast('新手旅程 · '+T.t+' ✓  +'+rwText(T.rw));G.tut++;G.tutBase=null;save();return render()}
+   setPulse(T.pulse);
+   el.innerHTML=`<small>FIRST JOURNEY · ${G.tut+1}/${TUT.length}</small><h3>${T.t}</h3><p class="gl-hint">${T.h}</p><div class="gl-steps">${TUT.map((_,i)=>`<i class="${i<G.tut?'d':i===G.tut?'c':''}"></i>`).join('')}</div><p class="gl-rw">完成奖励 ${rwText(T.rw)}</p><button class="gl-skip" data-skip>跳过引导</button>`;return}
+  setPulse(null);
+  if(!G.day||G.day.key!==dayKey())newDay(s);
+  const D=G.day;let all=true;
+  const rows=D.list.map((g,i)=>{const P=POOL[g.id],v=Math.max(0,(s[P.k]||0)-g.base),done=g.done||v>=g.n;if(done&&!g.done){g.done=true;give(D.rw);toast('今日小目标 · '+P.t(g.n)+' ✓  +'+rwText(D.rw));save()}if(!done)all=false;
+   return `<li class="${done?'ok':''}"><span>${P.t(g.n)}</span><b>${done?'✓':Math.min(g.n,Math.floor(v))+'/'+g.n}</b><em style="--p:${Math.min(1,v/g.n)}"></em></li>`}).join('');
+  if(all&&!D.bonus){D.bonus=true;give({gold:1});toast('今天 3 个小目标都完成了！送你一颗金豆');save()}
+  const msOpen=MS.filter(([id,,ok])=>ok(s)&&!G.ms[id]).length,msDone=Object.keys(G.ms).length;
+  el.innerHTML=`<small>TODAY · 今日小目标</small><ul>${rows}</ul><p class="gl-rw">每个 +${rwText(D.rw)}${D.bonus?' · 全完成 ✓':' · 全完成再送 1 颗金豆'}</p><button class="gl-ms" data-ms>里程碑 ${msDone}/${MS.length}${msOpen?` · <b>${msOpen} 个可领</b>`:''}</button>`;
+  if(!pop.hidden)renderMs(s);
+ }
+ function renderMs(s=track()){
+  pop.innerHTML=`<div class="gl-pophead"><b>旅程里程碑</b><button data-x aria-label="关闭">✕</button></div><ul>${MS.map(([id,t,ok,rw])=>{const got=G.ms[id],can=!got&&ok(s);return `<li class="${got?'got':can?'can':''}"><span>${t}</span>${got?'<em>已领取</em>':can?`<button data-claim="${id}">领取 ${rwText(rw)}</button>`:`<em>${rwText(rw)}</em>`}</li>`}).join('')}</ul>`;pop.hidden=false}
+ el.addEventListener('click',e=>{
+  if(e.target.closest('[data-skip]')){G.tut=TUT.length;setPulse(null);save();render();return}
+  if(e.target.closest('[data-ms]')){window.sfx?.click?.();if(pop.hidden)renderMs();else pop.hidden=true}});
+ pop.addEventListener('click',e=>{
+  if(e.target.closest('[data-x]')){pop.hidden=true;return}
+  const b=e.target.closest('[data-claim]');if(b){const m=MS.find(x=>x[0]===b.dataset.claim),s=track();if(m&&!G.ms[m[0]]&&m[2](s)){G.ms[m[0]]=Date.now();give(m[3]);toast('里程碑 · '+m[1]+'  +'+rwText(m[3]));save();renderMs(s);render()}}});
+ setTimeout(render,1500);setInterval(()=>{render();save()},2000);
+ window.goals={state:()=>G,render,reset(){localStorage.removeItem(KEY);location.reload()}};
+})();

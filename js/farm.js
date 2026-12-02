@@ -7,10 +7,10 @@
  const stage=$('stage');
  // ---------- 数据 ----------
  const SEASONS=[
-  {name:'春',full:'春天',grow:1.35,sun:1,water:1,yield:2,gold:.01,grass:['#7cc35a','#6db04e','#8fd06a'],tip:'作物长得快'},
-  {name:'夏',full:'夏天',grow:1,sun:2,water:1.8,yield:2,gold:.01,grass:['#5fae45','#4f9a3a','#74c255'],tip:'阳光翻倍，更费水'},
-  {name:'秋',full:'秋天',grow:1,sun:1,water:1,yield:3,gold:.05,grass:['#b9a446','#a8923a','#cdb85a'],tip:'丰收，可能收到金豆'},
-  {name:'冬',full:'冬天',grow:.22,sun:.4,water:.5,yield:2,gold:.01,grass:['#dfe8ee','#cfdbe4','#f4f8fb'],tip:'几乎不长，咖啡小精灵多在家'}
+  {name:'春',full:'春天',grow:1.35,sun:1,water:1,yield:2,gold:.001,grass:['#7cc35a','#6db04e','#8fd06a'],tip:'作物长得快'},
+  {name:'夏',full:'夏天',grow:1,sun:2,water:1.8,yield:2,gold:.001,grass:['#5fae45','#4f9a3a','#74c255'],tip:'阳光翻倍，更费水'},
+  {name:'秋',full:'秋天',grow:1,sun:1,water:1,yield:3,gold:.006,grass:['#b9a446','#a8923a','#cdb85a'],tip:'丰收，可能收到金豆'},
+  {name:'冬',full:'冬天',grow:.22,sun:.4,water:.5,yield:2,gold:.001,grass:['#dfe8ee','#cfdbe4','#f4f8fb'],tip:'几乎不长，咖啡小精灵多在家'}
  ];
  const seasonAt=t=>Math.floor(new Date(t).getMinutes()/15)%4;
  // 咖啡豆品种：grow 成熟分钟、yield 每次收几颗、bonus 供给咖啡车厢时的加价、unlock 解锁花费（豆 / 金豆）
@@ -43,10 +43,10 @@ Object.entries(DECO).forEach(([k,d])=>{COST[k]=d[2];NAMES[k]=d[0]});
  // 精灵之家：5 级（小树桩→树桩大屋→蘑菇小屋→咖啡烘焙坊→咖啡庄园）。w×h 是占地；rooms 是升到这一级前地下要挖出的房间数；depth 是地下能挖几层
  const HOME=[
   {name:'小树桩',w:1,h:1,cap:3,depth:2,img:'nest',desc:'起步的小窝，能住 3 只小精灵'},
-  {name:'树桩大屋',w:2,h:2,cap:5,depth:4,rooms:4,cost:{beans:60,coins:80},desc:'基础住 5 只；地下能挖到第 4 层'},
-  {name:'蘑菇小屋',w:2,h:2,cap:7,depth:6,rooms:9,speed:1.1,cost:{beans:150,coins:250},desc:'基础住 7 只；干活快 10%；地下能挖到第 6 层'},
-  {name:'咖啡烘焙坊',w:3,h:2,cap:9,depth:9,rooms:16,speed:1.1,roast:true,cost:{beans:300,coins:600,gold:2},desc:'基础住 9 只；自动烘焙：自家豆供给咖啡加价 ×1.5、站台收价 ×1.3；地下能挖到第 9 层'},
-  {name:'咖啡庄园',w:3,h:2,cap:12,depth:14,rooms:26,speed:1.2,roast:true,autosell:true,cost:{beans:600,coins:1200,gold:5},desc:'基础住 12 只；干活快 20%；每个整点自动卖掉每种多出 30 颗的豆；地下能挖到第 14 层'}
+  {name:'树桩大屋',w:2,h:2,cap:5,depth:4,rooms:4,cost:{beans:80,coins:120},desc:'基础住 5 只；地下能挖到第 4 层'},
+  {name:'蘑菇小屋',w:2,h:2,cap:7,depth:6,rooms:9,speed:1.1,cost:{beans:400,coins:600,gold:1},desc:'基础住 7 只；干活快 10%；地下能挖到第 6 层'},
+  {name:'咖啡烘焙坊',w:3,h:2,cap:9,depth:9,rooms:16,speed:1.1,roast:true,cost:{beans:1500,coins:2000,gold:5},desc:'基础住 9 只；自动烘焙：自家豆供给咖啡加价 ×1.5、站台收价 ×1.3；地下能挖到第 9 层'},
+  {name:'咖啡庄园',w:3,h:2,cap:12,depth:14,rooms:26,speed:1.2,roast:true,autosell:true,cost:{beans:5000,coins:6000,gold:15},desc:'基础住 12 只；干活快 20%；每个整点自动卖掉每种多出 30 颗的豆；地下能挖到第 14 层'}
  ];
  const H=()=>HOME[st.home?.lv||0];
  const homeW=()=>H().w,homeH=()=>H().h;
@@ -60,14 +60,14 @@ Object.entries(DECO).forEach(([k,d])=>{COST[k]=d[2];NAMES[k]=d[0]});
  const ROOMS={
   rest:{name:'休息室',color:'#8fb8e0',desc:'多住 1 只；每间让小精灵一次收的豆多 4%'},
   office:{name:'办公室',color:'#e0b860',desc:'每间让小精灵走得快 3%'},
-  play:{name:'活动室',color:'#e08fa8',desc:'每间让收到金豆的机会 +0.5%，阳光消耗少一点'},
+  play:{name:'活动室',color:'#e08fa8',desc:'每间让收到金豆的机会 +0.2%，阳光消耗少一点'},
   store:{name:'储藏室',color:'#a8c070',unlock:2,desc:'每间让站台收豆价 +2.5%，阳光上限 +10'}
  };
  function colBonus(){const R=st.col?.rooms||{},n={rest:0,office:0,play:0,store:0};
   for(const [k,t] of Object.entries(R)){if(!t||!n.hasOwnProperty(t))continue;const [c,r]=k.split(',').map(Number);let v=1;for(const [dc,dr] of [[1,0],[0,1],[-1,0],[0,-1]])if(R[(c+dc)+','+(r+dr)]===t)v+=.25;n[t]+=v}
-  return {n,cap:Math.round(n.rest),yield:1+.04*n.rest,speed:1+.03*n.office,gold:.005*n.play,sunSave:Math.min(.4,.025*n.play),sell:1+.025*n.store,sunCap:Math.round(n.store*10)}}
+  return {n,cap:Math.round(n.rest),yield:1+.04*n.rest,speed:1+.03*n.office,gold:.002*n.play,sunSave:Math.min(.4,.025*n.play),sell:1+.025*n.store,sunCap:Math.round(n.store*10)}}
  const capacity=()=>H().cap+colBonus().cap;
- const hatchCost=n=>Math.round(12+6*n*n/3);
+ const hatchCost=n=>Math.round(15+3*n*n);
  const expandCost=w=>40+(w-17)*12;
  function fresh(old){
   const g=[];for(let r=0;r<ROWS;r++)g.push(new Array(COLS).fill('grass'));
@@ -102,7 +102,14 @@ Object.entries(DECO).forEach(([k,d])=>{COST[k]=d[2];NAMES[k]=d[0]});
 
  // ---------- 寻路：田里所有格子都能走，小路快一倍，穿过田地慢一点 ----------
  const cost=(c,r)=>{const v=st.g[r][c];if(FLOOR_FAST.includes(v))return .45;if(v.startsWith('f-'))return 1;if(v.startsWith('x-'))return DECO[v][1]==='flower'?2:4;if(v==='d-tree'||v==='d-rock')return 4;if(v==='d-bush')return 2.5;if(v==='home'){const d=homeDoor();return d&&d.c===c&&d.r===r?1:6}return v==='path'?.45:v==='plot'?1.25:1};
+ // 寻路结果按"地图样子 + 起点"缓存：地图没变时同一个起点不用重算（离线快进时省很多时间）
+ let pathSig='',pathMemo=new Map();
  function dijkstra(from){
+  const sig=st.lo+'|'+st.hi+'|'+(st.home?.lv||0)+'|'+st.g.map(r=>r.join(',')).join(';');
+  if(sig!==pathSig){pathSig=sig;pathMemo=new Map()}
+  const mk=from.c+','+from.r;let m=pathMemo.get(mk);if(!m){m=dijkstra0(from);pathMemo.set(mk,m)}return m;
+ }
+ function dijkstra0(from){
   const N=COLS*ROWS,dist=new Float32Array(N).fill(1e9),prev=new Int16Array(N).fill(-1),done=new Uint8Array(N),id=(c,r)=>r*COLS+c;
   dist[id(from.c,from.r)]=0;
   for(;;){let u=-1,b=1e9;for(let i=0;i<N;i++)if(!done[i]&&dist[i]<b){b=dist[i];u=i}if(u<0)break;done[u]=1;
@@ -144,7 +151,7 @@ Object.entries(DECO).forEach(([k,d])=>{COST[k]=d[2];NAMES[k]=d[0]});
  const nightNow=()=>{const h=new Date().getHours();return h>=19||h<6};
  function sim(dt){
   if(rainNow())for(const p of cellsOf('plot')){const q=plot(p.c,p.r);q.m=Math.min(1,q.m+dt/20)}
-  const S=SEASONS[seasonAt(simNow)];
+  const S=SEASONS[seasonAt(simNow)],BS=colBonus().speed;
   st.sun=Math.min(sunCap(),st.sun+dt*countType('prism')*S.sun/15);
   for(const p of cellsOf('plot')){const q=plot(p.c,p.r);if(!q.planted)continue;
    q.m=Math.max(0,q.m-dt/DRY_SEC*S.water);
@@ -153,7 +160,7 @@ Object.entries(DECO).forEach(([k,d])=>{COST[k]=d[2];NAMES[k]=d[0]});
   for(const a of st.ants){
    if(a.wait>0){a.wait-=dt;continue}
    if(!a.path||a.step>=a.path.length-1){if(a.job)arrive(a);else assign(a);continue}
-   const nx=a.path[a.step+1],sp=ANT_SPEED*(H().speed||1)*colBonus().speed*T*(st.g[a.r]?.[a.c]==='path'?2.1:1);
+   const nx=a.path[a.step+1],sp=ANT_SPEED*(H().speed||1)*BS*T*(st.g[a.r]?.[a.c]==='path'?2.1:1);
    const tx=nx.c*T+8,ty=nx.r*T+10,dx=tx-a.x,dy=ty-a.y,d=Math.hypot(dx,dy);
    if(d<=sp*dt){a.x=tx;a.y=ty;a.c=nx.c;a.r=nx.r;a.step++}else{a.x+=dx/d*sp*dt;a.y+=dy/d*sp*dt;a.dir=Math.abs(dx)>=Math.abs(dy)?(dx>0?0:2):(dy>0?1:3)}
   }
@@ -477,7 +484,11 @@ Object.entries(DECO).forEach(([k,d])=>{COST[k]=d[2];NAMES[k]=d[0]});
  setInterval(save,15000);addEventListener('beforeunload',save);
  function toast(msg){(window.cafe?.toast||console.log)(msg)}
 
- window.farm={HOME,ROOMS,H,colBonus,capacity,spendBeans:spend,save,nightNow,rainNow,seasonAt,IMG,ok,upgradeHome(){const nx=HOME[st.home.lv+1];if(!nx)return false;const cs=window.cafe?.state();if(!cs||cs.coins<nx.cost.coins||st.gold<(nx.cost.gold||0)||Object.values(st.col.rooms).length<nx.rooms||!spend(nx.cost.beans))return false;cs.coins-=nx.cost.coins;st.gold-=nx.cost.gold||0;st.home.lv++;const back=markHome();if(back)setTimeout(()=>toast('房子变大了，占到的建筑已拆掉，退还 '+back+' 颗咖啡豆'),1200);upAt=performance.now();window.cafe.save();window.sfx?.sparkle();setTimeout(()=>window.sfx?.bell(),300);toast('精灵之家升级成了'+nx.name+'！');save();hud();return true},openJar,sell(v,n,price){if(st.bag[v]<n)return false;st.bag[v]-=n;save();return true},open:openFarm,close:closeFarm,isOpen:()=>open,state:()=>st,VARIETY,DRINK_BEAN,beans,
+ // 开发用：数值模拟脚本按秒快进、代替玩家操作（游戏里不调用）
+ const _dev={fast(sec){quiet=true;for(let t=0;t<sec;t++){simNow+=1000;sim(1)}quiet=false},now:()=>simNow,place,spend,hatchCost,expandCost,sunCap,countType,cellsOf,inside,
+  hatch(role){const k=hatchCost(st.ants.length);if(st.ants.length>=capacity()||st.hatching||!spend(k))return false;st.hatching={role,at:simNow+30e3};return true},
+  expand(){const w=st.hi-st.lo,k=expandCost(w);if(w>=COLS||!spend(k))return false;if(st.lo>0)st.lo--;if(st.hi<COLS)st.hi++;return true}};
+ window.farm={_dev,HOME,ROOMS,H,colBonus,capacity,spendBeans:spend,save,nightNow,rainNow,seasonAt,IMG,ok,upgradeHome(){const nx=HOME[st.home.lv+1];if(!nx)return false;const cs=window.cafe?.state();if(!cs||cs.coins<nx.cost.coins||st.gold<(nx.cost.gold||0)||Object.values(st.col.rooms).length<nx.rooms||!spend(nx.cost.beans))return false;cs.coins-=nx.cost.coins;st.gold-=nx.cost.gold||0;st.home.lv++;const back=markHome();if(back)setTimeout(()=>toast('房子变大了，占到的建筑已拆掉，退还 '+back+' 颗咖啡豆'),1200);upAt=performance.now();window.cafe.save();window.sfx?.sparkle();setTimeout(()=>window.sfx?.bell(),300);toast('精灵之家升级成了'+nx.name+'！');save();hud();return true},openJar,sell(v,n,price){if(st.bag[v]<n)return false;st.bag[v]-=n;save();return true},open:openFarm,close:closeFarm,isOpen:()=>open,state:()=>st,VARIETY,DRINK_BEAN,beans,
   // 咖啡车厢结账时调用：有对应的自家豆就用掉一颗，返回 {v,name,bonus}
   useBean(order){for(const v of DRINK_BEAN[order]||[])if(st.bag[v]>0){st.bag[v]--;const R=H().roast;return {v,name:(R?'烘焙':'')+VARIETY[v].name,bonus:VARIETY[v].bonus*(R?1.5:1)}}return null},
   roastMult:()=>H().roast?1.3:1,home:()=>({...st.home,...H()}),

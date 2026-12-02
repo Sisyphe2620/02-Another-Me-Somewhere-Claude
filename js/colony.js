@@ -13,7 +13,7 @@
  // 旧存档是 3 列：整体右移 1 列放进 6 列网格里
  {const C=st().col;if(!C.v2){const R={};for(const [k,t] of Object.entries(C.rooms)){const [c,r]=k.split(',').map(Number);R[(c+2)+','+r]=t}C.rooms=R;C.v2=1;F.save()}}
  const rooms=()=>st().col.rooms;
- const digCost=()=>Math.round(5+Object.keys(rooms()).length*4);
+ const digCost=()=>{const n=Object.keys(rooms()).length;return Math.round(8+3*n+.35*n*n)};
  const canDig=(c,r)=>{if(c<0||c>=CW||r<0||r>=Math.min(CH,F.H().depth)||rooms()[key(c,r)])return false;return [[1,0],[-1,0],[0,1],[0,-1]].some(([dc,dr])=>rooms()[key(c+dc,r+dr)])};
  // 墙面材质跟着等级换：泥土树根 → 泥土树根 → 奶白墙木地板 → 砖墙铜管 → 石墙拱窗
  const WALL=[
@@ -129,7 +129,7 @@
   q('[data-name]').textContent=cur.name;q('[data-lv]').innerHTML=`${lv+1} 级 · 🏠${nRooms} · 🐾${s.ants.length}/${F.capacity()}`+(canUp?' · <b class="cl-upflag" data-house>可升级!</b>':'');
   const box=q('[data-info]');if(!sel){box.hidden=true;return}
   let h='<button class="cl-x" data-close>✕</button>';
-  if(sel.house){h+=`<p><b>${cur.name}</b> · ${lv+1} 级</p><p>${cur.desc}</p><div class="cl-stats"><span>🛏 采豆 +${Math.round((B.yield-1)*100)}%</span><span>🗂 速度 +${Math.round((B.speed-1)*100)}%</span><span>🎈 金豆 +${Math.round(B.gold*100)}%</span>${B.sunCap?`<span>📦 收价 +${Math.round((B.sell-1)*100)}%</span>`:''}</div>`;
+  if(sel.house){h+=`<p><b>${cur.name}</b> · ${lv+1} 级</p><p>${cur.desc}</p><div class="cl-stats"><span>🛏 采豆 +${Math.round((B.yield-1)*100)}%</span><span>🗂 速度 +${Math.round((B.speed-1)*100)}%</span><span>🎈 金豆 +${(B.gold*100).toFixed(1)}%</span>${B.sunCap?`<span>📦 收价 +${Math.round((B.sell-1)*100)}%</span>`:''}</div>`;
    if(nx){const c=nx.cost,coins=window.cafe?.state()?.coins||0;h+=`<div class="cl-up"><p>升级到 <b>${nx.name}</b>：${nx.desc}</p><p class="cl-need"><span class="${nRooms>=nx.rooms?'':'no'}">地下 ${nRooms}/${nx.rooms} 间房</span> · <span class="${F.beans()>=c.beans?'':'no'}">${c.beans} 豆</span> · <span class="${coins>=c.coins?'':'no'}">${c.coins} 金币</span>${c.gold?` · <span class="${s.gold>=c.gold?'':'no'}">${c.gold} 金豆</span>`:''}</p><button data-up class="cl-go" ${canUp?'':'disabled'}>升级房子</button></div>`}
    else h+='<p class="cl-tip">已经是最高级的咖啡庄园了。</p>'}
   else if(R[key(sel.c,sel.r)]){const t=R[key(sel.c,sel.r)];h+=`<p><b>${F.ROOMS[t].name}</b> · ${F.ROOMS[t].desc}</p><div class="cl-types">${Object.entries(F.ROOMS).map(([k,v])=>v.unlock&&lv<v.unlock?`<button disabled title="${F.HOME[v.unlock].name}解锁">🔒 ${v.name}</button>`:`<button data-type="${k}" class="${k===t?'on':''}" style="--c:${v.color}">${v.name}</button>`).join('')}</div><p class="cl-tip">同种房间挨着建会连成一间大房间，每多一个相邻同类加成 +25%。</p>`}

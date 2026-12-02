@@ -1,0 +1,33 @@
+/* 旅程目标卡片（桌面左侧，FOCUS NOTES 下面） */
+.goals{position:absolute;top:398px;left:52px;width:250px;padding:14px 18px 12px;background:#fcf8eaf0;backdrop-filter:blur(7px);border-radius:13px;box-shadow:0 5px 24px #243e6650;border:1px solid #fff9ec;transform:rotate(.6deg);color:#4f6656;z-index:6;font-size:12px}
+.goals small{font-size:11px;letter-spacing:1.6px;color:#768a79}
+.goals h3{font:600 16px Georgia,"Songti SC",serif;margin:8px 0 6px;color:#3f5546}
+.gl-hint{margin:0 0 8px;line-height:1.55;color:#5f7565}
+.gl-steps{display:flex;gap:4px;margin:6px 0}
+.gl-steps i{flex:1;height:5px;border-radius:3px;background:#dcd8c6}
+.gl-steps i.d{background:#7aa86a}.gl-steps i.c{background:#e0b04a}
+.gl-rw{margin:6px 0 0;font-size:11px;color:#8a7a5a}
+.gl-skip{margin-top:6px;border:0;background:none;color:#9aa494;font-size:11px;padding:0;text-decoration:underline}
+.goals ul{list-style:none;margin:8px 0 4px;padding:0}
+.goals li{position:relative;display:flex;justify-content:space-between;gap:8px;padding:5px 0 7px;border-bottom:1px dashed #d8d2bd}
+.goals li span{line-height:1.35}
+.goals li b{font-weight:600;color:#8a6a3a;white-space:nowrap}
+.goals li em{position:absolute;left:0;bottom:2px;height:3px;width:calc(var(--p)*100%);background:#e0b04a;border-radius:2px}
+.goals li.ok span{color:#8a9a8a;text-decoration:line-through}.goals li.ok b{color:#5a9a4a}.goals li.ok em{background:#7aa86a}
+.gl-ms{margin-top:8px;width:100%;border:0;border-radius:8px;padding:6px 8px;background:#efe6cc;color:#5b4a2a;font-size:12px}
+.gl-ms b{color:#c0602a}
+.gl-pop{position:absolute;top:150px;left:320px;width:330px;max-height:560px;overflow:auto;background:#fcf8eaf8;border-radius:14px;box-shadow:0 10px 40px #243e6670;padding:12px 16px;z-index:30;color:#4f6656;font-size:12px}
+.gl-pop[hidden]{display:none}
+.gl-pophead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.gl-pophead b{font:600 15px Georgia,"Songti SC",serif}
+.gl-pophead button{border:0;background:none;font-size:14px;color:#7a8a7a}
+.gl-pop ul{list-style:none;margin:0;padding:0}
+.gl-pop li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed #ddd6c0}
+.gl-pop li em{font-style:normal;color:#9a9a8a;font-size:11px;white-space:nowrap}
+.gl-pop li.got span{color:#9aa89a}
+.gl-pop li.can span{font-weight:600}
+.gl-pop li button{border:0;border-radius:7px;background:#e0b04a;color:#4a3410;padding:4px 8px;font-size:11px;white-space:nowrap}
+/* 新手引导：要点的地方一闪一闪 */
+.gl-pulse{animation:glPulse 1.4s ease-in-out infinite;outline-offset:3px}
+@keyframes glPulse{0%,100%{outline:3px solid #ffd24a00;filter:none}50%{outline:3px solid #ffd24acc;filter:drop-shadow(0 0 10px #ffd24a)}}
+@media (prefers-reduced-motion:reduce){.gl-pulse{animation:none;outline:3px solid #ffd24acc}}

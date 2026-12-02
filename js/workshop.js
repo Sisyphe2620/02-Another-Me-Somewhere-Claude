@@ -43,18 +43,20 @@
   stall.body.querySelector('[data-buy]').onclick=()=>{const s=st();if(s.coins<g.price){toast('金币不够，还差 '+(g.price-s.coins));return}if(s.stall.n>=STALL_MAX)return;window.sfx?.buy();s.coins-=g.price;s.stall.n++;add(id);save();stall.render();toast('买到一份'+g.name)};
  };
  // ---------- 站台收豆：每座站高价收一种豆，其他按普通价；也可以用豆子换这一站的特产 ----------
- const BEAN_PRICE={arabica:3,robusta:2,cacao:4,geisha:9};
+ const BEAN_PRICE={arabica:1.5,robusta:1,cacao:2,geisha:4};
  const STATION_WANT=['arabica','robusta','geisha','cacao','geisha','arabica','robusta','cacao','arabica','geisha','cacao','robusta'];
  const SWAP_COST=10;
+ // 每一站收豆有上限：40 颗，地下每间储藏室多收 5 颗（让卖豆成为每小时到站的小仪式，而不是一次清仓）
+ const buyCap=()=>40+5*Object.values(window.farm?.state()?.col?.rooms||{}).filter(t=>t==='store').length;
  function beanTrade(i){
   const F=window.farm;if(!F)return;const fs=F.state(),want=STATION_WANT[i],V=F.VARIETY,s=st();
-  s.stall.swap=s.stall.swap||0;
-  const rows=Object.keys(BEAN_PRICE).map(v=>{const n=fs.bag[v]||0,pr=Math.round(BEAN_PRICE[v]*(v===want?2.5:1)*(F.roastMult?.()||1)*(F.colBonus?.().sell||1)*10)/10;
-   return `<div class="ws-bean${v===want?' want':''}"><i class="fm-bean" style="background:${V[v].color}"></i><b>${V[v].name}</b><span>有 ${n} 颗 · 每颗 ${pr} 金币${v===want?' · 本站高价收':''}</span><button class="cf-mini" data-sell="${v}" ${n>=5?'':'disabled'}>卖 5 颗 +${Math.round(pr*5)}</button><button class="cf-mini" data-sellall="${v}" ${n?'':'disabled'}>全卖</button></div>`}).join('');
+  s.stall.swap=s.stall.swap||0;s.stall.sold=s.stall.sold||0;const left=Math.max(0,buyCap()-s.stall.sold);
+  const rows=Object.keys(BEAN_PRICE).map(v=>{const n=fs.bag[v]||0,pr=Math.round(BEAN_PRICE[v]*(v===want?2:1)*(F.roastMult?.()||1)*(F.colBonus?.().sell||1)*10)/10;
+   return `<div class="ws-bean${v===want?' want':''}"><i class="fm-bean" style="background:${V[v].color}"></i><b>${V[v].name}</b><span>有 ${n} 颗 · 每颗 ${pr} 金币${v===want?' · 本站高价收':''}</span><button class="cf-mini" data-sell="${v}" ${n>=5&&left>=5?'':'disabled'}>卖 5 颗 +${Math.round(pr*5)}</button><button class="cf-mini" data-sellall="${v}" ${n&&left?'':'disabled'}>卖 ${Math.min(n,left)||''} 颗</button></div>`}).join('');
   const id=Object.keys(ING).find(k=>ING[k].from===i),sw=2-s.stall.swap;
-  stall.body.insertAdjacentHTML('beforeend',`<div class="pb-card ws-beans"><h3>站台收豆 <small>${HOUR_STATIONS[i]}最想要${V[want].name}</small></h3>${rows}
+  stall.body.insertAdjacentHTML('beforeend',`<div class="pb-card ws-beans"><h3>站台收豆 <small>${HOUR_STATIONS[i]}最想要${V[want].name} · 这一站还收 ${left} 颗</small></h3>${rows}
    <p class="ws-meta">也可以用 ${SWAP_COST} 颗任意咖啡豆换一份${ING[id].name}（这一站还能换 ${sw} 次）</p><button class="fp-btn" data-swap ${sw>0&&F.beans()>=SWAP_COST?'':'disabled'}>用豆子换${ING[id].name}</button></div>`);
-  stall.body.querySelectorAll('[data-sell],[data-sellall]').forEach(b=>b.onclick=()=>{const v=b.dataset.sell||b.dataset.sellall,n=b.dataset.sell?5:fs.bag[v],pr=Math.round(BEAN_PRICE[v]*(v===want?2.5:1)*(F.roastMult?.()||1)*(F.colBonus?.().sell||1)*10)/10;if(!n||!F.sell(v,n))return;const got=Math.round(pr*n);st().coins+=got;window.sfx?.coin();save();stall.render();toast('卖掉 '+n+' 颗'+V[v].name+' +'+got+' 金币')});
+  stall.body.querySelectorAll('[data-sell],[data-sellall]').forEach(b=>b.onclick=()=>{const v=b.dataset.sell||b.dataset.sellall,n=Math.min(b.dataset.sell?5:fs.bag[v],Math.max(0,buyCap()-st().stall.sold)),pr=Math.round(BEAN_PRICE[v]*(v===want?2:1)*(F.roastMult?.()||1)*(F.colBonus?.().sell||1)*10)/10;if(!n||!F.sell(v,n))return;st().stall.sold=(st().stall.sold||0)+n;const got=Math.round(pr*n);st().coins+=got;window.sfx?.coin();save();stall.render();toast('卖掉 '+n+' 颗'+V[v].name+' +'+got+' 金币')});
   const sb=stall.body.querySelector('[data-swap]');sb.onclick=()=>{if(st().stall.swap>=2)return;let k=SWAP_COST;for(const v of ['robusta','arabica','cacao','geisha']){const d=Math.min(k,fs.bag[v]);if(d)F.sell(v,d);k-=d;if(!k)break}if(k)return;st().stall.swap++;add(id);window.sfx?.buy();save();stall.render();toast('换到一份'+ING[id].name)};
  }
  stallBtn.onclick=()=>stall.open();
