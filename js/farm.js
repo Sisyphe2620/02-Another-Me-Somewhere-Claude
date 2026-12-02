@@ -133,7 +133,7 @@
  const cv=wrap.querySelector('canvas'),g=cv.getContext('2d');g.imageSmoothingEnabled=false;
  const q=s=>wrap.querySelector(s);
  // 像素素材（assets/farm，按 2 倍分辨率画：32 像素 = 一格）
- const IMG={};['grass1','grass2','grass3','grass4','path','plot','wild','fence','nest','well','silo','prism','tree','bush','rock','flowers',...['arabica','robusta','cacao','geisha'].flatMap(v=>[0,1,2,3].map(k=>v+'-'+k)),...['plant','water','haul'].flatMap(r=>['a','b','z'].map(f=>'sp-'+r+'-'+f))].forEach(n=>{const i=new Image();i.src='assets/farm/'+n+'.png';IMG[n]=i});
+ const IMG={};['grass1','grass2','grass3','grass4','path','plot','wild','fence','nest','well','silo','prism','tree','bush','rock','flowers','jar0','jar1','jar2','jar-inside',...['arabica','robusta','cacao','geisha'].flatMap(v=>[0,1,2,3].map(k=>v+'-'+k)),...['plant','water','haul'].flatMap(r=>['a','b','z'].map(f=>'sp-'+r+'-'+f))].forEach(n=>{const i=new Image();i.src='assets/farm/'+n+'.png';IMG[n]=i});
  const ok=n=>IMG[n]&&IMG[n].complete&&IMG[n].naturalWidth;
  // 以格子底边中点为锚点画一张图（逻辑坐标，图片按 2 倍分辨率）
  const spr=(n,cx,by,flip=false)=>{const i=IMG[n],w=i.naturalWidth/2,h=i.naturalHeight/2;if(flip){g.save();g.translate(cx,0);g.scale(-1,1);g.drawImage(i,-w/2,by-h,w,h);g.restore()}else g.drawImage(i,cx-w/2,by-h,w,h)};
@@ -192,6 +192,7 @@
  }
  function drawJar(x0,y0,tt,si){
   const cx=x0+8,by=y0+T,f=lightCap()?Math.min(1,(st.light||0)/lightCap()):0;
+  {const n=f>=.95?'jar2':f>.05?'jar1':'jar0';if(ok(n)){g.fillStyle='#00000030';g.beginPath();g.ellipse(cx,by-1.5,7,2,0,0,7);g.fill();if(f>=.95){g.fillStyle=`rgba(255,214,110,${(.18+.1*Math.sin(tt*3)).toFixed(2)})`;g.beginPath();g.ellipse(cx,by-11,11,13,0,0,7);g.fill()}spr(n,cx,by);for(let k=0;k<2;k++){const yy=by-6-((tt*5+k*7)%14);if(f>.05)px(cx-3+k*5,yy,'#fff6c0')}if(si===3){g.fillStyle='#ffffffdd';g.fillRect(cx-3,by-IMG[n].naturalHeight/2,6,1)}return}}
   g.fillStyle='#00000030';g.beginPath();g.ellipse(cx,by-1.5,6.5,2,0,0,7);g.fill();
   // 瓶身
   g.fillStyle='#3a5a66';g.fillRect(cx-6,by-17,12,15);g.fillRect(cx-5,by-18,10,17);
@@ -346,31 +347,27 @@
  q('[data-mode]').onclick=e=>{mode=mode==='build'?null:'build';pal.hidden=mode!=='build';e.target.classList.toggle('on',mode==='build');if(mode&&!tool)tool='plot';renderPal()};
  // ---------- 光之瓶：接光小游戏 ----------
  const jar=document.createElement('div');jar.className='fm-jar';jar.hidden=true;
- jar.innerHTML='<div class="fm-jarhead"><b>光之瓶</b><span data-jl></span><button data-jx aria-label="关闭">✕</button></div><canvas width="220" height="200"></canvas><p>左右移动鼠标，让咖啡小精灵用碗接住落下的光。瓶里有光时，咖啡树长得快 60%。</p>';
+ jar.innerHTML='<div class="fm-jarhead"><b>光之瓶</b><span data-jl></span><button data-jx aria-label="关闭">✕</button></div><canvas width="224" height="280"></canvas><p>左右移动鼠标，让咖啡小精灵用碗接住落下的光。瓶里有光时，咖啡树长得快 60%。</p>';
  wrap.append(jar);
  const jc=jar.querySelector('canvas'),jg=jc.getContext('2d');jg.imageSmoothingEnabled=false;
  let jarOn=false,jt=null,motes=[],bx=110,combo=0,jlast=0,spawn=0;
  function openJar(){if(!lightCap())return;jarOn=true;jar.hidden=false;motes=[];combo=0;jlast=performance.now();window.sfx?.open();jt=setInterval(jarTick,33)}
  function closeJar(){jarOn=false;jar.hidden=true;clearInterval(jt)}
  jar.querySelector('[data-jx]').onclick=closeJar;
- jc.addEventListener('pointermove',e=>{const b=jc.getBoundingClientRect();bx=Math.max(26,Math.min(194,(e.clientX-b.left)*220/b.width))});
- addEventListener('keydown',e=>{if(!jarOn)return;if(e.key==='ArrowLeft')bx=Math.max(26,bx-14);if(e.key==='ArrowRight')bx=Math.min(194,bx+14);if(e.key==='Escape'){closeJar();e.stopImmediatePropagation()}},true);
+ jc.addEventListener('pointermove',e=>{const b=jc.getBoundingClientRect();bx=Math.max(30,Math.min(194,(e.clientX-b.left)*224/b.width))});
+ addEventListener('keydown',e=>{if(!jarOn)return;if(e.key==='ArrowLeft')bx=Math.max(30,bx-14);if(e.key==='ArrowRight')bx=Math.min(194,bx+14);if(e.key==='Escape'){closeJar();e.stopImmediatePropagation()}},true);
  function jarTick(){
   const now=performance.now(),dt=Math.min(.1,(now-jlast)/1000);jlast=now;const full=(st.light||0)>=lightCap();
-  spawn-=dt;if(!full&&spawn<=0){spawn=.35+Math.random()*.5;motes.push({x:60+Math.random()*100,y:30,vy:28+Math.random()*30,vx:(Math.random()-.5)*14,gold:Math.random()<.08})}
-  const G=jg;G.clearRect(0,0,220,200);
-  // 瓶子
-  G.fillStyle='#d8f0f4';G.fillRect(20,28,180,166);G.fillRect(28,22,164,174);G.fillRect(80,4,60,24);
-  G.fillStyle='#3a5a66';G.fillRect(18,28,2,166);G.fillRect(200,28,2,166);G.fillRect(26,194,168,2);G.fillRect(78,4,2,24);G.fillRect(140,4,2,24);
-  G.fillStyle='#8a5c34';G.fillRect(76,0,68,6);
-  const f=Math.min(1,(st.light||0)/lightCap()),lh=Math.round(150*f);
-  if(lh){G.fillStyle='#ffd24a55';G.fillRect(22,194-lh,176,lh)}
-  G.fillStyle='#ffffff90';G.fillRect(30,40,4,90);
+  spawn-=dt;if(!full&&spawn<=0){spawn=.35+Math.random()*.5;motes.push({x:70+Math.random()*84,y:22,vy:28+Math.random()*30,vx:(Math.random()-.5)*14,gold:Math.random()<.08})}
+  const G=jg;G.clearRect(0,0,224,280);
+  if(ok('jar-inside'))G.drawImage(IMG['jar-inside'],0,0,224,280);
+  const f=Math.min(1,(st.light||0)/lightCap()),lh=Math.round(200*f);
+  if(lh){const gr=G.createLinearGradient(0,246-lh,0,246);gr.addColorStop(0,'#ffd24a00');gr.addColorStop(.25,'#ffd24a55');gr.addColorStop(1,'#ffc23088');G.fillStyle=gr;G.fillRect(8,246-lh,208,lh)}
   for(const m of motes){m.y+=m.vy*dt;m.x+=m.vx*dt+Math.sin(now/300+m.y/20)*.3;G.fillStyle=m.gold?'#ffb02060':'#ffe68060';G.fillRect(m.x-4,m.y-4,9,9);G.fillStyle=m.gold?'#ffb020':'#ffe680';G.fillRect(m.x-3,m.y-2,7,5);G.fillRect(m.x-2,m.y-3,5,7);G.fillStyle='#fffbe8';G.fillRect(m.x-1,m.y-1,3,3)}
   // 精灵和碗
-  const sp=IMG['sp-plant-a'],sh=sp?.naturalHeight*2||40;if(sp?.complete)G.drawImage(sp,bx-sp.naturalWidth,192-sh,sp.naturalWidth*2,sh);
-  const BY=192-sh-6;G.fillStyle='#7a5028';G.fillRect(bx-17,BY,34,2);G.fillStyle='#c98a4a';G.fillRect(bx-16,BY+2,32,4);G.fillRect(bx-13,BY+6,26,3);G.fillStyle='#e6b070';G.fillRect(bx-14,BY+2,10,1);
-  const BY2=192-(IMG['sp-plant-a']?.naturalHeight*2||40)-6;motes=motes.filter(m=>{if(m.y>=BY2-4&&m.y<=BY2+6&&Math.abs(m.x-bx)<=17){const gain=m.gold?5:1;st.light=Math.min(lightCap(),(st.light||0)+gain);combo++;if(combo%5===0)st.light=Math.min(lightCap(),st.light+1);window.sfx?.[m.gold?'sparkle':'plop']?.();return false}if(m.y>196){combo=0;return false}return true});
+  const FL=246,sp=IMG['sp-plant-a'],sh=sp?.naturalHeight*2||40;if(sp?.complete){G.fillStyle='#00000030';G.beginPath();G.ellipse(bx,FL,22,4,0,0,7);G.fill();G.drawImage(sp,bx-sp.naturalWidth,FL+2-sh,sp.naturalWidth*2,sh)}
+  const BY=FL+2-sh-6;G.fillStyle='#7a5028';G.fillRect(bx-17,BY,34,2);G.fillStyle='#c98a4a';G.fillRect(bx-16,BY+2,32,4);G.fillRect(bx-13,BY+6,26,3);G.fillStyle='#e6b070';G.fillRect(bx-14,BY+2,10,1);
+  const BY2=248-(IMG['sp-plant-a']?.naturalHeight*2||40)-6;motes=motes.filter(m=>{if(m.y>=BY2-4&&m.y<=BY2+6&&Math.abs(m.x-bx)<=17){const gain=m.gold?5:1;st.light=Math.min(lightCap(),(st.light||0)+gain);combo++;if(combo%5===0)st.light=Math.min(lightCap(),st.light+1);window.sfx?.[m.gold?'sparkle':'plop']?.();return false}if(m.y>FL){combo=0;return false}return true});
   jar.querySelector('[data-jl]').textContent=full?'✨ 瓶子装满了！等它慢慢用掉再来':'✨ '+Math.floor(st.light||0)+' / '+lightCap()+(combo>=5?' · 连接 '+combo:'');
  }
  // ---------- 打开 / 收起 ----------
