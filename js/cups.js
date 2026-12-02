@@ -27,6 +27,8 @@
   ['flask-cup','歪烧瓶杯','实验室一次失败的实验"噗"地变出来的杯子，歪歪的。','lab',null,'tip','#9cc9c0']
  ].map(([id,name,desc,src,arg,perk,color,price])=>({id,name,desc,src,arg,perk,color,price}));
  const BY=Object.fromEntries(CUPS.map(c=>[c.id,c]));
+ // 已有正式图的杯子（assets/cafe/c-<id>.webp），其余用代码画的占位图
+ ['moss-cup','ice-cup','balloon-cup','firefly-cup','cloud-cup','bunny-cup','duck-cup','shipwreck-cup','fishbowl-cup','hourglass-cup','flask-cup'].forEach(id=>BY[id].img=true);
  const s0=st();s0.cups=s0.cups||[];s0.cup=s0.cup||null;s0.focusCount=s0.focusCount||0;
  const has=id=>st().cups.includes(id);
  const hint=c=>c.src==='stall'?HOUR_STATIONS[c.arg]+'的站台小摊偶尔会卖':c.src==='regular'?C.REGULARS[c.arg].name+'好感到 6 时随信寄来':c.src==='fish'?'钓鱼时偶尔会钓上来':c.src==='focus'?'累计专注 '+c.arg+' 次':'实验室实验失败时偶尔会变出来';

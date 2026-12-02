@@ -4,6 +4,9 @@
 ## 本仓库说明
 `Sisyphe2620/02-Another-Me-Somewhere-Claude` 是从 `Another-Me-Somewhere` 导入的独立副本，由 Claude 接手开发，与 ChatGPT/Codex 仓库并行、互不合并，用于对比效果。下方 V2.9.2 及以前的记录是导入时的历史。
 
+## V2.23.2 · 咖啡杯正式图 11 只（已提交 main）
+- 待出图：C-A（6 只站台杯）、C-D（重画灯塔杯、水獭杯、辉光管杯）。
+
 ## V2.23.1 · 家具镂空去白底（已提交 main）
 
 ## V2.23.0 · 奇异咖啡杯收藏（已提交 main）
