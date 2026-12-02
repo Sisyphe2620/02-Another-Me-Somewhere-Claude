@@ -62,3 +62,11 @@
 .cl-up{border-top:1px dashed #fff3;margin-top:6px;padding-top:4px}.cl-need .no{color:#ff8a7a}
 .cl-x{position:absolute;top:8px;right:8px;border:0;background:none;color:#fff4dc;cursor:pointer;font-size:14px}
 .fm-sw-d-flowers{background:#e07aa8;border-radius:50%}.fm-sw-d-bush{background:#4f9a3a;border-radius:50%}.fm-sw-d-tree{background:#2f6e2a}.fm-sw-d-rock{background:#9a958a;border-radius:3px}
+/* 咖啡童话装饰 */
+.fm-deco{border-top:1px solid #fff3;padding-top:8px;margin-bottom:6px}
+.fm-dtabs{display:flex;gap:6px;margin-bottom:6px}
+.fm-dtabs button{padding:3px 10px;font-size:12px}
+.fm-dlist{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.fm-palette .fm-dlist button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 4px 4px;font-size:11px;line-height:1.2}
+.fm-dlist img{height:34px;image-rendering:pixelated;object-fit:contain}
+.fm-dlist button em{margin:0}

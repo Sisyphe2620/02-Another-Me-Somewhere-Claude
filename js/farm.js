@@ -25,6 +25,15 @@
  const COST={'d-flowers':3,'d-bush':4,'d-tree':8,'d-rock':2,plot:6,path:1,prism:18,nest:30,well:20,silo:15,jar:25};
  const NAMES={plot:'咖啡田',path:'小路',prism:'阳光棱镜',nest:'精灵小窝',well:'露水井','d-flowers':'花丛','d-bush':'灌木','d-tree':'小树','d-rock':'石头',silo:'豆仓',jar:'光之瓶',grass:'草地'};
  const TOOLS=['plot','path','prism','jar','well','silo','d-flowers','d-bush','d-tree','d-rock'];
+// 咖啡童话装饰：x- 是立在格子上的（可高出格子），f- 是铺在地上的地块
+const DECO_CATS=[['flower','魔法花'],['big','大植物'],['prop','小物件'],['floor','地面']];
+const DECO={
+ 'x-cupflower':['拿铁杯花','flower',4],'x-foam':['奶泡蒲公英','flower',4],'x-bell':['星光风铃','flower',5,1],'x-caramel':['焦糖百合','flower',4],'x-cinnamon':['肉桂芦苇','flower',3],'x-sugarlav':['糖霜薰衣草','flower',4],'x-steamfern':['蒸汽蕨','flower',4],'x-moonsun':['月牙向日葵','flower',6,1],
+ 'x-hedge':['咖啡樱桃树篱','big',6],'x-teapot':['茶壶修剪树','big',12],'x-cherry':['灯笼樱桃丛','big',10,1],'x-willow':['蒸汽柳','big',12],'x-latteshroom':['拿铁蘑菇','big',9,1],'x-arch':['樱桃灯拱门','big',14,1],'x-bookstump':['故事书树桩','big',16,1],'x-swing':['花秋千','big',12,1],
+ 'x-mailbox':['咖啡豆邮筒','prop',5],'x-sugarrock':['方糖石堆','prop',3],'x-kettle':['铜壶灯笼','prop',8,1],'x-sign':['悬浮豆路标','prop',7,1],'x-spoonmill':['茶匙风车','prop',10],'x-grinder':['磨豆水车','prop',12],'x-stools':['蘑菇小茶座','prop',8],'x-firefly':['萤火虫糖罐','prop',8,1],
+ 'f-grounds':['咖啡渣小径','floor',1],'f-pebble':['奶油卵石路','floor',2],'f-moss':['发光苔藓','floor',2],'f-cupcarpet':['小杯花草地','floor',2],'f-mosaic':['咖啡豆马赛克','floor',3],'f-stardust':['星尘草地','floor',2]};
+const FLOOR_FAST=['f-grounds','f-pebble','f-mosaic'];
+Object.entries(DECO).forEach(([k,d])=>{COST[k]=d[2];NAMES[k]=d[0]});
  // 光之瓶：玩家主动接光存进瓶里，有光时作物长得快 60%，并按田数慢慢消耗
  const LIGHT_PER_JAR=60,LIGHT_BOOST=1.6,LIGHT_DRAIN=1/30; // 每块在长的田每 30 秒耗 1 点光
  const lightCap=()=>countType('jar')*LIGHT_PER_JAR;
@@ -92,7 +101,7 @@
  const sunCap=()=>40+countType('prism')*30+colBonus().sunCap;
 
  // ---------- 寻路：田里所有格子都能走，小路快一倍，穿过田地慢一点 ----------
- const cost=(c,r)=>{const v=st.g[r][c];if(v==='d-tree'||v==='d-rock')return 4;if(v==='d-bush')return 2.5;if(v==='home'){const d=homeDoor();return d&&d.c===c&&d.r===r?1:6}return v==='path'?.45:v==='plot'?1.25:1};
+ const cost=(c,r)=>{const v=st.g[r][c];if(FLOOR_FAST.includes(v))return .45;if(v.startsWith('f-'))return 1;if(v.startsWith('x-'))return DECO[v][1]==='flower'?2:4;if(v==='d-tree'||v==='d-rock')return 4;if(v==='d-bush')return 2.5;if(v==='home'){const d=homeDoor();return d&&d.c===c&&d.r===r?1:6}return v==='path'?.45:v==='plot'?1.25:1};
  function dijkstra(from){
   const N=COLS*ROWS,dist=new Float32Array(N).fill(1e9),prev=new Int16Array(N).fill(-1),done=new Uint8Array(N),id=(c,r)=>r*COLS+c;
   dist[id(from.c,from.r)]=0;
@@ -170,7 +179,7 @@
  const cv=wrap.querySelector('canvas'),g=cv.getContext('2d');g.imageSmoothingEnabled=false;
  const q=s=>wrap.querySelector(s);
  // 像素素材（assets/farm，按 2 倍分辨率画：32 像素 = 一格）
- const IMG={};['home1','home2','home3','home4','soil','grass1','grass2','grass3','grass4','path','plot','wild','fence','nest','well','silo','prism','tree','bush','rock','flowers','jar0','jar1','jar2','jar-inside',...['sp','su','au','wi'].flatMap(z=>['tree-'+z,'bush-'+z,'g-'+z+'0','g-'+z+'1']),...['arabica','robusta','cacao','geisha'].flatMap(v=>[0,1,2,3,4,5].map(k=>v+'-s'+k).concat([v+'-w0',v+'-w1'])),...['arabica','robusta','cacao','geisha'].flatMap(v=>[0,1,2,3].map(k=>v+'-'+k)),...['plant','water','haul'].flatMap(r=>['a','b','z'].map(f=>'sp-'+r+'-'+f))].forEach(n=>{const i=new Image();i.src='assets/farm/'+n+'.png';IMG[n]=i});
+ const IMG={};[...Object.keys(DECO),'home1','home2','home3','home4','soil','grass1','grass2','grass3','grass4','path','plot','wild','fence','nest','well','silo','prism','tree','bush','rock','flowers','jar0','jar1','jar2','jar-inside',...['sp','su','au','wi'].flatMap(z=>['tree-'+z,'bush-'+z,'g-'+z+'0','g-'+z+'1']),...['arabica','robusta','cacao','geisha'].flatMap(v=>[0,1,2,3,4,5].map(k=>v+'-s'+k).concat([v+'-w0',v+'-w1'])),...['arabica','robusta','cacao','geisha'].flatMap(v=>[0,1,2,3].map(k=>v+'-'+k)),...['plant','water','haul'].flatMap(r=>['a','b','z'].map(f=>'sp-'+r+'-'+f))].forEach(n=>{const i=new Image();i.src='assets/farm/'+n+'.png';IMG[n]=i});
  const ok=n=>IMG[n]&&IMG[n].complete&&IMG[n].naturalWidth;
  const SZ=['sp','su','au','wi'];
  // 以格子底边中点为锚点画一张图（逻辑坐标，图片按 2 倍分辨率）
@@ -178,7 +187,7 @@
  const noise=[];for(let i=0;i<8192;i++)noise.push(Math.random());
  const N=(a,b,c=0)=>noise[((a*73856093)^(b*19349663)^(c*83492791))&8191];
  const px=(x,y,c,w=1,h=1)=>{g.fillStyle=c;g.fillRect(x|0,y|0,w,h)};
- let t0=performance.now(),particles=[],hover=null,tool=null,mode=null;
+ let t0=performance.now(),particles=[],hover=null,tool=null,mode=null,dtab='flower';
  function grassTile(c,r,S,locked){const x0=c*T,y0=r*T;
   if(ok('grass1')){const n=N(c,r,11),z=SZ[seasonAt(Date.now())],sk='g-'+z+(n<.7?'0':'1'),k=ok(sk)?sk:locked?'wild':n<.55?'grass2':n<.75?'grass1':n<.9?'grass3':'grass4';g.drawImage(IMG[k],x0,y0,T,T);if(locked){g.fillStyle=ok('g-sp0')?'#1d2a1840':'#1d2a1818';g.fillRect(x0,y0,T,T)}return}
   px(x0,y0,S.grass[0],T,T);
@@ -307,12 +316,20 @@
   else if(a.role==='water')px(x,y0-1,'#8fd0f0');
   if(a.sleep&&Math.floor(tt+a.x)%2)px(x+3,y0-3,'#fff',2,1);
  }
+ function deco(v,c,r,tt,si){if(!ok(v))return;const d=DECO[v],cx=c*T+8,by=r*T+T,i=IMG[v],h=i.naturalHeight/2;
+  if(d[1]!=='flower'){g.fillStyle='#00000026';g.beginPath();g.ellipse(cx,by-1,Math.min(11,i.naturalWidth/4),2.2,0,0,7);g.fill()}
+  if(d[3]&&nightNow()){const a=.26+.08*Math.sin(tt*2+c);const gr=g.createRadialGradient(cx,by-h*.6,1,cx,by-h*.6,14);gr.addColorStop(0,`rgba(255,224,140,${a.toFixed(2)})`);gr.addColorStop(1,'rgba(255,224,140,0)');g.fillStyle=gr;g.fillRect(cx-14,by-h*.6-14,28,28)}
+  const sway=d[1]==='flower'?Math.round(Math.sin(tt*1.6+c*1.3+r)*.6):0;
+  spr(v,cx+sway,by+1,v!=='x-sign'&&v!=='x-kettle'&&v!=='x-mailbox'&&N(c,r,5)<.5);
+  if(si===3&&d[1]!=='flower'){g.fillStyle='#ffffffcc';g.fillRect(cx-5,by-h+1,10,1)}
+  if(d[3]&&Math.floor(tt*1.5+c*3+r)%5===0)px(cx-5+((c*7+r*3)%10),by-h*.5-((tt*4)%6),'#fff6c0')
+ }
  function draw(){
   g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);g.setTransform(2,0,0,2,0,HEAD*2);g.imageSmoothingEnabled=false;
   g.save();g.beginPath();g.rect(0,-HEAD,LW,LH+HEAD);g.clip();
   const tt=(performance.now()-t0)/1000,si=seasonAt(Date.now()),S=SEASONS[si];
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const v=st.g[r][c],lock=!inside(c,r);
-   grassTile(c,r,S,lock);if(!lock&&v==='path')pathTile(c,r);if(!lock&&v==='plot')plotTile(c,r,si)}
+   grassTile(c,r,S,lock);if(!lock&&v.startsWith('f-')&&ok(v)){g.drawImage(IMG[v],c*T,r*T,T,T);if(si===3){g.fillStyle='#eef4fa30';g.fillRect(c*T,r*T,T,T)}}if(!lock&&v==='path')pathTile(c,r);if(!lock&&v==='plot')plotTile(c,r,si)}
   // 围栏：沙盘可用范围的左右边
   // 季节色调
   const art=ok('g-sp0');if(si===2){g.fillStyle=art?'#e6a84a14':'#e6a84a40';g.fillRect(0,0,LW,LH)}if(si===3){g.fillStyle=art?'#eef4fa20':'#eef4fa88';g.fillRect(0,0,LW,LH)}if(si===1){g.fillStyle='#fff0a014';g.fillRect(0,0,LW,LH)}
@@ -321,7 +338,7 @@
   const ants=[...st.ants].sort((a,b)=>a.y-b.y);let ai=0;
   for(let r=0;r<ROWS;r++){
    if(st.home&&r===st.home.r+homeH()-1)drawHome(tt,si);
-   for(let c=st.lo;c<st.hi;c++){const v=st.g[r][c];if(v==='home')continue;if(v==='plot')plant(c,r,tt,si);else if(v.startsWith('d-')){const z=SZ[si],b=v.slice(2),k=(b==='tree'||b==='bush')&&ok(b+'-'+z)?b+'-'+z:b;if(b==='flowers'&&si===3){}else if(ok(k)){if(b!=='flowers'){g.fillStyle='#00000028';g.beginPath();g.ellipse(c*T+8,r*T+T-1,7,2,0,0,7);g.fill()}spr(k,c*T+8,r*T+T+(b==='tree'?2:0),N(c,r,3)<.5,b==='tree'?1.25:b==='bush'?1.15:1)}}else if(v!=='grass'&&v!=='path')building(v,c,r,tt,si);else if(v==='grass'&&si!==3&&ok('flowers')&&N(c,r,4)<.07)spr('flowers',c*T+8,r*T+T-1)}
+   for(let c=st.lo;c<st.hi;c++){const v=st.g[r][c];if(v==='home')continue;if(v==='plot')plant(c,r,tt,si);else if(v.startsWith('f-'))continue;else if(v.startsWith('x-'))deco(v,c,r,tt,si);else if(v.startsWith('d-')){const z=SZ[si],b=v.slice(2),k=(b==='tree'||b==='bush')&&ok(b+'-'+z)?b+'-'+z:b;if(b==='flowers'&&si===3){}else if(ok(k)){if(b!=='flowers'){g.fillStyle='#00000028';g.beginPath();g.ellipse(c*T+8,r*T+T-1,7,2,0,0,7);g.fill()}spr(k,c*T+8,r*T+T+(b==='tree'?2:0),N(c,r,3)<.5,b==='tree'?1.25:b==='bush'?1.15:1)}}else if(v!=='grass'&&v!=='path')building(v,c,r,tt,si);else if(v==='grass'&&si!==3&&ok('flowers')&&N(c,r,4)<.07)spr('flowers',c*T+8,r*T+T-1)}
    if(ok('tree'))for(let c=0;c<COLS;c++){if(inside(c,r))continue;const d=N(c,r,9);const z=SZ[si],k0=d<.12?'tree':d<.2?'bush':d<.25?'rock':d<.33&&z!=='wi'?'flowers':null,k=k0&&(k0==='tree'||k0==='bush')&&ok(k0+'-'+z)?k0+'-'+z:k0;if(k){if(k!=='flowers'){g.fillStyle='#00000028';g.beginPath();g.ellipse(c*T+8,r*T+T-1,7,2,0,0,7);g.fill()}spr(k,c*T+8,r*T+T+(k.startsWith('tree')?2:0));if(si===3&&k==='rock'){g.fillStyle='#ffffffcc';g.fillRect(c*T+4,r*T+T-IMG[k].naturalHeight/2,8,1.5)}}}
    while(ai<ants.length&&ants[ai].y<(r+1)*T)ant(ants[ai++],tt);
   }
@@ -372,11 +389,12 @@
   save();hud();
  }
  const pal=q('.fm-palette');
- function renderPal(){pal.innerHTML='<div class="fm-seeds"><span>种子</span>'+Object.entries(VARIETY).map(([v,V])=>st.seeds.includes(v)?`<button data-seed="${v}" class="${st.seed===v?'on':''}" title="${V.tip}"><i class="fm-bean" style="background:${V.color}"></i>${V.name}<em>${V.grow}分</em></button>`:`<button data-unlock="${v}" title="${V.tip}">🔒 ${V.name}<em>${V.unlock.beans}豆${V.unlock.gold?'+'+V.unlock.gold+'金豆':''}</em></button>`).join('')+'</div><div class="fm-tlist">'+[...TOOLS,'seed','erase'].map(t=>`<button data-tool="${t}" class="${tool===t?'on':''}"><span class="fm-sw fm-sw-${t}"></span>${t==='erase'?'拆除':t==='seed'?'换种子':NAMES[t]}<em>${COST[t]||''}</em></button>`).join('')+'</div><p>先选种子，再点"咖啡田"开新田，或用"换种子"点已有的田；小路和拆除可以按住拖着画。咖啡小精灵走小路快一倍、穿过田地慢一点——把小窝、井、仓和田用小路连起来最省时间。</p>'}
+ function renderPal(){pal.innerHTML='<div class="fm-seeds"><span>种子</span>'+Object.entries(VARIETY).map(([v,V])=>st.seeds.includes(v)?`<button data-seed="${v}" class="${st.seed===v?'on':''}" title="${V.tip}"><i class="fm-bean" style="background:${V.color}"></i>${V.name}<em>${V.grow}分</em></button>`:`<button data-unlock="${v}" title="${V.tip}">🔒 ${V.name}<em>${V.unlock.beans}豆${V.unlock.gold?'+'+V.unlock.gold+'金豆':''}</em></button>`).join('')+'</div><div class="fm-tlist">'+[...TOOLS,'seed','erase'].map(t=>`<button data-tool="${t}" class="${tool===t?'on':''}"><span class="fm-sw fm-sw-${t}"></span>${t==='erase'?'拆除':t==='seed'?'换种子':NAMES[t]}<em>${COST[t]||''}</em></button>`).join('')+'</div><div class="fm-deco"><div class="fm-dtabs">'+DECO_CATS.map(([k,n])=>`<button data-dtab="${k}" class="${dtab===k?'on':''}">${n}</button>`).join('')+'</div><div class="fm-dlist">'+Object.entries(DECO).filter(([,d])=>d[1]===dtab).map(([k,d])=>`<button data-tool="${k}" class="${tool===k?'on':''}" title="${d[0]} · ${d[2]} 豆"><img src="assets/farm/${k}.png" alt=""><span>${d[0]}</span><em>${d[2]}</em></button>`).join('')+'</div></div><p>先选种子，再点"咖啡田"开新田，或用"换种子"点已有的田；小路和拆除可以按住拖着画。咖啡小精灵走小路快一倍、穿过田地慢一点——把小窝、井、仓和田用小路连起来最省时间。</p>'}
  renderPal();
  pal.addEventListener('click',e=>{
   const sd=e.target.closest('[data-seed]');if(sd){st.seed=sd.dataset.seed;if(tool!=='plot')tool='seed';renderPal();return}
   const ul=e.target.closest('[data-unlock]');if(ul){const V=VARIETY[ul.dataset.unlock],u=V.unlock;if((u.gold||0)>st.gold){toast('需要 '+u.gold+' 颗金豆（秋天收获时偶尔出现）');return}if(!spend(u.beans)){toast('咖啡豆不够，需要 '+u.beans+' 颗');return}st.gold-=u.gold||0;st.seeds.push(ul.dataset.unlock);st.seed=ul.dataset.unlock;window.sfx?.sparkle();toast('解锁了新品种：'+V.name+' · '+V.tip);save();renderPal();return}
+  const dt=e.target.closest('[data-dtab]');if(dt){dtab=dt.dataset.dtab;renderPal();return}
   const b=e.target.closest('[data-tool]');if(!b)return;tool=b.dataset.tool;renderPal()});
  const hit=wrap.querySelector('.fm-hit');
  function cell(e){const b=hit.getBoundingClientRect();return {c:Math.floor((e.clientX-b.left)*LW/b.width/T),r:Math.floor((e.clientY-b.top)*LH/b.height/T)}}
@@ -387,7 +405,7 @@
   if(v==='home'){window.colony?.toggle();return}
   if(v==='plot'){const p=plot(h.c,h.r);if(p.giant){p.giant--;window.sfx?.pop();if(p.giant<=0){const S=SEASONS[seasonAt(Date.now())],n=VARIETY[p.v].yield*4*(S.yield/2)|0;st.bag[p.v]+=n;st.total+=n;p.giant=0;p.planted=false;p.g=0;window.sfx?.sparkle();toast('巨型咖啡树收获 '+n+' 颗'+VARIETY[p.v].name+'！');save()}}}});
  addEventListener('pointerup',()=>dragging=false);
- hit.addEventListener('pointermove',e=>{const h=cell(e);hover=mode==='build'?h:null;if(dragging&&mode==='build'&&(tool==='path'||tool==='erase'||tool==='seed'))place(tool,h.c,h.r);if(mode!=='build')showInfo(h)});
+ hit.addEventListener('pointermove',e=>{const h=cell(e);hover=mode==='build'?h:null;if(dragging&&mode==='build'&&(tool==='path'||tool==='erase'||tool==='seed'||tool?.startsWith('f-')))place(tool,h.c,h.r);if(mode!=='build')showInfo(h)});
  hit.addEventListener('pointerleave',()=>{hover=null;q('.fm-tip').textContent=''});
  function showInfo(h){const tip=q('.fm-tip');hit.style.cursor=inside(h.c,h.r)&&(st.g[h.r][h.c]==='jar'||st.g[h.r][h.c]==='home'||(st.g[h.r][h.c]==='plot'&&plot(h.c,h.r).giant))?'pointer':'default';if(!inside(h.c,h.r)){tip.textContent=h.r>=0&&h.r<ROWS&&h.c>=0&&h.c<COLS?'还没开垦的荒地 · 点"扩建"':'';return}
   const v=st.g[h.r][h.c];let s=NAMES[v]||'';if(v==='plot'){const p=plot(h.c,h.r);s+=' · '+VARIETY[p.v].name+(p.planted?(p.g>=1?' · 熟了，等搬运蚁来收':' · '+Math.round(p.g*100)+'% · 水分 '+Math.round(p.m*100)+'%'):' · 空着，等播种蚁')}
