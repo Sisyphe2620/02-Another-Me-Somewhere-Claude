@@ -94,6 +94,7 @@
   if(lib?.querySelector('#lb-title'))return'entertainment';
   const cv=[...document.querySelectorAll('.carview')].find(o=>!o.hidden&&o.querySelector('#carview-title'));
   if(cv&&window.carViewKey)return P[window.carViewKey]?window.carViewKey:null;
+  if(document.querySelector('.farm.on'))return'greenhouse';
   return null;
  }
  setInterval(()=>{

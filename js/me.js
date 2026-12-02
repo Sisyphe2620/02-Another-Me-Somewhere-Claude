@@ -16,7 +16,8 @@
   look:{car:'observation',x:420,pose:'look',face:1,say:'☁',label:'在观景车厢看风景'},
   pet:{car:'living',x:330,pose:'pet',face:1,say:'♥',label:'在客厅陪猫狗'},
   sort:{car:'postal',x:300,pose:'sort',face:1,say:'✉',label:'在邮政车厢整理信件'},
-  read:{car:'entertainment',x:330,pose:'read',face:1,say:'♪',label:'在娱乐室看书'}
+  read:{car:'entertainment',x:330,pose:'read',face:1,say:'♪',label:'在娱乐室看书'},
+  farm:{car:'greenhouse',x:372,pose:'pet',face:1,say:'🐜',label:'在温室看玻璃沙盘里的蚂蚁'}
  };
  function choose(){
   const h=new Date().getHours(),cs=window.cafe?.state?.(),pm=window.pomodoro?.state?.(),w={};
@@ -26,7 +27,7 @@
   if(cs?.cars?.greenhouse&&cs.plots?.some(Boolean))w.water=1.6;
   if(cs?.cars?.lab)w.tinker=.8;
   if(cs?.letters?.some(l=>!l.read))w.sort=2;else w.sort=.4;
-  w.look=1;w.pet=1;w.read=.9;w.sleep=h>=13&&h<15?.6:.15;
+  w.look=1;w.pet=1;w.read=.9;w.farm=1.1;w.sleep=h>=13&&h<15?.6:.15;
   if(pm?.running&&pm.mode==='focus'){w.brew+=3;w.look*=.3;w.pet*=.3}// 你专注时，"我"也在认真干活
   if(pm?.running&&pm.mode==='rest'){w.look+=1.5;w.pet+=1.5;w.read+=1;w.brew*=.4}
   for(const k of Object.keys(w))if(!WALKABLE.includes(ACTS[k].car))delete w[k];
@@ -93,6 +94,9 @@
  // 起始位置
  setTimeout(()=>{const a=choose();act=a;label=ACTS[a].label;carKey=ACTS[a].car;x=ACTS[a].x;place();arrive()},300);
 
+ // ---------- 温室车厢正中的玻璃罩沙盘（占位，出图后换成贴纸） ----------
+ {const gc=byKey('greenhouse');if(gc?.el.room){const [x0,,,y1]=gc.cfg.opening,b=document.createElement('div');b.className='gh-sandbox';b.style.left=(400-x0)+'px';b.style.bottom=(y1-344)+'px';
+  b.innerHTML='<svg viewBox="0 0 90 70" width="90" height="70" aria-hidden="true"><rect x="6" y="58" width="78" height="10" rx="3" fill="#8a5c34" stroke="#5a3a1e" stroke-width="2"/><path d="M10 58V22Q10 6 45 6T80 22V58Z" fill="#dff3f7" fill-opacity=".55" stroke="#9cc9c0" stroke-width="2.5"/><path d="M12 58V40Q30 36 45 40T78 38V58Z" fill="#b8834a"/><path d="M12 46h66" stroke="#8c5f35" stroke-width="1.2" stroke-dasharray="3 3"/><path d="M20 40v-8M22 34l3-2M19 35l-3-2M40 39v-10M42 31l3-2M39 33l-3-2M60 38v-9M62 31l3-2M59 32l-3-2" stroke="#4f9a3a" stroke-width="2" stroke-linecap="round"/><circle cx="21" cy="31" r="1.6" fill="#d63a2e"/><circle cx="41" cy="29" r="1.6" fill="#d63a2e"/><circle cx="30" cy="51" r="1.4" fill="#3b2418"/><circle cx="52" cy="53" r="1.4" fill="#3b2418"/><path d="M18 14Q26 9 34 10" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>';gc.el.room.append(b)}}
  // ---------- 咖啡车厢里坐着的乘客（用乘客胸像贴纸，坐在椅子上） ----------
  let sig='';
  function riders(){

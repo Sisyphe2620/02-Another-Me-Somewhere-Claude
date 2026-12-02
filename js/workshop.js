@@ -51,13 +51,14 @@
  const left=p=>Math.max(0,p.at+ING[p.crop].crop*36e5-Date.now());
  const fmt=ms=>{const m=Math.ceil(ms/6e4);return m>=60?Math.floor(m/60)+' 小时 '+(m%60?m%60+' 分':''):m+' 分钟'};
  gh.render=()=>{
-  coins(gh);const s=st();if(!s.cars.greenhouse){lockedView(gh,'greenhouse','温室车厢','解锁后有 3 个花盆，可以种草莓、香草荚、柠檬、薰衣草。关掉程序也会继续长。');return}
-  gh.body.innerHTML='<div class="ws-pots">'+s.plots.map((p,k)=>{
+  coins(gh);const s=st();const farmBtn='<button class="fp-btn ws-farmbtn" data-farm>🐜 打开玻璃沙盘农场</button>';if(!s.cars.greenhouse){lockedView(gh,'greenhouse','温室车厢','解锁后有 3 个花盆，可以种草莓、香草荚、柠檬、薰衣草。关掉程序也会继续长。');gh.body.insertAdjacentHTML('afterbegin','<div class="ws-farmrow">'+farmBtn+'<span>温室正中的玻璃罩沙盘：规划咖啡田，让蚂蚁种豆、浇水、收获。</span></div>');return}
+  gh.body.innerHTML='<div class="ws-farmrow">'+farmBtn+'<span>温室正中的玻璃罩沙盘：规划咖啡田，让蚂蚁种豆、浇水、收获。</span></div><div class="ws-pots">'+s.plots.map((p,k)=>{
    if(!p)return `<div class="pb-card ws-pot"><img class="ws-potimg" src="assets/cafe/ui-pot.webp" alt=""><h3>空花盆</h3><div class="ws-seeds">${CROPS.map(c=>`<button class="cf-pick" data-plant="${k}:${c}">${ingSvg(c,34)}<span>${ING[c].name}</span><em>${ING[c].crop} 小时</em></button>`).join('')}</div></div>`;
    const ms=left(p),done=!ms,f=1-ms/(ING[p.crop].crop*36e5);
    return `<div class="pb-card ws-pot${done?' ripe':''}"><div class="ws-plant" style="--g:${done?1:Math.max(.35,f).toFixed(2)}">${done?ingSvg(p.crop,96):'<img src="assets/cafe/ui-sprout.webp" alt="" style="width:84px">'}</div><img class="ws-potimg sm" src="assets/cafe/ui-pot.webp" alt=""><h3>${ING[p.crop].name}</h3>${done?`<button class="fp-btn" data-harvest="${k}">收获 ×${HARVEST}</button>`:`<div class="ws-bar"><i style="width:${(f*100).toFixed(1)}%"></i></div><p class="ws-meta">还要 ${fmt(ms)}</p>`}</div>`}).join('')+'</div>';
  };
  gh.el.addEventListener('click',e=>{
+  if(e.target.closest('[data-farm]')){gh.close();setTimeout(()=>window.farm?.open(),220);return}
   const pl=e.target.closest('[data-plant]');if(pl){const [k,c]=pl.dataset.plant.split(':');window.sfx?.soil();st().plots[+k]={crop:c,at:Date.now()};save();gh.render();return}
   const hv=e.target.closest('[data-harvest]');if(hv){const k=+hv.dataset.harvest,p=st().plots[k];window.sfx?.pop();add(p.crop,HARVEST);st().plots[k]=null;save();gh.render();toast('收获了 '+HARVEST+' 份'+ING[p.crop].name)}
  });

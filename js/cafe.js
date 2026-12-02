@@ -122,7 +122,7 @@
  const riderPay=r=>{const p=RECIPES[r.order].price;let tip=p*(r.favHit?FAV_TIP:BASE_TIP)+(r.art?p*ART_TIP:0);if(r.focus)tip*=window.cupPerk?.()==='focus'?3:FOCUS_MULT;if(window.cupPerk?.()==='tip')tip+=p*.08;return Math.round(p+tip)};
  function settle(stationName){
   if(!st.riders.length)return 0;
-  let total=0;for(const r of st.riders){total+=riderPay(r);if(r.regular)bumpAff(r.regular,1+(r.favHit?1:0)+(r.art?2:0)+(window.cupPerk?.()==='aff'?1:0))}
+  let total=0;for(const r of st.riders){const b=window.farm?.useBean(r.order);total+=riderPay(r)+(b?Math.round(RECIPES[r.order].price*b.bonus):0);if(r.regular)bumpAff(r.regular,1+(r.favHit?1:0)+(r.art?2:0)+(window.cupPerk?.()==='aff'?1:0))}
   st.coins+=total;st.ledger.unshift({at:Date.now(),station:stationName,n:st.riders.length,total});st.ledger.length=Math.min(st.ledger.length,12);
   st.riders=[];return total;
  }
@@ -189,7 +189,7 @@
   q('[data-sub]').textContent='正在开往 '+HOUR_STATIONS[(i+1)%12];
   q('[data-coins]').innerHTML='<i></i>'+st.coins;
   q('[data-next]').textContent='· 到'+HOUR_STATIONS[(i+1)%12]+'结账';
-  let s='';for(let k=0;k<st.slots;k++){const id=st.menu[k];s+=`<button class="cf-slot${pickSlot===k?' sel':''}" data-slot="${k}">${id?cupSvg(id,58)+'<b>'+RECIPES[id].name+'</b><em>'+RECIPES[id].price+'</em>':'<b>空</b>'}</button>`}
+  let s='';for(let k=0;k<st.slots;k++){const id=st.menu[k];s+=`<button class="cf-slot${pickSlot===k?' sel':''}" data-slot="${k}">${id?cupSvg(id,58)+'<b>'+RECIPES[id].name+'</b><em>'+RECIPES[id].price+(window.farm?.beanFor(id)?' · 自家'+window.farm.beanFor(id).name:'')+'</em>':'<b>空</b>'}</button>`}
   if(st.slots<5)s+=`<button class="cf-slot add" data-buyslot>＋ 加一格<em>${SLOT_COST} 金币</em></button>`;
   q('[data-slots]').innerHTML=s;
   const cc=window.cupCollect,tc=cc&&st.cup?cc.BY[st.cup]:null;q('[data-todaycup]').innerHTML=tc?`${cc.cupImg(tc.id,34)}<span>今日用杯：${tc.name} · ${cc.PERKS[tc.perk]}</span>`:'';
@@ -199,7 +199,7 @@
    <div class="cf-face">${face(r.look,66)}</div><div class="cf-rinfo"><b>${esc(r.name)}</b><small>${esc(r.regular?REGULARS[r.regular].role:r.role)}</small>
    <span class="cf-order">${cupSvg(r.order,30)}${RECIPES[r.order].name}${r.favHit?' <i title="点到了最爱">♥</i>':''}</span></div>
    ${r.art?`<img class="cf-art" src="${r.art}" alt="你做的拉花">`:r.wantsArt?`<button class="cf-artbtn" data-art="${r.id}">想要拉花</button>`:''}
-   <span class="cf-pay">+${riderPay(r)}</span></div>`).join(''):'<p class="cf-empty">车厢里还没有客人。整点到站时会有乘客上车。</p>';
+   <span class="cf-pay">+${riderPay(r)+(window.farm?.beanFor(r.order)?Math.round(RECIPES[r.order].price*window.farm.beanFor(r.order).bonus):0)}${window.farm?.beanFor(r.order)?`<small class="cf-home">自家${window.farm.beanFor(r.order).name}</small>`:''}</span></div>`).join(''):'<p class="cf-empty">车厢里还没有客人。整点到站时会有乘客上车。</p>';
   q('[data-ledger]').innerHTML=st.ledger.length?st.ledger.slice(0,5).map(l=>{const d=new Date(l.at);return `<p><span>${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')} ${esc(l.station)}</span><span>${l.n} 位</span><b>+${l.total}</b></p>`}).join(''):'<p class="cf-empty">还没有结过账。</p>';
   q('[data-regs]').innerHTML=Object.entries(REGULARS).map(([id,r])=>{const a=st.aff[id]||0,ls=st.letters.filter(l=>l.id===id),unread=ls.some(l=>!l.read);
    return `<div class="cf-reg"><div class="cf-face sm">${face(r.look,44)}</div><div><b>${r.name}</b><small>${r.role} · ${HOUR_STATIONS[r.station]} · 爱点${RECIPES[r.fav].name}</small><div class="cf-hearts">${[0,1,2,3,4,5,6,7,8,9].map(k=>`<i class="${k<a?'on':''}"></i>`).join('')}</div></div>${ls.length?`<button class="cf-mini${unread?' new':''}" data-letters="${id}">信 ${ls.length}</button>`:''}</div>`}).join('');
