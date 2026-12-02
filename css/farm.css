@@ -3,8 +3,8 @@
 #stage.farm-open .railscene{transform:translateY(-192px) scale(.74);transform-origin:50% 100%}
 .farm{position:absolute;left:0;right:0;bottom:0;height:192px;z-index:30;transform:translateY(100%);transition:transform .4s cubic-bezier(.3,.8,.3,1);box-shadow:0 -6px 18px #0003}
 .farm.on{transform:none}
-.farm>canvas{display:block;width:100%;height:192px;image-rendering:pixelated;image-rendering:crisp-edges;cursor:default}
-.fm-hud{position:absolute;left:10px;top:-36px;display:flex;gap:8px;pointer-events:none}
+.farm>canvas{position:absolute;left:0;bottom:0;display:block;width:100%;height:248px;pointer-events:none;image-rendering:pixelated;image-rendering:crisp-edges;cursor:default}
+.fm-hud{position:absolute;right:300px;top:-36px;display:flex;gap:8px;pointer-events:none}
 .fm-chip{display:inline-flex;align-items:center;gap:6px;background:#2b1a10cc;color:#fff4dc;border-radius:8px;padding:4px 10px;font:600 13px/1.2 ui-monospace,Menlo,monospace;box-shadow:0 0 0 2px #fff5}
 .fm-chip small{font-weight:400;opacity:.75;margin-left:4px}
 .fm-chip b{color:#ffd24a}
@@ -39,3 +39,5 @@
 .fm-sw-jar{background:#ffd24a;box-shadow:inset 0 0 0 2px #d8f0f4}
 .fm-no{color:#ff8a7a}
 .fm-pop button:disabled{opacity:.45;cursor:default}
+.fm-hit{position:absolute;inset:0}
+.fm-hud,.fm-tools,.fm-palette,.fm-pop,.fm-jar,.fm-tip{z-index:3}
