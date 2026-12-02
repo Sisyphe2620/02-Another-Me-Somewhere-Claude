@@ -4,6 +4,8 @@
 ## 本仓库说明
 `Sisyphe2620/02-Another-Me-Somewhere-Claude` 是从 `Another-Me-Somewhere` 导入的独立副本，由 Claude 接手开发，与 ChatGPT/Codex 仓库并行、互不合并，用于对比效果。下方 V2.9.2 及以前的记录是导入时的历史。
 
+## V2.37.2 · 渡鸦兜帽客、拿铁杯旅人重画（已提交 main）
+
 ## V2.37.1 · 开场美术到位、六个形象换正式图（已提交 main）
 
 ## V2.37.0 · 开场故事、旅人形象、语言切换（已提交 main）
