@@ -133,7 +133,7 @@
  const cv=wrap.querySelector('canvas'),g=cv.getContext('2d');g.imageSmoothingEnabled=false;
  const q=s=>wrap.querySelector(s);
  // 像素素材（assets/farm，按 2 倍分辨率画：32 像素 = 一格）
- const IMG={};['grass1','grass2','grass3','grass4','path','plot','wild','fence','nest','well','silo','prism','tree','bush','rock','flowers','jar0','jar1','jar2','jar-inside',...['sp','su','au','wi'].flatMap(z=>['tree-'+z,'bush-'+z,'g-'+z+'0','g-'+z+'1']),...['arabica','robusta','cacao','geisha'].flatMap(v=>[0,1,2,3,4,5].map(k=>v+'-s'+k).concat([v+'-w0',v+'-w1'])),...['arabica','robusta','cacao','geisha'].flatMap(v=>[0,1,2,3].map(k=>v+'-'+k)),...['plant','water','haul'].flatMap(r=>['a','b','z'].map(f=>'sp-'+r+'-'+f))].forEach(n=>{const i=new Image();i.src='assets/farm/'+n+'.png';IMG[n]=i});
+ const IMG={};['soil','grass1','grass2','grass3','grass4','path','plot','wild','fence','nest','well','silo','prism','tree','bush','rock','flowers','jar0','jar1','jar2','jar-inside',...['sp','su','au','wi'].flatMap(z=>['tree-'+z,'bush-'+z,'g-'+z+'0','g-'+z+'1']),...['arabica','robusta','cacao','geisha'].flatMap(v=>[0,1,2,3,4,5].map(k=>v+'-s'+k).concat([v+'-w0',v+'-w1'])),...['arabica','robusta','cacao','geisha'].flatMap(v=>[0,1,2,3].map(k=>v+'-'+k)),...['plant','water','haul'].flatMap(r=>['a','b','z'].map(f=>'sp-'+r+'-'+f))].forEach(n=>{const i=new Image();i.src='assets/farm/'+n+'.png';IMG[n]=i});
  const ok=n=>IMG[n]&&IMG[n].complete&&IMG[n].naturalWidth;
  const SZ=['sp','su','au','wi'];
  // 以格子底边中点为锚点画一张图（逻辑坐标，图片按 2 倍分辨率）
@@ -166,7 +166,9 @@
   const e='#b49a6a';if(!u)px(x0+lx,y0+a,e,rx-lx,1);if(!d)px(x0+lx,y0+b-1,'#a3895a',rx-lx,1);if(!l)px(x0+lx,y0+a,e,1,b-a);if(!rt)px(x0+rx-1,y0+a,'#a3895a',1,b-a);
  }
  function plotTile(c,r,si){const x0=c*T,y0=r*T,F=(cc,rr)=>st.g[rr]?.[cc]==='plot'&&inside(cc,rr);
-  if(ok('plot')){g.drawImage(IMG.plot,x0,y0,T,T);const p=plot(c,r);if(p.planted&&p.m<.2){g.fillStyle='#e0c08a55';g.fillRect(x0+1,y0+1,T-2,T-2)}if(p.planted&&p.m>.8){g.fillStyle='#1a0a0430';g.fillRect(x0+1,y0+1,T-2,T-2)}if(si===3){g.fillStyle='#ffffffaa';for(let k=0;k<6;k++)g.fillRect(x0+2+((N(c,r,30+k)*11)|0),y0+2+((N(c,r,40+k)*11)|0),2,1)}return}
+  if(ok('soil')){g.drawImage(IMG.soil,x0,y0,T,T);const p=plot(c,r);if(p.planted&&p.m<.2){g.fillStyle='#f0d8a050';g.fillRect(x0,y0,T,T)}if(p.planted&&p.m>.8){g.fillStyle='#5a301418';g.fillRect(x0,y0,T,T)}
+   // 只在整片田的外圈画一道浅木边，田块之间不再有深色格线
+   const W='#c48a4e',Wd='#8a5a30';if(!F(c,r-1)){px(x0,y0,W,T,1);px(x0,y0+1,'#e0b07a',T,.5)}if(!F(c,r+1)){px(x0,y0+T-1.5,W,T,1);px(x0,y0+T-.5,Wd,T,.5)}if(!F(c-1,r))px(x0,y0,W,1,T);if(!F(c+1,r)){px(x0+T-1,y0,W,.5,T);px(x0+T-.5,y0,Wd,.5,T)}if(si===3){g.fillStyle='#ffffffaa';for(let k=0;k<6;k++)g.fillRect(x0+2+((N(c,r,30+k)*11)|0),y0+2+((N(c,r,40+k)*11)|0),2,1)}return}
   px(x0,y0,'#6e4224',T,T);
   for(let k=0;k<4;k++){px(x0+1,y0+2+k*4,'#5a341c',T-2,1);px(x0+1,y0+3+k*4,'#8e5a32',T-2,1);px(x0+1,y0+4+k*4,'#7e4c2a',T-2,1)}
   const p=plot(c,r);if(p.planted&&p.m<.2)for(let k=0;k<4;k++)px(x0+2+((N(c,r,50+k)*11)|0),y0+2+k*3,'#c9a26b',3,1);

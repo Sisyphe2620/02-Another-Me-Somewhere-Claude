@@ -4,6 +4,8 @@
 ## 本仓库说明
 `Sisyphe2620/02-Another-Me-Somewhere-Claude` 是从 `Another-Me-Somewhere` 导入的独立副本，由 Claude 接手开发，与 ChatGPT/Codex 仓库并行、互不合并，用于对比效果。下方 V2.9.2 及以前的记录是导入时的历史。
 
+## V2.31.1 · 咖啡田提亮（已提交 main）
+
 ## V2.31.0 · 农场四季素材与 6 段生长（已提交 main）
 
 ## V2.30.1 · 光之瓶正式图（已提交 main）
