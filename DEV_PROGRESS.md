@@ -4,6 +4,9 @@
 ## 本仓库说明
 `Sisyphe2620/02-Another-Me-Somewhere-Claude` 是从 `Another-Me-Somewhere` 导入的独立副本，由 Claude 接手开发，与 ChatGPT/Codex 仓库并行、互不合并，用于对比效果。下方 V2.9.2 及以前的记录是导入时的历史。
 
+## V2.34.0 · 农场装饰与探出格子（已提交 main）
+- 待出图：DA–DD 装饰。
+
 ## V2.33.1 · 地下剖面贴右侧（已提交 main）
 
 ## V2.33.0 · 精灵之家 5 级与地下经营（已提交 main）

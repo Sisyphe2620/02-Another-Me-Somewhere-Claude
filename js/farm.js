@@ -22,9 +22,9 @@
  };
  // 咖啡车厢的饮品优先用哪种自家豆（按顺序找有库存的）
  const DRINK_BEAN={latte:['geisha','arabica'],americano:['robusta','arabica'],seasalt:['arabica','geisha'],'maple-latte':['geisha','arabica'],sakura:['arabica'],cocoa:['cacao'],'cloud-cocoa':['cacao']};
- const COST={plot:6,path:1,prism:18,nest:30,well:20,silo:15,jar:25};
- const NAMES={plot:'咖啡田',path:'小路',prism:'阳光棱镜',nest:'精灵小窝',well:'露水井',silo:'豆仓',jar:'光之瓶',grass:'草地'};
- const TOOLS=['plot','path','prism','jar','well','silo'];
+ const COST={'d-flowers':3,'d-bush':4,'d-tree':8,'d-rock':2,plot:6,path:1,prism:18,nest:30,well:20,silo:15,jar:25};
+ const NAMES={plot:'咖啡田',path:'小路',prism:'阳光棱镜',nest:'精灵小窝',well:'露水井','d-flowers':'花丛','d-bush':'灌木','d-tree':'小树','d-rock':'石头',silo:'豆仓',jar:'光之瓶',grass:'草地'};
+ const TOOLS=['plot','path','prism','jar','well','silo','d-flowers','d-bush','d-tree','d-rock'];
  // 光之瓶：玩家主动接光存进瓶里，有光时作物长得快 60%，并按田数慢慢消耗
  const LIGHT_PER_JAR=60,LIGHT_BOOST=1.6,LIGHT_DRAIN=1/30; // 每块在长的田每 30 秒耗 1 点光
  const lightCap=()=>countType('jar')*LIGHT_PER_JAR;
@@ -92,7 +92,7 @@
  const sunCap=()=>40+countType('prism')*30+colBonus().sunCap;
 
  // ---------- 寻路：田里所有格子都能走，小路快一倍，穿过田地慢一点 ----------
- const cost=(c,r)=>{const v=st.g[r][c];if(v==='home'){const d=homeDoor();return d&&d.c===c&&d.r===r?1:6}return v==='path'?.45:v==='plot'?1.25:1};
+ const cost=(c,r)=>{const v=st.g[r][c];if(v==='d-tree'||v==='d-rock')return 4;if(v==='d-bush')return 2.5;if(v==='home'){const d=homeDoor();return d&&d.c===c&&d.r===r?1:6}return v==='path'?.45:v==='plot'?1.25:1};
  function dijkstra(from){
   const N=COLS*ROWS,dist=new Float32Array(N).fill(1e9),prev=new Int16Array(N).fill(-1),done=new Uint8Array(N),id=(c,r)=>r*COLS+c;
   dist[id(from.c,from.r)]=0;
@@ -174,7 +174,7 @@
  const ok=n=>IMG[n]&&IMG[n].complete&&IMG[n].naturalWidth;
  const SZ=['sp','su','au','wi'];
  // 以格子底边中点为锚点画一张图（逻辑坐标，图片按 2 倍分辨率）
- const spr=(n,cx,by,flip=false)=>{const i=IMG[n],w=i.naturalWidth/2,h=i.naturalHeight/2;if(flip){g.save();g.translate(cx,0);g.scale(-1,1);g.drawImage(i,-w/2,by-h,w,h);g.restore()}else g.drawImage(i,cx-w/2,by-h,w,h)};
+ const spr=(n,cx,by,flip=false,k=1)=>{const i=IMG[n],w=i.naturalWidth/2*k,h=i.naturalHeight/2*k;if(flip){g.save();g.translate(cx,0);g.scale(-1,1);g.drawImage(i,-w/2,by-h,w,h);g.restore()}else g.drawImage(i,cx-w/2,by-h,w,h)};
  const noise=[];for(let i=0;i<8192;i++)noise.push(Math.random());
  const N=(a,b,c=0)=>noise[((a*73856093)^(b*19349663)^(c*83492791))&8191];
  const px=(x,y,c,w=1,h=1)=>{g.fillStyle=c;g.fillRect(x|0,y|0,w,h)};
@@ -217,7 +217,7 @@
  function plant(c,r,tt,si){const p=plot(c,r);if(!p.planted)return;const x0=c*T,y0=r*T,cx=x0+8,base=y0+12,V=VARIETY[p.v];
   if(p.giant){const n=ok(p.v+'-s5')?p.v+'-s5':p.v+'-3';if(ok(n)){const i=IMG[n],w=i.naturalWidth,h=i.naturalHeight;g.fillStyle='#00000035';g.beginPath();g.ellipse(cx,y0+T-1,10,3,0,0,7);g.fill();g.drawImage(i,cx-w/2,y0+T-h+1,w,h);px(cx-1,y0+T-h-2,'#fff6b0',2,2);g.fillStyle='#2b1a10cc';g.fillRect(cx-4,y0+T-h-9,9,6);g.fillStyle='#fff';g.font='5px monospace';g.fillText(String(p.giant),cx-1.5,y0+T-h-4.5)}return}
   {const k6=p.g>=1?5:p.g>.75?4:p.g>.5?3:p.g>.3?2:p.g>.12?1:0,win=si===3&&k6>=2&&k6<=4,n6=win?p.v+'-w'+(k6===2?0:1):p.v+'-s'+k6;
-   if(ok(n6)){spr(n6,cx,y0+T-1);if(si===3&&k6===5){g.fillStyle='#ffffffcc';g.fillRect(cx-5,y0+T-IMG[n6].naturalHeight/2,10,1)}if(k6===5&&Math.floor(tt*2+c+r)%7===0)px(cx+6,y0-2,'#fff6b0');return}}
+   if(ok(n6)){spr(n6,cx,y0+T-1,false,[1,1,1.15,1.3,1.3,1.3][k6]);if(si===3&&k6===5){g.fillStyle='#ffffffcc';g.fillRect(cx-5,y0+T-IMG[n6].naturalHeight/2,10,1)}if(k6===5&&Math.floor(tt*2+c+r)%7===0)px(cx+6,y0-2,'#fff6b0');return}}
   {const st2=p.g>=1?3:p.g>.6?2:p.g>.25?1:0,n=p.v+'-'+st2;if(ok(n)){spr(n,cx,y0+T-1);if(si===3&&st2>=2){g.fillStyle='#ffffffcc';g.fillRect(cx-4,y0+T-IMG[n].naturalHeight/2,8,1)}if(st2===3&&Math.floor(tt*2+c+r)%7===0)px(cx+5,y0+1,'#fff6b0');return}}
   const s=p.g>=1?3:p.g>.6?2:p.g>.25?1:0,sway=Math.round(Math.sin(tt*1.4+c+r)*.6),leaf=si===2?'#a8a03a':'#4f9a3a',lite=si===2?'#c9bb52':'#74c255',dark='#2f6e2a';
   if(s>=1){g.fillStyle='#00000026';g.fillRect(cx-4,base+1,9,2)}
@@ -263,7 +263,7 @@
  }
  function building(v,c,r,tt,si){const x0=c*T,y0=r*T;
   if(v==='jar'){drawJar(x0,y0,tt,si);return}
-  if(ok(v)){g.fillStyle='#00000030';g.beginPath();g.ellipse(x0+8,y0+T-1.5,7,2,0,0,7);g.fill();spr(v,x0+8,y0+T);
+  if(ok(v)){const K={well:1.25,silo:1.35,prism:1.3}[v]||1;g.fillStyle='#00000030';g.beginPath();g.ellipse(x0+8,y0+T-1.5,7.5,2.2,0,0,7);g.fill();spr(v,x0+8,y0+T,false,K);
    if(v==='nest'&&st.sun<TASK_SUN&&Math.floor(tt)%2)px(x0+13,y0-3,'#fff',2,1);
    if(v==='prism'){const gl=(Math.sin(tt*3+c)+1)/2;if(gl>.6){px(x0+2,y0-2,'#fff6b0');px(x0+14,y0+1,'#fff6b0')}}
    if(si===3){g.fillStyle='#ffffffcc';g.fillRect(x0+3,y0+T-IMG[v].naturalHeight/2,10,1)}return}
@@ -321,7 +321,7 @@
   const ants=[...st.ants].sort((a,b)=>a.y-b.y);let ai=0;
   for(let r=0;r<ROWS;r++){
    if(st.home&&r===st.home.r+homeH()-1)drawHome(tt,si);
-   for(let c=st.lo;c<st.hi;c++){const v=st.g[r][c];if(v==='home')continue;if(v==='plot')plant(c,r,tt,si);else if(v!=='grass'&&v!=='path')building(v,c,r,tt,si);else if(v==='grass'&&si!==3&&ok('flowers')&&N(c,r,4)<.07)spr('flowers',c*T+8,r*T+T-1)}
+   for(let c=st.lo;c<st.hi;c++){const v=st.g[r][c];if(v==='home')continue;if(v==='plot')plant(c,r,tt,si);else if(v.startsWith('d-')){const z=SZ[si],b=v.slice(2),k=(b==='tree'||b==='bush')&&ok(b+'-'+z)?b+'-'+z:b;if(b==='flowers'&&si===3){}else if(ok(k)){if(b!=='flowers'){g.fillStyle='#00000028';g.beginPath();g.ellipse(c*T+8,r*T+T-1,7,2,0,0,7);g.fill()}spr(k,c*T+8,r*T+T+(b==='tree'?2:0),N(c,r,3)<.5,b==='tree'?1.25:b==='bush'?1.15:1)}}else if(v!=='grass'&&v!=='path')building(v,c,r,tt,si);else if(v==='grass'&&si!==3&&ok('flowers')&&N(c,r,4)<.07)spr('flowers',c*T+8,r*T+T-1)}
    if(ok('tree'))for(let c=0;c<COLS;c++){if(inside(c,r))continue;const d=N(c,r,9);const z=SZ[si],k0=d<.12?'tree':d<.2?'bush':d<.25?'rock':d<.33&&z!=='wi'?'flowers':null,k=k0&&(k0==='tree'||k0==='bush')&&ok(k0+'-'+z)?k0+'-'+z:k0;if(k){if(k!=='flowers'){g.fillStyle='#00000028';g.beginPath();g.ellipse(c*T+8,r*T+T-1,7,2,0,0,7);g.fill()}spr(k,c*T+8,r*T+T+(k.startsWith('tree')?2:0));if(si===3&&k==='rock'){g.fillStyle='#ffffffcc';g.fillRect(c*T+4,r*T+T-IMG[k].naturalHeight/2,8,1.5)}}}
    while(ai<ants.length&&ants[ai].y<(r+1)*T)ant(ants[ai++],tt);
   }

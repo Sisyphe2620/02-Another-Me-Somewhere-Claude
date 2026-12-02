@@ -61,3 +61,4 @@
 .cl-stats{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;opacity:.9}.cl-stats span{background:#ffffff14;border-radius:6px;padding:1px 6px}
 .cl-up{border-top:1px dashed #fff3;margin-top:6px;padding-top:4px}.cl-need .no{color:#ff8a7a}
 .cl-x{position:absolute;top:8px;right:8px;border:0;background:none;color:#fff4dc;cursor:pointer;font-size:14px}
+.fm-sw-d-flowers{background:#e07aa8;border-radius:50%}.fm-sw-d-bush{background:#4f9a3a;border-radius:50%}.fm-sw-d-tree{background:#2f6e2a}.fm-sw-d-rock{background:#9a958a;border-radius:3px}
