@@ -4,6 +4,10 @@
 ## 本仓库说明
 `Sisyphe2620/02-Another-Me-Somewhere-Claude` 是从 `Another-Me-Somewhere` 导入的独立副本，由 Claude 接手开发，与 ChatGPT/Codex 仓库并行、互不合并，用于对比效果。下方 V2.9.2 及以前的记录是导入时的历史。
 
+## V2.26.0 · 主角与乘客上车（已提交 main）
+- 主角在车厢间走动做事，咖啡车厢坐着乘客。详见 CHANGELOG。
+- 下一步：主角正式动作图；之后按评估做"旅途+手账主线"。
+
 ## V2.25.0 · 音效与车厢背景音乐（已提交 main）
 - 合成音效、车轮声、各车厢背景音乐、声音模式按钮。详见 CHANGELOG。
 

@@ -23,6 +23,7 @@
 - `js/workshop.js`：站台小摊、温室车厢、实验室车厢，数据存在 `ams-cafe-v1`（inv/cars/plots/stall），食材与配方表在 cafe.js（`INGREDIENTS`、`LAB`）。
 - `js/cups.js`：奇异咖啡杯收藏（`window.cupCollect`、`window.cupPerk`），数据在 `ams-cafe-v1`（cups/cup/focusCount）；咖啡杯展示墙 id `cup-display` 由 `window.cupWall` 用代码画隔板和杯子。
 - `js/sfx.js`（在 train-data.js 之前加载）：合成音效 `window.sfx`、车轮声、声音模式按钮，存储键 `ams-sfx-v1`；新玩法要出声就调 `window.sfx?.xxx()`。`js/bgm.js`：车厢背景音乐，按当前打开的面板自动切换（`window.carViewKey` 由 car-view.js 设置），预设在 `P` 表里。
+- `js/me.js`：列车生活层——主角在可进入的车厢间走动（活动表 `ACTS`、选择逻辑 `choose()`），咖啡车厢乘客胸像坐在椅子上；主角正式图放 `assets/me/<pose>.webp` 并登记到 `ART`。
 - 列车对象是全局常量 `trainMotion`（不在 window 上），其他脚本直接写 `trainMotion`，不要写 `window.trainMotion`。
 - 车站：整点大站 `HOUR_STATIONS` + `assets/stations/station-NN.webp`，招牌位置登记在 `STATION_SIGNS`（train-data.js，百分比 [左,上,宽,高]）；番茄钟小站 `SMALL_STATIONS` 用 `assets/train/station.webp`。
 - 旧入口 `index.html`、`book-v06/07.js`、`wallpaper-v106.js` 与两个实验页保持原样。

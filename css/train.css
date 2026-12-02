@@ -88,3 +88,17 @@
 .cv-editing .cv-car .tfurn:not(.tpet):hover{filter:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff)}
 .cv-editing .cv-car .tfurn.cv-lifted:hover{filter:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 6px 5px #4b3b2855)}
 .carview-body{margin-bottom:6px}
+/* 生活层：远方的我 + 坐着的乘客 */
+.me-sprite{position:absolute;z-index:5;pointer-events:none;transform-origin:50% 100%;filter:drop-shadow(0 3px 2px #0003)}
+.me-body{width:100%;height:100%}
+.me-sprite.busy .me-body{animation:mebreathe 2.6s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes mebreathe{50%{transform:scaleY(1.025)}}
+.me-bubble{position:absolute;left:50%;top:-34px;margin-left:-20px;width:40px;height:34px;border-radius:50%;background:#fff;box-shadow:0 2px 4px #0003;display:none;place-items:center;font:600 20px system-ui;color:#5b3c14}
+.me-sprite.busy .me-bubble:not(:empty),.me-bubble.on{display:grid;animation:mebub 3s ease-in-out infinite}
+@keyframes mebub{0%,100%{translate:0 0}50%{translate:0 -5px}}
+.me-rider{position:absolute;z-index:4;pointer-events:none;width:62px;transform-origin:50% 100%}
+.me-rider img{display:block;width:62px;height:auto;filter:drop-shadow(0 2px 2px #0004)}
+.me-rider.stand img{width:58px}
+.me-rider .me-bubble{top:-30px;margin-left:-16px;width:32px;height:28px;font-size:14px}
+.me-rider.more{width:auto;background:#fbf4e2;border-radius:12px;padding:2px 10px;font:700 22px system-ui;color:#5b3c14;box-shadow:0 0 0 4px #fff}
+@media(prefers-reduced-motion:reduce){.me-sprite.busy .me-body,.me-bubble{animation:none!important}}
