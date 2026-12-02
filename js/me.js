@@ -17,7 +17,7 @@
   pet:{car:'living',x:330,pose:'pet',face:1,say:'♥',label:'在客厅陪猫狗'},
   sort:{car:'postal',x:300,pose:'sort',face:1,say:'✉',label:'在邮政车厢整理信件'},
   read:{car:'entertainment',x:330,pose:'read',face:1,say:'♪',label:'在娱乐室看书'},
-  farm:{car:'greenhouse',x:372,pose:'pet',face:1,say:'🐜',label:'在温室看玻璃沙盘里的蚂蚁'}
+  farm:{car:'greenhouse',x:372,pose:'pet',face:1,say:'☕',label:'在温室看玻璃沙盘里的咖啡小精灵'}
  };
  function choose(){
   const h=new Date().getHours(),cs=window.cafe?.state?.(),pm=window.pomodoro?.state?.(),w={};
