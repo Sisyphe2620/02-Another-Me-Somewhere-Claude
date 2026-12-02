@@ -4,11 +4,13 @@
 (()=>{
  const F=window.farm;if(!F)return;
  const st=()=>F.state(),stage=$('stage'),toast=m=>(window.cafe?.toast||console.log)(m);
- const CW=3,CH=8,RW=30,RH=22,GAP=6,PADX=6,SKY=30,TURF=8,TOP=SKY+TURF+4;
+ const CW=6,CH=14,RW=18,RH=16,GAP=0,PADX=3,SKY=30,TURF=8,TOP=SKY+TURF+2;
  const LW=PADX*2+CW*RW+(CW-1)*GAP,LH=TOP+CH*(RH+GAP)+4,S=2;
  const key=(c,r)=>c+','+r;
+ // 旧存档是 3 列：整体右移 1 列放进 6 列网格里
+ {const C=st().col;if(!C.v2){const R={};for(const [k,t] of Object.entries(C.rooms)){const [c,r]=k.split(',').map(Number);R[(c+2)+','+r]=t}C.rooms=R;C.v2=1;F.save()}}
  const rooms=()=>st().col.rooms;
- const digCost=()=>Math.round(8+Object.keys(rooms()).length*7);
+ const digCost=()=>Math.round(5+Object.keys(rooms()).length*4);
  const canDig=(c,r)=>{if(c<0||c>=CW||r<0||r>=Math.min(CH,F.H().depth)||rooms()[key(c,r)])return false;return [[1,0],[-1,0],[0,1],[0,-1]].some(([dc,dr])=>rooms()[key(c+dc,r+dr)])};
  // 墙面材质跟着等级换：泥土树根 → 泥土树根 → 奶白墙木地板 → 砖墙铜管 → 石墙拱窗
  const WALL=[
@@ -30,29 +32,27 @@
  const px=(x,y,c,w=1,h=1)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
  const cellXY=(c,r)=>[PADX+c*(RW+GAP),TOP+r*(RH+GAP)];
  function drawRoom(c,r,type,lv,tt){
-  const [x,y]=cellXY(c,r),W=WALL[lv];
-  px(x,y,W.bg,RW,RH);for(let k=0;k<RW;k+=6)px(x+k,y,W.bg2,3,RH-4);
-  if(lv>=3)for(let yy=y+2;yy<y+RH-4;yy+=4)for(let xx=x+((yy/4)%2?0:3);xx<x+RW;xx+=6)px(xx,yy,'#00000018',5,1);
-  if(lv<=1){px(x,y,'#4a2e18',RW,1);px(x+3,y,'#a87848',1,5);px(x+4,y+4,'#a87848',2,1);px(x+RW-6,y,'#a87848',1,4)}
-  px(x,y+RH-4,W.floor,RW,4);px(x,y+RH-4,W.trim,RW,1);
-  px(x,y,W.trim,1,RH);px(x+RW-1,y,W.trim,1,RH);
-  if(type==='rest'){// 双层架子床
-   for(const bx of [x+3,x+17]){px(bx,y+5,'#8a5a30',1,13);px(bx+9,y+5,'#8a5a30',1,13);px(bx,y+8,'#a06a38',10,2);px(bx+1,y+7,'#8fb8e0',8,1);px(bx,y+14,'#a06a38',10,2);px(bx+1,y+13,'#e0a0b0',8,1);px(bx+1,y+12,'#fff',2,1);px(bx+1,y+6,'#fff',2,1)}}
-  if(type==='office'){// 小书桌、台灯、文件
-   for(const bx of [x+3,x+17]){px(bx,y+12,'#a06a38',10,2);px(bx+1,y+14,'#7a4a28',1,4);px(bx+8,y+14,'#7a4a28',1,4);px(bx+1,y+10,'#fff8e8',3,2);px(bx+6,y+8,'#5a5a5a',1,4);px(bx+5,y+7,'#e0b860',3,2);if(Math.floor(tt*2+bx)%2)px(bx+6,y+9,'#fff6b0')}
-   px(x+13,y+3,'#c8a060',4,5);px(x+14,y+4,'#fff',2,1)}
-  if(type==='play'){// 地毯、小球、小秋千、彩旗
-   px(x+4,y+RH-5,'#e08fa8',22,1);for(let k=0;k<5;k++)px(x+3+k*5,y+2+(k%2),['#e05050','#f0c040','#60b0e0','#80c060','#e08fa8'][k],3,2);
-   const bob=Math.abs(Math.sin(tt*3))*4;px(x+21,y+RH-8-bob,'#e05050',3,3);px(x+22,y+RH-8-bob,'#fff');
-   px(x+5,y+4,'#8a5a30',1,8);px(x+11,y+4,'#8a5a30',1,8);const sw=Math.round(Math.sin(tt*2)*2);px(x+6+sw,y+12,'#a06a38',5,1)}
-  if(type==='store'){// 豆袋和箱子
-   for(const [dx,cc] of [[3,'#c8a070'],[10,'#b89060'],[19,'#c8a070']]){px(x+dx,y+RH-11,cc,6,7);px(x+dx+1,y+RH-12,cc,4,1);px(x+dx+2,y+RH-8,'#7a2e1e',2,2)}px(x+14,y+RH-14,'#a06a38',4,10)}
+  const [x,y]=cellXY(c,r),W=WALL[lv],R=rooms(),same=(dc,dr)=>R[key(c+dc,r+dr)];
+  px(x,y,W.bg,RW,RH);for(let k=1;k<RW;k+=4)px(x+k,y+1,W.bg2,2,RH-4);
+  if(lv>=3)for(let yy=y+2;yy<y+RH-4;yy+=3)for(let xx=x+((yy/3)%2?0:2);xx<x+RW;xx+=4)px(xx,yy,'#00000018',3,1);
+  px(x,y+RH-3,W.floor,RW,3);px(x,y+RH-3,W.trim,RW,1);
+  // 墙：没有邻居的那一边画墙，有邻居的一边打通成门洞/小路
+  const wall='#4a2e18';
+  if(!same(0,-1))px(x,y,wall,RW,1);else{px(x,y,wall,RW,1);px(x+RW/2-2,y,W.bg2,4,1)}
+  if(!same(-1,0))px(x,y,wall,1,RH);else{px(x,y,wall,1,RH-8);px(x,y+RH-3,W.floor,1,3)}
+  if(!same(1,0))px(x+RW-1,y,wall,1,RH);else{px(x+RW-1,y,wall,1,RH-8);px(x+RW-1,y+RH-3,W.floor,1,3)}
+  if(same(0,1)){px(x+RW/2-2,y+RH-3,W.bg2,4,3);for(let k=0;k<3;k++)px(x+RW/2-2,y+RH-3+k,W.trim,4,.6)}
+  if(same(0,-1))for(let k=0;k<RH-4;k+=3)px(x+RW/2-2,y+1+k,W.trim,4,.8);
+  const cx=x+RW/2;
+  if(type==='rest'){px(x+2,y+4,'#8a5a30',1,9);px(x+8,y+4,'#8a5a30',1,9);px(x+2,y+6,'#a06a38',7,1);px(x+3,y+5,'#8fb8e0',5,1);px(x+2,y+10,'#a06a38',7,1);px(x+3,y+9,'#e0a0b0',5,1);
+   px(x+10,y+9,'#a06a38',6,1);px(x+11,y+8,'#b8d890',4,1);px(x+15,y+4,'#ffe08a',1,2)}
+  if(type==='office'){px(x+2,y+9,'#a06a38',6,1);px(x+3,y+10,'#7a4a28',1,3);px(x+7,y+10,'#7a4a28',1,3);px(x+3,y+7,'#fff8e8',2,2);px(x+6,y+6,'#e0b860',2,1);px(x+6,y+7,'#5a5a5a',1,2);
+   px(x+10,y+9,'#a06a38',6,1);px(x+11,y+10,'#7a4a28',1,3);px(x+15,y+10,'#7a4a28',1,3);px(x+12,y+3,'#c8a060',3,3);if(Math.floor(tt*2)%2)px(x+6,y+8,'#fff6b0')}
+  if(type==='play'){for(let k=0;k<4;k++)px(x+2+k*4,y+2+(k%2),['#e05050','#f0c040','#60b0e0','#80c060'][k],2,1);px(x+3,y+RH-4,'#e08fa8',12,1);
+   const bob=Math.abs(Math.sin(tt*3))*3;px(x+12,y+RH-6-bob,'#e05050',2,2);px(x+4,y+4,'#8a5a30',1,6);px(x+8,y+4,'#8a5a30',1,6);px(x+4+Math.round(Math.sin(tt*2)),y+10,'#a06a38',4,1)}
+  if(type==='store'){for(const [dx,cc] of [[2,'#c8a070'],[7,'#b89060']]){px(x+dx,y+RH-8,cc,4,5);px(x+dx+1,y+RH-6,'#7a2e1e',1,1)}px(x+12,y+RH-9,'#a06a38',4,6);px(x+12,y+RH-7,'#7a4a28',4,1)}
  }
- function drawTunnel(c1,r1,c2,r2,lv){
-  const [x1,y1]=cellXY(c1,r1),W=WALL[lv];
-  if(r1===r2){const x=x1+RW,y=y1+RH-12;px(x,y,W.bg2,GAP,8);px(x,y+7,W.floor,GAP,1)}
-  else{const x=x1+RW/2-4,y=y1+RH;px(x,y,W.bg2,8,GAP);for(let k=0;k<GAP;k+=2)px(x+2,y+k,W.trim,4,1)}
- }
+ function drawTunnel(){}
  function draw(){
   const tt=(performance.now()-t0)/1000,lv=st().home.lv,si=F.seasonAt(Date.now()),night=F.nightNow(),R=rooms(),depth=Math.min(CH,F.H().depth);
   g.setTransform(S,0,0,S,0,0);g.imageSmoothingEnabled=false;
@@ -64,7 +64,7 @@
   if(si===3)for(let k=0;k<14;k++)px((k*29+tt*8)%LW,(k*17+tt*14)%SKY,'#fff');
   // 草皮截面 + 地上的房子
   const grass=si===3?'#eef3f7':si===2?'#c9a24a':si===1?'#4f9a3a':'#7cc35a';
-  px(0,SKY,LW,TURF,'#8a5c34');px(0,SKY,LW,3,grass);for(let k=0;k<LW;k+=3)px(k,SKY-1,grass,1,1+(k%2));
+  px(0,SKY,'#8a5c34',LW,TURF);px(0,SKY,grass,LW,3);for(let k=0;k<LW;k+=3)px(k,SKY-1,grass,1,1+(k%2));
   const hn=F.H().img||('home'+lv);if(F.ok(hn)){const i=F.IMG[hn],h=Math.min(SKY+2,i.naturalHeight/2*.62),w=h*i.naturalWidth/i.naturalHeight;g.drawImage(i,LW/2-w/2,SKY+1-h,w,h)}
   // 泥土
   for(let y=SKY+TURF;y<LH;y+=2)for(let x=0;x<LW;x+=2){const n=((x*7919+y*104729)>>>0)%97;px(x,y,n<6?'#5a3820':n<50?'#7a4e2c':'#845632',2,2)}
@@ -72,14 +72,14 @@
   // 能挖的范围之外更暗
   g.fillStyle='#00000055';const [,yd]=cellXY(0,depth);if(depth<CH)g.fillRect(0,yd-GAP/2,LW,LH);
   // 从草皮通到第一间房的竖井
-  {const [x,y]=cellXY(1,0);px(x+RW/2-3,SKY+TURF-2,'#4a2e18',6,y-(SKY+TURF)+2)}
+  {const [x,y]=cellXY(2,0);px(x+RW/2-2,SKY+TURF-1,'#4a2e18',4,y-(SKY+TURF)+2);px(x+RW/2-2,SKY+TURF,'#7a5028',1,y-(SKY+TURF)+1)}
   // 隧道与房间
   for(const k of Object.keys(R)){const [c,r]=k.split(',').map(Number);if(R[key(c+1,r)])drawTunnel(c,r,c+1,r,lv);if(R[key(c,r+1)])drawTunnel(c,r,c,r+1,lv)}
   for(const [k,t] of Object.entries(R)){const [c,r]=k.split(',').map(Number);drawRoom(c,r,t,lv,tt);
    // 同种相邻：连成一间的提示
-   for(const [dc,dr] of [[1,0],[0,1]])if(R[key(c+dc,r+dr)]===t){const [x,y]=cellXY(c,r);if(dc)px(x+RW,y+RH-3,F.ROOMS[t].color,GAP,2);else px(x+RW/2-1,y+RH,F.ROOMS[t].color,2,GAP)}}
+   const [x0,y0]=cellXY(c,r);px(x0+1,y0+1,F.ROOMS[t].color,2,2)}
   // 可以挖的格子：虚线框
-  for(let r=0;r<depth;r++)for(let c=0;c<CW;c++)if(canDig(c,r)){const [x,y]=cellXY(c,r);g.strokeStyle=sel&&sel.c===c&&sel.r===r?'#fff':'#ffffff55';g.setLineDash([2,2]);g.lineWidth=1;g.strokeRect(x+.5,y+.5,RW-1,RH-1);g.setLineDash([]);px(x+RW/2-1,y+RH/2-3,'#ffffff70',2,6);px(x+RW/2-3,y+RH/2-1,'#ffffff70',6,2)}
+  for(let r=0;r<depth;r++)for(let c=0;c<CW;c++)if(canDig(c,r)){const [x,y]=cellXY(c,r);g.strokeStyle=sel&&sel.c===c&&sel.r===r?'#fff':'#ffffff55';g.setLineDash([2,2]);g.lineWidth=1;g.strokeRect(x+1.5,y+1.5,RW-3,RH-3);g.setLineDash([]);px(x+RW/2-.5,y+RH/2-3,'#ffffff70',1,6);px(x+RW/2-3,y+RH/2-.5,'#ffffff70',6,1)}
   if(sel&&R[key(sel.c,sel.r)]){const [x,y]=cellXY(sel.c,sel.r);g.strokeStyle='#ffd24a';g.lineWidth=1;g.strokeRect(x-.5,y-.5,RW+1,RH+1)}
   // 小精灵：睡觉的在休息室床上，醒着的在办公室、活动室
   drawSprites(tt,night);
@@ -87,12 +87,12 @@
  function drawSprites(tt,night){
   const ants=st().ants,R=rooms(),list=t=>Object.entries(R).filter(([,v])=>v===t).map(([k])=>k.split(',').map(Number));
   const sleepers=ants.filter(a=>a.sleep).length+(night?Math.ceil(ants.length/2):0),beds=list('rest'),offices=list('office'),plays=list('play');
-  const spr=(n,x,y,flip)=>{if(!F.ok(n))return;const i=F.IMG[n],w=i.naturalWidth/3,h=i.naturalHeight/3;g.save();g.translate(x,0);if(flip)g.scale(-1,1);g.drawImage(i,-w/2,y-h,w,h);g.restore()};
+  const spr=(n,x,y,flip)=>{if(!F.ok(n))return;const i=F.IMG[n],w=i.naturalWidth/4,h=i.naturalHeight/4;g.save();g.translate(x,0);if(flip)g.scale(-1,1);g.drawImage(i,-w/2,y-h,w,h);g.restore()};
   let k=0;
-  for(const [c,r] of beds)for(const [dx,dy] of [[8,8],[22,8],[8,14],[22,14]]){if(k>=Math.min(sleepers,ants.length))break;const [x,y]=cellXY(c,r);spr('sp-'+ants[k].role+'-z',x+dx,y+dy,false);if(Math.floor(tt+k)%3===0)px(x+dx+3,y+dy-6,'#fff',2,1);k++}
+  for(const [c,r] of beds)for(const [dx,dy] of [[5,6],[5,10],[13,9]]){if(k>=Math.min(sleepers,ants.length))break;const [x,y]=cellXY(c,r);spr('sp-'+ants[k].role+'-z',x+dx,y+dy,false);if(Math.floor(tt+k)%3===0)px(x+dx+3,y+dy-6,'#fff',2,1);k++}
   const awake=ants.slice(k);let j=0;
-  for(const [c,r] of offices){if(j>=awake.length)break;const [x,y]=cellXY(c,r);const a=awake[j++];spr('sp-'+a.role+'-a',x+8,y+12-Math.abs(Math.sin(tt*6+j))*1,false);if(j<awake.length){const b=awake[j++];spr('sp-'+b.role+'-a',x+22,y+12,true)}}
-  for(const [c,r] of plays){if(j>=awake.length)break;const [x,y]=cellXY(c,r),a=awake[j++],hop=Math.abs(Math.sin(tt*5+j))*4;spr('sp-'+a.role+(hop>2?'-b':'-a'),x+10+Math.sin(tt+j)*4,y+RH-4-hop,Math.cos(tt+j)<0)}
+  for(const [c,r] of offices){if(j>=awake.length)break;const [x,y]=cellXY(c,r);const a=awake[j++];spr('sp-'+a.role+'-a',x+5,y+9-Math.abs(Math.sin(tt*6+j))*1,false);if(j<awake.length){const b=awake[j++];spr('sp-'+b.role+'-a',x+13,y+9,true)}}
+  for(const [c,r] of plays){if(j>=awake.length)break;const [x,y]=cellXY(c,r),a=awake[j++],hop=Math.abs(Math.sin(tt*5+j))*4;spr('sp-'+a.role+(hop>2?'-b':'-a'),x+9+Math.sin(tt+j)*4,y+RH-3-hop,Math.cos(tt+j)<0)}
  }
  // ---------- 信息栏 ----------
  function info(){

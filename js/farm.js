@@ -34,10 +34,10 @@
  // 精灵之家：5 级（小树桩→树桩大屋→蘑菇小屋→咖啡烘焙坊→咖啡庄园）。w×h 是占地；rooms 是升到这一级前地下要挖出的房间数；depth 是地下能挖几层
  const HOME=[
   {name:'小树桩',w:1,h:1,cap:3,depth:2,img:'nest',desc:'起步的小窝，能住 3 只小精灵'},
-  {name:'树桩大屋',w:2,h:2,cap:5,depth:3,rooms:3,cost:{beans:60,coins:80},desc:'基础住 5 只；地下能挖到第 3 层'},
-  {name:'蘑菇小屋',w:2,h:2,cap:7,depth:4,rooms:6,speed:1.1,cost:{beans:150,coins:250},desc:'基础住 7 只；干活快 10%；地下能挖到第 4 层'},
-  {name:'咖啡烘焙坊',w:3,h:2,cap:9,depth:6,rooms:10,speed:1.1,roast:true,cost:{beans:300,coins:600,gold:2},desc:'基础住 9 只；自动烘焙：自家豆供给咖啡加价 ×1.5、站台收价 ×1.3；地下能挖到第 6 层'},
-  {name:'咖啡庄园',w:3,h:2,cap:12,depth:8,rooms:15,speed:1.2,roast:true,autosell:true,cost:{beans:600,coins:1200,gold:5},desc:'基础住 12 只；干活快 20%；每个整点自动卖掉每种多出 30 颗的豆；地下能挖到第 8 层'}
+  {name:'树桩大屋',w:2,h:2,cap:5,depth:4,rooms:4,cost:{beans:60,coins:80},desc:'基础住 5 只；地下能挖到第 4 层'},
+  {name:'蘑菇小屋',w:2,h:2,cap:7,depth:6,rooms:9,speed:1.1,cost:{beans:150,coins:250},desc:'基础住 7 只；干活快 10%；地下能挖到第 6 层'},
+  {name:'咖啡烘焙坊',w:3,h:2,cap:9,depth:9,rooms:16,speed:1.1,roast:true,cost:{beans:300,coins:600,gold:2},desc:'基础住 9 只；自动烘焙：自家豆供给咖啡加价 ×1.5、站台收价 ×1.3；地下能挖到第 9 层'},
+  {name:'咖啡庄园',w:3,h:2,cap:12,depth:14,rooms:26,speed:1.2,roast:true,autosell:true,cost:{beans:600,coins:1200,gold:5},desc:'基础住 12 只；干活快 20%；每个整点自动卖掉每种多出 30 颗的豆；地下能挖到第 14 层'}
  ];
  const H=()=>HOME[st.home?.lv||0];
  const homeW=()=>H().w,homeH=()=>H().h;
@@ -49,14 +49,14 @@
  const nests=()=>{const d=homeDoor();return d?[d]:[]};
  // ---------- 地下房间（精灵之家内部）的加成 ----------
  const ROOMS={
-  rest:{name:'休息室',color:'#8fb8e0',desc:'多住 2 只；每间让小精灵一次收的豆多 8%'},
-  office:{name:'办公室',color:'#e0b860',desc:'每间让小精灵走得快 6%'},
-  play:{name:'活动室',color:'#e08fa8',desc:'每间让收到金豆的机会 +1%，阳光消耗少一点'},
-  store:{name:'储藏室',color:'#a8c070',unlock:2,desc:'每间让站台收豆价 +5%，阳光上限 +20'}
+  rest:{name:'休息室',color:'#8fb8e0',desc:'多住 1 只；每间让小精灵一次收的豆多 4%'},
+  office:{name:'办公室',color:'#e0b860',desc:'每间让小精灵走得快 3%'},
+  play:{name:'活动室',color:'#e08fa8',desc:'每间让收到金豆的机会 +0.5%，阳光消耗少一点'},
+  store:{name:'储藏室',color:'#a8c070',unlock:2,desc:'每间让站台收豆价 +2.5%，阳光上限 +10'}
  };
  function colBonus(){const R=st.col?.rooms||{},n={rest:0,office:0,play:0,store:0};
   for(const [k,t] of Object.entries(R)){if(!t||!n.hasOwnProperty(t))continue;const [c,r]=k.split(',').map(Number);let v=1;for(const [dc,dr] of [[1,0],[0,1],[-1,0],[0,-1]])if(R[(c+dc)+','+(r+dr)]===t)v+=.25;n[t]+=v}
-  return {n,cap:Math.round(n.rest)*2,yield:1+.08*n.rest,speed:1+.06*n.office,gold:.01*n.play,sunSave:Math.min(.4,.05*n.play),sell:1+.05*n.store,sunCap:Math.round(n.store*20)}}
+  return {n,cap:Math.round(n.rest),yield:1+.04*n.rest,speed:1+.03*n.office,gold:.005*n.play,sunSave:Math.min(.4,.025*n.play),sell:1+.025*n.store,sunCap:Math.round(n.store*10)}}
  const capacity=()=>H().cap+colBonus().cap;
  const hatchCost=n=>Math.round(12+6*n*n/3);
  const expandCost=w=>40+(w-17)*12;
@@ -66,7 +66,7 @@
   for(let c=lo;c<hi;c++)g[3][c]='path';for(let r=1;r<6;r++)g[r][18]='path';
   for(let c=20;c<26;c++){g[1][c]='plot';g[2][c]='plot'}
   g[1][14]='home';g[2][15]='path';g[2][16]='path';g[4][16]='well';g[4][20]='silo';g[1][28]='prism';g[2][17]='path';
-  return {v:4,light:0,home:{c:14,r:1,lv:0,h2:1,l5:1},col:{rooms:{'1,0':'rest'}},lo,hi,g,plots:{},bag:old?.bag||{arabica:10,robusta:0,cacao:0,geisha:0},seeds:old?.seeds||['arabica','robusta'],seed:old?.seed||'arabica',gold:old?.gold||0,sun:30,ants:(old?.ants||[{role:'plant'},{role:'water'},{role:'haul'}]).map(a=>({role:a.role})),lastAt:Date.now(),total:old?.total||0,hatching:null};
+  return {v:4,light:0,home:{c:14,r:1,lv:0,h2:1,l5:1},col:{v2:1,rooms:{'2,0':'rest'}},lo,hi,g,plots:{},bag:old?.bag||{arabica:10,robusta:0,cacao:0,geisha:0},seeds:old?.seeds||['arabica','robusta'],seed:old?.seed||'arabica',gold:old?.gold||0,sun:30,ants:(old?.ants||[{role:'plant'},{role:'water'},{role:'haul'}]).map(a=>({role:a.role})),lastAt:Date.now(),total:old?.total||0,hatching:null};
  }
  let st;try{st=JSON.parse(localStorage.getItem(KEY))}catch{}
  if(st&&st.light==null)st.light=0;
@@ -77,7 +77,7 @@
  if(!st||st.v!==4){if(st&&!st.bag)st.bag={arabica:st.beans||10,robusta:0,cacao:0,geisha:0};st=fresh(st)}
  // 改成 5 级：旧存档等级 +1；旧的精灵小窝合并进精灵之家，按造价退豆
  if(st.home&&!st.home.l5){st.home.lv=Math.min(4,st.home.lv+1);st.home.l5=1}
- if(!st.col)st.col={rooms:{'1,0':'rest'}};
+ if(!st.col)st.col={v2:1,rooms:{'2,0':'rest'}};
  {let back=0;for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(st.g[r][c]==='nest'){st.g[r][c]='grass';back+=30}if(back)st.bag.arabica=(st.bag.arabica||0)+back}
  markHome();
  const beans=()=>Object.values(st.bag).reduce((a,b)=>a+b,0);
