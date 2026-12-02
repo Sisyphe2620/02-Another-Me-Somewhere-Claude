@@ -7,6 +7,9 @@
  const CW=6,CH=14,RW=18,RH=16,GAP=0,PADX=3,SKY=30,TURF=8,TOP=SKY+TURF+2;
  const LW=PADX*2+CW*RW+(CW-1)*GAP,LH=TOP+CH*(RH+GAP)+4,S=2;
  const key=(c,r)=>c+','+r;
+ // 美术素材：墙面 cw0–4、房间家具 cr-*、剖面草皮/泥土、梯子、拱门、井架（没加载好就退回代码画的）
+ const IM={};['cw0','cw1','cw2','cw3','cw4','cr-rest','cr-office','cr-play','cr-store','cl-turf','cl-dirt','cl-ladder','cl-arch','cl-frame'].forEach(n=>{const i=new Image();i.src='assets/farm/'+n+'.png';IM[n]=i});
+ const ok=n=>IM[n]&&IM[n].complete&&IM[n].naturalWidth;let dirtPat=null;
  // 旧存档是 3 列：整体右移 1 列放进 6 列网格里
  {const C=st().col;if(!C.v2){const R={};for(const [k,t] of Object.entries(C.rooms)){const [c,r]=k.split(',').map(Number);R[(c+2)+','+r]=t}C.rooms=R;C.v2=1;F.save()}}
  const rooms=()=>st().col.rooms;
@@ -31,7 +34,25 @@
  let sel=null,openOn=false,timer=null,t0=performance.now();
  const px=(x,y,c,w=1,h=1)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
  const cellXY=(c,r)=>[PADX+c*(RW+GAP),TOP+r*(RH+GAP)];
+ function drawRoomArt(c,r,type,lv,tt){
+  const [x,y]=cellXY(c,r),R=rooms(),nb=(dc,dr)=>R[key(c+dc,r+dr)],edge='#3a2414';
+  g.drawImage(IM['cw'+lv],x,y,RW,RH);
+  const f='cr-'+type;if(ok(f)){const i=IM[f],w=i.naturalWidth/2;g.save();g.beginPath();g.rect(x,y,RW,RH);g.clip();g.drawImage(i,x+RW/2-w/2,y,w,RH);g.restore()}
+  if(type==='office'&&Math.floor(tt*1.5)%3===0)px(x+RW/2-3,y+8,'#fff6b080',2,2);
+  // 没邻居的一边画墙边，有邻居就打通
+  if(!nb(0,-1))px(x,y,edge,RW,1);if(!nb(0,1))px(x,y+RH-1,edge,RW,1);
+  if(!nb(-1,0))px(x,y,edge,1,RH);if(!nb(1,0))px(x+RW-1,y,edge,1,RH);
+ }
+ function drawLinks(){const R=rooms();
+  for(const [k,t] of Object.entries(R)){const [c,r]=k.split(',').map(Number),[x,y]=cellXY(c,r);
+   // 左右相邻但用途不同：中间一道拱门；同种房间直接连成一间
+   const rt=R[key(c+1,r)];if(rt&&rt!==t&&ok('cl-arch')){const i=IM['cl-arch'],w=i.naturalWidth/2,h=i.naturalHeight/2;g.drawImage(i,x+RW-w/2,y+RH-1-h,w,h)}
+   // 上下相邻：一架梯子从这间的地板通到上面那间
+   if(R[key(c,r-1)]&&ok('cl-ladder'))ladder(x+RW-6,y-4,y+RH-2)}
+ }
+ function ladder(x,y0,y1){const i=IM['cl-ladder'],w=i.naturalWidth/2,h=i.naturalHeight/2;g.save();g.beginPath();g.rect(x-1,y0,w+2,y1-y0);g.clip();for(let y=y1-h;y>y0-h;y-=h)g.drawImage(i,x,y,w,h);g.restore()}
  function drawRoom(c,r,type,lv,tt){
+  if(ok('cw'+lv)){drawRoomArt(c,r,type,lv,tt);return}
   const [x,y]=cellXY(c,r),W=WALL[lv],R=rooms(),same=(dc,dr)=>R[key(c+dc,r+dr)];
   px(x,y,W.bg,RW,RH);for(let k=1;k<RW;k+=4)px(x+k,y+1,W.bg2,2,RH-4);
   if(lv>=3)for(let yy=y+2;yy<y+RH-4;yy+=3)for(let xx=x+((yy/3)%2?0:2);xx<x+RW;xx+=4)px(xx,yy,'#00000018',3,1);
@@ -64,20 +85,27 @@
   if(si===3)for(let k=0;k<14;k++)px((k*29+tt*8)%LW,(k*17+tt*14)%SKY,'#fff');
   // 草皮截面 + 地上的房子
   const grass=si===3?'#eef3f7':si===2?'#c9a24a':si===1?'#4f9a3a':'#7cc35a';
-  px(0,SKY,'#8a5c34',LW,TURF);px(0,SKY,grass,LW,3);for(let k=0;k<LW;k+=3)px(k,SKY-1,grass,1,1+(k%2));
-  const hn=F.H().img||('home'+lv);if(F.ok(hn)){const i=F.IMG[hn],h=Math.min(SKY+2,i.naturalHeight/2*.62),w=h*i.naturalWidth/i.naturalHeight;g.drawImage(i,LW/2-w/2,SKY+1-h,w,h)}
+  const art=ok('cl-turf')&&ok('cl-dirt');
+  if(art){if(!dirtPat){dirtPat=g.createPattern(IM['cl-dirt'],'repeat');dirtPat.setTransform(new DOMMatrix().scale(.5))}}
+  else{px(0,SKY,'#8a5c34',LW,TURF);px(0,SKY,grass,LW,3);for(let k=0;k<LW;k+=3)px(k,SKY-1,grass,1,1+(k%2))}
+  const hn=F.H().img||('home'+lv);
   // 泥土
-  for(let y=SKY+TURF;y<LH;y+=2)for(let x=0;x<LW;x+=2){const n=((x*7919+y*104729)>>>0)%97;px(x,y,n<6?'#5a3820':n<50?'#7a4e2c':'#845632',2,2)}
-  for(let k=0;k<6;k++){const x=(k*41)%LW,y=SKY+TURF+((k*67)%(LH-SKY-20));px(x,y,'#9a958a',3,2)}
+  if(art){g.save();g.translate(0,SKY+TURF);g.fillStyle=dirtPat;g.fillRect(0,0,LW,LH);g.restore();
+   const i=IM['cl-turf'],w=i.naturalWidth/2,h=i.naturalHeight/2;for(let x=0;x<LW;x+=w-.5)g.drawImage(i,x,SKY+TURF+1-h,w,h);
+   if(si===3){px(0,SKY-1,'#f4f8fb',LW,3);for(let k=0;k<LW;k+=5)px(k,SKY+2,'#f4f8fb',3,1)}else if(si===2){g.fillStyle='#d8a04a55';g.fillRect(0,SKY-3,LW,5)}}
+  else{for(let y=SKY+TURF;y<LH;y+=2)for(let x=0;x<LW;x+=2){const n=((x*7919+y*104729)>>>0)%97;px(x,y,n<6?'#5a3820':n<50?'#7a4e2c':'#845632',2,2)}
+  for(let k=0;k<6;k++){const x=(k*41)%LW,y=SKY+TURF+((k*67)%(LH-SKY-20));px(x,y,'#9a958a',3,2)}}
   // 能挖的范围之外更暗
   g.fillStyle='#00000055';const [,yd]=cellXY(0,depth);if(depth<CH)g.fillRect(0,yd-GAP/2,LW,LH);
   // 从草皮通到第一间房的竖井
-  {const [x,y]=cellXY(2,0);px(x+RW/2-2,SKY+TURF-1,'#4a2e18',4,y-(SKY+TURF)+2);px(x+RW/2-2,SKY+TURF,'#7a5028',1,y-(SKY+TURF)+1)}
+  {const [x,y]=cellXY(2,0);if(art&&ok('cl-ladder')){px(x+RW-7,SKY+2,'#2a1a0e',7,y-SKY);ladder(x+RW-6,SKY+1,y+RH-2)}else{px(x+RW/2-2,SKY+TURF-1,'#4a2e18',4,y-(SKY+TURF)+2);px(x+RW/2-2,SKY+TURF,'#7a5028',1,y-(SKY+TURF)+1)}}
+  if(F.ok(hn)){const i=F.IMG[hn],h=Math.min(SKY+2,i.naturalHeight/2*.62),w=h*i.naturalWidth/i.naturalHeight;g.drawImage(i,LW/2-w/2,SKY+1-h,w,h)}
   // 隧道与房间
   for(const k of Object.keys(R)){const [c,r]=k.split(',').map(Number);if(R[key(c+1,r)])drawTunnel(c,r,c+1,r,lv);if(R[key(c,r+1)])drawTunnel(c,r,c,r+1,lv)}
   for(const [k,t] of Object.entries(R)){const [c,r]=k.split(',').map(Number);drawRoom(c,r,t,lv,tt);
    // 同种相邻：连成一间的提示
-   const [x0,y0]=cellXY(c,r);px(x0+1,y0+1,F.ROOMS[t].color,2,2)}
+   const [x0,y0]=cellXY(c,r);if(!ok('cw'+lv))px(x0+1,y0+1,F.ROOMS[t].color,2,2)}
+  if(ok('cw'+lv))drawLinks();
   // 可以挖的格子：虚线框
   for(let r=0;r<depth;r++)for(let c=0;c<CW;c++)if(canDig(c,r)){const [x,y]=cellXY(c,r);g.strokeStyle=sel&&sel.c===c&&sel.r===r?'#fff':'#ffffff55';g.setLineDash([2,2]);g.lineWidth=1;g.strokeRect(x+1.5,y+1.5,RW-3,RH-3);g.setLineDash([]);px(x+RW/2-.5,y+RH/2-3,'#ffffff70',1,6);px(x+RW/2-3,y+RH/2-.5,'#ffffff70',6,1)}
   if(sel&&R[key(sel.c,sel.r)]){const [x,y]=cellXY(sel.c,sel.r);g.strokeStyle='#ffd24a';g.lineWidth=1;g.strokeRect(x-.5,y-.5,RW+1,RH+1)}
@@ -87,9 +115,9 @@
  function drawSprites(tt,night){
   const ants=st().ants,R=rooms(),list=t=>Object.entries(R).filter(([,v])=>v===t).map(([k])=>k.split(',').map(Number));
   const sleepers=ants.filter(a=>a.sleep).length+(night?Math.ceil(ants.length/2):0),beds=list('rest'),offices=list('office'),plays=list('play');
-  const spr=(n,x,y,flip)=>{if(!F.ok(n))return;const i=F.IMG[n],w=i.naturalWidth/4,h=i.naturalHeight/4;g.save();g.translate(x,0);if(flip)g.scale(-1,1);g.drawImage(i,-w/2,y-h,w,h);g.restore()};
+  const spr=(n,x,y,flip,k=4)=>{if(!F.ok(n))return;const i=F.IMG[n],w=i.naturalWidth/k,h=i.naturalHeight/k;g.save();g.translate(x,0);if(flip)g.scale(-1,1);g.drawImage(i,-w/2,y-h,w,h);g.restore()};
   let k=0;
-  for(const [c,r] of beds)for(const [dx,dy] of [[5,6],[5,10],[13,9]]){if(k>=Math.min(sleepers,ants.length))break;const [x,y]=cellXY(c,r);spr('sp-'+ants[k].role+'-z',x+dx,y+dy,false);if(Math.floor(tt+k)%3===0)px(x+dx+3,y+dy-6,'#fff',2,1);k++}
+  for(const [c,r] of beds)for(const [dx,dy] of (ok('cw'+st().home.lv)?[[8,6.5],[8,12.5],[14.5,15]]:[[5,6],[5,10],[13,9]])){if(k>=Math.min(sleepers,ants.length))break;const [x,y]=cellXY(c,r);spr('sp-'+ants[k].role+'-z',x+dx,y+dy,false,ok('cw'+st().home.lv)?6:4);if(Math.floor(tt+k)%3===0)px(x+dx+3,y+dy-6,'#fff',2,1);k++}
   const awake=ants.slice(k);let j=0;
   for(const [c,r] of offices){if(j>=awake.length)break;const [x,y]=cellXY(c,r);const a=awake[j++];spr('sp-'+a.role+'-a',x+5,y+9-Math.abs(Math.sin(tt*6+j))*1,false);if(j<awake.length){const b=awake[j++];spr('sp-'+b.role+'-a',x+13,y+9,true)}}
   for(const [c,r] of plays){if(j>=awake.length)break;const [x,y]=cellXY(c,r),a=awake[j++],hop=Math.abs(Math.sin(tt*5+j))*4;spr('sp-'+a.role+(hop>2?'-b':'-a'),x+9+Math.sin(tt+j)*4,y+RH-3-hop,Math.cos(tt+j)<0)}
