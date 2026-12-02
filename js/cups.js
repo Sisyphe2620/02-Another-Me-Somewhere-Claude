@@ -18,7 +18,7 @@
   ['firefly-cup','萤火虫灯笼杯','杯子里住着一只萤火虫，晚上帮你照亮桌面。','stall',10,'focus','#f5d76e',130],
   ['cloud-cup','云朵杯','软绵绵的云朵杯，捏一下会回弹。','stall',11,'tip','#efe9f6',100],
   ['bunny-cup','兔耳杯','小樱亲手画的兔子杯，杯柄是两只长耳朵。','regular','xiaoying','art','#f6c6d0'],
-  ['otter-cup','水獭杯','老周用湖边木头刻的，杯底趴着一只水獭。','regular','laozhou','aff','#a07a52'],
+  ['otter-cup','水獭杯','老周用湖边木头刻的杯子，杯柄是一只木雕小水獭。','regular','laozhou','aff','#a07a52'],
   ['duck-cup','小黄鸭杯','阿灯送的，倒热水时鸭嘴会"嘎"一声。','regular','adeng','tip','#f2c230'],
   ['shipwreck-cup','沉船古董杯','从水里钓上来的古董杯，上面还粘着一个小贝壳。','fish',null,'aff','#5f7f8c'],
   ['fishbowl-cup','鱼缸杯','透明的双层杯，夹层里游着一条小小的鱼。','fish',null,'art','#a9d6e8'],
