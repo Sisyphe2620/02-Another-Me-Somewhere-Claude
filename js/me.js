@@ -36,10 +36,11 @@
 
  // ---------- 主角（占位：代码画的 Q 版旅人，出正式图后放 assets/me/<pose>.webp） ----------
  const POSES=['stand','walk1','walk2','brew','water','tinker','sleep','look','pet','sort','read'];
- const ART=[];// 出图后把已有的姿势名填进来，例如 ['stand','walk1',...]
- const hasArt=Object.fromEntries(ART.map(p=>[p,true]));
+ // 正式图：姿势 → [图宽, 图高, 帽子中心 x]（像素，所有姿势同一比例，站姿高 300）
+ const ART={stand:[188,300,95],walk1:[188,299,94],walk2:[188,307,94],brew:[228,301,91],water:[223,304,91],tinker:[222,308,91],sleep:[207,268,98],look:[181,302,88],pet:[208,272,113],sort:[183,301,91],read:[208,273,96]};
+ const hasArt=ART;Object.keys(ART).forEach(p=>{const i=new Image();i.src='assets/me/'+p+'.webp'});
  function figure(pose){
-  if(hasArt[pose])return `<img src="assets/me/${pose}.webp" alt="" draggable="false" style="width:100%;height:100%;object-fit:contain;object-position:50% 100%">`;
+  if(hasArt[pose]){const [w,h,ax]=ART[pose],k=H/300;return `<img src="assets/me/${pose}.webp" alt="" draggable="false" style="position:absolute;bottom:0;left:${(W/2-ax*k).toFixed(1)}px;width:${(w*k).toFixed(1)}px;height:${(h*k).toFixed(1)}px">`}
   const sit=pose==='sleep'||pose==='read',crouch=pose==='pet',step=pose==='walk1'?1:pose==='walk2'?-1:0;
   const by=crouch?22:sit?16:0;
   const legs=sit?'<path d="M30 104h26v10H30Z" fill="#6b4a32"/><rect x="50" y="104" width="22" height="9" rx="4" fill="#3b2a20"/>'
