@@ -49,12 +49,12 @@
  function beanTrade(i){
   const F=window.farm;if(!F)return;const fs=F.state(),want=STATION_WANT[i],V=F.VARIETY,s=st();
   s.stall.swap=s.stall.swap||0;
-  const rows=Object.keys(BEAN_PRICE).map(v=>{const n=fs.bag[v]||0,pr=Math.round(BEAN_PRICE[v]*(v===want?2.5:1)*(F.roastMult?.()||1)*10)/10;
+  const rows=Object.keys(BEAN_PRICE).map(v=>{const n=fs.bag[v]||0,pr=Math.round(BEAN_PRICE[v]*(v===want?2.5:1)*(F.roastMult?.()||1)*(F.colBonus?.().sell||1)*10)/10;
    return `<div class="ws-bean${v===want?' want':''}"><i class="fm-bean" style="background:${V[v].color}"></i><b>${V[v].name}</b><span>有 ${n} 颗 · 每颗 ${pr} 金币${v===want?' · 本站高价收':''}</span><button class="cf-mini" data-sell="${v}" ${n>=5?'':'disabled'}>卖 5 颗 +${Math.round(pr*5)}</button><button class="cf-mini" data-sellall="${v}" ${n?'':'disabled'}>全卖</button></div>`}).join('');
   const id=Object.keys(ING).find(k=>ING[k].from===i),sw=2-s.stall.swap;
   stall.body.insertAdjacentHTML('beforeend',`<div class="pb-card ws-beans"><h3>站台收豆 <small>${HOUR_STATIONS[i]}最想要${V[want].name}</small></h3>${rows}
    <p class="ws-meta">也可以用 ${SWAP_COST} 颗任意咖啡豆换一份${ING[id].name}（这一站还能换 ${sw} 次）</p><button class="fp-btn" data-swap ${sw>0&&F.beans()>=SWAP_COST?'':'disabled'}>用豆子换${ING[id].name}</button></div>`);
-  stall.body.querySelectorAll('[data-sell],[data-sellall]').forEach(b=>b.onclick=()=>{const v=b.dataset.sell||b.dataset.sellall,n=b.dataset.sell?5:fs.bag[v],pr=Math.round(BEAN_PRICE[v]*(v===want?2.5:1)*(F.roastMult?.()||1)*10)/10;if(!n||!F.sell(v,n))return;const got=Math.round(pr*n);st().coins+=got;window.sfx?.coin();save();stall.render();toast('卖掉 '+n+' 颗'+V[v].name+' +'+got+' 金币')});
+  stall.body.querySelectorAll('[data-sell],[data-sellall]').forEach(b=>b.onclick=()=>{const v=b.dataset.sell||b.dataset.sellall,n=b.dataset.sell?5:fs.bag[v],pr=Math.round(BEAN_PRICE[v]*(v===want?2.5:1)*(F.roastMult?.()||1)*(F.colBonus?.().sell||1)*10)/10;if(!n||!F.sell(v,n))return;const got=Math.round(pr*n);st().coins+=got;window.sfx?.coin();save();stall.render();toast('卖掉 '+n+' 颗'+V[v].name+' +'+got+' 金币')});
   const sb=stall.body.querySelector('[data-swap]');sb.onclick=()=>{if(st().stall.swap>=2)return;let k=SWAP_COST;for(const v of ['robusta','arabica','cacao','geisha']){const d=Math.min(k,fs.bag[v]);if(d)F.sell(v,d);k-=d;if(!k)break}if(k)return;st().stall.swap++;add(id);window.sfx?.buy();save();stall.render();toast('换到一份'+ING[id].name)};
  }
  stallBtn.onclick=()=>stall.open();

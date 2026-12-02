@@ -25,6 +25,7 @@
 - `js/sfx.js`（在 train-data.js 之前加载）：合成音效 `window.sfx`、车轮声、声音模式按钮，存储键 `ams-sfx-v1`；新玩法要出声就调 `window.sfx?.xxx()`。`js/bgm.js`：车厢背景音乐，按当前打开的面板自动切换（`window.carViewKey` 由 car-view.js 设置），预设在 `P` 表里。
 - `js/me.js`：列车生活层——主角在可进入的车厢间走动（活动表 `ACTS`、选择逻辑 `choose()`），咖啡车厢乘客胸像坐在椅子上；主角正式图放 `assets/me/<pose>.webp` 并登记到 `ART`。
 - `js/farm.js` + `css/farm.css`：玻璃沙盘蚂蚁农场（底部像素横条，俯视 4×30 格，`window.farm`），存储键 `ams-farm-v1`，像素素材 `assets/farm/`（由 tools 切图，32 像素一格），光之瓶接光小游戏、巨型树在 farm.js，站台收豆在 workshop.js（`STATION_WANT`、`BEAN_PRICE`）；品种表 `VARIETY`、饮品对应 `DRINK_BEAN`；cafe.js 结账时调 `farm.useBean(order)`。打开时 `#stage` 加 `farm-open`，列车缩小上移。
+- `js/colony.js`：精灵之家地下面板（`window.colony`），房间存在 `ams-farm-v1` 的 `col.rooms`（键 'c,r'），房间类型与加成在 farm.js 的 `ROOMS`、`colBonus()`，等级表 `HOME`。
 - 列车对象是全局常量 `trainMotion`（不在 window 上），其他脚本直接写 `trainMotion`，不要写 `window.trainMotion`。
 - 车站：整点大站 `HOUR_STATIONS` + `assets/stations/station-NN.webp`，招牌位置登记在 `STATION_SIGNS`（train-data.js，百分比 [左,上,宽,高]）；番茄钟小站 `SMALL_STATIONS` 用 `assets/train/station.webp`。
 - 旧入口 `index.html`、`book-v06/07.js`、`wallpaper-v106.js` 与两个实验页保持原样。

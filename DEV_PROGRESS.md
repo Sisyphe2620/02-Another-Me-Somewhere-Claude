@@ -4,6 +4,9 @@
 ## 本仓库说明
 `Sisyphe2620/02-Another-Me-Somewhere-Claude` 是从 `Another-Me-Somewhere` 导入的独立副本，由 Claude 接手开发，与 ChatGPT/Codex 仓库并行、互不合并，用于对比效果。下方 V2.9.2 及以前的记录是导入时的历史。
 
+## V2.33.0 · 精灵之家 5 级与地下经营（已提交 main）
+- 待出图：FL/FM/FN/FO。下一步按试玩调平衡、补房间种类（烘焙间、研究室）。
+
 ## V2.32.2 · 1、2 级主建筑占 4 格（已提交 main）
 
 ## V2.32.1 · 精灵之家 3×2、可探出横条（已提交 main）
