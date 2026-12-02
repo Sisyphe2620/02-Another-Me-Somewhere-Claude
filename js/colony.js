@@ -20,9 +20,9 @@
  ];
  // ---------- 面板 ----------
  const o=document.createElement('div');o.className='colony';o.hidden=true;o.setAttribute('role','region');o.setAttribute('aria-label','精灵之家地下');
- o.innerHTML=`<div class="cl-head"><b data-name></b><span data-lv></span><button data-x aria-label="收起">✕</button></div>
-  <canvas width="${LW*S}" height="${LH*S}"></canvas>
-  <div class="cl-info" data-info></div>`;
+ o.innerHTML=`<canvas width="${LW*S}" height="${LH*S}"></canvas>
+  <div class="cl-head"><b data-name></b><span data-lv></span><i class="cl-sp"></i><button data-x aria-label="收起">✕</button></div>
+  <div class="cl-info" data-info hidden></div>`;
  stage.append(o);
  const cv=o.querySelector('canvas'),g=cv.getContext('2d');g.imageSmoothingEnabled=false;
  const q=x=>o.querySelector(x);
@@ -97,31 +97,38 @@
  // ---------- 信息栏 ----------
  function info(){
   const s=st(),lv=s.home.lv,cur=F.HOME[lv],nx=F.HOME[lv+1],B=F.colBonus(),R=rooms(),nRooms=Object.keys(R).length;
-  q('[data-name]').textContent=cur.name;q('[data-lv]').textContent=`${lv+1} 级 · ${nRooms} 间房 · 住 ${s.ants.length}/${F.capacity()} 只`;
-  let h='';
-  if(sel&&R[key(sel.c,sel.r)]){const t=R[key(sel.c,sel.r)];h+=`<p><b>${F.ROOMS[t].name}</b> · ${F.ROOMS[t].desc}</p><div class="cl-types">${Object.entries(F.ROOMS).map(([k,v])=>v.unlock&&lv<v.unlock?`<button disabled title="${F.HOME[v.unlock].name}解锁">🔒 ${v.name}</button>`:`<button data-type="${k}" class="${k===t?'on':''}" style="--c:${v.color}">${v.name}</button>`).join('')}</div><p class="cl-tip">同种房间挨着建，会连成一间大房间，每多一个相邻同类加成 +25%。</p>`}
-  else if(sel&&canDig(sel.c,sel.r))h+=`<p>往这里挖一间新房间？</p><button data-dig class="cl-go">挖开 · ${digCost()} 颗咖啡豆</button>`;
-  else h+=`<p class="cl-tip">点虚线框挖新房间，点已有的房间设定用途。</p>`;
-  h+=`<div class="cl-stats"><span>🛏 采豆 +${Math.round((B.yield-1)*100)}%</span><span>🗂 速度 +${Math.round((B.speed-1)*100)}%</span><span>🎈 金豆 +${Math.round(B.gold*100)}%</span>${B.sunCap?`<span>📦 收价 +${Math.round((B.sell-1)*100)}%</span>`:''}</div>`;
-  if(nx){const c=nx.cost,coins=window.cafe?.state()?.coins||0,ok1=nRooms>=nx.rooms,ok2=F.beans()>=c.beans,ok3=coins>=c.coins,ok4=s.gold>=(c.gold||0);
-   h+=`<div class="cl-up"><p>升级到 <b>${nx.name}</b>：${nx.desc}</p><p class="cl-need"><span class="${ok1?'':'no'}">地下 ${nRooms}/${nx.rooms} 间房</span> · <span class="${ok2?'':'no'}">${c.beans} 豆</span> · <span class="${ok3?'':'no'}">${c.coins} 金币</span>${c.gold?` · <span class="${ok4?'':'no'}">${c.gold} 金豆</span>`:''}</p><button data-up class="cl-go" ${ok1&&ok2&&ok3&&ok4?'':'disabled'}>升级房子</button></div>`}
-  else h+=`<p class="cl-tip">已经是最高级的咖啡庄园了。</p>`;
-  q('[data-info]').innerHTML=h;
+  const canUp=nx&&nRooms>=nx.rooms&&F.beans()>=nx.cost.beans&&(window.cafe?.state()?.coins||0)>=nx.cost.coins&&s.gold>=(nx.cost.gold||0);
+  q('[data-name]').textContent=cur.name;q('[data-lv]').innerHTML=`${lv+1} 级 · 🏠${nRooms} · 🐾${s.ants.length}/${F.capacity()}`+(canUp?' · <b class="cl-upflag" data-house>可升级!</b>':'');
+  const box=q('[data-info]');if(!sel){box.hidden=true;return}
+  let h='<button class="cl-x" data-close>✕</button>';
+  if(sel.house){h+=`<p><b>${cur.name}</b> · ${lv+1} 级</p><p>${cur.desc}</p><div class="cl-stats"><span>🛏 采豆 +${Math.round((B.yield-1)*100)}%</span><span>🗂 速度 +${Math.round((B.speed-1)*100)}%</span><span>🎈 金豆 +${Math.round(B.gold*100)}%</span>${B.sunCap?`<span>📦 收价 +${Math.round((B.sell-1)*100)}%</span>`:''}</div>`;
+   if(nx){const c=nx.cost,coins=window.cafe?.state()?.coins||0;h+=`<div class="cl-up"><p>升级到 <b>${nx.name}</b>：${nx.desc}</p><p class="cl-need"><span class="${nRooms>=nx.rooms?'':'no'}">地下 ${nRooms}/${nx.rooms} 间房</span> · <span class="${F.beans()>=c.beans?'':'no'}">${c.beans} 豆</span> · <span class="${coins>=c.coins?'':'no'}">${c.coins} 金币</span>${c.gold?` · <span class="${s.gold>=c.gold?'':'no'}">${c.gold} 金豆</span>`:''}</p><button data-up class="cl-go" ${canUp?'':'disabled'}>升级房子</button></div>`}
+   else h+='<p class="cl-tip">已经是最高级的咖啡庄园了。</p>'}
+  else if(R[key(sel.c,sel.r)]){const t=R[key(sel.c,sel.r)];h+=`<p><b>${F.ROOMS[t].name}</b> · ${F.ROOMS[t].desc}</p><div class="cl-types">${Object.entries(F.ROOMS).map(([k,v])=>v.unlock&&lv<v.unlock?`<button disabled title="${F.HOME[v.unlock].name}解锁">🔒 ${v.name}</button>`:`<button data-type="${k}" class="${k===t?'on':''}" style="--c:${v.color}">${v.name}</button>`).join('')}</div><p class="cl-tip">同种房间挨着建会连成一间大房间，每多一个相邻同类加成 +25%。</p>`}
+  else if(canDig(sel.c,sel.r))h+=`<p>往这里挖一间新房间？</p><button data-dig class="cl-go">挖开 · ${digCost()} 颗咖啡豆</button>`;
+  else{box.hidden=true;return}
+  box.innerHTML=h;box.hidden=false;
+  // 弹窗贴着选中的格子
+  const b=cv.getBoundingClientRect(),ob=o.getBoundingClientRect(),ky=b.height/LH,y=sel.house?SKY/2:cellXY(sel.c,sel.r)[1];
+  box.style.top=Math.max(8,Math.min(ob.height-box.offsetHeight-8,y*ky-20))+'px';
  }
  cv.addEventListener('click',e=>{
   const b=cv.getBoundingClientRect(),x=(e.clientX-b.left)*LW/b.width,y=(e.clientY-b.top)*LH/b.height;
   const c=Math.floor((x-PADX)/(RW+GAP)),r=Math.floor((y-TOP)/(RH+GAP));
-  sel=c>=0&&c<CW&&r>=0&&r<CH&&(rooms()[key(c,r)]||canDig(c,r))?{c,r}:null;window.sfx?.click?.();info();
+  sel=y<SKY+TURF?{house:true}:c>=0&&c<CW&&r>=0&&r<CH&&(rooms()[key(c,r)]||canDig(c,r))?{c,r}:null;window.sfx?.click?.();info();
  });
  o.addEventListener('click',e=>{
   if(e.target.closest('[data-x]')){close();return}
+  if(e.target.closest('[data-close]')){sel=null;info();return}
+  if(e.target.closest('[data-house]')){sel={house:true};info();return}
   const d=e.target.closest('[data-dig]');if(d&&sel&&canDig(sel.c,sel.r)){const k=digCost();if(!F.spendBeans(k)){toast('咖啡豆不够，需要 '+k+' 颗');return}rooms()[key(sel.c,sel.r)]='rest';window.sfx?.soil();F.save();toast('挖出了一间新房间，先当休息室，可以改用途');info();return}
   const t=e.target.closest('[data-type]');if(t&&sel){rooms()[key(sel.c,sel.r)]=t.dataset.type;window.sfx?.pop();F.save();info();return}
-  if(e.target.closest('[data-up]')){if(F.upgradeHome()){sel=null;info()}}
+  if(e.target.closest('[data-up]')){if(F.upgradeHome()){info()}}
  });
- function open(){if(openOn)return;openOn=true;o.hidden=false;sel=null;info();requestAnimationFrame(()=>o.classList.add('on'));timer=setInterval(()=>{draw()},90);setInterval(info,3000);window.sfx?.open()}
+ function open(){if(openOn)return;openOn=true;o.hidden=false;sel=null;info();requestAnimationFrame(()=>o.classList.add('on'));timer=setInterval(()=>{draw()},90);window.sfx?.open()}
  function close(){openOn=false;o.classList.remove('on');clearInterval(timer);setTimeout(()=>{if(!openOn)o.hidden=true},300)}
  // 农场收起时一起收起
  setInterval(()=>{if(openOn&&!F.isOpen())close()},500);
+ setInterval(()=>{if(openOn)info()},3000);
  window.colony={open,close,toggle:()=>openOn?close():open(),isOpen:()=>openOn};
 })();
