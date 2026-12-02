@@ -143,7 +143,7 @@
 
  // ---------- chime & toast ----------
  let ac=null;
- function chime(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime;
+ function chime(){if(window.sfx?.muted())return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime;
   for(const [f,d] of [[784,0],[1047,.18]]){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.18,t+d+.02);g.gain.exponentialRampToValueAtTime(.001,t+d+1.2);o.connect(g).connect(ac.destination);o.start(t+d);o.stop(t+d+1.3)}}catch(e){}}
  const toastEl=document.createElement('div');toastEl.className='pomo-toast';toastEl.setAttribute('role','status');stage.append(toastEl);
  function toast(msg){toastEl.textContent=msg;toastEl.classList.add('on');clearTimeout(toastEl.t);toastEl.t=setTimeout(()=>toastEl.classList.remove('on'),4200)}

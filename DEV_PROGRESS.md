@@ -4,6 +4,9 @@
 ## 本仓库说明
 `Sisyphe2620/02-Another-Me-Somewhere-Claude` 是从 `Another-Me-Somewhere` 导入的独立副本，由 Claude 接手开发，与 ChatGPT/Codex 仓库并行、互不合并，用于对比效果。下方 V2.9.2 及以前的记录是导入时的历史。
 
+## V2.25.0 · 音效与车厢背景音乐（已提交 main）
+- 合成音效、车轮声、各车厢背景音乐、声音模式按钮。详见 CHANGELOG。
+
 ## V2.24.0 · 杯子/配方/食材/温室/展示墙正式图（已提交 main）
 
 ## V2.23.2 · 咖啡杯正式图 11 只（已提交 main）

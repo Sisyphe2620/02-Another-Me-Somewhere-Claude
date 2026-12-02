@@ -145,6 +145,7 @@
   const i=hourIndex(),name=HOUR_STATIONS[i];
   const total=settle(name),n=board(i);
   st.lastHour=hourKey();st.lastAt=Date.now();save();render();
+  if(!silent){if(total)window.sfx?.coin();setTimeout(()=>window.sfx?.bell(),total?450:0)}
   if(!silent)toast((total?'咖啡车厢到站结账 +'+total+' 金币 · ':'')+n+' 位乘客在'+name+'上车');
  }
  // 离开期间：按小时补算，最多 8 小时
@@ -159,7 +160,7 @@
  }
  function onFocusDone(){window.cupCollect?.onFocus();
   const r=makeRider(hourIndex(),{focus:true});st.riders.push(r);save();render();
-  setTimeout(()=>toast('一位专注时段客人上了车 · 小费加倍'),4800);
+  setTimeout(()=>{window.sfx?.bell();toast('一位专注时段客人上了车 · 小费加倍')},4800);
  }
 
  // ---------- 面板 ----------
@@ -209,14 +210,14 @@
  o.addEventListener('click',e=>{
   const sl=e.target.closest('[data-slot]');if(sl){pickSlot=pickSlot===+sl.dataset.slot?-1:+sl.dataset.slot;render();return}
   const pk=e.target.closest('[data-pick]');if(pk&&pickSlot>=0){st.menu[pickSlot]=pk.dataset.pick;pickSlot=-1;save();render();return}
-  if(e.target.closest('[data-buyslot]')){if(st.coins<SLOT_COST){toast('金币不够，还差 '+(SLOT_COST-st.coins));return}st.coins-=SLOT_COST;st.slots++;pickSlot=st.slots-1;save();render();return}
+  if(e.target.closest('[data-buyslot]')){if(st.coins<SLOT_COST){toast('金币不够，还差 '+(SLOT_COST-st.coins));return}window.sfx?.buy();st.coins-=SLOT_COST;st.slots++;pickSlot=st.slots-1;save();render();return}
   const ab=e.target.closest('[data-art]');if(ab){openLatte(+ab.dataset.art);return}
   const lb=e.target.closest('[data-letters]');if(lb)showLetters(lb.dataset.letters);
   if(e.target.closest('[data-cups]'))window.openCups?.();
  });
  // 来信
  const lt=document.createElement('div');lt.className='cf-letter';lt.hidden=true;o.append(lt);
- function showLetters(id){
+ function showLetters(id){window.sfx?.paper();
   const r=REGULARS[id],ls=st.letters.filter(l=>l.id===id).sort((a,b)=>a.idx-b.idx);ls.forEach(l=>l.read=true);save();render();
   lt.innerHTML=`<div class="cf-paper"><button class="carview-close" aria-label="关闭">✕</button><h3>${r.name}的来信</h3>${ls.map(l=>`<p>${r.letters[l.idx]}</p>${l.idx===2&&r.gift?`<p class="cf-gift">获得独家配方：${RECIPES[r.gift].name}（已加入可选菜单）</p>`:''}${l.idx===1&&window.cupCollect?`<p class="cf-gift">随信寄来一只杯子：${(window.cupCollect.CUPS.find(c=>c.arg===id)||{}).name||''}</p>`:''}`).join('<hr>')}<p class="cf-sign">—— ${r.name}</p></div>`;
   lt.hidden=false;lt.querySelector('.carview-close').onclick=()=>lt.hidden=true;lt.querySelector('.carview-close').focus();
@@ -250,16 +251,16 @@
    cx.fillStyle=g;cx.beginPath();cx.arc(x,y,rad,0,7);cx.fill()}
   cx.restore();lastPt=p;lastT=now;strokes++;
  }
- cv.addEventListener('pointerdown',e=>{pouring=true;cv.setPointerCapture(e.pointerId);lastPt=null;pour(pt(e),performance.now());e.preventDefault()});
- cv.addEventListener('pointermove',e=>{if(pouring)pour(pt(e),performance.now())});
- const stop=()=>{pouring=false;lastPt=null};cv.addEventListener('pointerup',stop);cv.addEventListener('pointercancel',stop);
+ cv.addEventListener('pointerdown',e=>{window.sfx?.pourStart();pouring=true;cv.setPointerCapture(e.pointerId);lastPt=null;pour(pt(e),performance.now());e.preventDefault()});
+ cv.addEventListener('pointermove',e=>{if(pouring){const a=lastPt,p=pt(e),n=performance.now();if(a)window.sfx?.pourMove(Math.hypot(p.x-a.x,p.y-a.y)/Math.max(1,n-lastT));pour(p,n)}});
+ const stop=()=>{window.sfx?.pourStop();pouring=false;lastPt=null};cv.addEventListener('pointerup',stop);cv.addEventListener('pointercancel',stop);
  function openLatte(id){artRider=st.riders.find(r=>r.id===id);if(!artRider)return;strokes=0;lat.querySelector('[data-lt]').textContent='给'+artRider.name+'做一杯'+RECIPES[artRider.order].name;drawCup();lat.hidden=false;lat.querySelector('[data-ldone]').focus()}
  function closeLatte(){lat.hidden=true;artRider=null}
  lat.querySelector('[data-lreset]').onclick=()=>{strokes=0;drawCup()};
  lat.querySelector('[data-ldone]').onclick=()=>{
   if(!artRider)return;if(!strokes){toast('先倒一点奶泡吧');return}
   const sm=document.createElement('canvas');sm.width=sm.height=120;sm.getContext('2d').drawImage(cv,CX-CR-6,CY-CR-6,2*CR+12,2*CR+12,0,0,120,120);
-  artRider.art=sm.toDataURL('image/webp',.8);const name=artRider.name;save();closeLatte();render();toast(name+'很喜欢这杯拉花 · 小费 +50%');
+  artRider.art=sm.toDataURL('image/webp',.8);const name=artRider.name;save();closeLatte();render();window.sfx?.sparkle();toast(name+'很喜欢这杯拉花 · 小费 +50%');
  };
 
  // ---------- 车厢上的人数小牌 ----------

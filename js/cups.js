@@ -38,7 +38,7 @@
   return `<svg viewBox="0 0 48 48" width="${size}" height="${size}" aria-hidden="true"><path d="M36 20q9 0 9 7t-10 7" fill="none" stroke="${c.color}" stroke-width="4"/><path d="M8 15h30l-4 25q-1 4-5 4H17q-4 0-5-4Z" fill="${c.color}" stroke="#5b3c14" stroke-width="1.5"/><ellipse cx="23" cy="15" rx="15" ry="4" fill="#fff8ec" stroke="#5b3c14" stroke-width="1.5"/><circle cx="23" cy="29" r="5" fill="#fff8" /><text x="23" y="31.6" font-size="7" text-anchor="middle" fill="#5b3c14" font-family="sans-serif">${c.name[0]}</text></svg>`;
  }
  function grant(id,why){
-  const s=st();if(!BY[id]||has(id))return false;s.cups.push(id);if(!s.cup)s.cup=id;C.save();C.render();
+  const s=st();if(!BY[id]||has(id))return false;window.sfx?.clink();setTimeout(()=>window.sfx?.sparkle(),300);s.cups.push(id);if(!s.cup)s.cup=id;C.save();C.render();
   setTimeout(()=>toast((why?why+' · ':'')+'收集到奇异咖啡杯：'+BY[id].name),why?0:200);render();try{trainWalls.set('cafe',trainWalls.get('cafe'))}catch{}return true;
  }
  // ---------- 效果（cafe.js 读取） ----------
@@ -69,7 +69,7 @@
  o.addEventListener('click',e=>{
   if(e.target===o){close();return}
   const b=e.target.closest('[data-cup]');if(b){sel=b.dataset.cup;render();return}
-  const u=e.target.closest('[data-use]');if(u){st().cup=u.dataset.use;C.save();C.render();render();refreshWall();toast('今日用杯：'+BY[st().cup].name)}
+  const u=e.target.closest('[data-use]');if(u){window.sfx?.clink();st().cup=u.dataset.use;C.save();C.render();render();refreshWall();toast('今日用杯：'+BY[st().cup].name)}
  });
  function open(){last=document.activeElement;o.hidden=false;sel=st().cup;render();requestAnimationFrame(()=>o.classList.add('on'));q('.carview-close').focus()}
  function close(){o.classList.remove('on');setTimeout(()=>o.hidden=true,200);last?.focus?.()}

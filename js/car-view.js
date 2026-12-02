@@ -162,7 +162,7 @@
   const it=e.target.closest('[data-item]');if(it?.dataset.item==='clock'){close();window.openPomodoro?.('focus');return}if(it&&OPENERS[it.dataset.item]){close();OPENERS[it.dataset.item]()}
  });
  body.addEventListener('keydown',e=>{if(editing)return;const it=e.target.closest('[data-item]');if(!it||!(e.key==='Enter'||e.key===' '))return;e.preventDefault();if(it.dataset.item==='clock'){close();window.openPomodoro?.('focus')}else if(OPENERS[it.dataset.item]){close();OPENERS[it.dataset.item]()}});
- function open(key){lastFocus=document.activeElement;trainMotion.unhover?.();build(key);overlay.hidden=false;requestAnimationFrame(()=>overlay.classList.add('on'));closeBtn.focus()}
+ function open(key){window.carViewKey=key;lastFocus=document.activeElement;trainMotion.unhover?.();build(key);overlay.hidden=false;requestAnimationFrame(()=>overlay.classList.add('on'));closeBtn.focus()}
  function close(){overlay.classList.remove('on');stopPets();editing=false;overlay.classList.remove('cv-editing');setTimeout(()=>{overlay.hidden=true;body.innerHTML='';pets=[]},200);lastFocus?.focus?.()}
  closeBtn.onclick=close;
  overlay.addEventListener('click',e=>{if(e.target===overlay)close()});

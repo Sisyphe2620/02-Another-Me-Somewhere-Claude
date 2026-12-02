@@ -20,7 +20,7 @@
  function lockedView(api,key,name,desc){
   const price=UNLOCK[key];
   api.body.innerHTML=`<div class="pb-card ws-lock"><h3>${name}还没开放</h3><p>${desc}</p><button class="fp-btn" data-unlock>${price} 金币解锁</button><p class="cf-empty">金币来自咖啡车厢：每到整点，乘客下车结账。</p></div>`;
-  api.body.querySelector('[data-unlock]').onclick=()=>{const s=st();if(s.coins<price){toast('金币不够，还差 '+(price-s.coins));return}s.coins-=price;s.cars[key]=true;save();toast(name+'解锁了！');api.render()};
+  api.body.querySelector('[data-unlock]').onclick=()=>{const s=st();if(s.coins<price){toast('金币不够，还差 '+(price-s.coins));return}window.sfx?.coin();window.sfx?.sparkle();s.coins-=price;s.cars[key]=true;save();toast(name+'解锁了！');api.render()};
  }
 
  // ---------- 车站小摊：整点大站停靠时出现 ----------
@@ -39,7 +39,7 @@
   stall.body.innerHTML=`<div class="pb-card ws-stallcard">${ingSvg(id,120)}<div><h3>${g.name}</h3><p>${g.desc}</p><p class="ws-meta">每份 ${g.price} 金币 · 这一站还能买 ${left} 份 · 实验室里能用在 ${uses} 种配方</p><p class="ws-meta">你有 ${s.inv[id]||0} 份</p><button class="fp-btn" data-buy ${left?'':'disabled'}>${left?'买一份':'今天这站买完了'}</button></div></div>`;
   const cup=window.cupCollect?.stallCup(g.from,stallKey());
   if(cup)stall.body.insertAdjacentHTML('beforeend',`<div class="pb-card ws-stallcard ws-cupdeal">${window.cupCollect.cupImg(cup.id,96)}<div><h3>今天摊上有一只古董杯：${cup.name}</h3><p>${cup.desc}</p><p class="ws-meta">${cup.price} 金币 · 效果：${window.cupCollect.PERKS[cup.perk]} · 错过要等下次碰运气</p><button class="fp-btn" data-buycup="${cup.id}">买下这只杯子</button></div></div>`),stall.body.querySelector('[data-buycup]').onclick=e=>{if(window.cupCollect.buyCup(e.target.dataset.buycup))stall.render()};
-  stall.body.querySelector('[data-buy]').onclick=()=>{const s=st();if(s.coins<g.price){toast('金币不够，还差 '+(g.price-s.coins));return}if(s.stall.n>=STALL_MAX)return;s.coins-=g.price;s.stall.n++;add(id);save();stall.render();toast('买到一份'+g.name)};
+  stall.body.querySelector('[data-buy]').onclick=()=>{const s=st();if(s.coins<g.price){toast('金币不够，还差 '+(g.price-s.coins));return}if(s.stall.n>=STALL_MAX)return;window.sfx?.buy();s.coins-=g.price;s.stall.n++;add(id);save();stall.render();toast('买到一份'+g.name)};
  };
  stallBtn.onclick=()=>stall.open();
  setInterval(()=>{const show=trainMotion?.stationKind?.()==='big'&&stationIdx()>=0&&trainMotion.getState().phase==='stopped';stallBtn.hidden=!show;if(!show&&!stall.el.hidden)stall.close()},1000);
@@ -58,8 +58,8 @@
    return `<div class="pb-card ws-pot${done?' ripe':''}"><div class="ws-plant" style="--g:${done?1:Math.max(.35,f).toFixed(2)}">${done?ingSvg(p.crop,96):'<img src="assets/cafe/ui-sprout.webp" alt="" style="width:84px">'}</div><img class="ws-potimg sm" src="assets/cafe/ui-pot.webp" alt=""><h3>${ING[p.crop].name}</h3>${done?`<button class="fp-btn" data-harvest="${k}">收获 ×${HARVEST}</button>`:`<div class="ws-bar"><i style="width:${(f*100).toFixed(1)}%"></i></div><p class="ws-meta">还要 ${fmt(ms)}</p>`}</div>`}).join('')+'</div>';
  };
  gh.el.addEventListener('click',e=>{
-  const pl=e.target.closest('[data-plant]');if(pl){const [k,c]=pl.dataset.plant.split(':');st().plots[+k]={crop:c,at:Date.now()};save();gh.render();return}
-  const hv=e.target.closest('[data-harvest]');if(hv){const k=+hv.dataset.harvest,p=st().plots[k];add(p.crop,HARVEST);st().plots[k]=null;save();gh.render();toast('收获了 '+HARVEST+' 份'+ING[p.crop].name)}
+  const pl=e.target.closest('[data-plant]');if(pl){const [k,c]=pl.dataset.plant.split(':');window.sfx?.soil();st().plots[+k]={crop:c,at:Date.now()};save();gh.render();return}
+  const hv=e.target.closest('[data-harvest]');if(hv){const k=+hv.dataset.harvest,p=st().plots[k];window.sfx?.pop();add(p.crop,HARVEST);st().plots[k]=null;save();gh.render();toast('收获了 '+HARVEST+' 份'+ING[p.crop].name)}
  });
  setInterval(()=>{if(!gh.el.hidden)gh.render()},20000);
 
@@ -83,8 +83,8 @@
   const up=e.target.closest('[data-unpick]');if(up){pick.splice(+up.dataset.unpick,1);lab.render();return}
   if(e.target.closest('[data-mix]')&&pick.length===2){
    const [a,b]=pick,r=LAB.find(r=>(r[0]===a&&r[1]===b)||(r[0]===b&&r[1]===a));
-   if(!r){pick=[];lab.render();const got=window.cupCollect?.onLabFail();lab.body.querySelector('[data-result]').innerHTML=got?'<p class="ws-fail">噗——彩色的烟散开，台子上多了一只歪歪的烧瓶杯！</p>':'<p class="ws-fail">噗——冒出一小团彩色的烟。这两样好像不太搭，食材没有用掉。</p>';return}
-   const isNew=!s.unlocked.includes(r[2]);s.inv[a]--;s.inv[b]--;pick=[];
+   if(!r){window.sfx?.poof();pick=[];lab.render();const got=window.cupCollect?.onLabFail();lab.body.querySelector('[data-result]').innerHTML=got?'<p class="ws-fail">噗——彩色的烟散开，台子上多了一只歪歪的烧瓶杯！</p>':'<p class="ws-fail">噗——冒出一小团彩色的烟。这两样好像不太搭，食材没有用掉。</p>';return}
+   window.sfx?.pop();setTimeout(()=>window.sfx?.sparkle(),150);const isNew=!s.unlocked.includes(r[2]);s.inv[a]--;s.inv[b]--;pick=[];
    if(isNew)s.unlocked.push(r[2]);else s.coins+=Math.round(RECIPES[r[2]].price*1.5);
    save();lab.render();
    lab.body.querySelector('[data-result]').innerHTML=`<div class="ws-win">${cupSvg(r[2],72)}<p>${isNew?'发现新配方：<b>'+RECIPES[r[2]].name+'</b>！已加进咖啡车厢可选菜单。':'又做了一份'+RECIPES[r[2]].name+'，卖给了路过的乘客 +'+Math.round(RECIPES[r[2]].price*1.5)+' 金币。'}</p></div>`;

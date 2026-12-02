@@ -132,7 +132,7 @@ const trainMotion=(()=>{
  scene.insertBefore(stationEl,host);
  // 汽笛：两音和弦 + 蒸汽噪声，进站开始减速时响一声
  let wac=null;
- function whistle(times=1){if(reduce)return;try{wac=wac||new (window.AudioContext||window.webkitAudioContext)();if(wac.state==='suspended')wac.resume();
+ function whistle(times=1){if(reduce||window.sfx?.muted())return;try{wac=wac||new (window.AudioContext||window.webkitAudioContext)();if(wac.state==='suspended')wac.resume();
   for(let k=0;k<times;k++){const t=wac.currentTime+k*1.05,len=times>1?.75:1.4,out=wac.createGain();out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(.09,t+.06);out.gain.setValueAtTime(.09,t+len-.35);out.gain.exponentialRampToValueAtTime(.001,t+len);out.connect(wac.destination);
    for(const f of [523,659,784]){const o=wac.createOscillator();o.type='triangle';o.frequency.setValueAtTime(f*.96,t);o.frequency.linearRampToValueAtTime(f,t+.1);o.connect(out);o.start(t);o.stop(t+len+.05)}
    const n=wac.createBuffer(1,Math.ceil(wac.sampleRate*len),wac.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*.35;const ns=wac.createBufferSource(),bp=wac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=2400;bp.Q.value=.8;ns.buffer=n;ns.connect(bp).connect(out);ns.start(t)}}catch(e){}}

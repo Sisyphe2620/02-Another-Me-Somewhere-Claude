@@ -96,16 +96,16 @@
   if(fstate==='caught'||fstate==='done'){usedThisRest=true;rod.hidden=true}else if(fstate!=='idle')setState('idle','')}
  function currentStationName(){return trainMotion?.stationName?.()||HOUR_STATIONS[hourIndex()]+'附近'}
  function cast(){
-  setState('waiting','浮漂落水了……耐心等一等。');bob.hidden=false;line.parentNode.style.opacity=1;
-  biteT=setTimeout(()=>{setState('bite','浮漂沉下去了！快收竿！');missT=setTimeout(()=>{setState('missed','鱼溜走了……再试一次吧。');bob.hidden=true},1600)},2200+Math.random()*4200);
+  window.sfx?.splash();setState('waiting','浮漂落水了……耐心等一等。');bob.hidden=false;line.parentNode.style.opacity=1;
+  biteT=setTimeout(()=>{window.sfx?.bloop();setState('bite','浮漂沉下去了！快收竿！');missT=setTimeout(()=>{window.sfx?.plop();setState('missed','鱼溜走了……再试一次吧。');bob.hidden=true},1600)},2200+Math.random()*4200);
  }
  function reel(){
   clearTimeout(biteT);clearTimeout(missT);
-  if(fstate==='waiting'){setState('missed','收早了，鱼还没咬钩。再试一次吧。');bob.hidden=true;return}
+  if(fstate==='waiting'){window.sfx?.plop();setState('missed','收早了，鱼还没咬钩。再试一次吧。');bob.hidden=true;return}
   const rare=Math.random()<.08,type=rare?RARE[Math.floor(Math.random()*RARE.length)][0]:FISH[hourIndex()][0];
   const f={type,at:Date.now(),station:currentStationName()};caught.push(f);save();fillTank();setTimeout(()=>window.cupCollect?.onFish(),1200);
   catchImg.src='assets/fish/'+type+'.webp';catchImg.hidden=false;bob.hidden=true;
-  setState('caught',(rare?'✨ 稀有！':'')+'钓到了一条'+INFO[type].name+'！它会住进鱼缸车厢。');
+  window.sfx?.reel();setTimeout(()=>window.sfx?.sparkle(),250);setState('caught',(rare?'✨ 稀有！':'')+'钓到了一条'+INFO[type].name+'！它会住进鱼缸车厢。');
  }
  btn.onclick=()=>{({idle:cast,waiting:reel,bite:reel,missed:cast,caught:()=>{setState('done','');closePond()},done:closePond})[fstate]()};
  P('.carview-close').onclick=closePond;
