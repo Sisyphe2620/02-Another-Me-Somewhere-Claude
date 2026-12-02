@@ -133,8 +133,9 @@
  const cv=wrap.querySelector('canvas'),g=cv.getContext('2d');g.imageSmoothingEnabled=false;
  const q=s=>wrap.querySelector(s);
  // 像素素材（assets/farm，按 2 倍分辨率画：32 像素 = 一格）
- const IMG={};['grass1','grass2','grass3','grass4','path','plot','wild','fence','nest','well','silo','prism','tree','bush','rock','flowers','jar0','jar1','jar2','jar-inside',...['arabica','robusta','cacao','geisha'].flatMap(v=>[0,1,2,3].map(k=>v+'-'+k)),...['plant','water','haul'].flatMap(r=>['a','b','z'].map(f=>'sp-'+r+'-'+f))].forEach(n=>{const i=new Image();i.src='assets/farm/'+n+'.png';IMG[n]=i});
+ const IMG={};['grass1','grass2','grass3','grass4','path','plot','wild','fence','nest','well','silo','prism','tree','bush','rock','flowers','jar0','jar1','jar2','jar-inside',...['sp','su','au','wi'].flatMap(z=>['tree-'+z,'bush-'+z,'g-'+z+'0','g-'+z+'1']),...['arabica','robusta','cacao','geisha'].flatMap(v=>[0,1,2,3,4,5].map(k=>v+'-s'+k).concat([v+'-w0',v+'-w1'])),...['arabica','robusta','cacao','geisha'].flatMap(v=>[0,1,2,3].map(k=>v+'-'+k)),...['plant','water','haul'].flatMap(r=>['a','b','z'].map(f=>'sp-'+r+'-'+f))].forEach(n=>{const i=new Image();i.src='assets/farm/'+n+'.png';IMG[n]=i});
  const ok=n=>IMG[n]&&IMG[n].complete&&IMG[n].naturalWidth;
+ const SZ=['sp','su','au','wi'];
  // 以格子底边中点为锚点画一张图（逻辑坐标，图片按 2 倍分辨率）
  const spr=(n,cx,by,flip=false)=>{const i=IMG[n],w=i.naturalWidth/2,h=i.naturalHeight/2;if(flip){g.save();g.translate(cx,0);g.scale(-1,1);g.drawImage(i,-w/2,by-h,w,h);g.restore()}else g.drawImage(i,cx-w/2,by-h,w,h)};
  const noise=[];for(let i=0;i<8192;i++)noise.push(Math.random());
@@ -142,7 +143,7 @@
  const px=(x,y,c,w=1,h=1)=>{g.fillStyle=c;g.fillRect(x|0,y|0,w,h)};
  let t0=performance.now(),particles=[],hover=null,tool=null,mode=null;
  function grassTile(c,r,S,locked){const x0=c*T,y0=r*T;
-  if(ok('grass1')){const n=N(c,r,11),k=locked?'wild':n<.55?'grass2':n<.75?'grass1':n<.9?'grass3':'grass4';g.drawImage(IMG[k],x0,y0,T,T);if(locked){g.fillStyle='#1d2a1818';g.fillRect(x0,y0,T,T)}return}
+  if(ok('grass1')){const n=N(c,r,11),z=SZ[seasonAt(Date.now())],sk='g-'+z+(n<.7?'0':'1'),k=ok(sk)?sk:locked?'wild':n<.55?'grass2':n<.75?'grass1':n<.9?'grass3':'grass4';g.drawImage(IMG[k],x0,y0,T,T);if(locked){g.fillStyle=ok('g-sp0')?'#1d2a1840':'#1d2a1818';g.fillRect(x0,y0,T,T)}return}
   px(x0,y0,S.grass[0],T,T);
   for(let k=0;k<22;k++){const n=N(c,r,k),gx=x0+((N(c,r,k+40)*T)|0),gy=y0+((N(c,r,k+80)*T)|0);px(gx,gy,n<.5?S.grass[1]:S.grass[2])}
   for(let k=0;k<3;k++){if(N(c,r,k+120)<.55){const tx=x0+1+((N(c,r,k+130)*12)|0),ty=y0+3+((N(c,r,k+140)*11)|0);px(tx,ty,S.grass[1]);px(tx+1,ty-1,S.grass[1]);px(tx+1,ty-2,S.grass[2]);px(tx+2,ty,S.grass[1])}}
@@ -175,7 +176,9 @@
   if(si===3)for(let k=0;k<7;k++)px(x0+1+((N(c,r,30+k)*13)|0),y0+1+((N(c,r,40+k)*13)|0),'#fff',2,1);
  }
  function plant(c,r,tt,si){const p=plot(c,r);if(!p.planted)return;const x0=c*T,y0=r*T,cx=x0+8,base=y0+12,V=VARIETY[p.v];
-  if(p.giant){const n=p.v+'-3';if(ok(n)){const i=IMG[n],w=i.naturalWidth,h=i.naturalHeight;g.fillStyle='#00000035';g.beginPath();g.ellipse(cx,y0+T-1,10,3,0,0,7);g.fill();g.drawImage(i,cx-w/2,y0+T-h+1,w,h);px(cx-1,y0+T-h-2,'#fff6b0',2,2);g.fillStyle='#2b1a10cc';g.fillRect(cx-4,y0+T-h-9,9,6);g.fillStyle='#fff';g.font='5px monospace';g.fillText(String(p.giant),cx-1.5,y0+T-h-4.5)}return}
+  if(p.giant){const n=ok(p.v+'-s5')?p.v+'-s5':p.v+'-3';if(ok(n)){const i=IMG[n],w=i.naturalWidth,h=i.naturalHeight;g.fillStyle='#00000035';g.beginPath();g.ellipse(cx,y0+T-1,10,3,0,0,7);g.fill();g.drawImage(i,cx-w/2,y0+T-h+1,w,h);px(cx-1,y0+T-h-2,'#fff6b0',2,2);g.fillStyle='#2b1a10cc';g.fillRect(cx-4,y0+T-h-9,9,6);g.fillStyle='#fff';g.font='5px monospace';g.fillText(String(p.giant),cx-1.5,y0+T-h-4.5)}return}
+  {const k6=p.g>=1?5:p.g>.75?4:p.g>.5?3:p.g>.3?2:p.g>.12?1:0,win=si===3&&k6>=2&&k6<=4,n6=win?p.v+'-w'+(k6===2?0:1):p.v+'-s'+k6;
+   if(ok(n6)){spr(n6,cx,y0+T-1);if(si===3&&k6===5){g.fillStyle='#ffffffcc';g.fillRect(cx-5,y0+T-IMG[n6].naturalHeight/2,10,1)}if(k6===5&&Math.floor(tt*2+c+r)%7===0)px(cx+6,y0-2,'#fff6b0');return}}
   {const st2=p.g>=1?3:p.g>.6?2:p.g>.25?1:0,n=p.v+'-'+st2;if(ok(n)){spr(n,cx,y0+T-1);if(si===3&&st2>=2){g.fillStyle='#ffffffcc';g.fillRect(cx-4,y0+T-IMG[n].naturalHeight/2,8,1)}if(st2===3&&Math.floor(tt*2+c+r)%7===0)px(cx+5,y0+1,'#fff6b0');return}}
   const s=p.g>=1?3:p.g>.6?2:p.g>.25?1:0,sway=Math.round(Math.sin(tt*1.4+c+r)*.6),leaf=si===2?'#a8a03a':'#4f9a3a',lite=si===2?'#c9bb52':'#74c255',dark='#2f6e2a';
   if(s>=1){g.fillStyle='#00000026';g.fillRect(cx-4,base+1,9,2)}
@@ -261,13 +264,13 @@
    grassTile(c,r,S,lock);if(!lock&&v==='path')pathTile(c,r);if(!lock&&v==='plot')plotTile(c,r,si)}
   // 围栏：沙盘可用范围的左右边
   // 季节色调
-  if(si===2){g.fillStyle='#e6a84a40';g.fillRect(0,0,LW,LH)}if(si===3){g.fillStyle='#eef4fa88';g.fillRect(0,0,LW,LH)}if(si===1){g.fillStyle='#fff0a014';g.fillRect(0,0,LW,LH)}
+  const art=ok('g-sp0');if(si===2){g.fillStyle=art?'#e6a84a14':'#e6a84a40';g.fillRect(0,0,LW,LH)}if(si===3){g.fillStyle=art?'#eef4fa20':'#eef4fa88';g.fillRect(0,0,LW,LH)}if(si===1){g.fillStyle='#fff0a014';g.fillRect(0,0,LW,LH)}
   for(const c of [st.lo,st.hi]){if(ok('fence'))for(let r=0;r<ROWS;r++)spr('fence',c*T,r*T+T+1);else{for(let y=1;y<LH;y+=8){px(c*T-1,y,'#7a5028',2,6);px(c*T-1,y,'#c9955a',1,1)}px(c*T,0,'#a8763e',1,LH)}}
   // 按行从上往下画：作物、建筑、咖啡小精灵（下面的会盖住上面的）
   const ants=[...st.ants].sort((a,b)=>a.y-b.y);let ai=0;
   for(let r=0;r<ROWS;r++){
-   for(let c=st.lo;c<st.hi;c++){const v=st.g[r][c];if(v==='plot')plant(c,r,tt,si);else if(v!=='grass'&&v!=='path')building(v,c,r,tt,si);else if(v==='grass'&&ok('flowers')&&N(c,r,4)<.07)spr('flowers',c*T+8,r*T+T-1)}
-   if(ok('tree'))for(let c=0;c<COLS;c++){if(inside(c,r))continue;const d=N(c,r,9);const k=d<.12?'tree':d<.2?'bush':d<.25?'rock':d<.33?'flowers':null;if(k){if(k!=='flowers'){g.fillStyle='#00000028';g.beginPath();g.ellipse(c*T+8,r*T+T-1,7,2,0,0,7);g.fill()}spr(k,c*T+8,r*T+T+(k==='tree'?2:0));if(si===3&&k!=='flowers'){g.fillStyle='#ffffffcc';g.fillRect(c*T+4,r*T+T-IMG[k].naturalHeight/2+(k==='tree'?2:0),8,1.5)}if(si===0&&k==='tree'){px(c*T+5,r*T+T-17,'#f6b6c8');px(c*T+11,r*T+T-14,'#f6b6c8')}if(si===2&&k==='tree'){g.fillStyle='#e07a2e70';g.fillRect(c*T+1,r*T+T-20,14,12)}}}
+   for(let c=st.lo;c<st.hi;c++){const v=st.g[r][c];if(v==='plot')plant(c,r,tt,si);else if(v!=='grass'&&v!=='path')building(v,c,r,tt,si);else if(v==='grass'&&si!==3&&ok('flowers')&&N(c,r,4)<.07)spr('flowers',c*T+8,r*T+T-1)}
+   if(ok('tree'))for(let c=0;c<COLS;c++){if(inside(c,r))continue;const d=N(c,r,9);const z=SZ[si],k0=d<.12?'tree':d<.2?'bush':d<.25?'rock':d<.33&&z!=='wi'?'flowers':null,k=k0&&(k0==='tree'||k0==='bush')&&ok(k0+'-'+z)?k0+'-'+z:k0;if(k){if(k!=='flowers'){g.fillStyle='#00000028';g.beginPath();g.ellipse(c*T+8,r*T+T-1,7,2,0,0,7);g.fill()}spr(k,c*T+8,r*T+T+(k.startsWith('tree')?2:0));if(si===3&&k==='rock'){g.fillStyle='#ffffffcc';g.fillRect(c*T+4,r*T+T-IMG[k].naturalHeight/2,8,1.5)}}}
    while(ai<ants.length&&ants[ai].y<(r+1)*T)ant(ants[ai++],tt);
   }
   while(ai<ants.length)ant(ants[ai++],tt);
@@ -277,7 +280,7 @@
    if(Math.random()<.3){const p=cellsOf('plot');if(p.length){const c=p[(Math.random()*p.length)|0];particles.push({x:c.c*T+2+Math.random()*12,y:c.r*T+10,vy:0,c:'#cfe6ff',life:.4,ring:true})}}}
   if(nightNow()){g.fillStyle='#1a2448'+(si===3?'40':'55');g.fillRect(0,0,LW,LH)}
   if(si===1&&nightNow()){for(let k=0;k<18;k++){const x=st.lo*T+((N(k,5,9)*(st.hi-st.lo)*T+Math.sin(tt*.6+k)*12)%((st.hi-st.lo)*T)),y=6+N(k,6,9)*(LH-12)+Math.sin(tt*.9+k*2)*5,on=(Math.sin(tt*2+k*1.7)+1)/2;if(on>.3){g.fillStyle='#fff6a060';g.fillRect(x-2,y-2,5,5);px(x-.5,y-.5,'#fffbd0',2,2)}}}
-  if(si===2)for(let r=0;r<ROWS;r++)for(let c=st.lo;c<st.hi;c++){if(st.g[r][c]!=='grass'||N(c,r,77)>.22)continue;const x=c*T+3+N(c,r,78)*8,y=r*T+9+N(c,r,79)*4;px(x,y,'#c9532a',4,2);px(x+1,y-1,'#e07a2e',3,1);px(x+3,y+1,'#a8421e',2,1)}
+  if(si===2&&!ok('g-au1'))for(let r=0;r<ROWS;r++)for(let c=st.lo;c<st.hi;c++){if(st.g[r][c]!=='grass'||N(c,r,77)>.22)continue;const x=c*T+3+N(c,r,78)*8,y=r*T+9+N(c,r,79)*4;px(x,y,'#c9532a',4,2);px(x+1,y-1,'#e07a2e',3,1);px(x+3,y+1,'#a8421e',2,1)}
   if(si===3||nightNow())for(const n of cellsOf('nest')){for(let k=0;k<3;k++){const ph=(tt*.5+k/3)%1;g.fillStyle=`rgba(240,240,236,${(.55*(1-ph)).toFixed(2)})`;g.fillRect(n.c*T+11+Math.sin(ph*6)*1.5,n.r*T-6-ph*12,2+ph*2,2+ph*2)}
    if(nightNow())px(n.c*T+10,n.r*T+5,'#ffd24a')}
   // 季节飘落物
