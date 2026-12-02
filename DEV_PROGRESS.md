@@ -4,6 +4,9 @@
 ## 本仓库说明
 `Sisyphe2620/02-Another-Me-Somewhere-Claude` 是从 `Another-Me-Somewhere` 导入的独立副本，由 Claude 接手开发，与 ChatGPT/Codex 仓库并行、互不合并，用于对比效果。下方 V2.9.2 及以前的记录是导入时的历史。
 
+## V2.23.0 · 奇异咖啡杯收藏（已提交 main）
+- 20 只杯子、多种来源、今日用杯效果、后墙隔板展示。详见 CHANGELOG。
+
 ## V2.22.1 · 乘客动物装扮（已提交 main）
 - 15 位乘客换成动物装扮新图。
 

@@ -116,13 +116,13 @@
   if(opts.focus){name='专注时段客人';role='和你一起安静工作的人'}
   const fav=reg?reg.fav:rnd(st.unlocked);
   const onMenu=st.menu.includes(fav),order=onMenu?fav:rnd(st.menu);
-  const wantsArt=!!RECIPES[order].art&&(reg?true:Math.random()<.3);
+  const wantsArt=!!RECIPES[order].art&&(reg?true:Math.random()<(window.cupPerk?.()==='art'?.55:.3));
   return {id:++st.seq,name,role,look,fav,order,favHit:onMenu,regular:opts.regular||null,focus:!!opts.focus,wantsArt,art:null,station:stationIdx,at:Date.now()};
  }
- const riderPay=r=>{const p=RECIPES[r.order].price;let tip=p*(r.favHit?FAV_TIP:BASE_TIP)+(r.art?p*ART_TIP:0);if(r.focus)tip*=FOCUS_MULT;return Math.round(p+tip)};
+ const riderPay=r=>{const p=RECIPES[r.order].price;let tip=p*(r.favHit?FAV_TIP:BASE_TIP)+(r.art?p*ART_TIP:0);if(r.focus)tip*=window.cupPerk?.()==='focus'?3:FOCUS_MULT;if(window.cupPerk?.()==='tip')tip+=p*.08;return Math.round(p+tip)};
  function settle(stationName){
   if(!st.riders.length)return 0;
-  let total=0;for(const r of st.riders){total+=riderPay(r);if(r.regular)bumpAff(r.regular,1+(r.favHit?1:0)+(r.art?2:0))}
+  let total=0;for(const r of st.riders){total+=riderPay(r);if(r.regular)bumpAff(r.regular,1+(r.favHit?1:0)+(r.art?2:0)+(window.cupPerk?.()==='aff'?1:0))}
   st.coins+=total;st.ledger.unshift({at:Date.now(),station:stationName,n:st.riders.length,total});st.ledger.length=Math.min(st.ledger.length,12);
   st.riders=[];return total;
  }
@@ -136,7 +136,7 @@
  function bumpAff(id,d){
   const before=st.aff[id]||0,after=before+d;st.aff[id]=after;
   [3,6,10].forEach((th,idx)=>{if(before<th&&after>=th&&!st.letters.some(l=>l.id===id&&l.idx===idx)){
-   st.letters.push({id,idx,at:Date.now(),read:false});
+   st.letters.push({id,idx,at:Date.now(),read:false});setTimeout(()=>window.cupCollect?.onLetter(id,idx),300);
    const g=REGULARS[id].gift;if(idx===2&&g&&!st.unlocked.includes(g))st.unlocked.push(g);
   }});
  }
@@ -157,7 +157,7 @@
   const n=board(hourIndex());st.lastHour=hourKey();st.lastAt=Date.now();save();
   setTimeout(()=>toast('你不在的时候咖啡车厢营业了 '+hours+' 小时 · '+people+' 位客人 · +'+sum+' 金币'),9000);
  }
- function onFocusDone(){
+ function onFocusDone(){window.cupCollect?.onFocus();
   const r=makeRider(hourIndex(),{focus:true});st.riders.push(r);save();render();
   setTimeout(()=>toast('一位专注时段客人上了车 · 小费加倍'),4800);
  }
@@ -165,9 +165,9 @@
  // ---------- 面板 ----------
  const o=document.createElement('div');o.className='carview lib-overlay cafe-overlay';o.hidden=true;
  o.innerHTML=`<div class="lib-board cafe-board" role="dialog" aria-modal="true" aria-label="咖啡车厢经营">
-  <div class="pb-head"><h2>咖啡车厢</h2><span class="pb-sub" data-sub></span><span class="cf-coins" data-coins></span><button class="cf-mini" data-decor>布置车厢</button><button class="carview-close" aria-label="关闭">✕</button></div>
+  <div class="pb-head"><h2>咖啡车厢</h2><span class="pb-sub" data-sub></span><span class="cf-coins" data-coins></span><button class="cf-mini" data-cups>咖啡杯收藏</button><button class="cf-mini" data-decor>布置车厢</button><button class="carview-close" aria-label="关闭">✕</button></div>
   <div class="cf-grid">
-   <div class="cf-left"><div class="cf-chalk"><h3>今日菜单</h3><div class="cf-slots" data-slots></div><p class="cf-chalk-tip">点一格换菜 · 菜单对上客人喜好会多给小费</p></div>
+   <div class="cf-left"><div class="cf-chalk"><h3>今日菜单</h3><div class="cf-slots" data-slots></div><p class="cf-chalk-tip">点一格换菜 · 菜单对上客人喜好会多给小费</p><div class="cf-todaycup" data-todaycup></div></div>
     <div class="pb-card cf-picker" data-picker hidden></div>
     <div class="pb-card cf-ledger"><h3>账本</h3><div data-ledger></div></div>
     <div class="pb-card cf-pantry"><h3>食材柜 <small>车站小摊买 · 温室种</small></h3><div data-pantry></div></div></div>
@@ -191,6 +191,7 @@
   let s='';for(let k=0;k<st.slots;k++){const id=st.menu[k];s+=`<button class="cf-slot${pickSlot===k?' sel':''}" data-slot="${k}">${id?cupSvg(id,58)+'<b>'+RECIPES[id].name+'</b><em>'+RECIPES[id].price+'</em>':'<b>空</b>'}</button>`}
   if(st.slots<5)s+=`<button class="cf-slot add" data-buyslot>＋ 加一格<em>${SLOT_COST} 金币</em></button>`;
   q('[data-slots]').innerHTML=s;
+  const cc=window.cupCollect,tc=cc&&st.cup?cc.BY[st.cup]:null;q('[data-todaycup]').innerHTML=tc?`${cc.cupImg(tc.id,34)}<span>今日用杯：${tc.name} · ${cc.PERKS[tc.perk]}</span>`:'';
   const pk=q('[data-picker]');pk.hidden=pickSlot<0;
   if(pickSlot>=0)pk.innerHTML='<h3>换成…</h3><div class="cf-picks">'+st.unlocked.map(id=>`<button class="cf-pick" data-pick="${id}" ${st.menu.includes(id)?'disabled':''}>${cupSvg(id,44)}<span>${RECIPES[id].name}</span><em>${RECIPES[id].price}</em></button>`).join('')+'</div>';
   q('[data-riders]').innerHTML=st.riders.length?st.riders.map(r=>`<div class="cf-rider${r.regular?' reg':''}${r.focus?' focus':''}">
@@ -211,12 +212,13 @@
   if(e.target.closest('[data-buyslot]')){if(st.coins<SLOT_COST){toast('金币不够，还差 '+(SLOT_COST-st.coins));return}st.coins-=SLOT_COST;st.slots++;pickSlot=st.slots-1;save();render();return}
   const ab=e.target.closest('[data-art]');if(ab){openLatte(+ab.dataset.art);return}
   const lb=e.target.closest('[data-letters]');if(lb)showLetters(lb.dataset.letters);
+  if(e.target.closest('[data-cups]'))window.openCups?.();
  });
  // 来信
  const lt=document.createElement('div');lt.className='cf-letter';lt.hidden=true;o.append(lt);
  function showLetters(id){
   const r=REGULARS[id],ls=st.letters.filter(l=>l.id===id).sort((a,b)=>a.idx-b.idx);ls.forEach(l=>l.read=true);save();render();
-  lt.innerHTML=`<div class="cf-paper"><button class="carview-close" aria-label="关闭">✕</button><h3>${r.name}的来信</h3>${ls.map(l=>`<p>${r.letters[l.idx]}</p>${l.idx===2&&r.gift?`<p class="cf-gift">获得独家配方：${RECIPES[r.gift].name}（已加入可选菜单）</p>`:''}`).join('<hr>')}<p class="cf-sign">—— ${r.name}</p></div>`;
+  lt.innerHTML=`<div class="cf-paper"><button class="carview-close" aria-label="关闭">✕</button><h3>${r.name}的来信</h3>${ls.map(l=>`<p>${r.letters[l.idx]}</p>${l.idx===2&&r.gift?`<p class="cf-gift">获得独家配方：${RECIPES[r.gift].name}（已加入可选菜单）</p>`:''}${l.idx===1&&window.cupCollect?`<p class="cf-gift">随信寄来一只杯子：${(window.cupCollect.CUPS.find(c=>c.arg===id)||{}).name||''}</p>`:''}`).join('<hr>')}<p class="cf-sign">—— ${r.name}</p></div>`;
   lt.hidden=false;lt.querySelector('.carview-close').onclick=()=>lt.hidden=true;lt.querySelector('.carview-close').focus();
  }
 

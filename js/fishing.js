@@ -103,7 +103,7 @@
   clearTimeout(biteT);clearTimeout(missT);
   if(fstate==='waiting'){setState('missed','收早了，鱼还没咬钩。再试一次吧。');bob.hidden=true;return}
   const rare=Math.random()<.08,type=rare?RARE[Math.floor(Math.random()*RARE.length)][0]:FISH[hourIndex()][0];
-  const f={type,at:Date.now(),station:currentStationName()};caught.push(f);save();fillTank();
+  const f={type,at:Date.now(),station:currentStationName()};caught.push(f);save();fillTank();setTimeout(()=>window.cupCollect?.onFish(),1200);
   catchImg.src='assets/fish/'+type+'.webp';catchImg.hidden=false;bob.hidden=true;
   setState('caught',(rare?'✨ 稀有！':'')+'钓到了一条'+INFO[type].name+'！它会住进鱼缸车厢。');
  }

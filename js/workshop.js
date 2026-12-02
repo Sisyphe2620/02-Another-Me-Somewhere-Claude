@@ -37,6 +37,8 @@
   const left=STALL_MAX-s.stall.n,uses=LAB.filter(r=>r[0]===id||r[1]===id).length;
   stall.el.querySelector('.pb-sub').textContent=HOUR_STATIONS[g.from]+' · 本地特产';
   stall.body.innerHTML=`<div class="pb-card ws-stallcard">${ingSvg(id,120)}<div><h3>${g.name}</h3><p>${g.desc}</p><p class="ws-meta">每份 ${g.price} 金币 · 这一站还能买 ${left} 份 · 实验室里能用在 ${uses} 种配方</p><p class="ws-meta">你有 ${s.inv[id]||0} 份</p><button class="fp-btn" data-buy ${left?'':'disabled'}>${left?'买一份':'今天这站买完了'}</button></div></div>`;
+  const cup=window.cupCollect?.stallCup(g.from,stallKey());
+  if(cup)stall.body.insertAdjacentHTML('beforeend',`<div class="pb-card ws-stallcard ws-cupdeal">${window.cupCollect.cupImg(cup.id,96)}<div><h3>今天摊上有一只古董杯：${cup.name}</h3><p>${cup.desc}</p><p class="ws-meta">${cup.price} 金币 · 效果：${window.cupCollect.PERKS[cup.perk]} · 错过要等下次碰运气</p><button class="fp-btn" data-buycup="${cup.id}">买下这只杯子</button></div></div>`),stall.body.querySelector('[data-buycup]').onclick=e=>{if(window.cupCollect.buyCup(e.target.dataset.buycup))stall.render()};
   stall.body.querySelector('[data-buy]').onclick=()=>{const s=st();if(s.coins<g.price){toast('金币不够，还差 '+(g.price-s.coins));return}if(s.stall.n>=STALL_MAX)return;s.coins-=g.price;s.stall.n++;add(id);save();stall.render();toast('买到一份'+g.name)};
  };
  stallBtn.onclick=()=>stall.open();
@@ -81,7 +83,7 @@
   const up=e.target.closest('[data-unpick]');if(up){pick.splice(+up.dataset.unpick,1);lab.render();return}
   if(e.target.closest('[data-mix]')&&pick.length===2){
    const [a,b]=pick,r=LAB.find(r=>(r[0]===a&&r[1]===b)||(r[0]===b&&r[1]===a));
-   if(!r){pick=[];lab.render();lab.body.querySelector('[data-result]').innerHTML='<p class="ws-fail">噗——冒出一小团彩色的烟。这两样好像不太搭，食材没有用掉。</p>';return}
+   if(!r){pick=[];lab.render();const got=window.cupCollect?.onLabFail();lab.body.querySelector('[data-result]').innerHTML=got?'<p class="ws-fail">噗——彩色的烟散开，台子上多了一只歪歪的烧瓶杯！</p>':'<p class="ws-fail">噗——冒出一小团彩色的烟。这两样好像不太搭，食材没有用掉。</p>';return}
    const isNew=!s.unlocked.includes(r[2]);s.inv[a]--;s.inv[b]--;pick=[];
    if(isNew)s.unlocked.push(r[2]);else s.coins+=Math.round(RECIPES[r[2]].price*1.5);
    save();lab.render();

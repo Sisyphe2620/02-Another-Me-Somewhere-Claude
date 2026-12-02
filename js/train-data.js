@@ -25,7 +25,7 @@ const TRAIN_CARS={
   items:[['sorting-cabinet',140,386],['desk',395,386],['stool',352,390],['parcels',600,392],['mail-sack',132,398]]},
  observation:{name:'观景车厢',unlock:'start',opening:[130,92,690,340],
   items:[['floor-lamp',140,334],['plant',210,334],['sofa',250,334],['tea-table',470,336],['telescope',572,334]]},
- cafe:{name:'咖啡车厢',unlock:'start',opening:[125,137,680,414],wallRect:[190,191,619,369],wall:'cafe-shelves',
+ cafe:{name:'咖啡车厢',unlock:'start',opening:[125,137,680,414],wallRect:[190,191,619,369],wall:'cup-display',
   items:[['string-lights',265,200],['counter',135,406],['cake-display',325,410],['chair-left',470,406],['table',520,406],['chair-right',600,406]]},
  greenhouse:{name:'温室',unlock:'coins',opening:[148,125,680,345],
   items:[['hanging-basket',400,278],['plant-stand',155,338],['herb-planter',330,342],['veg-crate',470,344],['hydrangea',560,340]]},
@@ -36,7 +36,7 @@ const TRAIN_CARS={
 };
 
 // 背景墙目录与玩家选择（保存在本机浏览器）。
-const TRAIN_WALLS=[{id:'',name:'原墙'},{id:'cafe-shelves',name:'咖啡置物墙'},{id:'postal-letters',name:'邮局信件墙'},{id:'brick',name:'红砖墙'},{id:'floral',name:'花朵墙纸'},{id:'starry-books',name:'星空书墙'}];
+const TRAIN_WALLS=[{id:'',name:'原墙'},{id:'cup-display',name:'咖啡杯展示墙'},{id:'cafe-shelves',name:'咖啡置物墙'},{id:'postal-letters',name:'邮局信件墙'},{id:'brick',name:'红砖墙'},{id:'floral',name:'花朵墙纸'},{id:'starry-books',name:'星空书墙'}];
 const trainWalls=(()=>{
  const KEY='ams-walls-v1';let saved={};
  try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){saved={}}
@@ -50,7 +50,7 @@ const trainWalls=(()=>{
    const cfg=TRAIN_CARS[key];room.querySelector('.twall')?.remove();
    const id=this.get(key);if(!id||!cfg.wallRect)return;
    const [x0,y0]=cfg.opening,[a,b,c,d]=cfg.wallRect,w=document.createElement('div');w.className='twall';
-   w.style.backgroundImage='url(assets/walls/'+id+'.webp)';
+   if(id==='cup-display'){w.classList.add('cupwall');window.cupWall?.(w)}else w.style.backgroundImage='url(assets/walls/'+id+'.webp)';
    Object.assign(w.style,{left:(a-x0)+'px',top:(b-y0)+'px',width:(c-a)+'px',height:(d-b)+'px'});room.prepend(w);
   }
  };
