@@ -3,7 +3,8 @@
 // 第一次打开时自动播放（可跳过）；window.story.replay() 可重看。存储键 ams-story-v1：{done,name,form}。
 // 正式美术到位前，鹤婆婆和六个形象用代码画的占位图；放 assets/story/ 的图后在 ART 里登记即可替换。
 const STORY_FORMS=['cat','shiba','squirrel','raven','moon','latte'];
-const FORM_ART=[]; // 某个形象的主角动作图放好后（assets/me/<form>/<pose>.webp）把它加进来，me.js 就会换图
+// 六个形象的主角动作图（assets/me/<形象>/<动作>.webp）：[宽, 高, 头部中心 x]，由 tools 切图脚本生成
+const FORM_ART={"cat":{"stand":[147,300,70],"walk1":[159,297,70],"walk2":[157,297,72],"brew":[174,299,79],"water":[217,296,93],"tinker":[159,298,70],"sleep":[175,245,78],"look":[143,302,71],"pet":[195,253,105],"sort":[166,296,73],"read":[185,251,86]},"shiba":{"stand":[146,300,72],"walk1":[157,296,84],"walk2":[152,298,75],"brew":[207,299,81],"water":[229,292,91],"tinker":[230,270,107],"sleep":[188,230,105],"look":[143,294,69],"pet":[220,251,120],"sort":[167,298,75],"read":[199,241,100]},"squirrel":{"stand":[197,300,111],"walk1":[211,299,111],"walk2":[206,299,111],"brew":[240,295,114],"water":[251,293,113],"tinker":[257,269,116],"sleep":[231,243,125],"look":[199,315,111],"pet":[234,249,119],"sort":[218,300,110],"read":[234,241,125]},"raven":{"stand":[199,300,101],"walk1":[200,298,104],"walk2":[202,298,105],"brew":[244,299,101],"water":[259,306,99],"tinker":[278,273,121],"sleep":[260,263,112],"look":[197,302,101],"pet":[281,253,126],"sort":[202,299,102],"read":[267,257,116]},"moon":{"stand":[155,300,82],"walk1":[161,295,81],"walk2":[155,293,82],"brew":[222,288,79],"water":[236,290,80],"tinker":[237,260,87],"sleep":[193,241,84],"look":[200,295,79],"pet":[238,255,92],"sort":[164,287,79],"read":[200,245,84]},"latte":{"stand":[165,300,81],"walk1":[176,297,91],"walk2":[168,297,83],"brew":[228,301,93],"water":[247,301,97],"tinker":[213,293,101],"sleep":[184,259,92],"look":[156,297,77],"pet":[214,272,124],"sort":[165,298,76],"read":[202,260,99]}};
 (()=>{
  const KEY='ams-story-v1',stage=$('stage');
  let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch{}S=S||{};
@@ -48,10 +49,19 @@ const FORM_ART=[]; // 某个形象的主角动作图放好后（assets/me/<form>
    <path d="M50 26q-6-6 0-10t0-10" stroke="#ffffffcc" stroke-width="2.4" fill="none"/>`
  };
  const formSvg=(f,w=100)=>`<svg viewBox="0 0 100 124" width="${w}" height="${w*1.24}" aria-hidden="true">${FORM_SVG[f]()}</svg>`;
+ // 正式美术（assets/story）：有图就用图，没有就用上面代码画的
+ const A='assets/story/',CRANE={stand:'lamp',lamp:'lamp',ticket:'ticket',key:'key',bow:'bow',punch:'punch',watch:'watch',walk1:'walk1',walk2:'walk2'};
+ const pre=['crane-lamp','crane-walk1','crane-walk2','crane-ticket','crane-key','crane-bow','crane-punch','crane-watch','face-calm','face-smile','face-serious','face-wink','face-sad','item-ticket','item-stamp','item-key','item-bean','item-book','twin-rise','twin-rub','orb-s','orb-fly','cg-night','cg-ticket','cg-farewell','wardrobe'];
+ const IMG={};pre.forEach(n=>{const i=new Image();i.src=A+n+'.webp';IMG[n]=i});
+ const ok=n=>IMG[n]&&IMG[n].complete&&IMG[n].naturalWidth;
+ const craneHtml=pose=>{const n='crane-'+(CRANE[pose]||'lamp');return ok(n)?`<img src="${A+n}.webp" alt="">`:crane(pose)};
+ const faceHtml=f=>ok('face-'+f)?`<img src="${A}face-${f}.webp" alt="">`:crane('stand');
+ const formHtml=(f,w)=>typeof FORM_ART!=='undefined'&&FORM_ART[f]?`<img src="assets/me/${f}/stand.webp" alt="" style="height:${w*1.2}px">`:formSvg(f,w);
  const twinSvg=`<svg viewBox="0 0 100 124" width="80" height="99" aria-hidden="true"><g fill="#fbf6e8" stroke="#c8bc9c" stroke-width="2">${body('#fbf6e8','#efe6cc').replace(/stroke="#4a3020"/g,'stroke="#c8bc9c"')}<circle cx="50" cy="52" r="24"/></g><path d="M40 20l20 104" stroke="#e8dfc4" stroke-width="1.2"/><circle cx="42" cy="54" r="2" fill="#8a7a5a"/><circle cx="58" cy="54" r="2" fill="#8a7a5a"/><path d="M45 63h10" stroke="#8a7a5a" stroke-width="1.6"/></svg>`;
- const GIFT={key:'<svg viewBox="0 0 40 40" width="46" height="46"><circle cx="13" cy="20" r="8" fill="none" stroke="#c89a3a" stroke-width="4"/><path d="M21 20h15M30 20v6M35 20v5" stroke="#c89a3a" stroke-width="4"/></svg>',
+ const GIFT0={key:'<svg viewBox="0 0 40 40" width="46" height="46"><circle cx="13" cy="20" r="8" fill="none" stroke="#c89a3a" stroke-width="4"/><path d="M21 20h15M30 20v6M35 20v5" stroke="#c89a3a" stroke-width="4"/></svg>',
   bean:'<svg viewBox="0 0 40 40" width="46" height="46"><circle cx="20" cy="20" r="16" fill="#ffd56a" opacity=".3"/><ellipse cx="20" cy="20" rx="9" ry="12" fill="#7a4a24" stroke="#ffd56a" stroke-width="2"/><path d="M20 9q-5 11 0 22" stroke="#ffd56a" stroke-width="2" fill="none"/></svg>',
   book:'<svg viewBox="0 0 40 40" width="46" height="46"><rect x="8" y="6" width="24" height="30" rx="3" fill="#2f6a64" stroke="#1c4440" stroke-width="2"/><path d="M28 6v30" stroke="#d8b060" stroke-width="2"/><rect x="12" y="12" width="12" height="6" rx="1" fill="#e8d8a8"/></svg>'};
+ const GIFT=new Proxy(GIFT0,{get:(o,k)=>ok('item-'+k)?`<img src="${A}item-${k}.webp" alt="" style="height:58px">`:o[k]});
  // ---------- 台词 ----------
  Object.assign(I18N.zh,{
   'st.skip':'跳过','st.next':'继续','st.crane':'鹤婆婆','st.cap1':'某个很累的晚上，你又一次忘了抬头看看窗外。','st.cap2':'远处，传来一声汽笛。',
@@ -79,16 +89,18 @@ const FORM_ART=[]; // 某个形象的主角动作图放好后（assets/me/<form>
  });
  // ---------- 舞台 ----------
  const el=document.createElement('div');el.className='story';el.hidden=true;stage.append(el);
- el.innerHTML=`<div class="st-night"></div><p class="st-cap"></p><div class="st-crane"></div><div class="st-twin"></div><div class="st-orb"></div>
+ el.innerHTML=`<div class="st-night"></div><div class="st-cg"></div><p class="st-cap"></p><div class="st-crane"></div><div class="st-twin"></div><div class="st-orb"></div>
   <div class="st-box" hidden><div class="st-face"></div><div class="st-txt"><b></b><p></p><div class="st-ch"></div></div><span class="st-more">▸</span></div>
   <div class="st-modal" hidden></div><button class="st-skip" type="button"></button>`;
  const q=s=>el.querySelector(s),box=q('.st-box'),cr=q('.st-crane'),modal=q('.st-modal');
+ const cg=n=>{const c=q('.st-cg');if(!n){c.classList.remove('on');return}c.style.backgroundImage=`url(${A}cg-${n}.webp)`;c.classList.add('on')};
+ let walkT=null;const walkTo=(x,ms)=>{if(!ok('crane-walk1')){cr.style.left=x+'px';return}let k=0;clearInterval(walkT);walkT=setInterval(()=>{cr.innerHTML=craneHtml(++k%2?'walk1':'walk2')},220);cr.style.transitionDuration=ms+'ms';cr.style.left=x+'px';setTimeout(()=>{clearInterval(walkT);cr.innerHTML=craneHtml('lamp')},ms)};
  const wait=ms=>new Promise(r=>setTimeout(r,reduce?Math.min(ms,200):ms));
  let typing=null,adv=null,skipped=false;
  function locoX(){const L=document.querySelector('.tcar-locomotive');if(!L)return 180;const sr=stage.getBoundingClientRect(),k=sr.width/1440,r=L.getBoundingClientRect();return (r.right-sr.left)/k}
- function say(key,vars,pose){
+ function say(key,vars,pose,face='calm'){
   if(skipped)return Promise.resolve();
-  box.hidden=false;q('.st-face').innerHTML=crane('stand');q('.st-txt b').textContent=t('st.crane');q('.st-ch').innerHTML='';if(pose)cr.innerHTML=crane(pose);
+  box.hidden=false;q('.st-face').innerHTML=faceHtml(face);q('.st-txt b').textContent=t('st.crane');q('.st-ch').innerHTML='';if(pose)cr.innerHTML=craneHtml(pose);
   const full=t(key,vars),p=q('.st-txt p');let i=0;p.textContent='';clearInterval(typing);
   typing=setInterval(()=>{i+=2;p.textContent=full.slice(0,i);if(i>=full.length)clearInterval(typing)},reduce?1:28);
   window.sfx?.click?.();
@@ -100,43 +112,44 @@ const FORM_ART=[]; // 某个形象的主角动作图放好后（assets/me/<form>
  addEventListener('keydown',e=>{if(el.hidden||!adv)return;if(e.key==='Enter'||e.key===' '){if(document.activeElement?.tagName==='INPUT')return;e.preventDefault();adv()}});
  q('.st-skip').onclick=()=>{skipped=true;adv?.();finish(true)};
  function ticket(){return new Promise(res=>{const d=new Date(),ds=d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate();
-  modal.innerHTML=`<div class="st-ticket"><h3>${t('st.tk.title')}</h3><label>${t('st.tk.name')}<input maxlength="16" placeholder="${t('st.tk.ph')}" value="${S.name||''}"></label><p><span>${t('st.tk.date')}</span>${ds}</p><p><span>${t('st.tk.to')}</span>${t('st.tk.far')}</p><i class="st-stamp"></i><button data-ok>${t('st.tk.ok')}</button></div>`;
+  const art=ok('item-ticket');modal.innerHTML=art?`<div class="st-ticket art"><label><small>${t('st.tk.name')}</small><input maxlength="16" placeholder="${t('st.tk.ph')}" value="${S.name||''}"></label><p class="st-tk-meta"><span>${t('st.tk.date')} ${ds}</span><span>${t('st.tk.to')} · ${t('st.tk.far')}</span></p><img class="st-stamp-img" src="${A}item-stamp.webp" alt=""><button data-ok>${t('st.tk.ok')}</button></div>`:`<div class="st-ticket"><h3>${t('st.tk.title')}</h3><label>${t('st.tk.name')}<input maxlength="16" placeholder="${t('st.tk.ph')}" value="${S.name||''}"></label><p><span>${t('st.tk.date')}</span>${ds}</p><p><span>${t('st.tk.to')}</span>${t('st.tk.far')}</p><i class="st-stamp"></i><button data-ok>${t('st.tk.ok')}</button></div>`;
   modal.hidden=false;const inp=modal.querySelector('input');setTimeout(()=>inp.focus(),50);
   const go=()=>{const n=inp.value.trim()||(LANG.startsWith('zh')?'旅人':'Traveler');S.name=n;save();modal.querySelector('.st-ticket').classList.add('stamped');window.sfx?.pop?.();setTimeout(()=>{modal.hidden=true;res(n)},reduce?100:900)};
   modal.querySelector('[data-ok]').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()}})}
  function wardrobe(){return new Promise(res=>{let cur=STORY_FORMS.indexOf(S.form);if(cur<0)cur=0;
-  const draw=()=>{modal.innerHTML=`<div class="st-wd"><h3>${t('st.wd.title')}</h3><div class="st-wd-row">${STORY_FORMS.map((f,i)=>`<button class="st-f ${i===cur?'on':''}" data-i="${i}">${formSvg(f,86)}<b>${t('f.'+f)}</b></button>`).join('')}</div><p class="st-wd-d">${t('f.'+STORY_FORMS[cur]+'.d')}</p><button class="st-go" data-pick>${t('st.wd.pick')}</button></div>`};
+  const draw=()=>{modal.innerHTML=`<div class="st-wd${ok('wardrobe')?' art':''}"${ok('wardrobe')?` style="background-image:url(${A}wardrobe.webp)"`:''}><h3>${t('st.wd.title')}</h3><div class="st-wd-row">${STORY_FORMS.map((f,i)=>`<button class="st-f ${i===cur?'on':''}" data-i="${i}">${formHtml(f,86)}<b>${t('f.'+f)}</b></button>`).join('')}</div><p class="st-wd-d">${t('f.'+STORY_FORMS[cur]+'.d')}</p><button class="st-go" data-pick>${t('st.wd.pick')}</button></div>`};
   draw();modal.hidden=false;
   modal.onclick=e=>{const b=e.target.closest('[data-i]');if(b){cur=+b.dataset.i;window.sfx?.click?.();draw();return}if(e.target.closest('[data-pick]')){S.form=STORY_FORMS[cur];save();modal.onclick=null;modal.hidden=true;res(S.form)}}})}
  async function run(){
   skipped=false;el.hidden=false;document.body.classList.add('story-on');q('.st-skip').textContent=t('st.skip');
   requestAnimationFrame(()=>el.classList.add('dark'));
-  const cap=q('.st-cap');cap.textContent=t('st.cap1');cap.classList.add('on');await wait(3200);if(skipped)return;
-  cap.textContent=t('st.cap2');window.sfx?.whistle?.();
+  const cap=q('.st-cap');cg('night');cap.textContent=t('st.cap1');cap.classList.add('on');await wait(3800);if(skipped)return;
+  cap.textContent=t('st.cap2');window.sfx?.whistle?.();await wait(1800);cg(null);
   // 等开场的铁轨和列车开进来，再让列车停下
   for(let k=0;k<120&&trainMotion.getState().speed<.98;k++)await wait(100);
   await wait(1200);if(skipped)return;cap.classList.remove('on');trainMotion.targetSpeed(0);await wait(3600);if(skipped)return;
   // 鹤婆婆从车头走下来
-  const x0=locoX();cr.innerHTML=crane('lamp');cr.style.left=(x0-30)+'px';cr.classList.add('in');await wait(300);cr.style.left=(x0+150)+'px';await wait(1700);if(skipped)return;
-  await say('st.l1',null,'lamp');await say('st.l2',null,'stand');await say('st.l3',null,'ticket');if(skipped)return;
-  box.hidden=true;const name=await ticket();if(skipped)return;
-  await say('st.l4',{name},'stand');await say('st.l5',null,'key');if(skipped)return;
-  await choose(['st.c1','st.c2']);await say('st.l6',null,'stand');if(skipped)return;
+  const x0=locoX();cr.innerHTML=craneHtml('lamp');cr.style.left=(x0-30)+'px';cr.classList.add('in');await wait(300);walkTo(x0+150,1600);await wait(1700);if(skipped)return;
+  cr.innerHTML=craneHtml('watch');await wait(900);
+  await say('st.l1',null,'lamp','smile');await say('st.l2',null,'lamp','calm');await say('st.l3',null,'ticket','smile');if(skipped)return;
+  box.hidden=true;cg('ticket');const name=await ticket();cg(null);if(skipped)return;
+  await say('st.l4',{name},'lamp','calm');await say('st.l5',null,'key','smile');if(skipped)return;
+  await choose(['st.c1','st.c2']);await say('st.l6',null,'lamp','wink');if(skipped)return;
   // 剪票钳"咔嗒"：影子立起来，变成纸片的你，回到书桌前
-  box.hidden=true;window.sfx?.click?.();const tw=q('.st-twin');tw.innerHTML=twinSvg;tw.style.left=(x0+260)+'px';tw.classList.add('up');await wait(1600);
-  q('.st-orb').style.left=(x0+290)+'px';q('.st-orb').classList.add('on');await wait(500);tw.classList.add('home');await wait(1400);if(skipped)return;
-  await say('st.l7',null,'stand');await say('st.l8',null,'stand');if(skipped)return;
+  box.hidden=true;cr.innerHTML=craneHtml('punch');window.sfx?.click?.();const tw=q('.st-twin');tw.innerHTML=ok('twin-rise')?`<img src="${A}twin-rise.webp" alt="">`:twinSvg;tw.style.left=(x0+260)+'px';tw.classList.add('up');await wait(1600);
+  if(ok('twin-rub'))tw.innerHTML=`<img src="${A}twin-rub.webp" alt="">`;const orb=q('.st-orb');if(ok('orb-s'))orb.innerHTML=`<img src="${A}orb-s.webp" alt="">`;orb.style.left=(x0+290)+'px';orb.classList.add('on');await wait(900);tw.classList.add('home');await wait(1400);if(skipped)return;
+  cg('farewell');await say('st.l7',null,'lamp','calm');cg(null);await say('st.l8',null,'lamp','smile');if(skipped)return;
   box.hidden=true;await wardrobe();if(skipped)return;
-  q('.st-orb').classList.add('fly');await wait(900);q('.st-orb').classList.remove('on','fly');
-  await say('st.l9',null,'stand');
-  for(const [g,k] of [['key','st.g1'],['bean','st.g2'],['book','st.g3']]){const p=say(k,null,'key');q('.st-ch').innerHTML=`<span class="st-gift">${GIFT[g]}</span>`;window.sfx?.sparkle?.();await p;if(skipped)return}
-  await say('st.l10',null,'bow');if(skipped)return;
-  box.hidden=true;cr.innerHTML=crane('lamp');cr.style.left='-120px';cr.classList.add('out');await wait(2200);
+  if(ok('orb-fly'))orb.innerHTML=`<img src="${A}orb-fly.webp" alt="" style="transform:scaleX(-1)">`;orb.classList.add('fly');await wait(900);orb.classList.remove('on','fly');
+  await say('st.l9',null,'lamp','smile');
+  for(const [g,k] of [['key','st.g1'],['bean','st.g2'],['book','st.g3']]){const p=say(k,null,'key','smile');q('.st-ch').innerHTML=`<span class="st-gift">${GIFT[g]}</span>`;window.sfx?.sparkle?.();await p;if(skipped)return}
+  await say('st.l10',null,'bow','sad');if(skipped)return;
+  box.hidden=true;cr.classList.add('out');cr.style.transform='scaleX(-1)';walkTo(-160,2200);await wait(2300);cr.style.transform='';
   finish(false);
  }
  function finish(fromSkip){
   if(el.hidden)return;S.done=1;if(!S.form)S.form='cat';save();clearInterval(typing);
-  modal.hidden=true;box.hidden=true;el.classList.remove('dark');q('.st-cap').textContent=t('st.end');q('.st-cap').classList.add('on');
+  modal.hidden=true;box.hidden=true;cg(null);clearInterval(walkT);el.classList.remove('dark');q('.st-cap').textContent=t('st.end');q('.st-cap').classList.add('on');
   try{trainMotion.targetSpeed(1)}catch{}
   setTimeout(()=>{el.hidden=true;document.body.classList.remove('story-on');cr.className='st-crane';q('.st-twin').className='st-twin';q('.st-cap').classList.remove('on');window.goals?.render?.()},fromSkip?600:1800);
  }

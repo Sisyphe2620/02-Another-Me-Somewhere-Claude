@@ -62,3 +62,32 @@
 @keyframes stEye{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.15)}}
 .st-eye{transform-box:fill-box;transform-origin:center}
 @media (prefers-reduced-motion:reduce){.st-orb.on,.st-eye,.st-more{animation:none}}
+/* 正式美术 */
+.st-cg{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;transition:opacity 1.4s}
+.st-cg.on{opacity:1}
+.st-cap{z-index:2}
+.st-crane{width:auto;height:auto}
+.st-crane img{height:150px;display:block;filter:drop-shadow(0 4px 6px #0006)}
+.st-twin{width:auto;height:auto}.st-twin img{height:96px;display:block}
+.st-orb:has(img){background:none;box-shadow:none;width:auto;height:auto}
+.st-orb img{height:56px;display:block;filter:drop-shadow(0 0 14px #ffe9a0)}
+.st-orb.fly img{height:70px}
+.st-face:has(img){background:#efe2c4}
+.st-face img{width:86px;margin:2px 0 0 -6px}
+.st-ticket.art{width:560px;height:371px;padding:0;background:url(../assets/story/item-ticket.webp) center/100% 100% no-repeat;border:0;box-shadow:none;-webkit-mask:none;filter:drop-shadow(0 16px 40px #000a)}
+.st-ticket.art label{position:absolute;left:92px;top:176px;width:330px;display:block}
+.st-ticket.art label small{position:absolute;left:4px;top:-18px;font-size:12px;color:#8a6a40;letter-spacing:2px}
+.st-ticket.art input{width:100%;text-align:center;border-bottom:0;font-size:24px}
+.st-tk-meta{position:absolute;left:100px;top:258px;width:300px;margin:0;display:flex;justify-content:space-between;font-size:12px;color:#7a5a34}
+.st-ticket.art button{position:absolute;left:50%;transform:translateX(-50%);bottom:-58px;padding:9px 30px;font-size:15px}
+.st-stamp-img{position:absolute;right:70px;top:150px;width:110px;opacity:0;transform:scale(2.2) rotate(-14deg);transition:all .35s cubic-bezier(.3,1.5,.5,1);mix-blend-mode:multiply}
+.st-ticket.stamped .st-stamp-img{opacity:.9;transform:scale(1) rotate(-14deg)}
+.st-wd.art{width:1000px;height:640px;background:center/cover no-repeat;border:0;padding:20px 30px;display:flex;flex-direction:column;justify-content:flex-end}
+.st-wd.art h3{margin:0 auto auto;background:#3a2a1ccc;padding:4px 18px;border-radius:10px}
+.st-wd.art .st-go{align-self:center;padding:9px 34px}
+.st-wd.art .st-wd-d{background:#3a2a1cd8;border-radius:10px;padding:6px 12px;margin:10px 60px 0}
+.st-wd.art .st-f{background:#3a2a1ccc}
+.st-wd.art .st-f.on{background:#f4e6c4ee}
+.st-f img{display:block;margin:0 auto;object-fit:contain}
+.st-cap{left:50%;right:auto;transform:translateX(-50%);white-space:nowrap;padding:10px 26px;border-radius:14px;background:#0a142c99}
+.st-cg.on~.st-crane,.st-cg.on~.st-twin,.st-cg.on~.st-orb{opacity:0!important}

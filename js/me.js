@@ -41,10 +41,11 @@
  const ART={stand:[188,300,95],walk1:[188,299,94],walk2:[188,307,94],brew:[228,301,91],water:[223,304,91],tinker:[222,308,91],sleep:[207,268,98],look:[181,302,88],pet:[208,272,113],sort:[183,301,91],read:[208,273,96]};
  const hasArt=ART;
  // 开场里选的旅人形象：有正式图（登记在 story.js 的 FORM_ART）就用 assets/me/<形象>/<动作>.webp，否则用现在的主角图
- const mePath=p=>{let f='';try{const v=JSON.parse(localStorage.getItem('ams-story-v1'))?.form;if(v&&typeof FORM_ART!=='undefined'&&FORM_ART.includes(v))f=v+'/'}catch{}return 'assets/me/'+f+p+'.webp'};
+ const meForm=()=>{try{const v=JSON.parse(localStorage.getItem('ams-story-v1'))?.form;return v&&typeof FORM_ART!=='undefined'&&FORM_ART[v]?v:''}catch{return ''}};
+ const mePath=p=>'assets/me/'+(meForm()?meForm()+'/':'')+p+'.webp',meDims=p=>(meForm()&&FORM_ART[meForm()][p])||ART[p];
  Object.keys(ART).forEach(p=>{const i=new Image();i.src='assets/me/'+p+'.webp'});
  function figure(pose){
-  if(hasArt[pose]){const [w,h,ax]=ART[pose],k=H/300;return `<img src="${mePath(pose)}" alt="" draggable="false" style="position:absolute;bottom:0;left:${(W/2-ax*k).toFixed(1)}px;width:${(w*k).toFixed(1)}px;height:${(h*k).toFixed(1)}px">`}
+  if(hasArt[pose]){const [w,h,ax]=meDims(pose),k=H/300;return `<img src="${mePath(pose)}" alt="" draggable="false" style="position:absolute;bottom:0;left:${(W/2-ax*k).toFixed(1)}px;width:${(w*k).toFixed(1)}px;height:${(h*k).toFixed(1)}px">`}
   const sit=pose==='sleep'||pose==='read',crouch=pose==='pet',step=pose==='walk1'?1:pose==='walk2'?-1:0;
   const by=crouch?22:sit?16:0;
   const legs=sit?'<path d="M30 104h26v10H30Z" fill="#6b4a32"/><rect x="50" y="104" width="22" height="9" rx="4" fill="#3b2a20"/>'
