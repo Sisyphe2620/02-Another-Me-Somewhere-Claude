@@ -130,3 +130,8 @@
 .cs-cup.today::after{content:'';position:absolute;left:50%;bottom:-3px;width:28px;height:4px;margin-left:-14px;border-radius:2px;background:#ffe7a8;box-shadow:0 0 6px #ffe7a8}
 .ws-potimg{width:120px;display:block;filter:drop-shadow(0 4px 4px #0003)}.ws-potimg.sm{width:96px;margin-top:-26px}
 .ws-plant{position:relative;z-index:1}
+.ws-beans{margin-top:14px}.ws-beans h3 small{font-size:13px;color:#a07a3a;margin-left:8px}
+.ws-bean{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px dashed #e6dccb;font-size:13px;color:#6f5f49}
+.ws-bean b{width:72px;color:#4b3b28}.ws-bean span{flex:1}.ws-bean.want{background:#fff6e3;border-radius:8px;padding:6px 8px}
+.ws-bean .fm-bean{display:inline-block;width:12px;height:9px;border-radius:50%}
+.cf-mini:disabled{opacity:.45;cursor:default}
