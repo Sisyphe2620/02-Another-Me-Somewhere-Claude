@@ -4,14 +4,14 @@
 .farm{position:absolute;left:0;right:0;bottom:0;height:192px;z-index:30;transform:translateY(100%);transition:transform .4s cubic-bezier(.3,.8,.3,1);box-shadow:0 -6px 18px #0003}
 .farm.on{transform:none}
 .farm>canvas{display:block;width:100%;height:192px;image-rendering:pixelated;image-rendering:crisp-edges;cursor:default}
-.fm-hud{position:absolute;left:10px;top:8px;display:flex;gap:8px;pointer-events:none}
+.fm-hud{position:absolute;left:10px;top:-36px;display:flex;gap:8px;pointer-events:none}
 .fm-chip{display:inline-flex;align-items:center;gap:6px;background:#2b1a10cc;color:#fff4dc;border-radius:8px;padding:4px 10px;font:600 13px/1.2 ui-monospace,Menlo,monospace;box-shadow:0 0 0 2px #fff5}
 .fm-chip small{font-weight:400;opacity:.75;margin-left:4px}
 .fm-chip b{color:#ffd24a}
 .fm-chip span{display:inline-flex;align-items:center;gap:3px}
 .fm-bean{display:inline-block;width:10px;height:8px;border-radius:50%;background:#7a2e1e;box-shadow:inset -2px 0 0 #0003}
 .fm-bean.gold{background:#f2c230}
-.fm-tools{position:absolute;right:10px;top:8px;display:flex;gap:6px}
+.fm-tools{position:absolute;right:10px;top:-38px;display:flex;gap:6px}
 .fm-tools button,.fm-palette button,.fm-pop button{border:0;border-radius:6px;padding:5px 11px;background:#fbf4e2;color:#5b3c14;font:600 13px ui-monospace,Menlo,monospace;cursor:pointer;box-shadow:0 3px 0 #8a5c34}
 .fm-tools button.on,.fm-palette button.on{background:#ffd24a}
 .fm-tools button:active,.fm-palette button:active{transform:translateY(2px);box-shadow:0 1px 0 #8a5c34}
@@ -37,3 +37,5 @@
 .fm-jar canvas{display:block;width:276px;height:345px;image-rendering:pixelated;cursor:none;border-radius:8px;background:#40604f}
 .fm-jar p{margin:8px 0 0;opacity:.85;line-height:1.5}
 .fm-sw-jar{background:#ffd24a;box-shadow:inset 0 0 0 2px #d8f0f4}
+.fm-no{color:#ff8a7a}
+.fm-pop button:disabled{opacity:.45;cursor:default}
