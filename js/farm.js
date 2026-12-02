@@ -78,7 +78,8 @@
   if(a.role==='water'){const t=plots.filter(p=>{const q=plot(p.c,p.r);return q.planted&&q.g<1&&q.m<.45});if(t.length){const w=nearest(a,cellsOf('well'));if(w)job={kind:'fetch',at:w.t,p:w.p,next:t}}}
   if(a.role==='haul'){const n=nearest(a,plots.filter(p=>plot(p.c,p.r).planted&&plot(p.c,p.r).g>=1&&!plot(p.c,p.r).giant));if(n)job={kind:'harvest',at:n.t,p:n.p}}
   if(job){if(job.kind!=='fetch')claimed.add(pk(job.at.c,job.at.r));a.job=job;a.path=job.p;a.step=0;return}
-  // 没事干：在附近溜达
+  // 没事干：冬天回窝取暖，其他季节在附近溜达
+  if(seasonAt(simNow)===3){const n=nearest(a,cellsOf('nest'));a.job={kind:'rest'};a.path=n?n.p:null;a.step=0;a.wait=10+Math.random()*10;a.sleep=true;return}
   const c=Math.max(st.lo,Math.min(st.hi-1,a.c+Math.round((Math.random()-.5)*5))),r=Math.floor(Math.random()*ROWS);
   a.job={kind:'idle'};a.path=dijkstra(a).route({c,r});a.step=0;a.wait=2+Math.random()*4;
  }
@@ -92,7 +93,11 @@
  }
  // ---------- 模拟 ----------
  let simNow=Date.now(),quiet=false;
+ // 天气：每个春天有一半机会下一阵小雨（2–4 分钟），按 15 分钟季节编号决定，所有人看到的一样
+ function rainNow(t=simNow){const d=new Date(t),q=Math.floor(t/9e5);if(seasonAt(t)!==0)return false;const h=(q*2654435761>>>0)%100;if(h>=50)return false;const start=3+h%6,len=2+h%3,m=d.getMinutes()%15;return m>=start&&m<start+len}
+ const nightNow=()=>{const h=new Date().getHours();return h>=19||h<6};
  function sim(dt){
+  if(rainNow())for(const p of cellsOf('plot')){const q=plot(p.c,p.r);q.m=Math.min(1,q.m+dt/20)}
   const S=SEASONS[seasonAt(simNow)];
   st.sun=Math.min(sunCap(),st.sun+dt*countType('prism')*S.sun/15);
   for(const p of cellsOf('plot')){const q=plot(p.c,p.r);if(!q.planted)continue;
@@ -265,9 +270,18 @@
    while(ai<ants.length&&ants[ai].y<(r+1)*T)ant(ants[ai++],tt);
   }
   while(ai<ants.length)ant(ants[ai++],tt);
+  // 天气与小动物
+  const raining=rainNow(Date.now());
+  if(raining){g.fillStyle='#3a5a8a22';g.fillRect(0,0,LW,LH);g.fillStyle='#cfe6ff99';for(let k=0;k<70;k++){const x=(N(k,1,7)*LW+tt*40*(1+N(k,2,7)))%LW,y=(N(k,3,7)*LH+tt*120*(1+N(k,4,7)*.5))%LH;g.fillRect(x,y,.5,3)}
+   if(Math.random()<.3){const p=cellsOf('plot');if(p.length){const c=p[(Math.random()*p.length)|0];particles.push({x:c.c*T+2+Math.random()*12,y:c.r*T+10,vy:0,c:'#cfe6ff',life:.4,ring:true})}}}
+  if(nightNow()){g.fillStyle='#1a2448'+(si===3?'40':'55');g.fillRect(0,0,LW,LH)}
+  if(si===1&&nightNow()){for(let k=0;k<18;k++){const x=st.lo*T+((N(k,5,9)*(st.hi-st.lo)*T+Math.sin(tt*.6+k)*12)%((st.hi-st.lo)*T)),y=6+N(k,6,9)*(LH-12)+Math.sin(tt*.9+k*2)*5,on=(Math.sin(tt*2+k*1.7)+1)/2;if(on>.3){g.fillStyle='#fff6a060';g.fillRect(x-2,y-2,5,5);px(x-.5,y-.5,'#fffbd0',2,2)}}}
+  if(si===2)for(let r=0;r<ROWS;r++)for(let c=st.lo;c<st.hi;c++){if(st.g[r][c]!=='grass'||N(c,r,77)>.22)continue;const x=c*T+3+N(c,r,78)*8,y=r*T+9+N(c,r,79)*4;px(x,y,'#c9532a',4,2);px(x+1,y-1,'#e07a2e',3,1);px(x+3,y+1,'#a8421e',2,1)}
+  if(si===3||nightNow())for(const n of cellsOf('nest')){for(let k=0;k<3;k++){const ph=(tt*.5+k/3)%1;g.fillStyle=`rgba(240,240,236,${(.55*(1-ph)).toFixed(2)})`;g.fillRect(n.c*T+11+Math.sin(ph*6)*1.5,n.r*T-6-ph*12,2+ph*2,2+ph*2)}
+   if(nightNow())px(n.c*T+10,n.r*T+5,'#ffd24a')}
   // 季节飘落物
-  if(Math.random()<.35&&particles.length<50)particles.push({x:Math.random()*LW,y:-2,vy:si===3?5:si===2?6:4,c:si===0?'#f6b6c8':si===2?(Math.random()<.5?'#e07a2e':'#c9532a'):si===3?'#ffffff':(Math.random()<.5?'#fff6b0':null)});
-  particles=particles.filter(p=>p.c&&p.y<LH);for(const p of particles){p.y+=p.vy/20;p.x+=Math.sin(tt*2+p.y*.3)*.25;px(p.x,p.y,p.c)}
+  if(!raining&&Math.random()<.35&&particles.length<50)particles.push({x:Math.random()*LW,y:-2,vy:si===3?5:si===2?6:4,c:si===0?'#f6b6c8':si===2?(Math.random()<.5?'#e07a2e':'#c9532a'):si===3?'#ffffff':(Math.random()<.5?'#fff6b0':null)});
+  particles=particles.filter(p=>p.c&&p.y<LH&&(p.life==null||p.life>0));for(const p of particles){if(p.ring){p.life-=.066;const r=(.4-p.life)*8;g.strokeStyle='#cfe6ffaa';g.lineWidth=.5;g.strokeRect(p.x-r,p.y-r/3,r*2,r*.66);continue}p.y+=p.vy/20;p.x+=Math.sin(tt*2+p.y*.3)*.25;px(p.x,p.y,p.c)}
   // 玻璃罩的反光
   g.fillStyle='#ffffff18';g.fillRect(0,0,LW,1);g.fillStyle='#ffffff0c';for(let k=0;k<5;k++)g.fillRect(60+k*150,0,1,LH);
   // 规划模式
@@ -277,7 +291,7 @@
  // ---------- HUD ----------
  function hud(){
   const si=seasonAt(Date.now()),S=SEASONS[si],now=new Date(),left=15*60-((now.getMinutes()%15)*60+now.getSeconds());
-  q('[data-season]').innerHTML=`<b>${S.full}</b> ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}<small>${S.tip}</small>`;
+  q('[data-season]').innerHTML=`<b>${S.full}</b> ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}<small>${rainNow(Date.now())?'🌧 下小雨，田自动浇透了':si===1&&nightNow()?'夏夜 · 萤火虫出来了':S.tip}</small>`;
   q('[data-sun]').innerHTML=`☀ ${Math.floor(st.sun)}<small>/${sunCap()}</small>`+(lightCap()?` <span title="光之瓶：有光时作物长得快">✨ ${Math.floor(st.light||0)}<small>/${lightCap()}${st.light>0?' 加速中':''}</small></span>`:'');
   q('[data-beans]').innerHTML=Object.entries(st.bag).filter(([v,n])=>n>0||st.seeds.includes(v)).map(([v,n])=>`<span title="${VARIETY[v].name}"><i class="fm-bean" style="background:${VARIETY[v].color}"></i>${n}</span>`).join(' ')+(st.gold?` <span title="金豆"><i class="fm-bean gold"></i>${st.gold}</span>`:'');
   const busy=st.ants.filter(a=>a.job&&!['idle','rest'].includes(a.job.kind)).length;
