@@ -62,14 +62,14 @@
  const BASE=['latte','americano','cocoa','matcha','cinnamon','strawcake'];
  // 熟客：每人对应一座整点大站（HOUR_STATIONS 的序号），好感 3/6/10 来信，6 时附赠独家配方。
  const REGULARS={
-  xiaoying:{name:'小樱',role:'美术生',station:0,fav:'strawcake',gift:'sakura',look:{img:'xiaoying',skin:'#f6d6bd',hair:'#3b2a2a',style:2,top:'#f3a6b8',acc:'beret'},
+  xiaoying:{name:'小樱',role:'美术生 · 兔耳贝雷帽',station:0,fav:'strawcake',gift:'sakura',look:{img:'xiaoying',skin:'#f6d6bd',hair:'#3b2a2a',style:2,top:'#f3a6b8',acc:'beret'},
    letters:['今天在樱花坡写生，画到一半花瓣落满了画板。谢谢你的草莓蛋糕，酸酸甜甜的，像春天。','老师说我的画"太安静"。可是我觉得安静也很好呀。下次想画你的咖啡车厢，可以吗？','附上一张樱花拿铁的做法——我外婆的秘方。把春天装进杯子里，送给总在路上的你。'] },
-  laozhou:{name:'老周',role:'雾湖船夫',station:2,fav:'americano',gift:'mint',look:{img:'laozhou',skin:'#e3b994',hair:'#8d8d8d',style:1,top:'#5f7f8c',acc:'cap'},
+  laozhou:{name:'老周',role:'雾湖船夫 · 水獭毛线帽',station:2,fav:'americano',gift:'mint',look:{img:'laozhou',skin:'#e3b994',hair:'#8d8d8d',style:1,top:'#5f7f8c',acc:'cap'},
    letters:['雾湖今早的雾特别浓，撑船的时候只听得见水声。一杯黑咖啡，刚刚好。','年轻时我也想坐火车去远方，后来就留在湖上了。替我多看看风景。','湖边长着野薄荷，煮水泡开，雾天喝最舒服。配方写在背面了。'] },
-  adeng:{name:'阿灯',role:'灯塔守护人',station:6,fav:'cocoa',gift:'seasalt',look:{img:'adeng',skin:'#c99573',hair:'#2a2a33',style:0,top:'#e9c25a',acc:'scarf'},
+  adeng:{name:'阿灯',role:'灯塔守护人 · 小黄鸭雨衣',station:6,fav:'cocoa',gift:'seasalt',look:{img:'adeng',skin:'#c99573',hair:'#2a2a33',style:0,top:'#e9c25a',acc:'scarf'},
    letters:['灯塔的灯每晚亮到天亮，我就在旁边看书。热可可让守夜变得很短。','今晚海上有船回港，我对它闪了三下灯。那是"欢迎回家"的意思。','海盐焦糖——海风和甜味放在一起。你的列车经过时，我也给你闪三下灯。'] }
  };
- const ROLES=[['背包客','#7c9a6a','backpacker'],['摄影师','#5b6f8a','photographer'],['邮差','#3f6b8f','mail'],['园丁','#8aa45a','gardener'],['作家','#8a6a8f','writer'],['音乐家','#c07a52','musician'],['上班族','#5d6670','office'],['老奶奶','#b48aa0','grandma'],['厨师','#e8e2d6','chef'],['学生','#6f8fb8','student'],['画家','#d08a6a','painter'],['旅行家','#a08060','traveler']];
+ const ROLES=[['背包客','#7c9a6a','backpacker','狐狸背包客'],['摄影师','#5b6f8a','photographer','猫头鹰摄影师'],['邮差','#3f6b8f','mail','信鸽邮差'],['园丁','#8aa45a','gardener','青蛙园丁'],['作家','#8a6a8f','writer','黑猫作家'],['音乐家','#c07a52','musician','小羊音乐家'],['上班族','#5d6670','office','熊猫上班族'],['老奶奶','#b48aa0','grandma','刺猬奶奶'],['厨师','#e8e2d6','chef','小熊厨师'],['学生','#6f8fb8','student','恐龙学生'],['画家','#d08a6a','painter','浣熊画家'],['旅行家','#a08060','traveler','小鹿旅行家']];
  const SKINS=['#f6d6bd','#eec4a2','#e3b994','#c99573','#a8724f'],HAIRS=['#2b2220','#5a3a26','#a0683a','#d8b26a','#8d8d8d','#3b2a2a'],ACCS=['','','glasses','cap','scarf','beret'];
  const ART_TIP=.5,FAV_TIP=.5,BASE_TIP=.1,FOCUS_MULT=2,MAX_OFFLINE=8,SLOT_COST=120;
 
@@ -112,7 +112,7 @@
   const reg=opts.regular?REGULARS[opts.regular]:null;
   let look,name,role;
   if(reg){look=reg.look;name=reg.name;role=reg.role}
-  else{const [r,top,img]=rnd(ROLES);role=r;name=r;look={img,skin:rnd(SKINS),hair:role==='老奶奶'?'#d9d4cc':rnd(HAIRS),style:Math.floor(Math.random()*4),top,acc:rnd(ACCS)}}
+  else{const [r,top,img,nick]=rnd(ROLES);role=r;name=nick||r;look={img,skin:rnd(SKINS),hair:role==='老奶奶'?'#d9d4cc':rnd(HAIRS),style:Math.floor(Math.random()*4),top,acc:rnd(ACCS)}}
   if(opts.focus){name='专注时段客人';role='和你一起安静工作的人'}
   const fav=reg?reg.fav:rnd(st.unlocked);
   const onMenu=st.menu.includes(fav),order=onMenu?fav:rnd(st.menu);
