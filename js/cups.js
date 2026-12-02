@@ -28,7 +28,7 @@
  ].map(([id,name,desc,src,arg,perk,color,price])=>({id,name,desc,src,arg,perk,color,price}));
  const BY=Object.fromEntries(CUPS.map(c=>[c.id,c]));
  // 已有正式图的杯子（assets/cafe/c-<id>.webp），其余用代码画的占位图
- ['moss-cup','ice-cup','balloon-cup','firefly-cup','cloud-cup','bunny-cup','duck-cup','shipwreck-cup','fishbowl-cup','hourglass-cup','flask-cup'].forEach(id=>BY[id].img=true);
+ CUPS.forEach(c=>c.img=true);
  const s0=st();s0.cups=s0.cups||[];s0.cup=s0.cup||null;s0.focusCount=s0.focusCount||0;
  const has=id=>st().cups.includes(id);
  const hint=c=>c.src==='stall'?HOUR_STATIONS[c.arg]+'的站台小摊偶尔会卖':c.src==='regular'?C.REGULARS[c.arg].name+'好感到 6 时随信寄来':c.src==='fish'?'钓鱼时偶尔会钓上来':c.src==='focus'?'累计专注 '+c.arg+' 次':'实验室实验失败时偶尔会变出来';
@@ -76,10 +76,9 @@
  q('.carview-close').onclick=close;document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!o.hidden){e.stopImmediatePropagation();close()}},true);
 
  // ---------- 咖啡车厢后墙：收集到的杯子摆在三层隔板上 ----------
- const SHELF_Y=[.3,.58],PER=10;
+ const SHELF_Y=[.294,.586],PER=10;
  window.cupWall=w=>{
   w.innerHTML='';const s=st();
-  SHELF_Y.forEach(y=>{const p=document.createElement('i');p.className='cs-plank';p.style.top=(y*100)+'%';w.append(p)});
   s.cups.forEach((id,k)=>{const row=Math.floor(k/PER);if(row>=SHELF_Y.length)return;const col=k%PER;
    const el=document.createElement('span');el.className='cs-cup'+(s.cup===id?' today':'');el.title=BY[id].name;
    el.style.left=(6+col*(88/(PER-1)))+'%';el.style.top=(SHELF_Y[row]*100)+'%';el.innerHTML=cupImg(id,34);w.append(el)});

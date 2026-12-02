@@ -50,7 +50,7 @@ const trainWalls=(()=>{
    const cfg=TRAIN_CARS[key];room.querySelector('.twall')?.remove();
    const id=this.get(key);if(!id||!cfg.wallRect)return;
    const [x0,y0]=cfg.opening,[a,b,c,d]=cfg.wallRect,w=document.createElement('div');w.className='twall';
-   if(id==='cup-display'){w.classList.add('cupwall');window.cupWall?.(w)}else w.style.backgroundImage='url(assets/walls/'+id+'.webp)';
+   w.style.backgroundImage='url(assets/walls/'+id+'.webp)';if(id==='cup-display'){w.classList.add('cupwall');window.cupWall?.(w)}
    Object.assign(w.style,{left:(a-x0)+'px',top:(b-y0)+'px',width:(c-a)+'px',height:(d-b)+'px'});room.prepend(w);
   }
  };

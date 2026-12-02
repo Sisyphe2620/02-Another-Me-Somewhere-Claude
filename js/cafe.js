@@ -97,14 +97,14 @@
  }
  function cupSvg(id,size=40){
   const r=RECIPES[id];if(!r)return'';
-  if(!r.lab)return `<img class="cf-dish" src="assets/cafe/m-${id}.webp" alt="" draggable="false" style="width:${size}px;height:${size}px">`;
+  return `<img class="cf-dish" src="assets/cafe/m-${id}.webp" alt="" draggable="false" style="width:${size}px;height:${size}px">`;
   if(r.dessert)return `<svg viewBox="0 0 40 40" width="${size}" height="${size}" aria-hidden="true"><ellipse cx="20" cy="33" rx="16" ry="4" fill="#fff" stroke="#d7c6a6"/><path d="M8 30V20l24-6v16Z" fill="${r.cup}" stroke="#8a5a34" stroke-width="1.2"/><path d="M8 20l24-6" stroke="#fff" stroke-width="3"/>${id==='strawcake'?'<circle cx="24" cy="12" r="4" fill="#e2384d"/>':''}</svg>`;
   return `<svg viewBox="0 0 40 40" width="${size}" height="${size}" aria-hidden="true"><path d="M30 17q7 0 7 6t-8 6" fill="none" stroke="#e8dcc6" stroke-width="3"/><path d="M7 14h24l-3 20q-1 3-4 3H14q-3 0-4-3Z" fill="#fbf6ec" stroke="#d7c6a6"/><ellipse cx="19" cy="14" rx="12" ry="3.2" fill="${r.cup}"/>${r.art?'<path d="M15 14q4-3 8 0q-4 2-8 0Z" fill="#fff8ec" opacity=".85"/>':''}<path d="M14 9q2-3 0-6M20 9q2-3 0-6M26 9q2-3 0-6" stroke="#cbbfa9" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>`;
  }
 
  function ingSvg(id,size=40){
   const g=INGREDIENTS[id];if(!g)return'';
-  if(g.img)return `<img class="cf-dish" src="assets/cafe/i-${id}.webp" alt="" draggable="false" style="width:${size}px;height:${size}px">`;
+  return `<img class="cf-dish" src="assets/cafe/i-${id}.webp" alt="" draggable="false" style="width:${size}px;height:${size}px">`;
   return `<svg viewBox="0 0 40 40" width="${size}" height="${size}" aria-hidden="true"><rect x="9" y="5" width="22" height="6" rx="2" fill="#b98a52" stroke="#7a5430"/><path d="M8 12h24v20q0 5-5 5H13q-5 0-5-5Z" fill="#fffdf7" stroke="#cdb894" stroke-width="1.5"/><path d="M10 18h20v13q0 4-4 4H14q-4 0-4-4Z" fill="${g.color}"/><rect x="12" y="20" width="16" height="8" rx="2" fill="#fbf4e2" opacity=".85"/><text x="20" y="26.8" font-size="7" text-anchor="middle" fill="#5b3c14" font-family="sans-serif">${g.name[0]}</text></svg>`;
  }
  // ---------- 经营逻辑 ----------

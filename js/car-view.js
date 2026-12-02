@@ -20,7 +20,7 @@
  function renderWallPicker(key){
   const cfg=TRAIN_CARS[key];wallsBar.hidden=!cfg.wallRect;if(!cfg.wallRect)return;
   const cur=trainWalls.get(key);
-  wallList.innerHTML=TRAIN_WALLS.map(w=>'<button type="button" role="radio" class="wl-item" data-wall="'+w.id+'" aria-checked="'+(w.id===cur)+'"><i'+(w.id==='cup-display'?' class="wl-cups"':w.id?' style="background-image:url(assets/walls/'+w.id+'.webp)"':' class="wl-none"')+'></i><span>'+w.name+'</span></button>').join('');
+  wallList.innerHTML=TRAIN_WALLS.map(w=>'<button type="button" role="radio" class="wl-item" data-wall="'+w.id+'" aria-checked="'+(w.id===cur)+'"><i'+(w.id?' style="background-image:url(assets/walls/'+w.id+'.webp)"':' class="wl-none"')+'></i><span>'+w.name+'</span></button>').join('');
  }
  wallList.addEventListener('click',e=>{const b=e.target.closest('[data-wall]');if(!b||!curKey)return;trainWalls.set(curKey,b.dataset.wall);if(curRoom)trainWalls.render(curRoom,curKey);renderWallPicker(curKey)});
 
