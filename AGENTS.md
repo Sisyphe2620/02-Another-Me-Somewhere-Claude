@@ -1,7 +1,7 @@
 # AI 开发协作规则
 ## 开工前
 - 先读本文件、DEV_PROGRESS.md、TODO.md、CHANGELOG.md，并按任务读取 GAME_DESIGN.md 和 ART_GUIDE.md。以最新源码和用户明确要求为准。
-- 仓库 Sisyphe2620/Another-Me-Somewhere，main 分支；当前唯一开发目标 sticker-lab-02.html。预览：https://sisyphe2620.github.io/Another-Me-Somewhere/sticker-lab-02.html
+- 仓库 Sisyphe2620/02-Another-Me-Somewhere-Claude，main 分支；当前唯一开发目标 sticker-lab-02.html。预览：https://sisyphe2620.github.io/02-Another-Me-Somewhere-Claude/sticker-lab-02.html
 - 仓库另有旧版游戏和独立模型原型，不得误改旧入口或覆盖无关文件。保留用户已确认的视觉与交互。
 ## 每个版本必须同步归档
 1. 确认入口、最新版本、修改范围与待办。
