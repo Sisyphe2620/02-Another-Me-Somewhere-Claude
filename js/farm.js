@@ -186,7 +186,7 @@ Object.entries(DECO).forEach(([k,d])=>{COST[k]=d[2];NAMES[k]=d[0]});
  const cv=wrap.querySelector('canvas'),g=cv.getContext('2d');g.imageSmoothingEnabled=false;
  const q=s=>wrap.querySelector(s);
  // 像素素材（assets/farm，按 2 倍分辨率画：32 像素 = 一格）
- const IMG={};[...Object.keys(DECO),'home1','home2','home3','home4','soil','grass1','grass2','grass3','grass4','path','plot','wild','fence','nest','well','silo','prism','tree','bush','rock','flowers','jar0','jar1','jar2','jar-inside',...['sp','su','au','wi'].flatMap(z=>['tree-'+z,'bush-'+z,'g-'+z+'0','g-'+z+'1','gn-'+z,...[0,1,2,3,4].map(k=>'gp-'+z+k)]),...Array.from({length:12},(_,k)=>'tr'+k),...[['gw',16],['gl',12],['gt',10],['gx',10]].flatMap(([p,n])=>Array.from({length:n},(_,k)=>[p+k,p+k+'-au']).flat()).filter(n=>!/^g[lx].*-au$/.test(n)),...['arabica','robusta','cacao','geisha'].flatMap(v=>[0,1,2,3,4,5].map(k=>v+'-s'+k).concat([v+'-w0',v+'-w1'])),...['arabica','robusta','cacao','geisha'].flatMap(v=>[0,1,2,3].map(k=>v+'-'+k)),...['plant','water','haul'].flatMap(r=>['a','b','z'].map(f=>'sp-'+r+'-'+f))].forEach(n=>{const i=new Image();i.src='assets/farm/'+n+'.png';IMG[n]=i});
+ const IMG={};[...Object.keys(DECO),'home1','home2','home3','home4','soil','grass1','grass2','grass3','grass4','path','plot','wild','fence','nest','well','silo','prism','tree','bush','rock','flowers','jar0','jar1','jar2','jar-inside',...['sp','su','au','wi'].flatMap(z=>['tree-'+z,'bush-'+z,'g-'+z+'0','g-'+z+'1','gn-'+z,...[0,1,2,3,4].map(k=>'gp-'+z+k)]),...Array.from({length:12},(_,k)=>'tr'+k),...Array.from({length:23},(_,k)=>'bu'+k),...['rk','st','lg'].flatMap(p=>Array.from({length:7},(_,k)=>p+k)),...[['gw',16],['gl',12],['gt',10],['gx',10]].flatMap(([p,n])=>Array.from({length:n},(_,k)=>[p+k,p+k+'-au']).flat()).filter(n=>!/^g[lx].*-au$/.test(n)),...['arabica','robusta','cacao','geisha'].flatMap(v=>[0,1,2,3,4,5].map(k=>v+'-s'+k).concat([v+'-w0',v+'-w1'])),...['arabica','robusta','cacao','geisha'].flatMap(v=>[0,1,2,3].map(k=>v+'-'+k)),...['plant','water','haul'].flatMap(r=>['a','b','z'].map(f=>'sp-'+r+'-'+f))].forEach(n=>{const i=new Image();i.src='assets/farm/'+n+'.png';IMG[n]=i});
  const ok=n=>IMG[n]&&IMG[n].complete&&IMG[n].naturalWidth;
  const SZ=['sp','su','au','wi'];
  // 以格子底边中点为锚点画一张图（逻辑坐标，图片按 2 倍分辨率）
@@ -201,15 +201,21 @@ Object.entries(DECO).forEach(([k,d])=>{COST[k]=d[2];NAMES[k]=d[0]});
  // 野地树木（tools/slice_trees.py）：tr0-4 绿色圆树（0/4 浅绿、1 中绿、2 深绿、3 薄荷）、tr5-7 秋色、tr8-11 松树
  const TREES={sp:[0,4,3,0,8,10],su:[1,2,1,3,8,9,11],au:[5,6,7,5,6,7,8,11],wi:[8,9,10,11]};
  const treeKey=(c,r,si)=>ok('tr0')?'tr'+pick(c,r,13,TREES[SZ[si]]):null;
- function snowCap(k,cx,by){if(!k.startsWith('tr'))return;const h=IMG[k].naturalHeight/2;g.fillStyle='#ffffffdd';g.fillRect(cx-2,by-h+1,4,1.5);g.fillRect(cx-5,by-h*.62,10,1.5);g.fillRect(cx-7,by-h*.32,14,1.5)}
+ // 灌木（tools/slice_props.py）bu0-22：0-4 小到大绿/开花，5 深绿 6 红果 7 灰绿 8 黄绿 9 橙，10-13 大号同色，14-17 树篱，18-22 灌木丛
+ const BUSHES={sp:[0,1,2,4,7,11,15,19,21],su:[2,3,5,6,10,14,18,22,7],au:[8,9,12,13,16,17,20,9,13],wi:[5,10,14,22,3]};
+ const bushKey=(c,r,si)=>ok('bu0')?'bu'+pick(c,r,14,BUSHES[SZ[si]]):null;
+ // 野地小物：rk0-6 石头（小→大，3/6 带苔藓）、st0-6 树桩、lg0-6 木头（4 带蘑菇）
+ const propKey=(c,r,si)=>{if(!ok('rk0'))return null;const n=N(c,r,15),i=(N(c,r,16)*7)|0;return n<.45?'rk'+i:n<.75?'st'+i:si===3&&i===4?'lg0':'lg'+i};
+ const isProp=k=>/^(rk|st|lg|bu|tr)/.test(k)||k==='rock';
+ function snowCap(k,cx,by){if(!/^(tr|bu|rk|st|lg)/.test(k))return;const h=IMG[k].naturalHeight/2,w=IMG[k].naturalWidth/2;g.fillStyle='#ffffffdd';if(!k.startsWith('tr')){g.fillRect(cx-w*.3,by-h+.5,w*.6,1.5);return}g.fillRect(cx-2,by-h+1,4,1.5);g.fillRect(cx-5,by-h*.62,10,1.5);g.fillRect(cx-7,by-h*.32,14,1.5)}
  function weed(c,r,si,rate){if(!ok('gw0')||N(c,r,4)>=(si===3?rate*.3:rate))return null;const n=N(c,r,8),au=si===2;let k;
-  if(si===3)k='gx'+pick(c,r,10,[1,9,9]);// 冬天：只露出小石子
+  if(si===3)k=ok('rk0')?'rk'+pick(c,r,10,[0,1,0]):'gx'+pick(c,r,10,[1,9,9]);// 冬天：只露出小石子
   else if(au)k=n<.5?'gw'+pick(c,r,10,[...Array(16).keys()])+'-au':n<.75?'gt'+pick(c,r,10,G_LEAF)+'-au':'gx'+pick(c,r,10,G_MUSH);
   else if(n<.5)k='gw'+pick(c,r,10,[...Array(16).keys()]);
   else if(n<.85){const i=pick(c,r,10,[...Array(12).keys()]);
    if(G_BIGFLOWER.includes(i)&&inside(c,r)&&[[c-1,r],[c+1,r],[c,r-1],[c,r+1]].some(([a,b])=>{const v=st.g[b]?.[a];return v&&v!=='grass'}))return null;// 大花丛不挤着建筑和小路
    k='gl'+i}
-  else k=si===0?'gt'+pick(c,r,10,G_PETAL):'gx'+pick(c,r,10,G_SMALLX);
+  else k=si===0?'gt'+pick(c,r,10,G_PETAL):ok('rk0')?pick(c,r,10,['rk0','rk1','gx6']):'gx'+pick(c,r,10,G_SMALLX);
   return ok(k)?k:null}
  // 深浅草坪：程序按平滑噪声画浅/深两档色块，像素台阶边；每季缓存一张离屏图（1 逻辑像素=1 美术像素）
  const TONES={sp:['#9dad39','#688133'],su:['#789c2b','#4f7429'],au:['#a89a3d','#7a7536'],wi:['#dce4ea','#ccd6dd']},toneCache={};// 浅/深两档已往中间色靠一半，只做轻微起伏
@@ -379,8 +385,8 @@ Object.entries(DECO).forEach(([k,d])=>{COST[k]=d[2];NAMES[k]=d[0]});
   const ants=[...st.ants].sort((a,b)=>a.y-b.y);let ai=0;
   for(let r=0;r<ROWS;r++){
    if(st.home&&r===st.home.r+homeH()-1)drawHome(tt,si);
-   for(let c=st.lo;c<st.hi;c++){const v=st.g[r][c];if(v==='home')continue;if(v==='plot')plant(c,r,tt,si);else if(v.startsWith('f-'))continue;else if(v.startsWith('x-'))deco(v,c,r,tt,si);else if(v.startsWith('d-')){const z=SZ[si],b=v.slice(2),k=b==='tree'&&treeKey(c,r,si)?treeKey(c,r,si):(b==='tree'||b==='bush')&&ok(b+'-'+z)?b+'-'+z:b;if(b==='flowers'&&si===3){}else if(ok(k)){if(b!=='flowers'){g.fillStyle='#00000028';g.beginPath();g.ellipse(c*T+8,r*T+T-1,7,2,0,0,7);g.fill()}spr(k,c*T+8,r*T+T+(b==='tree'?2:0),N(c,r,3)<.5,b==='tree'?1.25:b==='bush'?1.15:1);if(si===3&&b==='tree')snowCap(k,c*T+8,r*T+T+2)}}else if(v!=='grass'&&v!=='path')building(v,c,r,tt,si);else if(v==='grass'){const k=weed(c,r,si,.12);if(k)spr(k,c*T+8,r*T+T-1,N(c,r,9)<.5);else if(!ok('gw0')&&si!==3&&ok('flowers')&&N(c,r,4)<.07)spr('flowers',c*T+8,r*T+T-1)}}
-   if(ok('tree'))for(let c=0;c<COLS;c++){if(inside(c,r))continue;const d=N(c,r,9);const z=SZ[si],k0=d<.12?'tree':d<.2?'bush':d<.25?(ok('gx0')?'gx'+pick(c,r,12,z==='wi'?[0,4,7,8]:G_WILDX):'rock'):d<.36?(weed(c,r,si,1)||(z!=='wi'?'flowers':null)):null,k=k0==='tree'&&treeKey(c,r,si)?treeKey(c,r,si):k0&&(k0==='tree'||k0==='bush')&&ok(k0+'-'+z)?k0+'-'+z:k0;if(k){if(k==='rock'||k.startsWith('tr')||k.startsWith('bush')||k.startsWith('gx')&&G_WILDX.includes(+k.slice(2))){g.fillStyle='#00000028';g.beginPath();g.ellipse(c*T+8,r*T+T-1,7,2,0,0,7);g.fill()}spr(k,c*T+8,r*T+T+(k.startsWith('tr')?2:0));if(si===3)snowCap(k,c*T+8,r*T+T+2);if(si===3&&(k==='rock'||k.startsWith('gx'))){g.fillStyle='#ffffffcc';g.fillRect(c*T+4,r*T+T-IMG[k].naturalHeight/2,8,1.5)}}}
+   for(let c=st.lo;c<st.hi;c++){const v=st.g[r][c];if(v==='home')continue;if(v==='plot')plant(c,r,tt,si);else if(v.startsWith('f-'))continue;else if(v.startsWith('x-'))deco(v,c,r,tt,si);else if(v.startsWith('d-')){const z=SZ[si],b=v.slice(2),k=b==='tree'&&treeKey(c,r,si)?treeKey(c,r,si):b==='bush'&&bushKey(c,r,si)?bushKey(c,r,si):b==='rock'&&ok('rk2')?'rk'+pick(c,r,16,[2,3,4]):(b==='tree'||b==='bush')&&ok(b+'-'+z)?b+'-'+z:b;if(b==='flowers'&&si===3){}else if(ok(k)){if(b!=='flowers'){g.fillStyle='#00000028';g.beginPath();g.ellipse(c*T+8,r*T+T-1,7,2,0,0,7);g.fill()}spr(k,c*T+8,r*T+T+(b==='tree'?2:0),N(c,r,3)<.5,b==='tree'?1.25:b==='bush'?1.15:1);if(si===3&&b!=='flowers')snowCap(k,c*T+8,r*T+T+(b==='tree'?2:0))}}else if(v!=='grass'&&v!=='path')building(v,c,r,tt,si);else if(v==='grass'){const k=weed(c,r,si,.12);if(k)spr(k,c*T+8,r*T+T-1,N(c,r,9)<.5);else if(!ok('gw0')&&si!==3&&ok('flowers')&&N(c,r,4)<.07)spr('flowers',c*T+8,r*T+T-1)}}
+   if(ok('tree'))for(let c=0;c<COLS;c++){if(inside(c,r))continue;const d=N(c,r,9);const z=SZ[si],k0=d<.12?'tree':d<.2?'bush':d<.25?(propKey(c,r,si)||(ok('gx0')?'gx'+pick(c,r,12,z==='wi'?[0,4,7,8]:G_WILDX):'rock')):d<.36?(weed(c,r,si,1)||(z!=='wi'?'flowers':null)):null,k=k0==='tree'&&treeKey(c,r,si)?treeKey(c,r,si):k0==='bush'&&bushKey(c,r,si)?bushKey(c,r,si):k0&&(k0==='tree'||k0==='bush')&&ok(k0+'-'+z)?k0+'-'+z:k0;if(k){if(isProp(k)&&!/^rk[01]$/.test(k)||k.startsWith('gx')&&G_WILDX.includes(+k.slice(2))){g.fillStyle='#00000028';g.beginPath();g.ellipse(c*T+8,r*T+T-1,7,2,0,0,7);g.fill()}spr(k,c*T+8,r*T+T+(k.startsWith('tr')?2:0));if(si===3)snowCap(k,c*T+8,r*T+T+2);if(si===3&&!/^(tr|bu|rk|st|lg)/.test(k)&&(k==='rock'||k.startsWith('gx'))){g.fillStyle='#ffffffcc';g.fillRect(c*T+4,r*T+T-IMG[k].naturalHeight/2,8,1.5)}}}
    while(ai<ants.length&&ants[ai].y<(r+1)*T)ant(ants[ai++],tt);
   }
   while(ai<ants.length)ant(ants[ai++],tt);
