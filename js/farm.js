@@ -289,7 +289,7 @@ Object.entries(DECO).forEach(([k,d])=>{COST[k]=d[2];NAMES[k]=d[0]});
   if(si===3){g.fillStyle='#ffffffdd';g.fillRect(cx-3,by-23,6,1)}
   if(f>=1&&Math.floor(tt*2)%2){px(cx+6,by-20,'#fff6b0');px(cx-7,by-14,'#fff6b0')}
  }
- const HOME_W=[18,34,38,54,58];let upAt=0;
+ const HOME_W=[18,32,38,47,58];let upAt=0;
  function drawHome(tt,si){
   const h=st.home,n=H().img||('home'+h.lv);if(!ok(n))return;const i=IMG[n],cx=(h.c+homeW()/2)*T,by=(h.r+homeH())*T+1;
   let w=HOME_W[h.lv],ht=w*i.naturalHeight/i.naturalWidth;if(ht>by+HEAD-1){ht=by+HEAD-1;w=ht*i.naturalWidth/i.naturalHeight}
