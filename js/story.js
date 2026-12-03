@@ -51,10 +51,12 @@ const FORM_ART={"cat":{"stand":[147,300,70],"walk1":[159,297,70],"walk2":[157,29
  const formSvg=(f,w=100)=>`<svg viewBox="0 0 100 124" width="${w}" height="${w*1.24}" aria-hidden="true">${FORM_SVG[f]()}</svg>`;
  // 正式美术（assets/story）：有图就用图，没有就用上面代码画的
  const A='assets/story/',CRANE={stand:'lamp',lamp:'lamp',ticket:'ticket',key:'key',bow:'bow',punch:'punch',watch:'watch',walk1:'walk1',walk2:'walk2'};
- const pre=['crane-lamp','crane-walk1','crane-walk2','crane-ticket','crane-key','crane-bow','crane-punch','crane-watch','face-calm','face-smile','face-serious','face-wink','face-sad','item-ticket','item-stamp','item-key','item-bean','item-book','twin-rise','twin-rub','orb-s','orb-fly','cg-night','cg-ticket','cg-farewell','wardrobe'];
+ const pre=['crane-front-lamp','crane-front-ticket','crane-front-key','crane-front-talk','crane-front-wink','crane-front-bow','crane-lamp','crane-walk1','crane-walk2','crane-ticket','crane-key','crane-bow','crane-punch','crane-watch','face-calm','face-smile','face-serious','face-wink','face-sad','item-ticket','item-stamp','item-key','item-bean','item-book','twin-rise','twin-rub','orb-s','orb-fly','cg-night','cg-ticket','cg-farewell','wardrobe'];
  const IMG={};pre.forEach(n=>{const i=new Image();i.src=A+n+'.webp';IMG[n]=i});
  const ok=n=>IMG[n]&&IMG[n].complete&&IMG[n].naturalWidth;
- const craneHtml=pose=>{const n='crane-'+(CRANE[pose]||'lamp');return ok(n)?`<img src="${A+n}.webp" alt="">`:crane(pose)};
+ // 说话时用正面图（面向屏幕，像在跟玩家直接说话）；走路、剪票这些动作仍用侧面图
+ const FRONT={wink:'wink',lamp:'lamp',stand:'talk',ticket:'ticket',key:'key',bow:'bow'};
+ const craneHtml=(pose,talk)=>{const f=talk&&FRONT[pose]&&'crane-front-'+FRONT[pose];if(f&&ok(f))return `<img class="front" src="${A+f}.webp" alt="">`;const n='crane-'+(CRANE[pose]||'lamp');return ok(n)?`<img src="${A+n}.webp" alt="">`:crane(pose)};
  const faceHtml=f=>ok('face-'+f)?`<img src="${A}face-${f}.webp" alt="">`:crane('stand');
  const formHtml=(f,w)=>typeof FORM_ART!=='undefined'&&FORM_ART[f]?`<img src="assets/me/${f}/stand.webp" alt="" style="height:${w*1.2}px">`:formSvg(f,w);
  const twinSvg=`<svg viewBox="0 0 100 124" width="80" height="99" aria-hidden="true"><g fill="#fbf6e8" stroke="#c8bc9c" stroke-width="2">${body('#fbf6e8','#efe6cc').replace(/stroke="#4a3020"/g,'stroke="#c8bc9c"')}<circle cx="50" cy="52" r="24"/></g><path d="M40 20l20 104" stroke="#e8dfc4" stroke-width="1.2"/><circle cx="42" cy="54" r="2" fill="#8a7a5a"/><circle cx="58" cy="54" r="2" fill="#8a7a5a"/><path d="M45 63h10" stroke="#8a7a5a" stroke-width="1.6"/></svg>`;
@@ -100,7 +102,7 @@ const FORM_ART={"cat":{"stand":[147,300,70],"walk1":[159,297,70],"walk2":[157,29
  function locoX(){const L=document.querySelector('.tcar-locomotive');if(!L)return 180;const sr=stage.getBoundingClientRect(),k=sr.width/1440,r=L.getBoundingClientRect();return (r.right-sr.left)/k}
  function say(key,vars,pose,face='calm'){
   if(skipped)return Promise.resolve();
-  box.hidden=false;q('.st-face').innerHTML=faceHtml(face);q('.st-txt b').textContent=t('st.crane');q('.st-ch').innerHTML='';if(pose)cr.innerHTML=craneHtml(pose);
+  box.hidden=false;q('.st-face').innerHTML=faceHtml(face);q('.st-txt b').textContent=t('st.crane');q('.st-ch').innerHTML='';if(pose)cr.innerHTML=craneHtml(face==='wink'&&ok('crane-front-wink')?'wink':pose,true);
   const full=t(key,vars),p=q('.st-txt p');let i=0;p.textContent='';clearInterval(typing);
   typing=setInterval(()=>{i+=2;p.textContent=full.slice(0,i);if(i>=full.length)clearInterval(typing)},reduce?1:28);
   window.sfx?.click?.();
