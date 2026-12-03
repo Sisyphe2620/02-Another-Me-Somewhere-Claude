@@ -65,28 +65,34 @@
  const ph=(name,w,h)=>{SIZE[name]=[w,h];return cv(w,h,PH[name])};
  // ---------- 场景布局（右页，单位：页面像素）----------
  // row：0 后排 1 中排 2 前排；x/y 是贴纸左上角，y+h 是它立在纸面上的那条线
+ // 横跨左右两页（整个跨页宽 970，左页 0–485，右页 485–970；y 是从书页上边往下量）。地面一张宽图，左右两页各铺一半。
+ // 贴纸不要跨过中缝；row：0 后排 1 中排 2 前排；[名字, x, y, 宽, 高, row]
+ const GUT=485,GROUND=[24,48,922,500];
  const SCENES={
-  lake:{ground:'g-lake',items:[['tree',258,52,170,150,0],['bush',52,116,96,72,0],['sign',212,150,40,60,0],['lamp',398,170,36,120,1],['reeds',58,262,64,74,1],['ducks',142,370,52,32,2],['boat',62,410,96,42,2],['bench',318,388,92,56,2]]},
-  sakura:{ground:'g-sakura',items:[['sakura',214,26,210,180,0],['pole',410,40,36,160,0],['gate',52,94,74,124,0],['tram',40,208,150,80,1],['vending',384,212,56,90,1],['postbox',62,300,40,62,1],['lantern',58,410,42,52,2],['bicycle',330,392,86,52,2]]}};
- const STALL_BOX=[[188,226,130,104],[172,214,170,116],[168,194,176,136],[160,206,196,124],[172,156,170,174]];
- const TABLES=[[318,300,80,58],[110,330,80,58],[236,372,80,58]];
+  lake:{ground:'g-lake',items:[['tree',56,16,250,220,0],['tree2',704,20,232,206,0],['bush',318,150,120,84,0],['lamp',560,170,44,150,1],['sign',640,244,50,72,1],['reeds',78,330,80,90,1],['boat',150,456,130,56,2],['ducks',320,468,70,40,2],['bench',820,448,110,66,2]]},
+  sakura:{ground:'g-sakura',items:[['sakura',40,6,280,236,0],['sakura2',690,0,250,224,0],['pole',600,40,44,176,0],['gate',330,116,86,140,0],['tram',100,268,220,110,1],['vending',840,226,74,120,1],['postbox',548,286,50,76,1],['lantern',46,444,54,66,2],['bicycle',826,454,110,64,2]]}};
+ const STALL_BOX=[[626,272,180,140],[606,252,210,160],[600,226,220,186],[590,250,240,162],[606,186,210,226]];
+ const TABLES=[[520,400,104,76],[248,420,104,76],[770,452,104,76]];
  // ---------- 在手账里建贴纸 ----------
  const made=[];
- function mk(key,src,x,y,w,h,row,flat,side='right'){
+ function mk(key,src,x,y,w,h,row,flat,side){
+  if(!side){side=x+w/2<GUT?'left':'right';if(side==='right')x-=GUT}
   const a={key,side,x,y,w,h,src,row,flat,stall:true};
   const card=document.createElement('div');card.className='card sl-card';Object.assign(card.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
   const im=document.createElement('img');im.src=src;im.alt='';card.append(im);$(side).append(card);a.el=card;a.img=im;assets.push(a);made.push(a);return a}
  function setSrc(a,src){a.src=src;a.img.src=src;if(three?.retex)three.retex(a,src)}
- function tryArt(a,name){const i=new Image();i.onload=()=>setSrc(a,i.src);i.src='assets/stall/'+name+'.webp'}
+ function tryArt(a,name){const i=new Image();i.onload=()=>setSrc(a,i.src);i.onerror=()=>{if(/2$/.test(name))tryArt(a,name.slice(0,-1))};i.src='assets/stall/'+name+'.webp'}
  const byScene={};
  for(const [sk,sc] of Object.entries(SCENES)){const keys=[];
-  const gd=mk('sl-'+sk+'-ground',ph(sc.ground,400,392),40,70,400,392,0,true);keys.push(gd.key);tryArt(gd,sc.ground);
-  for(const [n,x,y,w,h,row] of sc.items){const a=mk('sl-'+sk+'-'+n,ph(n,w,h),x,y,w,h,row,false);keys.push(a.key);tryArt(a,n)}
+  const [gx,gy,gw,gh]=GROUND,gsrc=ph(sc.ground,gw,gh);
+  const gl=mk('sl-'+sk+'-gl',gsrc,gx,gy,GUT-gx,gh,0,true,'left'),gr=mk('sl-'+sk+'-gr',gsrc,0,gy,gx+gw-GUT,gh,0,true,'right');
+  // 一张宽图分给两页：左页显示左半，右页显示右半
+  const lf=(GUT-gx)/gw;gl.crop=[0,lf];gr.crop=[lf,1];for(const a of [gl,gr]){a.el.classList.add('sl-half');a.img.style.width=(100/(a.crop[1]-a.crop[0]))+'%';a.img.style.marginLeft=(-a.crop[0]/(a.crop[1]-a.crop[0])*100)+'%'}
+  keys.push(gl.key,gr.key);tryArt(gl,sc.ground);tryArt(gr,sc.ground);
+  for(const [n,x,y,w,h,row] of sc.items){const base=n.replace(/2$/,'');const a=mk('sl-'+sk+'-'+n,ph(base,w,h),x,y,w,h,row,false);keys.push(a.key);tryArt(a,n)}
   byScene[sk]=keys}
  const stalls=LV.map((L,i)=>{const [x,y,w,h]=STALL_BOX[i];const a=mk('sl-stall'+i,ph(L.k,w,h),x,y,w,h,1,false);tryArt(a,'stall-'+L.k);return a});
  const tables=TABLES.map(([x,y,w,h],i)=>{const a=mk('sl-table'+i,ph('table',w,h),x,y,w,h,2,false);tryArt(a,'table');return a});
- // 左页：一张平铺的小摊便签（canvas 画字），跟着等级和菜单更新
- const note=mk('sl-note',cv(10,10,()=>{}),60,90,360,300,0,true,'left');
  // ---------- 符号小人 ----------
  const SKIN=['#f3dcc6','#e8c4a0','#c89a74','#9a6a4a'],CLOTH=['#e88a6a','#6aa0d8','#f2c45a','#8ac07a','#b48ad8','#f2a0b8','#5a6a8a','#d8d0c0','#c86a5a','#4a9a9a'];
  const HAT=['none','beanie','cap','beret','bucket','bow','none'],ACC=['none','scarf','bag','umbrella','dog','book','none','balloon'];
@@ -110,26 +116,18 @@
    };
    g.save();g.strokeStyle='#fff';g.lineWidth=7;g.fillStyle='#fff';shape(true);g.restore();g.strokeStyle=OUT;g.lineWidth=1.4;shape(false);
    if(eyes){g.fillStyle=OUT;g.beginPath();g.arc(bx+2,hy+1,1.2,0,7);g.arc(bx+6,hy+1,1.2,0,7);g.fill()}})}
- const WALK_Y=352,DOOR_X=452;
- const walkers=[0,1,2,3].map(i=>{const a=mk('sl-w'+i,personSrc(i+1),DOOR_X,WALK_Y,34,52,2,false);a.slot=i;a.state='off';return a});
+ const WALK_Y=414,DOOR_X=930-GUT,QX=660-GUT;
+ const walkers=[0,1,2,3].map(i=>{const a=mk('sl-w'+i,personSrc(i+1),DOOR_X,WALK_Y,40,62,2,false,'right');a.slot=i;a.state='off';return a});
  // ---------- 章节内容 ----------
  const sceneOf=()=>{const id=+(S.at?.id||nowStation().id);return id%2===0?'lake':'sakura'}; // 樱花坡=1 → 樱花道口；雾湖=3 先轮流，之后每站一套
  function nowStation(){const h=new Date().getHours(),i=((h+11)%12);return {id:i+1,name:HOUR_STATIONS[i]}}
- function keys(){const sc=sceneOf(),k=[...byScene[sc],stalls[S.lv].key,'sl-note'];for(let i=0;i<LV[S.lv].tables;i++)k.push(tables[i].key);for(const w of walkers)if(w.state!=='off')k.push(w.key);return k}
+ function keys(){const sc=sceneOf(),k=[...byScene[sc],stalls[S.lv].key];for(let i=0;i<LV[S.lv].tables;i++)k.push(tables[i].key);for(const w of walkers)if(w.state!=='off')k.push(w.key);return k}
  const baseKeys=chapters[CH].keys.slice();
- function refresh(){chapters[CH].keys=keys();paintNote();if(typeof pose==='function')pose(q)}
+ function refresh(){chapters[CH].keys=keys();if(typeof pose==='function')pose(q);renderBar()}
  // 立起的顺序：后排先，前排后；平铺的地面和便签一直平躺
  const oldRise=rise;
  rise=(a,p)=>{if(!a.stall)return oldRise(a,p);if(!inChapter(a)||a.flat)return 0;if(a.slot!=null)return smooth((p-.9)/.1)*smooth(fold);
   const start=.62+a.row*.08;return smooth((p-start)/.14)*smooth(clamp((fold-a.row*.12)/(1-a.row*.12)))};
- function paintNote(){const L=LV[S.lv],nx=LV[S.lv+1],menu=menuIds();
-  const src=cv(360,300,(g,w,h)=>{g.fillStyle='#fbf4e0';g.beginPath();g.roundRect(6,6,w-12,h-12,10);g.fill();g.strokeStyle='#d8c49a';g.lineWidth=2;g.setLineDash([6,4]);g.strokeRect(16,16,w-32,h-32);g.setLineDash([]);
-   g.fillStyle='#7a4a24';g.font='600 22px Georgia,"Songti SC",serif';g.fillText(t('sl.note'),30,52);g.font='14px Georgia,"Songti SC",serif';g.fillStyle='#8a6a40';
-   g.fillText(t('sl.noteLv',{n:S.lv+1,name:t('sl.lv.'+L.k)}),30,80);g.fillText(t('sl.scene.'+sceneOf())+' · '+(S.at?.name||nowStation().name),30,102);
-   g.fillStyle='#5a4a3a';g.font='600 15px Georgia,"Songti SC",serif';g.fillText(t('sl.noteMenu'),30,138);g.font='14px Georgia,"Songti SC",serif';
-   menu.forEach((id,i)=>{const R=cafe.RECIPES[id];g.fillText('· '+(R?.name||id)+'   '+price(id),40,162+i*21)});
-   g.fillStyle='#8a6a40';g.fillText(t('sl.sold',{n:S.sold[S.at?.id]||0,t:S.total}),30,h-56);if(nx)g.fillText(t('sl.noteNext',{n:t('sl.lv.'+nx.k)})+' · '+nx.cost+'🪙'+(nx.gold?' + '+nx.gold+'✦':''),30,h-34)});
-  setSrc(note,src)}
  // ---------- 营业 ----------
  const menuIds=()=>{const m=(cafe.state().menu||['latte']).slice();for(const id of ['latte','americano','cocoa','matcha','mocha','cappuccino'])if(!m.includes(id)&&cafe.RECIPES[id])m.push(id);return m.slice(0,LV[S.lv].menu)};
  const price=id=>Math.round((cafe.RECIPES[id]?.price||10)*LV[S.lv].mult);
@@ -139,10 +137,10 @@
  function startShop(){if(open)return;open=true;openedAt=Date.now();soldHere=0;const st=nowStation();S.at={id:st.id,name:trainMotion.stationName?.()||st.name};save();refresh();renderBar();window.sfx?.pop?.()}
  function closeShop(msg=true){if(!open)return;open=false;for(const w of walkers)leave(w,false);if(msg)cafe.toast(t('sl.done',{n:soldHere}));save();renderBar()}
  function spawn(){const free=walkers.find(w=>w.state==='off');if(!free)return;const inLine=walkers.filter(w=>w.state==='in'||w.state==='wait').length;if(inLine>=LV[S.lv].queue)return;
-  seed=(seed*48271)%2147483647;setSrc(free,personSrc(seed));free.state='in';free.x=DOOR_X;free.tx=300+inLine*34;free.until=0;const m=menuIds();free.order=m[seed%m.length];refresh()}
+  seed=(seed*48271)%2147483647;setSrc(free,personSrc(seed));free.state='in';free.x=DOOR_X;free.tx=QX+inLine*40;free.until=0;const m=menuIds();free.order=m[seed%m.length];refresh()}
  function leave(w,angry){if(w.state==='off')return;w.state='out';w.tx=DOOR_X+30;orders=orders.filter(o=>o!==w);if(angry)cafe.toast(t('sl.left'));renderBar()}
  function serve(w){if(w.state!=='wait')return;const id=w.order,bean=window.farm?.useBean?.(id),c=Math.round(price(id)*(bean?1+bean.bonus:1));
-  cafe.state().coins+=c;cafe.save();cafe.render?.();S.total++;soldHere++;const sid=S.at?.id||0;S.sold[sid]=(S.sold[sid]||0)+1;S.earned+=c;save();window.sfx?.coin?.();cafe.toast(t('sl.got',{c})+' · '+(cafe.RECIPES[id]?.name||''));leave(w,false);paintNote()}
+  cafe.state().coins+=c;cafe.save();cafe.render?.();S.total++;soldHere++;const sid=S.at?.id||0;S.sold[sid]=(S.sold[sid]||0)+1;S.earned+=c;save();window.sfx?.coin?.();cafe.toast(t('sl.got',{c})+' · '+(cafe.RECIPES[id]?.name||''));leave(w,false)}
  // ---------- 小摊栏（手账下方） ----------
  const bar=document.createElement('div');bar.className='sl-bar';bar.hidden=true;$('stage').append(bar);
  function renderBar(){const show=section===CH&&q>.97;bar.hidden=!show;if(!show)return;const L=LV[S.lv],nx=LV[S.lv+1];
@@ -152,7 +150,8 @@
   else if(atBig())mid=`<button class="sl-open" data-open>☕ ${t('sl.openBtn',{st:trainMotion.stationName()||nowStation().name})}</button>`;
   else{const h=(new Date().getHours()+1)%24,i=(h+11)%12;mid=`<span class="sl-st">${t('sl.closed',{h,st:HOUR_STATIONS[i]})}</span>`}
   const up=nx?`<button class="sl-up" data-up ${cafe.state().coins>=nx.cost&&(!nx.gold||(farm.state().gold||0)>=nx.gold)?'':'disabled'}>${t('sl.up',{n:t('sl.lv.'+nx.k),c:nx.cost+'🪙'+(nx.gold?' + '+nx.gold+'✦':'')})}</button>`:`<span class="sl-max">${t('sl.max')}</span>`;
-  bar.innerHTML=`<b class="sl-name">${t('sl.title')} · ${t('sl.lv.'+L.k)}</b>${mid}${up}`}
+  const info=`<p class="sl-info">${t('sl.scene.'+sceneOf())} · ${S.at?.name||nowStation().name}<br>${t('sl.noteMenu')}：${menuIds().map(id=>(cafe.RECIPES[id]?.name||id)+' '+price(id)).join(' · ')}<br>${t('sl.sold',{n:S.sold[S.at?.id]||0,t:S.total})}</p>`;
+  bar.innerHTML=`<b class="sl-name">${t('sl.title')} · ${t('sl.lv.'+L.k)}</b>${info}${mid}${up}`}
  bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.open!=null)startShop();else if(b.dataset.close!=null)closeShop();else if(b.dataset.serve!=null)serve(walkers[+b.dataset.serve]);
   else if(b.dataset.up!=null){const nx=LV[S.lv+1];if(!nx)return;if(cafe.state().coins<nx.cost||(nx.gold&&(farm.state().gold||0)<nx.gold)){cafe.toast(t('sl.noCoins'));return}
@@ -168,7 +167,7 @@
    if(w.state==='wait'&&Date.now()-w.until>30000)leave(w,true);
    w.el.style.left=w.x+'px';w.el.style.top=(w.y-w.bob)+'px'}
   // 排队的人往前挪
-  const line=walkers.filter(w=>w.state==='wait'||w.state==='in').sort((a,b)=>a.x-b.x);line.forEach((w,i)=>{w.tx=300+i*34});
+  const line=walkers.filter(w=>w.state==='wait'||w.state==='in').sort((a,b)=>a.x-b.x);line.forEach((w,i)=>{w.tx=QX+i*40});
   if(moved&&three)three.pose(q);
   if(now-barT>500){barT=now;renderBar()}
   requestAnimationFrame(frame)}
