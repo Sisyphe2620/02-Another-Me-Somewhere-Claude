@@ -4,6 +4,9 @@
 ## 本仓库说明
 `Sisyphe2620/02-Another-Me-Somewhere-Claude` 是从 `Another-Me-Somewhere` 导入的独立副本，由 Claude 接手开发，与 ChatGPT/Codex 仓库并行、互不合并，用于对比效果。下方 V2.9.2 及以前的记录是导入时的历史。
 
+## V2.39.0 · 小摊场景按大中小三层重排（已提交 main）
+- 下一步：等 JC 地面、JE-2 重出；再做下一个场景。
+
 ## V2.38.2 · 站外小摊换上正式美术（已提交 main）
 
 ## V2.38.1 · 小摊场景铺满两页（已提交 main）

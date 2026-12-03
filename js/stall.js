@@ -69,13 +69,23 @@
  // 贴纸不要跨过中缝。场景里的东西用 [名字, 底边中心 x, 底边 y, 高, row]，宽度按图的比例算；row：0 后排 1 中排 2 前排
  const GUT=485;
  const ART={"table":[418,382],"stool":[307,365],"parasol":[354,420],"chalkboard":[396,413],"flowercrate":[409,378],"milkcan":[262,387],"beansack":[368,383],"lightpost":[420,358],"sakura":[444,424],"gate":[382,429],"vending":[384,416],"postbox":[298,423],"pole":[304,413],"bicycle":[441,372],"tram":[494,412],"lantern":[351,404],"tree":[411,405],"bush":[402,318],"boat":[402,269],"bench":[448,292],"lamp":[280,428],"sign":[363,381],"ducks":[406,322],"reeds":[380,389],"stall-bike":[675,720],"stall-tricycle":[715,720],"stall-teapot":[707,720],"stall-beetle":[720,605],"stall-balloon":[530,720],"g-sakura":[1800,948],"g-lake":[1800,789]}; // assets/stall 里已有的正式图和它们的尺寸（切图脚本生成）
- // 主体（摊位）占右页大头，像微缩模型的主楼；配角少而大，不再撒一地小东西
+ // 构图：大、中、小三层错落。
+ // 小摊位（自行车、三轮、茶壶拖车）：一棵大树是最高的一层，摊位在树下当中间层，周围摆小道具。
+ // 大摊位（甲虫车、热气球）：摊位自己是最大的主体，大树退到左页后面当背景，其他东西比它小。
+ // 坐标：整个跨页宽 970（左页 0–485，右页 485–970），y 从书页上边往下量；[名字, 底边中心 x, 底边 y, 高, row]
  const SCENES={
-  sakura:{ground:[24,40,922],items:[['sakura',165,330,380,0],['gate',372,262,220,0],['vending',900,262,200,0],['tram',215,520,215,1],['lantern',430,532,110,2],['postbox',910,536,130,2]],
-   stall:[700,476],tables:[[560,540,104],[420,440,104],[860,548,104]],walk:{y:440,door:980,q:600}},
-  lake:{ground:[24,58,922],items:[['tree',150,330,340,0],['bush',385,226,130,0],['sign',418,372,130,1],['reeds',62,402,140,1],['boat',150,452,92,2],['ducks',318,466,82,2],['lamp',920,300,230,0]],
-   stall:[720,440],tables:[[560,470,104],[880,476,104],[420,470,104]],walk:{y:360,door:960,q:600}}};
- const STALL_H=[400,410,420,360,470];
+  sakura:{ground:[24,40,922],
+   anchor:{small:['sakura',700,316,430],big:['sakura',150,300,330]},
+   items:[['tram',215,486,170,1],['gate',372,250,170,0],['lantern',100,532,84,2],['postbox',420,520,92,2]],
+   props:[['chalkboard',850,496,92,2],['flowercrate',548,506,64,2],['beansack',800,516,58,2],['milkcan',592,460,64,1],['lightpost',918,430,150,1],['vending',940,300,150,0]],
+   stall:{small:[700,470],big:[700,486]},me:[592,470,118],tables:[[884,520,88],[440,516,88],[580,522,88]],walk:{y:420,door:990,q:640}},
+  lake:{ground:[24,58,922],
+   anchor:{small:['tree',716,290,420],big:['tree',150,320,330]},
+   items:[['bush',380,226,110,0],['sign',430,372,106,1],['reeds',62,402,130,1],['boat',150,452,86,2],['ducks',318,466,74,2]],
+   props:[['chalkboard',862,446,92,2],['flowercrate',556,470,62,2],['beansack',812,456,56,2],['milkcan',600,424,62,1],['lamp',930,300,190,0]],
+   stall:{small:[700,430],big:[700,446]},me:[592,432,118],tables:[[884,456,88],[470,452,88],[580,458,88]],walk:{y:338,door:980,q:640}}};
+ const STALL_H=[250,268,290,330,430];
+ const BIG=lv=>lv>=3;
  // ---------- 在手账里建贴纸 ----------
  const made=[];
  function mk(key,src,x,y,w,h,row,flat,side){
@@ -84,19 +94,27 @@
   const card=document.createElement('div');card.className='card sl-card';Object.assign(card.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
   const im=document.createElement('img');im.src=src;im.alt='';card.append(im);$(side).append(card);a.el=card;a.img=im;assets.push(a);made.push(a);return a}
  function setSrc(a,src){a.src=src;a.img.src=src;if(three?.retex)three.retex(a,src)}
- // 放一张立起来的贴纸：有正式图就按图的比例定宽，没有就用占位图
- function put(key,art,cx,bottom,h,row,phName,phAr=1){const d=ART[art],ar=d?d[0]/d[1]:phAr,w=Math.round(h*ar);
-  return mk(key,d?'assets/stall/'+art+'.webp':ph(phName,w,h),Math.round(cx-w/2),bottom-h,w,h,row,false)}
- const byScene={},stalls={},tables={};
+ // 接地阴影：平躺在纸面上的一块柔和椭圆
+ const SHADOW=cv(100,30,(g,w,h)=>{const r=g.createRadialGradient(w/2,h/2,1,w/2,h/2,w/2);r.addColorStop(0,'rgba(60,40,20,.38)');r.addColorStop(1,'rgba(60,40,20,0)');g.save();g.scale(1,h/w);g.fillStyle=r;g.beginPath();g.arc(w/2,w/2,w/2,0,7);g.fill();g.restore()});
+ // 放一张立起来的贴纸（带影子）：有正式图就按图的比例定宽，没有就用占位图。返回 [贴纸, 影子]
+ function put(key,art,cx,bottom,h,row,phName,phAr=1,src){const d=ART[art],ar=src?phAr:d?d[0]/d[1]:phAr,w=Math.round(h*ar);
+  const sw=Math.round(w*.8),sh=Math.max(12,Math.round(sw*.22)),sd=mk(key+'-sh',SHADOW,Math.round(cx-sw/2),bottom-sh*.6,sw,sh,0,true);
+  const a=mk(key,src||(d?'assets/stall/'+art+'.webp':ph(phName,w,h)),Math.round(cx-w/2),bottom-h,w,h,row,false);a.shadow=sd;return a}
+ const both=a=>[a.key,a.shadow.key];
+ const byScene={},stalls={},tables={},anchors={},mes={};
  for(const [sk,sc] of Object.entries(SCENES)){const keys=[];
   const [gx,gy,gw]=sc.ground,gd=ART['g-'+sk],gh=Math.round(gd?gw*gd[1]/gd[0]:420),gsrc=gd?'assets/stall/g-'+sk+'.webp':ph('g-'+sk,gw,gh);
   const gl=mk('sl-'+sk+'-gl',gsrc,gx,gy,GUT-gx,gh,0,true,'left'),gr=mk('sl-'+sk+'-gr',gsrc,0,gy,gx+gw-GUT,gh,0,true,'right');
   // 一张宽图分给两页：左页显示左半，右页显示右半
   const lf=(GUT-gx)/gw;gl.crop=[0,lf];gr.crop=[lf,1];for(const a of [gl,gr]){a.el.classList.add('sl-half');a.img.style.width=(100/(a.crop[1]-a.crop[0]))+'%';a.img.style.marginLeft=(-a.crop[0]/(a.crop[1]-a.crop[0])*100)+'%'}
   keys.push(gl.key,gr.key);
-  for(const [n,cx,b,h,row] of sc.items){const base=n.replace(/2$/,'');const a=put('sl-'+sk+'-'+n,base,cx,b,h,row,base);keys.push(a.key)}
-  stalls[sk]=LV.map((L,i)=>put('sl-'+sk+'-stall'+i,'stall-'+L.k,sc.stall[0],sc.stall[1],STALL_H[i],1,L.k,.95));
+  for(const [n,cx,b,h,row] of [...sc.items,...sc.props])keys.push(...both(put('sl-'+sk+'-'+n,n,cx,b,h,row,n in PH?n:'sign')));
+  anchors[sk]={};for(const z of ['small','big']){const [n,cx,b,h]=sc.anchor[z];anchors[sk][z]=put('sl-'+sk+'-anchor-'+z,n,cx,b,h,0,n)}
+  stalls[sk]=LV.map((L,i)=>{const [cx,b]=sc.stall[BIG(i)?'big':'small'];return put('sl-'+sk+'-stall'+i,'stall-'+L.k,cx,b,STALL_H[i],1,L.k,.95)});
   tables[sk]=sc.tables.map(([cx,b,h],i)=>put('sl-'+sk+'-table'+i,['table','parasol','table'][i],cx,b,h,2,'table'));
+  // 你自己：开场选的形象，站在柜台前做咖啡
+  const form=(()=>{try{return JSON.parse(localStorage.getItem('ams-story-v1'))?.form}catch{}})(),fd=typeof FORM_ART!=='undefined'&&FORM_ART[form]?.brew;
+  if(fd){const [cx,b,h]=sc.me;mes[sk]=put('sl-'+sk+'-me','',cx,b,h,2,'',fd[0]/fd[1],'assets/me/'+form+'/brew.webp')}
   byScene[sk]=keys}
  // ---------- 符号小人 ----------
  const SKIN=['#f3dcc6','#e8c4a0','#c89a74','#9a6a4a'],CLOTH=['#e88a6a','#6aa0d8','#f2c45a','#8ac07a','#b48ad8','#f2a0b8','#5a6a8a','#d8d0c0','#c86a5a','#4a9a9a'];
@@ -126,7 +144,7 @@
  // ---------- 章节内容 ----------
  const sceneOf=()=>{const id=+(S.at?.id||nowStation().id);return id%2===0?'lake':'sakura'}; // 樱花坡=1 → 樱花道口；雾湖=3 先轮流，之后每站一套
  function nowStation(){const h=new Date().getHours(),i=((h+11)%12);return {id:i+1,name:HOUR_STATIONS[i]}}
- function keys(){const sc=sceneOf();setWalk(sc);const k=[...byScene[sc],stalls[sc][S.lv].key];for(let i=0;i<LV[S.lv].tables;i++)k.push(tables[sc][i].key);for(const w of walkers)if(w.state!=='off')k.push(w.key);return k}
+ function keys(){const sc=sceneOf();setWalk(sc);const z=BIG(S.lv)?'big':'small',k=[...byScene[sc],...both(stalls[sc][S.lv]),...both(anchors[sc][z])];if(mes[sc])k.push(...both(mes[sc]));for(let i=0;i<LV[S.lv].tables;i++)k.push(...both(tables[sc][i]));for(const w of walkers)if(w.state!=='off')k.push(w.key);return k}
  const baseKeys=chapters[CH].keys.slice();
  function refresh(){chapters[CH].keys=keys();if(typeof pose==='function')pose(q);renderBar()}
  // 立起的顺序：后排先，前排后；平铺的地面和便签一直平躺
