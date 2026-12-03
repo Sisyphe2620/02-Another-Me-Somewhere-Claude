@@ -69,12 +69,13 @@
  // 贴纸不要跨过中缝。场景里的东西用 [名字, 底边中心 x, 底边 y, 高, row]，宽度按图的比例算；row：0 后排 1 中排 2 前排
  const GUT=485;
  const ART={"table":[418,382],"stool":[307,365],"parasol":[354,420],"chalkboard":[396,413],"flowercrate":[409,378],"milkcan":[262,387],"beansack":[368,383],"lightpost":[420,358],"sakura":[444,424],"gate":[382,429],"vending":[384,416],"postbox":[298,423],"pole":[304,413],"bicycle":[441,372],"tram":[494,412],"lantern":[351,404],"tree":[411,405],"bush":[402,318],"boat":[402,269],"bench":[448,292],"lamp":[280,428],"sign":[363,381],"ducks":[406,322],"reeds":[380,389],"stall-bike":[675,720],"stall-tricycle":[715,720],"stall-teapot":[707,720],"stall-beetle":[720,605],"stall-balloon":[530,720],"g-sakura":[1800,948],"g-lake":[1800,789]}; // assets/stall 里已有的正式图和它们的尺寸（切图脚本生成）
+ // 主体（摊位）占右页大头，像微缩模型的主楼；配角少而大，不再撒一地小东西
  const SCENES={
-  sakura:{ground:[24,48,922],items:[['sakura',153,184,230,0],['sakura2',835,193,210,0],['vending',669,150,118,0],['pole',580,104,170,0],['gate',300,206,140,0],['tram',214,414,130,1],['lantern',282,518,70,2],['postbox',577,486,76,2],['bicycle',870,520,70,2]],
-   stall:[770,300],tables:[[580,396,78],[396,440,78],[905,440,78]],walk:{y:350,door:940,q:640}},
-  lake:{ground:[24,92,922],items:[['tree',135,211,230,0],['tree2',854,171,200,0],['bush',393,152,90,0],['sign',301,272,80,1],['lamp',548,312,150,1],['reeds',70,312,90,1],['boat',118,436,60,2],['ducks',254,476,50,2],['bench',881,456,64,2]],
-   stall:[745,296],tables:[[600,400,78],[420,430,78],[900,370,78]],walk:{y:372,door:940,q:620}}};
- const STALL_H=[220,224,226,212,290];
+  sakura:{ground:[24,40,922],items:[['sakura',165,330,380,0],['gate',372,262,220,0],['vending',900,262,200,0],['tram',215,520,215,1],['lantern',430,532,110,2],['postbox',910,536,130,2]],
+   stall:[700,476],tables:[[560,540,104],[420,440,104],[860,548,104]],walk:{y:440,door:980,q:600}},
+  lake:{ground:[24,58,922],items:[['tree',150,330,340,0],['bush',385,226,130,0],['sign',418,372,130,1],['reeds',62,402,140,1],['boat',150,452,92,2],['ducks',318,466,82,2],['lamp',920,300,230,0]],
+   stall:[720,440],tables:[[560,470,104],[880,476,104],[420,470,104]],walk:{y:360,door:960,q:600}}};
+ const STALL_H=[400,410,420,360,470];
  // ---------- 在手账里建贴纸 ----------
  const made=[];
  function mk(key,src,x,y,w,h,row,flat,side){
@@ -121,7 +122,7 @@
    g.save();g.strokeStyle='#fff';g.lineWidth=7;g.fillStyle='#fff';shape(true);g.restore();g.strokeStyle=OUT;g.lineWidth=1.4;shape(false);
    if(eyes){g.fillStyle=OUT;g.beginPath();g.arc(bx+2,hy+1,1.2,0,7);g.arc(bx+6,hy+1,1.2,0,7);g.fill()}})}
  let WALK_Y=372,DOOR_X=940-GUT,QX=640-GUT;const setWalk=sk=>{const W=SCENES[sk].walk;WALK_Y=W.y;DOOR_X=W.door-GUT;QX=W.q-GUT;for(const w of walkers)if(w.state==='off'){w.x=DOOR_X;w.y=WALK_Y}};
- const walkers=[0,1,2,3].map(i=>{const a=mk('sl-w'+i,personSrc(i+1),DOOR_X,WALK_Y,40,62,2,false,'right');a.slot=i;a.state='off';return a});
+ const walkers=[0,1,2,3].map(i=>{const a=mk('sl-w'+i,personSrc(i+1),DOOR_X,WALK_Y,56,86,2,false,'right');a.slot=i;a.state='off';return a});
  // ---------- 章节内容 ----------
  const sceneOf=()=>{const id=+(S.at?.id||nowStation().id);return id%2===0?'lake':'sakura'}; // 樱花坡=1 → 樱花道口；雾湖=3 先轮流，之后每站一套
  function nowStation(){const h=new Date().getHours(),i=((h+11)%12);return {id:i+1,name:HOUR_STATIONS[i]}}
@@ -141,7 +142,7 @@
  function startShop(){if(open)return;open=true;openedAt=Date.now();soldHere=0;const st=nowStation();S.at={id:st.id,name:trainMotion.stationName?.()||st.name};save();refresh();renderBar();window.sfx?.pop?.()}
  function closeShop(msg=true){if(!open)return;open=false;for(const w of walkers)leave(w,false);if(msg)cafe.toast(t('sl.done',{n:soldHere}));save();renderBar()}
  function spawn(){const free=walkers.find(w=>w.state==='off');if(!free)return;const inLine=walkers.filter(w=>w.state==='in'||w.state==='wait').length;if(inLine>=LV[S.lv].queue)return;
-  seed=(seed*48271)%2147483647;setSrc(free,personSrc(seed));free.state='in';free.x=DOOR_X;free.tx=QX+inLine*40;free.until=0;const m=menuIds();free.order=m[seed%m.length];refresh()}
+  seed=(seed*48271)%2147483647;setSrc(free,personSrc(seed));free.state='in';free.x=DOOR_X;free.tx=QX+inLine*54;free.until=0;const m=menuIds();free.order=m[seed%m.length];refresh()}
  function leave(w,angry){if(w.state==='off')return;w.state='out';w.tx=DOOR_X+30;orders=orders.filter(o=>o!==w);if(angry)cafe.toast(t('sl.left'));renderBar()}
  function serve(w){if(w.state!=='wait')return;const id=w.order,bean=window.farm?.useBean?.(id),c=Math.round(price(id)*(bean?1+bean.bonus:1));
   cafe.state().coins+=c;cafe.save();cafe.render?.();S.total++;soldHere++;const sid=S.at?.id||0;S.sold[sid]=(S.sold[sid]||0)+1;S.earned+=c;save();window.sfx?.coin?.();cafe.toast(t('sl.got',{c})+' · '+(cafe.RECIPES[id]?.name||''));leave(w,false)}
@@ -165,13 +166,13 @@
  function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;let moved=false;
   if(open){if(!atBig()&&Date.now()-openedAt>15e3&&trainMotion.getState().phase==='running')closeShop();else if(Date.now()-openedAt>HOLD)closeShop();
    else if(now-lastSpawn>(4500+((seed>>3)%4000))&&section===CH){lastSpawn=now;spawn()}}
-  for(const w of walkers){if(w.state==='off')continue;const sp=46*dt,dx=w.tx-w.x;
+  for(const w of walkers){if(w.state==='off')continue;const sp=60*dt,dx=w.tx-w.x;
    if(Math.abs(dx)>1){w.x+=Math.sign(dx)*Math.min(Math.abs(dx),sp);w.bob=Math.abs(Math.sin(now/120+w.slot))*3;moved=true}
    else{w.bob=0;if(w.state==='in'){w.state='wait';w.until=Date.now();orders.push(w);renderBar()}else if(w.state==='out'){w.state='off';refresh()}}
    if(w.state==='wait'&&Date.now()-w.until>30000)leave(w,true);
    w.el.style.left=w.x+'px';w.el.style.top=(w.y-w.bob)+'px'}
   // 排队的人往前挪
-  const line=walkers.filter(w=>w.state==='wait'||w.state==='in').sort((a,b)=>a.x-b.x);line.forEach((w,i)=>{w.tx=QX+i*40});
+  const line=walkers.filter(w=>w.state==='wait'||w.state==='in').sort((a,b)=>a.x-b.x);line.forEach((w,i)=>{w.tx=QX+i*54});
   if(moved&&three)three.pose(q);
   if(now-barT>500){barT=now;renderBar()}
   requestAnimationFrame(frame)}
