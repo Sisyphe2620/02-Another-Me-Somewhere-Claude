@@ -66,13 +66,15 @@
  // ---------- 场景布局（右页，单位：页面像素）----------
  // row：0 后排 1 中排 2 前排；x/y 是贴纸左上角，y+h 是它立在纸面上的那条线
  // 横跨左右两页（整个跨页宽 970，左页 0–485，右页 485–970；y 是从书页上边往下量）。地面一张宽图，左右两页各铺一半。
- // 贴纸不要跨过中缝；row：0 后排 1 中排 2 前排；[名字, x, y, 宽, 高, row]
- const GUT=485,GROUND=[24,48,922,500];
+ // 贴纸不要跨过中缝。场景里的东西用 [名字, 底边中心 x, 底边 y, 高, row]，宽度按图的比例算；row：0 后排 1 中排 2 前排
+ const GUT=485;
+ const ART={"table":[418,382],"stool":[307,365],"parasol":[354,420],"chalkboard":[396,413],"flowercrate":[409,378],"milkcan":[262,387],"beansack":[368,383],"lightpost":[420,358],"sakura":[444,424],"gate":[382,429],"vending":[384,416],"postbox":[298,423],"pole":[304,413],"bicycle":[441,372],"tram":[494,412],"lantern":[351,404],"tree":[411,405],"bush":[402,318],"boat":[402,269],"bench":[448,292],"lamp":[280,428],"sign":[363,381],"ducks":[406,322],"reeds":[380,389],"stall-bike":[675,720],"stall-tricycle":[715,720],"stall-teapot":[707,720],"stall-beetle":[720,605],"stall-balloon":[530,720],"g-sakura":[1800,948],"g-lake":[1800,789]}; // assets/stall 里已有的正式图和它们的尺寸（切图脚本生成）
  const SCENES={
-  lake:{ground:'g-lake',items:[['tree',56,16,250,220,0],['tree2',704,20,232,206,0],['bush',318,150,120,84,0],['lamp',560,170,44,150,1],['sign',640,244,50,72,1],['reeds',78,330,80,90,1],['boat',150,456,130,56,2],['ducks',320,468,70,40,2],['bench',820,448,110,66,2]]},
-  sakura:{ground:'g-sakura',items:[['sakura',40,6,280,236,0],['sakura2',690,0,250,224,0],['pole',600,40,44,176,0],['gate',330,116,86,140,0],['tram',100,268,220,110,1],['vending',840,226,74,120,1],['postbox',548,286,50,76,1],['lantern',46,444,54,66,2],['bicycle',826,454,110,64,2]]}};
- const STALL_BOX=[[626,272,180,140],[606,252,210,160],[600,226,220,186],[590,250,240,162],[606,186,210,226]];
- const TABLES=[[520,400,104,76],[248,420,104,76],[770,452,104,76]];
+  sakura:{ground:[24,48,922],items:[['sakura',153,184,230,0],['sakura2',835,193,210,0],['vending',669,150,118,0],['pole',580,104,170,0],['gate',300,206,140,0],['tram',214,414,130,1],['lantern',282,518,70,2],['postbox',577,486,76,2],['bicycle',870,520,70,2]],
+   stall:[770,300],tables:[[580,396,78],[396,440,78],[905,440,78]],walk:{y:350,door:940,q:640}},
+  lake:{ground:[24,92,922],items:[['tree',135,211,230,0],['tree2',854,171,200,0],['bush',393,152,90,0],['sign',301,272,80,1],['lamp',548,312,150,1],['reeds',70,312,90,1],['boat',118,436,60,2],['ducks',254,476,50,2],['bench',881,456,64,2]],
+   stall:[745,296],tables:[[600,400,78],[420,430,78],[900,370,78]],walk:{y:372,door:940,q:620}}};
+ const STALL_H=[220,224,226,212,290];
  // ---------- 在手账里建贴纸 ----------
  const made=[];
  function mk(key,src,x,y,w,h,row,flat,side){
@@ -81,18 +83,20 @@
   const card=document.createElement('div');card.className='card sl-card';Object.assign(card.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
   const im=document.createElement('img');im.src=src;im.alt='';card.append(im);$(side).append(card);a.el=card;a.img=im;assets.push(a);made.push(a);return a}
  function setSrc(a,src){a.src=src;a.img.src=src;if(three?.retex)three.retex(a,src)}
- function tryArt(a,name){const i=new Image();i.onload=()=>setSrc(a,i.src);i.onerror=()=>{if(/2$/.test(name))tryArt(a,name.slice(0,-1))};i.src='assets/stall/'+name+'.webp'}
- const byScene={};
+ // 放一张立起来的贴纸：有正式图就按图的比例定宽，没有就用占位图
+ function put(key,art,cx,bottom,h,row,phName,phAr=1){const d=ART[art],ar=d?d[0]/d[1]:phAr,w=Math.round(h*ar);
+  return mk(key,d?'assets/stall/'+art+'.webp':ph(phName,w,h),Math.round(cx-w/2),bottom-h,w,h,row,false)}
+ const byScene={},stalls={},tables={};
  for(const [sk,sc] of Object.entries(SCENES)){const keys=[];
-  const [gx,gy,gw,gh]=GROUND,gsrc=ph(sc.ground,gw,gh);
+  const [gx,gy,gw]=sc.ground,gd=ART['g-'+sk],gh=Math.round(gd?gw*gd[1]/gd[0]:420),gsrc=gd?'assets/stall/g-'+sk+'.webp':ph('g-'+sk,gw,gh);
   const gl=mk('sl-'+sk+'-gl',gsrc,gx,gy,GUT-gx,gh,0,true,'left'),gr=mk('sl-'+sk+'-gr',gsrc,0,gy,gx+gw-GUT,gh,0,true,'right');
   // 一张宽图分给两页：左页显示左半，右页显示右半
   const lf=(GUT-gx)/gw;gl.crop=[0,lf];gr.crop=[lf,1];for(const a of [gl,gr]){a.el.classList.add('sl-half');a.img.style.width=(100/(a.crop[1]-a.crop[0]))+'%';a.img.style.marginLeft=(-a.crop[0]/(a.crop[1]-a.crop[0])*100)+'%'}
-  keys.push(gl.key,gr.key);tryArt(gl,sc.ground);tryArt(gr,sc.ground);
-  for(const [n,x,y,w,h,row] of sc.items){const base=n.replace(/2$/,'');const a=mk('sl-'+sk+'-'+n,ph(base,w,h),x,y,w,h,row,false);keys.push(a.key);tryArt(a,n)}
+  keys.push(gl.key,gr.key);
+  for(const [n,cx,b,h,row] of sc.items){const base=n.replace(/2$/,'');const a=put('sl-'+sk+'-'+n,base,cx,b,h,row,base);keys.push(a.key)}
+  stalls[sk]=LV.map((L,i)=>put('sl-'+sk+'-stall'+i,'stall-'+L.k,sc.stall[0],sc.stall[1],STALL_H[i],1,L.k,.95));
+  tables[sk]=sc.tables.map(([cx,b,h],i)=>put('sl-'+sk+'-table'+i,['table','parasol','table'][i],cx,b,h,2,'table'));
   byScene[sk]=keys}
- const stalls=LV.map((L,i)=>{const [x,y,w,h]=STALL_BOX[i];const a=mk('sl-stall'+i,ph(L.k,w,h),x,y,w,h,1,false);tryArt(a,'stall-'+L.k);return a});
- const tables=TABLES.map(([x,y,w,h],i)=>{const a=mk('sl-table'+i,ph('table',w,h),x,y,w,h,2,false);tryArt(a,'table');return a});
  // ---------- 符号小人 ----------
  const SKIN=['#f3dcc6','#e8c4a0','#c89a74','#9a6a4a'],CLOTH=['#e88a6a','#6aa0d8','#f2c45a','#8ac07a','#b48ad8','#f2a0b8','#5a6a8a','#d8d0c0','#c86a5a','#4a9a9a'];
  const HAT=['none','beanie','cap','beret','bucket','bow','none'],ACC=['none','scarf','bag','umbrella','dog','book','none','balloon'];
@@ -116,12 +120,12 @@
    };
    g.save();g.strokeStyle='#fff';g.lineWidth=7;g.fillStyle='#fff';shape(true);g.restore();g.strokeStyle=OUT;g.lineWidth=1.4;shape(false);
    if(eyes){g.fillStyle=OUT;g.beginPath();g.arc(bx+2,hy+1,1.2,0,7);g.arc(bx+6,hy+1,1.2,0,7);g.fill()}})}
- const WALK_Y=414,DOOR_X=930-GUT,QX=660-GUT;
+ let WALK_Y=372,DOOR_X=940-GUT,QX=640-GUT;const setWalk=sk=>{const W=SCENES[sk].walk;WALK_Y=W.y;DOOR_X=W.door-GUT;QX=W.q-GUT;for(const w of walkers)if(w.state==='off'){w.x=DOOR_X;w.y=WALK_Y}};
  const walkers=[0,1,2,3].map(i=>{const a=mk('sl-w'+i,personSrc(i+1),DOOR_X,WALK_Y,40,62,2,false,'right');a.slot=i;a.state='off';return a});
  // ---------- 章节内容 ----------
  const sceneOf=()=>{const id=+(S.at?.id||nowStation().id);return id%2===0?'lake':'sakura'}; // 樱花坡=1 → 樱花道口；雾湖=3 先轮流，之后每站一套
  function nowStation(){const h=new Date().getHours(),i=((h+11)%12);return {id:i+1,name:HOUR_STATIONS[i]}}
- function keys(){const sc=sceneOf(),k=[...byScene[sc],stalls[S.lv].key];for(let i=0;i<LV[S.lv].tables;i++)k.push(tables[i].key);for(const w of walkers)if(w.state!=='off')k.push(w.key);return k}
+ function keys(){const sc=sceneOf();setWalk(sc);const k=[...byScene[sc],stalls[sc][S.lv].key];for(let i=0;i<LV[S.lv].tables;i++)k.push(tables[sc][i].key);for(const w of walkers)if(w.state!=='off')k.push(w.key);return k}
  const baseKeys=chapters[CH].keys.slice();
  function refresh(){chapters[CH].keys=keys();if(typeof pose==='function')pose(q);renderBar()}
  // 立起的顺序：后排先，前排后；平铺的地面和便签一直平躺
@@ -171,7 +175,6 @@
   if(moved&&three)three.pose(q);
   if(now-barT>500){barT=now;renderBar()}
   requestAnimationFrame(frame)}
- for(const w of walkers){w.x=DOOR_X;w.y=WALK_Y}
  // 列车整点停站时，小摊开着就让列车多等一会儿（pomodoro.js 读 window.stall.holding）
  window.stall={state:()=>S,holding:()=>open&&Date.now()-openedAt<HOLD,open:startShop,close:closeShop,_dev:{spawn,serve,walkers,refresh}};
  refresh();requestAnimationFrame(frame);
