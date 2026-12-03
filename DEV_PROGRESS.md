@@ -4,6 +4,9 @@
 ## 本仓库说明
 `Sisyphe2620/02-Another-Me-Somewhere-Claude` 是从 `Another-Me-Somewhere` 导入的独立副本，由 Claude 接手开发，与 ChatGPT/Codex 仓库并行、互不合并，用于对比效果。下方 V2.9.2 及以前的记录是导入时的历史。
 
+## V2.42.2 · 庭院小物（已提交 main）
+- 测试：无头摆放截图，无脚本错误；规划面板点选、夜间灯光未实测。
+
 ## V2.42.1 · 野地池塘（已提交 main）
 - 测试：四季无头截图，无脚本错误。
 
