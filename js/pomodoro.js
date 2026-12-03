@@ -35,7 +35,7 @@
   if(pomo.mode==='rest'&&pomo.running)return;if(trainMotion.stationKind())return;if(trainMotion.getState().phase!=='running')return;
   const i=hourIndex();trainMotion.targetSpeed(0,{station:true,kind:'big',id:i+1,name:HOUR_STATIONS[i],next:HOUR_STATIONS[(i+1)%12],img:'assets/stations/station-'+String(i+1).padStart(2,'0')+'.webp'});
   trainMotion.whistle?.(2);toast(h+' 点整 · 列车驶入'+HOUR_STATIONS[i]);
-  clearTimeout(hourTimer);hourTimer=setTimeout(function go(){if(pomo.mode==='rest'&&pomo.running)return;if(trainMotion.getState().phase==='stopped')trainMotion.targetSpeed(1);else hourTimer=setTimeout(go,5000)},75000)},5000);
+  clearTimeout(hourTimer);hourTimer=setTimeout(function go(){if(pomo.mode==='rest'&&pomo.running)return;if(window.stall?.holding?.()){hourTimer=setTimeout(go,5000);return}if(trainMotion.getState().phase==='stopped')trainMotion.targetSpeed(1);else hourTimer=setTimeout(go,5000)},75000)},5000);
 
  // ---------- nixie digits ----------
  const TUBES=[[104,129],[185,131],[291,141],[375,143]],COLON=[241,118,241,150];

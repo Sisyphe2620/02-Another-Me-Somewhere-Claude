@@ -1,0 +1,17 @@
+/* 手账咖啡页 · 站外小摊栏 */
+.sl-bar{position:absolute;right:26px;top:372px;width:250px;z-index:12;display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:12px 14px;background:#fcf6e6f2;border:1px solid #e8d8b4;border-radius:14px;box-shadow:0 6px 22px #2a3a5a40;font-size:12px;color:#5a4a30;max-width:900px}
+.sl-bar[hidden]{display:none}
+.sl-name{font:600 13px Georgia,"Songti SC",serif;color:#7a4a24;white-space:nowrap}
+.sl-st{color:#7a6a50}
+.sl-orders{display:flex;flex-wrap:wrap;gap:6px;min-height:52px;align-items:center}
+.sl-orders button{position:relative;display:flex;flex-direction:column;align-items:center;border:0;border-radius:10px;background:#fff;box-shadow:0 2px 0 #d8c49a;padding:4px 8px 6px;cursor:pointer;overflow:hidden}
+.sl-orders img{width:30px;height:30px;object-fit:contain}
+.sl-orders b{font-size:11px;color:#a06a20}.sl-orders em{font-style:normal;font-size:10px;color:#8a7a5a}
+.sl-orders i{position:absolute;left:0;bottom:0;height:3px;width:calc(var(--p)*100%);background:#e0b04a}
+.sl-wait{font-style:normal;color:#a89a7a}
+.sl-open,.sl-up,.sl-close{border:0;border-radius:9px;padding:7px 12px;font-size:12px;cursor:pointer;white-space:nowrap}
+.sl-open{background:#7a4a24;color:#fbf2d8;font-weight:600}
+.sl-up{background:#e8d6a8;color:#4a3416}.sl-up:disabled{opacity:.5;cursor:default}
+.sl-close{background:#efe6cc;color:#6a5a3a}
+.sl-max{color:#9a8a6a}
+.sl-card img{filter:drop-shadow(0 3px 2px #5e503c40)}
