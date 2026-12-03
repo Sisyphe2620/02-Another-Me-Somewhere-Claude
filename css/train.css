@@ -61,8 +61,8 @@
 .carview-head .carview-close{margin-left:10px}
 .cv-editing .cv-car .troom{pointer-events:auto;outline:2px dashed #e8735f88;outline-offset:-2px}
 .cv-editing .cv-car .tfurn:not(.tpet){pointer-events:auto;cursor:grab;touch-action:none}
-.cv-editing .cv-car .tfurn:not(.tpet):hover{filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 2px #e8735f)}
-.cv-car .tfurn.cv-sel-on{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 3px #e8735f) drop-shadow(0 0 3px #e8735f)}
+.cv-editing .cv-car .tfurn:not(.tpet):hover{filter:drop-shadow(0 0 3px #e8735f)}
+.cv-car .tfurn.cv-sel-on{filter:drop-shadow(0 0 3px #e8735f) drop-shadow(0 0 3px #e8735f)}
 .tfurn.flip{transform:scaleX(-1);transform-origin:50% 100%}
 .cv-tools{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
 .cv-tools[hidden],.cv-tray[hidden]{display:none}
@@ -83,10 +83,10 @@
 .cv-pet{transition:none}
 /* 拖动时像拿起一张贴纸：一圈白边，放下后消失；不发光 */
 .cv-editing .cv-car .tfurn:not(.tpet):hover,.cv-car .tfurn.cv-sel-on{filter:none}
-.cv-car .tfurn.cv-lifted{filter:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 6px 5px #4b3b2855);cursor:grabbing;z-index:5}
+.cv-car .tfurn.cv-lifted{filter:drop-shadow(0 0 5px #ffd56acc) drop-shadow(0 6px 5px #4b3b2855);cursor:grabbing;z-index:5}
 /* 摆放模式下鼠标悬停：同样的贴纸白边（不浮起、无投影） */
-.cv-editing .cv-car .tfurn:not(.tpet):hover{filter:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff)}
-.cv-editing .cv-car .tfurn.cv-lifted:hover{filter:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 6px 5px #4b3b2855)}
+.cv-editing .cv-car .tfurn:not(.tpet):hover{filter:drop-shadow(0 0 5px #ffd56acc)}
+.cv-editing .cv-car .tfurn.cv-lifted:hover{filter:drop-shadow(0 0 5px #ffd56acc) drop-shadow(0 6px 5px #4b3b2855)}
 .carview-body{margin-bottom:6px}
 /* 生活层：远方的我 + 坐着的乘客 */
 .me-sprite{position:absolute;z-index:5;pointer-events:none;transform-origin:50% 100%;filter:drop-shadow(0 3px 2px #0003)}

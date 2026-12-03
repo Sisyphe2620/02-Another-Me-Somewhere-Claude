@@ -91,3 +91,22 @@
 .st-f img{display:block;margin:0 auto;object-fit:contain}
 .st-cap{left:50%;right:auto;transform:translateX(-50%);white-space:nowrap;padding:10px 26px;border-radius:14px;background:#0a142c99}
 .st-cg.on~.st-crane,.st-cg.on~.st-twin,.st-cg.on~.st-orb{opacity:0!important}
+/* 对话头像：不要方框，直接用贴纸胸像，脸朝右（朝向文字） */
+.st-face,.st-face:has(img){width:96px;height:96px;overflow:visible;background:none;border-radius:0;position:relative;margin:-30px 0 0 -4px}
+.st-face img{position:absolute;left:0;bottom:0;width:104px;margin:0;transform:scaleX(-1);filter:drop-shadow(0 3px 4px #5a3a1a40)}
+/* 车票：字对准票面上的框（票面图 520×344，显示成 560×371） */
+.st-ticket.art label{left:62px;top:181px;width:382px;height:80px;display:flex;align-items:center;justify-content:center}
+.st-ticket.art label small{left:14px;top:6px;font-size:11px}
+.st-ticket.art input{width:90%;text-align:center;font-size:26px;padding:0;margin-top:8px}
+.st-tk-stub{position:absolute;left:478px;top:56px;width:58px;height:250px;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#7a5a34;text-align:center}
+.st-tk-stub small{font-size:10px;letter-spacing:1px;color:#9a7a50}
+.st-tk-stub b{writing-mode:vertical-rl;font:600 20px Georgia,"Songti SC",serif;letter-spacing:6px;margin-bottom:8px;color:#6a4020}
+.st-tk-stub span{font-size:10px;writing-mode:vertical-rl}
+.st-stamp-img{left:360px;right:auto;top:228px;width:100px}
+.st-tk-stub{left:470px;width:50px}
+.st-tk-stub span{font-size:11px;letter-spacing:1px}
+.st-ticket.art label small{left:22px;top:10px}
+/* 衣柜卡片：选中的那张不再上抬，黄框和其他深色卡片上下边对齐 */
+.st-wd .st-f,.st-wd .st-f:hover,.st-wd .st-f.on{transform:none;border-top:0;box-sizing:border-box;outline:3px solid transparent;outline-offset:0;box-shadow:none}
+.st-wd .st-f.on{outline-color:#ffd56a;box-shadow:0 0 22px #ffd56a66}
+.st-wd .st-f:hover:not(.on){outline-color:#ffd56a55}

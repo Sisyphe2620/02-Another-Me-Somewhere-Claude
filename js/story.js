@@ -51,7 +51,7 @@ const FORM_ART={"cat":{"stand":[147,300,70],"walk1":[159,297,70],"walk2":[157,29
  const formSvg=(f,w=100)=>`<svg viewBox="0 0 100 124" width="${w}" height="${w*1.24}" aria-hidden="true">${FORM_SVG[f]()}</svg>`;
  // 正式美术（assets/story）：有图就用图，没有就用上面代码画的
  const A='assets/story/',CRANE={stand:'lamp',lamp:'lamp',ticket:'ticket',key:'key',bow:'bow',punch:'punch',watch:'watch',walk1:'walk1',walk2:'walk2'};
- const pre=['crane-front-lamp','crane-front-ticket','crane-front-key','crane-front-talk','crane-front-wink','crane-front-bow','crane-lamp','crane-walk1','crane-walk2','crane-ticket','crane-key','crane-bow','crane-punch','crane-watch','face-calm','face-smile','face-serious','face-wink','face-sad','item-ticket','item-stamp','item-key','item-bean','item-book','twin-rise','twin-rub','orb-s','orb-fly','cg-night','cg-ticket','cg-farewell','wardrobe'];
+ const pre=['crane-front-lamp','crane-front-ticket','crane-front-key','crane-front-talk','crane-front-wink','crane-front-bow','crane-lamp','crane-walk1','crane-walk2','crane-ticket','crane-key','crane-bow','crane-punch','crane-watch','face-calm','face-smile','face-serious','face-wink','face-sad','item-ticket','item-stamp','item-key','item-bean','item-book','twin-rise','twin-rub','orb-s','orb-fly','cg-night2','cg-ticket','cg-farewell2','wardrobe'];
  const IMG={};pre.forEach(n=>{const i=new Image();i.src=A+n+'.webp';IMG[n]=i});
  const ok=n=>IMG[n]&&IMG[n].complete&&IMG[n].naturalWidth;
  // 说话时用正面图（面向屏幕，像在跟玩家直接说话）；走路、剪票这些动作仍用侧面图
@@ -95,7 +95,7 @@ const FORM_ART={"cat":{"stand":[147,300,70],"walk1":[159,297,70],"walk2":[157,29
   <div class="st-box" hidden><div class="st-face"></div><div class="st-txt"><b></b><p></p><div class="st-ch"></div></div><span class="st-more">▸</span></div>
   <div class="st-modal" hidden></div><button class="st-skip" type="button"></button>`;
  const q=s=>el.querySelector(s),box=q('.st-box'),cr=q('.st-crane'),modal=q('.st-modal');
- const cg=n=>{const c=q('.st-cg');if(!n){c.classList.remove('on');return}c.style.backgroundImage=`url(${A}cg-${n}.webp)`;c.classList.add('on')};
+ const cg=n=>{const c=q('.st-cg');if(n&&n!=='ticket')n+='2';if(!n||!ok('cg-'+n)){c.classList.remove('on');return}c.style.backgroundImage=`url(${A}cg-${n}.webp)`;c.classList.add('on')};
  let walkT=null;const walkTo=(x,ms)=>{if(!ok('crane-walk1')){cr.style.left=x+'px';return}let k=0;clearInterval(walkT);walkT=setInterval(()=>{cr.innerHTML=craneHtml(++k%2?'walk1':'walk2')},220);cr.style.transitionDuration=ms+'ms';cr.style.left=x+'px';setTimeout(()=>{clearInterval(walkT);cr.innerHTML=craneHtml('lamp')},ms)};
  const wait=ms=>new Promise(r=>setTimeout(r,reduce?Math.min(ms,200):ms));
  let typing=null,adv=null,skipped=false;
@@ -114,7 +114,7 @@ const FORM_ART={"cat":{"stand":[147,300,70],"walk1":[159,297,70],"walk2":[157,29
  addEventListener('keydown',e=>{if(el.hidden||!adv)return;if(e.key==='Enter'||e.key===' '){if(document.activeElement?.tagName==='INPUT')return;e.preventDefault();adv()}});
  q('.st-skip').onclick=()=>{skipped=true;adv?.();finish(true)};
  function ticket(){return new Promise(res=>{const d=new Date(),ds=d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate();
-  const art=ok('item-ticket');modal.innerHTML=art?`<div class="st-ticket art"><label><small>${t('st.tk.name')}</small><input maxlength="16" placeholder="${t('st.tk.ph')}" value="${S.name||''}"></label><p class="st-tk-meta"><span>${t('st.tk.date')} ${ds}</span><span>${t('st.tk.to')} · ${t('st.tk.far')}</span></p><img class="st-stamp-img" src="${A}item-stamp.webp" alt=""><button data-ok>${t('st.tk.ok')}</button></div>`:`<div class="st-ticket"><h3>${t('st.tk.title')}</h3><label>${t('st.tk.name')}<input maxlength="16" placeholder="${t('st.tk.ph')}" value="${S.name||''}"></label><p><span>${t('st.tk.date')}</span>${ds}</p><p><span>${t('st.tk.to')}</span>${t('st.tk.far')}</p><i class="st-stamp"></i><button data-ok>${t('st.tk.ok')}</button></div>`;
+  const art=ok('item-ticket');modal.innerHTML=art?`<div class="st-ticket art"><label><small>${t('st.tk.name')}</small><input maxlength="16" placeholder="${t('st.tk.ph')}" value="${S.name||''}"></label><p class="st-tk-stub"><small>${t('st.tk.to')}</small><b>${t('st.tk.far')}</b><small>${t('st.tk.date')}</small><span>${(d.getMonth()+1)+'.'+d.getDate()}</span></p><img class="st-stamp-img" src="${A}item-stamp.webp" alt=""><button data-ok>${t('st.tk.ok')}</button></div>`:`<div class="st-ticket"><h3>${t('st.tk.title')}</h3><label>${t('st.tk.name')}<input maxlength="16" placeholder="${t('st.tk.ph')}" value="${S.name||''}"></label><p><span>${t('st.tk.date')}</span>${ds}</p><p><span>${t('st.tk.to')}</span>${t('st.tk.far')}</p><i class="st-stamp"></i><button data-ok>${t('st.tk.ok')}</button></div>`;
   modal.hidden=false;const inp=modal.querySelector('input');setTimeout(()=>inp.focus(),50);
   const go=()=>{const n=inp.value.trim()||(LANG.startsWith('zh')?'旅人':'Traveler');S.name=n;save();modal.querySelector('.st-ticket').classList.add('stamped');window.sfx?.pop?.();setTimeout(()=>{modal.hidden=true;res(n)},reduce?100:900)};
   modal.querySelector('[data-ok]').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()}})}

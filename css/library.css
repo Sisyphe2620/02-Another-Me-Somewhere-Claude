@@ -16,8 +16,8 @@
 .lb-book{position:absolute;border:0;padding:0;background:center/100% 100% no-repeat;cursor:pointer;transform-origin:50% 100%;transition:transform .15s}
 .lb-book span{position:absolute;inset:12% 4% 14%;writing-mode:vertical-rl;text-orientation:upright;display:flex;align-items:center;justify-content:center;font:700 12px/1 "Songti SC",Georgia,serif;color:#fff8e6;text-shadow:0 1px 1px #0009,0 0 3px #0007;overflow:hidden;letter-spacing:0;white-space:nowrap}
 .lb-book i{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);font:700 8px/1 system-ui;font-style:normal;color:#5b3c14;background:#ffe9b0;border-radius:3px;padding:1px 2px}
-.lb-book:hover,.lb-book:focus-visible{transform:translateY(-8px);outline:none;filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 -2px 0 #fff)}
-.lb-book.sel{transform:translateY(-12px);filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 4px 4px #0006)}
+.lb-book:hover,.lb-book:focus-visible{transform:translateY(-8px);outline:none;filter:drop-shadow(0 0 5px #ffd56acc)}
+.lb-book.sel{transform:translateY(-12px);filter:drop-shadow(0 0 5px #ffd56acc) drop-shadow(0 4px 4px #0006)}
 .lb-empty{position:absolute;left:15%;right:15%;top:38%;text-align:center;color:#fff3d6;font-size:14px;line-height:1.7;text-shadow:0 1px 2px #0008}
 .lb-panel{min-height:300px}
 .lb-meta{font-size:14px;color:#6f5f49;line-height:1.7;overflow-wrap:anywhere}
@@ -55,7 +55,7 @@
 .ar-panel{min-height:200px}
 .ar-rack{display:flex;flex-wrap:wrap;gap:16px;margin-top:24px;padding:18px;border-radius:20px;background:#00000033;box-shadow:inset 0 2px 8px #0006}
 .ar-cart{position:relative;width:150px;height:97px;background:center/100% 100% no-repeat;filter:drop-shadow(0 4px 4px #0006);transition:transform .15s}
-.ar-cart:hover{transform:translateY(-6px);filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 6px 5px #0006)}
+.ar-cart:hover{transform:translateY(-6px);filter:drop-shadow(0 0 5px #ffd56acc) drop-shadow(0 6px 5px #0006)}
 .ar-play{position:absolute;inset:0;border:0;background:none;cursor:pointer;padding:0}
 .ar-play span{position:absolute;left:16%;right:16%;top:16%;height:48%;display:grid;place-items:center;text-align:center;font:700 14px/1.2 "Songti SC",Georgia,serif;color:#4b3b28;overflow:hidden;padding:0 4px}
 .ar-play:focus-visible{outline:3px solid #f2c46b;outline-offset:2px;border-radius:12px}
