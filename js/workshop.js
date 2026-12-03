@@ -4,6 +4,8 @@
  const {INGREDIENTS:ING,LAB,ingSvg,cupSvg,toast}=C,RECIPES=C.RECIPES,stage=$('stage');
  const st=()=>C.state(),save=()=>{C.save();C.render()};
  const UNLOCK={greenhouse:300,lab:500},STALL_MAX=3,HARVEST=2;
+ // 测试阶段：所有车厢一开始就有，不再显示解锁按钮（以后改成在车站买车厢，买了才出现在桌面上）
+ const TEST_ALL_CARS=true;
  const add=(id,n=1)=>{const s=st();s.inv[id]=(s.inv[id]||0)+n};
  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  function overlay(cls,title,sub){
@@ -69,7 +71,7 @@
  const left=p=>Math.max(0,p.at+ING[p.crop].crop*36e5-Date.now());
  const fmt=ms=>{const m=Math.ceil(ms/6e4);return m>=60?Math.floor(m/60)+' 小时 '+(m%60?m%60+' 分':''):m+' 分钟'};
  gh.render=()=>{
-  coins(gh);const s=st();const farmBtn='<button class="fp-btn ws-farmbtn" data-farm>☕ 打开玻璃沙盘农场</button>';if(!s.cars.greenhouse){lockedView(gh,'greenhouse','温室车厢','解锁后有 3 个花盆，可以种草莓、香草荚、柠檬、薰衣草。关掉程序也会继续长。');gh.body.insertAdjacentHTML('afterbegin','<div class="ws-farmrow">'+farmBtn+'<span>温室正中的玻璃罩沙盘：规划咖啡田，让咖啡小精灵种豆、浇水、收获。</span></div>');return}
+  coins(gh);const s=st();if(TEST_ALL_CARS){s.cars.greenhouse=1;s.cars.lab=1}const farmBtn='';if(!s.cars.greenhouse){lockedView(gh,'greenhouse','温室车厢','解锁后有 3 个花盆，可以种草莓、香草荚、柠檬、薰衣草。关掉程序也会继续长。');gh.body.insertAdjacentHTML('afterbegin','<div class="ws-farmrow">'+farmBtn+'<span>温室正中的玻璃罩沙盘：规划咖啡田，让咖啡小精灵种豆、浇水、收获。</span></div>');return}
   gh.body.innerHTML='<div class="ws-farmrow">'+farmBtn+'<span>温室正中的玻璃罩沙盘：规划咖啡田，让咖啡小精灵种豆、浇水、收获。</span></div><div class="ws-pots">'+s.plots.map((p,k)=>{
    if(!p)return `<div class="pb-card ws-pot"><img class="ws-potimg" src="assets/cafe/ui-pot.webp" alt=""><h3>空花盆</h3><div class="ws-seeds">${CROPS.map(c=>`<button class="cf-pick" data-plant="${k}:${c}">${ingSvg(c,34)}<span>${ING[c].name}</span><em>${ING[c].crop} 小时</em></button>`).join('')}</div></div>`;
    const ms=left(p),done=!ms,f=1-ms/(ING[p.crop].crop*36e5);
@@ -87,7 +89,7 @@
  lab.el.querySelector('[data-decor]').onclick=()=>{lab.close();setTimeout(()=>window.openCarView?.('lab'),220)};
  let pick=[];
  lab.render=()=>{
-  coins(lab);const s=st();if(!s.cars.lab){lockedView(lab,'lab','实验室车厢','解锁后可以把两样食材放在一起实验，发现 12 种新配方，加进咖啡车厢的菜单。');return}
+  coins(lab);const s=st();if(TEST_ALL_CARS)s.cars.lab=1;if(!s.cars.lab){lockedView(lab,'lab','实验室车厢','解锁后可以把两样食材放在一起实验，发现 12 种新配方，加进咖啡车厢的菜单。');return}
   pick=pick.filter(id=>(s.inv[id]||0)>(pick.filter(x=>x===id).length-1));
   const inv=Object.entries(s.inv).filter(([,n])=>n>0);
   const slot=k=>pick[k]?`<button class="ws-flask full" data-unpick="${k}">${ingSvg(pick[k],64)}<span>${ING[pick[k]].name}</span></button>`:`<div class="ws-flask"><span>放一样食材</span></div>`;

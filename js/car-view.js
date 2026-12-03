@@ -45,6 +45,11 @@
    });
    curRoom=room;curKey=key;layout=trainLayout.get(key);drawFurniture();
    car.append(room);
+   // 温室：车厢正中央放一只玻璃沙盘贴纸，点一下打开沙盘农场；右下一个小按钮打开花盆
+   if(key==='greenhouse'){const [gx0,gy0,gx1,gy1]=cfg.opening,W=gx1-gx0,sb=document.createElement('button');sb.className='gh-sandbox-big';sb.type='button';sb.setAttribute('aria-label','打开玻璃沙盘农场');
+    const im=new Image();im.alt='';im.draggable=false;im.onerror=()=>{im.remove();sb.innerHTML=document.querySelector('.gh-sandbox')?.innerHTML||'☕'};im.src='assets/greenhouse/sandbox.webp';sb.append(im);
+    sb.style.left=(W/2-110)+'px';sb.style.bottom='4px';sb.onclick=()=>{close();setTimeout(()=>window.farm?.open?.(),220)};room.append(sb);
+    const pots=document.createElement('button');pots.className='gh-pots-btn';pots.type='button';pots.textContent='🌱 花盆';pots.onclick=()=>{close();setTimeout(()=>window.openGreenhouse?.(),220)};room.append(pots)}
   }else{pets=[];curRoom=null;layout=[]}
   for(const [name,src,x,b,w] of cfg.cargo||[]){
    const c=document.createElement('img');c.src='assets/'+src;c.alt='辉光管时钟';c.draggable=false;c.className='tcargo cv-click';c.dataset.item=name;c.tabIndex=0;c.setAttribute('role','button');
