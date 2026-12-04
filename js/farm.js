@@ -186,7 +186,7 @@ Object.entries(DECO).forEach(([k,d])=>{COST[k]=d[2];NAMES[k]=d[0]});
  const cv=wrap.querySelector('canvas'),g=cv.getContext('2d');g.imageSmoothingEnabled=false;
  const q=s=>wrap.querySelector(s);
  // 像素素材（assets/farm，按 2 倍分辨率画：32 像素 = 一格）
- const IMG={};[...Object.keys(DECO),'home1','home2','home3','home4','soil','grass1','grass2','grass3','grass4','path','plot','wild','fence','nest','well','silo','prism','tree','bush','rock','flowers','jar0','jar1','jar2','jar-inside',...['sp','su','au','wi'].flatMap(z=>['tree-'+z,'bush-'+z,'g-'+z+'0','g-'+z+'1','gn-'+z,...[0,1,2,3,4].map(k=>'gp-'+z+k)]),...Array.from({length:12},(_,k)=>'tr'+k),...Array.from({length:13},(_,k)=>'ss'+k),...['sp','su','au','wi'].flatMap(z=>['pond0-'+z,'pond1-'+z]),...['d','w'].flatMap(t=>Array.from({length:9},(_,k)=>'soil-'+t+k)),...['arabica','robusta','cacao','geisha'].map(v=>v+'-h'),'edge','edge-au','dock','lily0','lily1','lily2','lotus0','lotus1','reed0','reed1','ripple',...Array.from({length:23},(_,k)=>'bu'+k),...['rk','st','lg'].flatMap(p=>Array.from({length:7},(_,k)=>p+k)),...[['gw',16],['gl',12],['gt',10],['gx',10]].flatMap(([p,n])=>Array.from({length:n},(_,k)=>[p+k,p+k+'-au']).flat()).filter(n=>!/^g[lx].*-au$/.test(n)),...['arabica','robusta','cacao','geisha'].flatMap(v=>[0,1,2,3,4,5].map(k=>v+'-s'+k).concat([v+'-w0',v+'-w1'])),...['arabica','robusta','cacao','geisha'].flatMap(v=>[0,1,2,3].map(k=>v+'-'+k)),...['plant','water','haul'].flatMap(r=>['a','b','z'].map(f=>'sp-'+r+'-'+f))].forEach(n=>{const i=new Image();i.src='assets/farm/'+n+'.png';IMG[n]=i});
+ const IMG={};[...Object.keys(DECO),'home1','home2','home3','home4','soil','grass1','grass2','grass3','grass4','path','plot','wild','fence','nest','well','silo','prism','tree','bush','rock','flowers','jar0','jar1','jar2','jar-inside',...['sp','su','au','wi'].flatMap(z=>['tree-'+z,'bush-'+z,'g-'+z+'0','g-'+z+'1','gn-'+z,...[0,1,2,3,4].map(k=>'gp-'+z+k)]),...Array.from({length:12},(_,k)=>'tr'+k),...Array.from({length:13},(_,k)=>'ss'+k),...['sp','su','au','wi'].flatMap(z=>['pond0-'+z,'pond1-'+z]),...['d','w'].flatMap(t=>Array.from({length:9},(_,k)=>'soil-'+t+k)),...['arabica','robusta','cacao','geisha'].map(v=>v+'-h'),'edge','edge-au',...Array.from({length:35},(_,k)=>'snow'+k),'dock','lily0','lily1','lily2','lotus0','lotus1','reed0','reed1','ripple',...Array.from({length:23},(_,k)=>'bu'+k),...['rk','st','lg'].flatMap(p=>Array.from({length:7},(_,k)=>p+k)),...[['gw',16],['gl',12],['gt',10],['gx',10]].flatMap(([p,n])=>Array.from({length:n},(_,k)=>[p+k,p+k+'-au']).flat()).filter(n=>!/^g[lx].*-au$/.test(n)),...['arabica','robusta','cacao','geisha'].flatMap(v=>[0,1,2,3,4,5].map(k=>v+'-s'+k).concat([v+'-w0',v+'-w1'])),...['arabica','robusta','cacao','geisha'].flatMap(v=>[0,1,2,3].map(k=>v+'-'+k)),...['plant','water','haul'].flatMap(r=>['a','b','z'].map(f=>'sp-'+r+'-'+f))].forEach(n=>{const i=new Image();i.src='assets/farm/'+n+'.png';IMG[n]=i});
  const ok=n=>IMG[n]&&IMG[n].complete&&IMG[n].naturalWidth;
  const SZ=['sp','su','au','wi'];
  // 以格子底边中点为锚点画一张图（逻辑坐标，图片按 2 倍分辨率）
@@ -226,11 +226,16 @@ Object.entries(DECO).forEach(([k,d])=>{COST[k]=d[2];NAMES[k]=d[0]});
  function toneLayer(si){const z=SZ[si];if(toneCache[z])return toneCache[z];
   const cv2=document.createElement('canvas');cv2.width=LW;cv2.height=LH;const x2=cv2.getContext('2d'),id=x2.createImageData(LW,LH),hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
   const [Lc,Dc]=TONES[z].map(hex);
-  if(z==='wi'){// 冬天：草地上盖一滩一滩的雪——大片雪地＋零星小雪块，雪的下沿一道浅蓝阴影
+  if(z==='wi'&&ok('snow0')&&ok('snow34')){// 冬天（V2.45）：用户的雪堆精灵图随机撒在草地上——大雪堆、中雪堆、小雪块、零星雪点（tools/slice_snow.py）
+   x2.imageSmoothingEnabled=false;const put2=(k,cx,cy)=>{const i=IMG['snow'+k],w=i.naturalWidth/2,h=i.naturalHeight/2;x2.drawImage(i,Math.round(cx-w/2),Math.round(cy-h/2),w,h)};
+   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const n=N(c,r,90),cx=c*T+8+(N(c,r,91)-.5)*10,cy=r*T+8+(N(c,r,92)-.5)*8;
+    if(n<.05)put2((N(c,r,93)*6)|0,cx,cy);else if(n<.13)put2(6+((N(c,r,93)*10)|0),cx,cy);else if(n<.30)put2(16+((N(c,r,93)*19)|0),cx,cy)}
+   return toneCache[z]=cv2}
+  if(z==='wi'){// 冬天（图未加载时的兜底）：程序画一滩一滩的雪
    const snow=new Uint8Array(LW*LH);for(let y=0;y<LH;y++)for(let x=0;x<LW;x++){const f=.7*vn(x/34+5.3,y/19+1.9)+.3*vn(x/10+2.2,y/7+8.1),sm=vn(x/4.5+11,y/3.5+3);snow[y*LW+x]=f>.56||(f>.4&&sm>.78)?1:0}
    const S1=[240,245,248],S2=[221,232,240],SH=[188,206,220];
    for(let y=0;y<LH;y++)for(let x=0;x<LW;x++){if(!snow[y*LW+x])continue;const below=y+1<LH&&!snow[(y+1)*LW+x],col=below?SH:vn(x/6+1,y/5+2)>.6?S2:S1,o=(y*LW+x)*4;id.data[o]=col[0];id.data[o+1]=col[1];id.data[o+2]=col[2];id.data[o+3]=255}
-   x2.putImageData(id,0,0);return toneCache[z]=cv2}
+   x2.putImageData(id,0,0);if(IMG.snow0&&!IMG.snow0.complete)return cv2;return toneCache[z]=cv2}
   for(let y=0;y<LH;y++)for(let x=0;x<LW;x++){const f=.75*vn(x/44+3.1,y/24+7.7)+.25*vn(x/13+1.3,y/8+4.2),col=f>.66?Lc:f<.31?Dc:null;if(!col)continue;const o=(y*LW+x)*4;id.data[o]=col[0];id.data[o+1]=col[1];id.data[o+2]=col[2];id.data[o+3]=255}
   x2.putImageData(id,0,0);return toneCache[z]=cv2}
  function grassTile(c,r,S,locked){const x0=c*T,y0=r*T;
