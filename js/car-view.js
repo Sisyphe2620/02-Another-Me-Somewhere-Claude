@@ -41,7 +41,7 @@
    pets=(cfg.pets||[]).map(([kind,pose,x,b,sc])=>{
     const p=document.createElement('img');p.src='assets/pets/'+kind+'-'+pose+'.webp';p.alt=kind==='cat'?'小奶猫':'小奶狗';p.draggable=false;p.className='tfurn tpet cv-pet';
     p.style.left=(x-x0)+'px';p.style.bottom=(y1-b)+'px';room.append(p);
-    const pt={el:p,kind,idle:pose,state:'idle',timer:0,walkT:0,lastHeart:0,room,sc,x:x-x0,flip:false};applyPetTransform(pt);return pt;
+    const pt={el:p,kind,idle:pose,state:'idle',timer:0,walkT:0,lastHeart:0,room,sc,x:x-x0,flip:false,home:x-x0,bedB:y1-b,floorB:y1-Math.max(b,411)};applyPetTransform(pt);return pt;
    });
    curRoom=room;curKey=key;layout=trainLayout.get(key);drawFurniture();
    car.append(room);
@@ -132,7 +132,9 @@
   const w=p.el.naturalWidth||p.el.offsetWidth||200;p.el.style.left=p.x+'px';
   p.el.style.transform=p.flip?'translateX('+(w*p.sc)+'px) scale('+(-p.sc)+','+p.sc+')':'scale('+p.sc+')';
  }
- function setPose(p,pose){const src='assets/pets/'+p.kind+'-'+pose+'.webp';if(!p.el.src.endsWith(src))p.el.src=src}
+ function setPose(p,pose){const src='assets/pets/'+p.kind+'-'+pose+'.webp';if(!p.el.src.endsWith(src))p.el.src=src;
+  // V2.55.0：只有在自己窝上睡/趴着时才垫高到垫子的高度，走路、被摸、在别处休息都踩在地板上
+  if(p.bedB!=null){const onBed=pose===p.idle&&p.state!=='walking'&&Math.abs(p.x-p.home)<24;p.el.style.bottom=(onBed?p.bedB:p.floorB)+'px'}}
  function stopPets(){pets.forEach(p=>{clearTimeout(p.timer);clearTimeout(p.walkT);freezeWalk(p)})}
  function freezeWalk(p){
   if(p.state!=='walking')return;
@@ -142,7 +144,7 @@
   clearTimeout(p.walkT);if(editing||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   p.walkT=setTimeout(()=>{
    if(editing||overlay.hidden||p.state!=='idle'){schedulePetWalk(p);return}
-   const roomW=p.room.offsetWidth,w=(p.el.naturalWidth||200)*p.sc,target=Math.round(Math.random()*(roomW-w-10)+5),dist=Math.abs(target-p.x);
+   const roomW=p.room.offsetWidth,w=(p.el.naturalWidth||200)*p.sc,target=p.x!==p.home&&Math.random()<.45?p.home:Math.round(Math.random()*(roomW-w-10)+5),dist=Math.abs(target-p.x);// 有时走回自己的窝
    if(dist<40){schedulePetWalk(p);return}
    p.state='walking';setPose(p,'walk');p.flip=target>p.x;const dur=dist/55;
    applyPetTransform(p);void p.el.offsetWidth;p.el.style.transition='left '+dur.toFixed(2)+'s linear';p.x=target;applyPetTransform(p);

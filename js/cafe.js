@@ -73,7 +73,7 @@
  const SKINS=['#f6d6bd','#eec4a2','#e3b994','#c99573','#a8724f'],HAIRS=['#2b2220','#5a3a26','#a0683a','#d8b26a','#8d8d8d','#3b2a2a'],ACCS=['','','glasses','cap','scarf','beret'];
  const ART_TIP=.5,FAV_TIP=.5,BASE_TIP=.1,FOCUS_MULT=2,MAX_OFFLINE=8,SLOT_COST=120;
 
- const hourKey=(d=new Date())=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()+'T'+d.getHours();
+ const hourKey=(d=new Date(journeyNow()))=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()+'T'+d.getHours();
  let st;try{st=JSON.parse(localStorage.getItem(KEY))}catch{}
  if(!st||!st.menu)st={coins:0,slots:3,menu:['latte','americano','strawcake'],unlocked:[...BASE],aff:{},letters:[],riders:[],ledger:[],lastHour:null,lastAt:0,seq:0};
  st.inv=st.inv||{};st.cars=st.cars||{greenhouse:false,lab:false};st.plots=st.plots||[null,null,null];st.stall=st.stall||{key:'',n:0};
@@ -144,7 +144,7 @@
  function onHour(silent){
   const i=hourIndex(),name=HOUR_STATIONS[i];
   const total=settle(name),n=board(i);
-  st.lastHour=hourKey();st.lastAt=Date.now();save();render();
+  st.lastHour=hourKey();st.lastAt=journeyNow();save();render();
   if(!silent){if(total)window.sfx?.coin();setTimeout(()=>window.sfx?.bell(),total?450:0)}
   if(!silent)toast((total?'咖啡车厢到站结账 +'+total+' 金币 · ':'')+n+' 位乘客在'+name+'上车');
  }
@@ -152,10 +152,10 @@
  function catchUp(){
   if(!st.lastHour){onHour(true);return}
   if(st.lastHour===hourKey())return;
-  const hours=Math.min(MAX_OFFLINE,Math.max(1,Math.round((Date.now()-st.lastAt)/36e5)));
+  const hours=Math.min(MAX_OFFLINE,Math.max(1,Math.round((journeyNow()-st.lastAt)/36e5)));
   let sum=0,people=0;
-  for(let k=hours;k>=1;k--){const d=new Date(Date.now()-(k-1)*36e5),i=(d.getHours()+11)%12;people+=st.riders.length;sum+=settle(HOUR_STATIONS[i]);if(k>1)board(i)}
-  const n=board(hourIndex());st.lastHour=hourKey();st.lastAt=Date.now();save();
+  for(let k=hours;k>=1;k--){const d=new Date(journeyNow()-(k-1)*36e5),i=(d.getHours()+11)%12;people+=st.riders.length;sum+=settle(HOUR_STATIONS[i]);if(k>1)board(i)}
+  const n=board(hourIndex());st.lastHour=hourKey();st.lastAt=journeyNow();save();
   setTimeout(()=>toast('你不在的时候咖啡车厢营业了 '+hours+' 小时 · '+people+' 位客人 · +'+sum+' 金币'),9000);
  }
  function onFocusDone(){window.cupCollect?.onFocus();

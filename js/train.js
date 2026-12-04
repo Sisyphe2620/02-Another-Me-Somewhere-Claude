@@ -121,6 +121,7 @@ const trainMotion=(()=>{
  const INTRO_RISE=1.4,INTRO_DRIVE=6,INTRO_D=STAGE_W-left0+30;
  let intro=reduce?null:{t:0,px:INTRO_D,ground:0,puffT:0,whistled:false};
  if(intro){scene.style.transform='translateY(210px)';host.style.transform='translateX('+INTRO_D+'px)'}
+ let tunnelCyc=null,tunnelAt=0;
  let speed=intro?0:1,dist=0,goal=1,phase='running',elapsed=0,from=1,duration=0,hold=0,burst=[],particles=[],regular=.7,last=0,handle=0;
  const pool=Array.from({length:18},()=>{const e=document.createElementNS(svgNS,'use');e.setAttribute('href','#steam-cloud');e.style.display='none';smokeRoot.append(e);return e});
  function puff(strength){if(reduce)return;const el=pool.find(e=>e.style.display==='none');if(!el)return;const i=particles.length;el.style.display='';particles.push({el,age:0,life:2.3+strength*.65,size:.36+strength*.18+(i%3)*.045,dx:19+strength*27,dy:26+strength*11,twist:(i%2?1:-1)*7})}
@@ -183,14 +184,16 @@ const trainMotion=(()=>{
  function render(){
   if(stationDist!==null){const x=stationX()-(stationDist-dist)*GROUND;if(x>STAGE_W+40){stationDist=null;stationEl.style.display='none'}else{stationEl.style.display='block';stationEl.style.transform='translateX('+x.toFixed(1)+'px)'}}
   tunnelEl.style.opacity=stationDist!==null?'0':'';
-  farEl.style.transform='translateX('+(-1440+mod(dist*1440/34,1440))+'px)';nearEl.style.transform='translateX('+(-1440+mod(dist*GROUND,1440))+'px)';railEl.style.backgroundPosition=mod(dist*GROUND,RAIL_TILE)+'px 0';window.roadside?.(dist);{const G=window.stageGap||0;tunnelEl.style.transform='translateX('+(-225-G+mod((dist+14)*GROUND,1680+2*G))+'px)'}
+  farEl.style.transform='translateX('+(-1440+mod(dist*1440/34,1440))+'px)';nearEl.style.transform='translateX('+(-1440+mod(dist*GROUND,1440))+'px)';railEl.style.backgroundPosition=mod(dist*GROUND,RAIL_TILE)+'px 0';window.roadside?.(dist);{const G=window.stageGap||0,span=1680+2*G,v=(dist+14)*GROUND,cyc=Math.floor(v/span);tunnelEl.style.transform='translateX('+(-225-G+mod(v,span))+'px)';
+   // V2.55.0：隧道大约十分钟才出现一次，其余几圈藏起来
+   if(cyc!==tunnelCyc){tunnelCyc=cyc;const now=Date.now(),show=now-tunnelAt>=600000;if(show)tunnelAt=now;tunnelEl.style.visibility=show?'':'hidden'}}
   host.style.transform=(intro?'translateX('+intro.px.toFixed(1)+'px) ':'')+'translateY('+(-.65*(1-Math.cos(dist*2*Math.PI/1.8))/2*speed)+'px)';
   for(const c of cars){
    for(const w of c.wheels){const deg=-((dist*GROUND+(intro?intro.ground:0))/(w.r*s0))*180/Math.PI;w.el.style.transform='rotate('+(deg%360).toFixed(2)+'deg)';w.deg=deg}
    if(c.rod){const a=c.wheels[0].deg*Math.PI/180,cr=c.rod.r*.5;c.rod.style.transform='translate('+(cr*Math.cos(a)).toFixed(2)+'px,'+(cr*Math.sin(a)).toFixed(2)+'px)'}
   }
  }
- function frame(now){handle=0;const dt=last?Math.min(.1,Math.max(0,(now-last)/1000)):0;last=now;step(dt);render();if(phase!=='stopped'||particles.length)handle=requestAnimationFrame(frame);else last=0}
+ function frame(now){handle=0;const dt=last?Math.min(.1,Math.max(0,(now-last)/1000)):0;last=now;step(dt*(journey.boosting()?1.8:1));render();if(phase!=='stopped'||particles.length)handle=requestAnimationFrame(frame);else last=0}
  function wake(){if(!handle){last=0;handle=requestAnimationFrame(frame)}}
  button.onclick=()=>targetSpeed(1-goal);status();if(intro)label.textContent='● ON THE RAIL · 铺设铁轨…';layout();render();wake();
  return {whistle,stationName:()=>stationDist!==null?stationName:'',stationKind:()=>stationDist!==null?stationKind:'',getState:()=>({speed,dist,phase,particles:particles.length,hover,scales:cars.map(c=>+c.s.toFixed(3))}),targetSpeed,step,render,cars,hoverAt:x=>{mx=x;zoomTo(1)},unhover:()=>zoomTo(0),baseScale:s0};

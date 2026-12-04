@@ -30,8 +30,8 @@
  // 图片 assets/stations/station-01…12.webp，还没有的那站先用默认叠楼车站。
  const smallIndex=()=>log.length%SMALL_STATIONS.length;
  // 整点：列车开进当钟点的大站，停一分钟再出发（休息停站时不打断）
- let lastHour=new Date().getHours(),hourTimer=0;
- setInterval(()=>{const h=new Date().getHours();if(h===lastHour)return;lastHour=h;
+ let lastHour=new Date(journeyNow()).getHours(),hourTimer=0;
+ setInterval(()=>{const h=new Date(journeyNow()).getHours();if(h===lastHour)return;lastHour=h;
   if(pomo.mode==='rest'&&pomo.running)return;if(trainMotion.stationKind())return;if(trainMotion.getState().phase!=='running')return;
   const i=hourIndex();trainMotion.targetSpeed(0,{station:true,kind:'big',id:i+1,name:HOUR_STATIONS[i],next:HOUR_STATIONS[(i+1)%12],img:'assets/stations/station-'+String(i+1).padStart(2,'0')+'.webp'});
   trainMotion.whistle?.(2);toast(h+' 点整 · 列车驶入'+HOUR_STATIONS[i]);

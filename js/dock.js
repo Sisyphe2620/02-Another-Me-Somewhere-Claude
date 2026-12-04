@@ -74,14 +74,59 @@
   addEventListener('DOMContentLoaded',grab);
  }
 
- // ---------- 点火车头暂停 / 继续 ----------
+ // ---------- 点火车头：停车 / 加速 / 调整车厢（V2.55.0） ----------
+ Object.assign(I18N.zh,{'lm.stop':'停车','lm.go':'出发','lm.boost':'加速 · {c} 金币','lm.boosting':'加速中 {m}','lm.cool':'加速冷却 {m}','lm.poor':'金币不够（要 {c}）','lm.arrange':'调整车厢',
+  'lm.boosted':'⚡ 列车加速！15 分钟内两倍速，下一站会提前到','ar.title':'调整车厢','ar.hint':'拖动车厢换位置，点 ✕ 卸下。火车头固定在最前面。','ar.lib':'车厢库（卸下的车厢）','ar.empty':'没有卸下的车厢','ar.add':'＋ 装上','ar.done':'完成，重新编组','ar.cancel':'取消'});
+ Object.assign(I18N.en,{'lm.stop':'Stop','lm.go':'Go','lm.boost':'Speed up · {c} coins','lm.boosting':'Boosting {m}','lm.cool':'Cooling down {m}','lm.poor':'Not enough coins ({c})','lm.arrange':'Arrange cars',
+  'lm.boosted':'⚡ Full steam! Double speed for 15 min, the next stop comes sooner','ar.title':'Arrange Cars','ar.hint':'Drag cars to reorder, tap ✕ to uncouple. The locomotive stays in front.','ar.lib':'Depot (uncoupled cars)','ar.empty':'No cars in the depot','ar.add':'+ Couple','ar.done':'Done, re-form the train','ar.cancel':'Cancel'});
+ const mmss=ms=>{const s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+ const coins=()=>window.cafe?.state?.()?.coins||0,boostCost=()=>Math.max(20,Math.round(coins()*.1));
+ const lm=document.createElement('div');lm.className='loco-menu';lm.hidden=true;document.body.append(lm);
+ function lmRender(){const pb=$id('pause'),stopped=pb?.getAttribute('aria-pressed')==='true',bl=journey.boostLeft(),rd=journey.readyIn(),c=boostCost();
+  const bTxt=bl>0?t('lm.boosting',{m:mmss(bl)}):rd>0?t('lm.cool',{m:mmss(rd)}):coins()<c?t('lm.poor',{c}):t('lm.boost',{c});
+  lm.innerHTML=`<button type="button" data-a="stop">${stopped?'▶ '+t('lm.go'):'⏸ '+t('lm.stop')}</button><button type="button" data-a="boost" ${bl>0||rd>0||coins()<c?'disabled':''}>⚡ ${bTxt}</button><button type="button" data-a="arrange">🔧 ${t('lm.arrange')}</button>`}
+ function lmOpen(loco){lmRender();lm.hidden=false;const r=loco.getBoundingClientRect();lm.style.left=Math.max(8,r.left+r.width/2-lm.offsetWidth/2)+'px';lm.style.top=Math.max(8,r.top-lm.offsetHeight-10)+'px'}
+ setInterval(()=>{if(!lm.hidden)lmRender();const L=document.querySelector('.tcar-locomotive');L?.classList.toggle('boosting',journey.boosting())},1000);
+ function say(loco,txt){const s=document.createElement('span');s.className='loco-say';s.textContent=txt;loco.append(s);setTimeout(()=>s.remove(),2200)}
+ lm.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,loco=document.querySelector('.tcar-locomotive');window.sfx?.click?.();
+  if(a==='stop'){const pb=$id('pause');pb?.click();const stopped=pb?.getAttribute('aria-pressed')==='true';if(loco)say(loco,stopped?t('dk.stop'):t('dk.go'));lm.hidden=true}
+  else if(a==='boost'){const c=boostCost(),st=window.cafe?.state?.();if(!st||st.coins<c||!journey.start())return;st.coins-=c;window.cafe.save?.();window.cafe.render?.();window.sfx?.buy?.();if(loco)say(loco,t('lm.boosted'));lm.hidden=true}
+  else if(a==='arrange'){lm.hidden=true;arrangeOpen()}});
  document.addEventListener('click',e=>{
-  const loco=e.target.closest?.('.tcar-locomotive');if(!loco||document.body.classList.contains('story-on'))return;
-  const pb=$id('pause');if(!pb)return;e.stopPropagation();e.preventDefault();pb.click();window.sfx?.click?.();
-  const stopped=pb.getAttribute('aria-pressed')==='true';
-  const s=document.createElement('span');s.className='loco-say';s.textContent=stopped?t('dk.stop'):t('dk.go');loco.append(s);setTimeout(()=>s.remove(),1600);
+  const loco=e.target.closest?.('.tcar-locomotive');
+  if(!loco){if(!lm.hidden&&!lm.contains(e.target))lm.hidden=true;return}
+  if(document.body.classList.contains('story-on'))return;
+  e.stopPropagation();e.preventDefault();window.sfx?.click?.();if(lm.hidden)lmOpen(loco);else lm.hidden=true;
  },true);
- document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&document.activeElement?.classList.contains('tcar-locomotive')){e.preventDefault();e.stopPropagation();document.activeElement.click()}},true);
+ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&document.activeElement?.classList.contains('tcar-locomotive')){e.preventDefault();e.stopPropagation();document.activeElement.click()}
+  if(e.key==='Escape')lm.hidden=true},true);
+
+ // ---------- 调整车厢面板 ----------
+ const ar=document.createElement('div');ar.className='arrange';ar.hidden=true;document.body.append(ar);
+ let order=[];
+ const card=k=>`<div class="ar-car${k==='locomotive'?' fixed':''}" data-k="${k}"><img src="assets/train/${k}.webp" alt="" draggable="false"><b>${TRAIN_CARS[k]?.name||k}</b>${k==='locomotive'?'':'<button type="button" class="ar-x" aria-label="✕">✕</button>'}</div>`;
+ function arRender(){const lib=TRAIN_ALL.filter(k=>!order.includes(k));
+  ar.innerHTML=`<div class="ar-card"><h3>🔧 ${t('ar.title')}</h3><p>${t('ar.hint')}</p><div class="ar-row">${order.map(card).join('')}</div>
+   <h4>${t('ar.lib')}</h4><div class="ar-lib">${lib.length?lib.map(k=>`<div class="ar-car lib" data-k="${k}"><img src="assets/train/${k}.webp" alt="" draggable="false"><b>${TRAIN_CARS[k]?.name||k}</b><button type="button" class="ar-add">${t('ar.add')}</button></div>`).join(''):`<span class="ar-none">${t('ar.empty')}</span>`}</div>
+   <div class="ar-btns"><button type="button" class="ar-cancel">${t('ar.cancel')}</button><button type="button" class="ar-done">${t('ar.done')}</button></div></div>`}
+ function arrangeOpen(){order=[...TRAIN_ORDER];arRender();ar.hidden=false}
+ ar.addEventListener('click',e=>{
+  if(e.target===ar||e.target.closest('.ar-cancel')){ar.hidden=true;return}
+  if(e.target.closest('.ar-done')){ar.hidden=true;if(order.join()!==TRAIN_ORDER.join()){try{localStorage.setItem(TRAIN_ORDER_KEY,JSON.stringify(order))}catch{}location.reload()}return}
+  const x=e.target.closest('.ar-x');if(x){const k=x.closest('.ar-car').dataset.k;order=order.filter(o=>o!==k);arRender();return}
+  const a=e.target.closest('.ar-add');if(a){order.push(a.closest('.ar-car').dataset.k);arRender()}
+ });
+ // 拖动换位置
+ let drag=null;
+ ar.addEventListener('pointerdown',e=>{const c=e.target.closest('.ar-row .ar-car');if(!c||c.classList.contains('fixed')||e.target.closest('button'))return;
+  drag={k:c.dataset.k,el:c};c.classList.add('dragging');c.setPointerCapture?.(e.pointerId);e.preventDefault()});
+ ar.addEventListener('pointermove',e=>{if(!drag)return;const row=ar.querySelector('.ar-row');
+  const over=[...row.children].find(el=>{const r=el.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right});
+  if(!over||over===drag.el||over.classList.contains('fixed'))return;const r=over.getBoundingClientRect(),after=e.clientX>r.left+r.width/2;
+  row.insertBefore(drag.el,after?over.nextSibling:over);order=[...row.children].map(el=>el.dataset.k)});
+ const endDrag=()=>{if(!drag)return;drag.el.classList.remove('dragging');drag=null};
+ ar.addEventListener('pointerup',endDrag);ar.addEventListener('pointercancel',endDrag);
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&!ar.hidden)ar.hidden=true});
 
  // ---------- 左上角小按钮：重看开场（测试用） ----------
  const rp=document.createElement('button');rp.type='button';rp.className='replay-btn';rp.textContent='↺ '+t('dk.replay');rp.title=t('dk.replay');

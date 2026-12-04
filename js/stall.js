@@ -143,7 +143,7 @@
  const walkers=[0,1,2,3].map(i=>{const a=mk('sl-w'+i,personSrc(i+1),DOOR_X,WALK_Y,56,86,2,false,'right');a.slot=i;a.state='off';return a});
  // ---------- 章节内容 ----------
  const sceneOf=()=>{const id=+(S.at?.id||nowStation().id);return id%2===0?'lake':'sakura'}; // 樱花坡=1 → 樱花道口；雾湖=3 先轮流，之后每站一套
- function nowStation(){const h=new Date().getHours(),i=((h+11)%12);return {id:i+1,name:HOUR_STATIONS[i]}}
+ function nowStation(){const h=new Date(journeyNow()).getHours(),i=((h+11)%12);return {id:i+1,name:HOUR_STATIONS[i]}}
  function keys(){const sc=sceneOf();setWalk(sc);const z=BIG(S.lv)?'big':'small',k=[...byScene[sc],...both(stalls[sc][S.lv]),...both(anchors[sc][z])];if(mes[sc])k.push(...both(mes[sc]));for(let i=0;i<LV[S.lv].tables;i++)k.push(...both(tables[sc][i]));for(const w of walkers)if(w.state!=='off')k.push(w.key);return k}
  const baseKeys=chapters[CH].keys.slice();
  function refresh(){chapters[CH].keys=keys();if(typeof pose==='function')pose(q);renderBar()}
@@ -171,7 +171,7 @@
   if(open){const left=Math.max(0,HOLD-(Date.now()-openedAt)),s=Math.ceil(left/1000);const wait=walkers.filter(w=>w.state==='wait');
    mid=`<span class="sl-st">${t('sl.open',{s:Math.floor(s/60)+':'+String(s%60).padStart(2,'0')})}</span><div class="sl-orders">${wait.length?wait.map(w=>`<button data-serve="${w.slot}"><img src="assets/cafe/m-${w.order}.webp" alt=""><b>${price(w.order)}</b><em>${t('sl.serve')}</em><i style="--p:${Math.max(0,1-(Date.now()-w.until)/30000)}"></i></button>`).join(''):`<em class="sl-wait">${t('sl.wait')}</em>`}</div><button class="sl-close" data-close>${t('sl.close')}</button>`}
   else if(atBig())mid=`<button class="sl-open" data-open>☕ ${t('sl.openBtn',{st:trainMotion.stationName()||nowStation().name})}</button>`;
-  else{const h=(new Date().getHours()+1)%24,i=(h+11)%12;mid=`<span class="sl-st">${t('sl.closed',{h,st:HOUR_STATIONS[i]})}</span>`}
+  else{const h=(new Date(journeyNow()).getHours()+1)%24,i=(h+11)%12;mid=`<span class="sl-st">${t('sl.closed',{h,st:HOUR_STATIONS[i]})}</span>`}
   const up=nx?`<button class="sl-up" data-up ${cafe.state().coins>=nx.cost&&(!nx.gold||(farm.state().gold||0)>=nx.gold)?'':'disabled'}>${t('sl.up',{n:t('sl.lv.'+nx.k),c:nx.cost+'🪙'+(nx.gold?' + '+nx.gold+'✦':'')})}</button>`:`<span class="sl-max">${t('sl.max')}</span>`;
   const info=`<p class="sl-info">${t('sl.scene.'+sceneOf())} · ${S.at?.name||nowStation().name}<br>${t('sl.noteMenu')}：${menuIds().map(id=>(cafe.RECIPES[id]?.name||id)+' '+price(id)).join(' · ')}<br>${t('sl.sold',{n:S.sold[S.at?.id]||0,t:S.total})}</p>`;
   bar.innerHTML=`<b class="sl-name">${t('sl.title')} · ${t('sl.lv.'+L.k)}</b>${info}${mid}${up}`}

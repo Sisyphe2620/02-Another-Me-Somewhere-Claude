@@ -46,7 +46,7 @@
 
  // ---------- full-screen aquarium ----------
  const sea=document.createElement('div');sea.className='fishsea';sea.hidden=true;
- sea.innerHTML='<div class="fs-water" aria-hidden="true"></div><div class="fs-fish"></div><div class="fs-bar"><b>鱼缸</b><span class="fs-count"></span><span class="fs-tip">鼠标靠近鱼会躲开，点一条鱼看它的来历 · 点空白处或按 Esc 回去</span></div><div class="fs-card" hidden></div><p class="fs-empty" hidden>鱼缸里还没有鱼。<br>专注结束、列车停站休息时，点站台上的鱼竿去钓一条吧。</p>';
+ sea.innerHTML='<div class="fs-water" aria-hidden="true"></div><div class="fs-fish"></div><div class="fs-bar"><b>鱼缸</b><span class="fs-count"></span><span class="fs-tip">鼠标靠近鱼会躲开，点一条鱼看它的来历 · 点空白处或按 Esc 回去</span><button type="button" class="fs-lock" aria-pressed="false">🔒 锁定成动态桌面</button></div><button type="button" class="fs-unlock">🔓 解锁</button><div class="fs-card" hidden></div><p class="fs-empty" hidden>鱼缸里还没有鱼。<br>专注结束、列车停站休息时，点站台上的鱼竿去钓一条吧。</p>';
  stage.append(sea);
  const seaFish=sea.querySelector('.fs-fish'),card=sea.querySelector('.fs-card');
  let seaList=[],pointer=null,lastFocus=null;
@@ -60,15 +60,20 @@
  function closeSea(){sea.classList.remove('on');setTimeout(()=>{sea.hidden=true;seaFish.innerHTML='';seaList=[]},250);lastFocus?.focus?.()}
  sea.addEventListener('pointermove',e=>{const r=sea.getBoundingClientRect(),k=r.width/sea.clientWidth;pointer={x:(e.clientX-r.left)/k,y:(e.clientY-r.top)/k}});
  sea.addEventListener('pointerleave',()=>pointer=null);
+ // V2.55.0 锁定：鱼一直在屏幕上游，点空白、按 Esc 都不会关；右上角小按钮解锁
+ const setLock=on=>{sea.classList.toggle('locked',on);sea.querySelector('.fs-lock').setAttribute('aria-pressed',on);if(!on)card.hidden=true};
  sea.addEventListener('click',e=>{
+  if(e.target.closest('.fs-lock')){setLock(true);window.sfx?.click?.();return}
+  if(e.target.closest('.fs-unlock')){setLock(false);window.sfx?.click?.();return}
   const img=e.target.closest('.swim');
   if(img){const s=seaList.find(s=>s.el===img),i=INFO[s.f.type];
    card.innerHTML=`<img src="assets/fish/${s.f.type}.webp" alt=""><div><b>${esc(i.name)}</b>${i.rare?'<em>稀有</em>':''}<p>${fmtDate(s.f.at)} 钓于${esc(s.f.station||'旅途中')}</p>${i.home?`<small>常出没于 ${esc(i.home)} 附近</small>`:'<small>在任何车站都可能偶遇</small>'}</div>`;
    card.hidden=false;return}
   if(e.target.closest('.fs-card'))return;
+  if(sea.classList.contains('locked')){card.hidden=true;return}
   closeSea();
  });
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sea.hidden)closeSea()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sea.hidden&&!sea.classList.contains('locked'))closeSea()});
 
  // ---------- fishing ----------
  const rod=document.createElement('button');rod.type='button';rod.className='fish-rod';rod.hidden=true;rod.setAttribute('aria-label','去钓鱼');

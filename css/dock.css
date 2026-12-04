@@ -100,3 +100,30 @@ html.desk-clear .wallpaper{display:none!important}
 .gh-sandbox-big{margin-bottom:-14px}
 /* V2.54.1 番茄钟红色主按钮：黄色底座往下错开，上面被红按钮压住、下面多露一点，和按钮的厚度方向一致 */
 .pb-ctrl .pb-main{box-shadow:0 3px 0 #a9452f,0 4px 0 3px #f6d39a!important}
+/* V2.55.0 隧道压在铁轨后面 */
+#stage .railscene .tunnel{z-index:2}
+/* V2.55.0 火车头菜单、调整车厢面板 */
+.loco-menu{position:fixed;z-index:60;display:flex;flex-direction:column;gap:6px;padding:8px;background:#fcf8eaf6;border-radius:14px;box-shadow:0 10px 30px #243e6655;min-width:180px}
+.loco-menu[hidden]{display:none}
+.loco-menu button{border:0;border-radius:9px;padding:8px 12px;background:#efe8d2;color:#5b4a2a;font:600 13px system-ui,"Microsoft YaHei",sans-serif;text-align:left;cursor:pointer}
+.loco-menu button:hover:not(:disabled){background:#f6e3c4}
+.loco-menu button:disabled{opacity:.55;cursor:default}
+.tcar-locomotive.boosting{filter:drop-shadow(0 0 6px #ffd56acc)}
+.arrange{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:#14214a66}
+.arrange[hidden]{display:none}
+.ar-card{width:min(92vw,980px);max-height:90vh;overflow:auto;background:#fcf8eaf8;border-radius:18px;padding:18px 22px;box-shadow:0 14px 50px #0a142c80;color:#4f6656}
+.ar-card h3{margin:0 0 4px;font:600 20px Georgia,"Songti SC",serif;color:#5b4a2a}
+.ar-card h4{margin:14px 0 6px;font:600 14px Georgia,"Songti SC",serif;color:#5b4a2a}
+.ar-card p{margin:0 0 10px;font-size:13px}
+.ar-row,.ar-lib{display:flex;gap:8px;overflow-x:auto;padding:8px;background:#efe8d2;border-radius:12px;min-height:96px;align-items:flex-end}
+.ar-car{position:relative;flex:none;width:96px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px;border-radius:10px;background:#fcf8ea;cursor:grab;touch-action:none;user-select:none;font:600 11px system-ui,"Microsoft YaHei",sans-serif;color:#5b4a2a}
+.ar-car img{width:86px;height:56px;object-fit:contain;pointer-events:none}
+.ar-car.fixed{cursor:default;background:#e6dfc8}
+.ar-car.dragging{opacity:.6;outline:2px dashed #c98a3a}
+.ar-car.lib{cursor:default}
+.ar-x{position:absolute;top:2px;right:2px;width:20px;height:20px;border:0;border-radius:50%;background:#e0634f;color:#fff;font-size:11px;line-height:20px;padding:0;cursor:pointer}
+.ar-add{border:0;border-radius:7px;padding:3px 8px;background:#507164;color:#fff4dc;font-size:11px;cursor:pointer}
+.ar-none{color:#9a8a6a;font-size:12px;align-self:center}
+.ar-btns{display:flex;justify-content:flex-end;gap:10px;margin-top:14px}
+.ar-btns button{border:0;border-radius:9px;padding:8px 16px;font-weight:600;cursor:pointer}
+.ar-cancel{background:#e6e2cf;color:#587361}.ar-done{background:#e8b84a;color:#3a2a10}
