@@ -4,6 +4,8 @@
 ## 本仓库说明
 `Sisyphe2620/02-Another-Me-Somewhere-Claude` 是从 `Another-Me-Somewhere` 导入的独立副本，由 Claude 接手开发，与 ChatGPT/Codex 仓库并行、互不合并，用于对比效果。下方 V2.9.2 及以前的记录是导入时的历史。
 
+## V2.45.1 · 三品种作物图（已提交 main）
+
 ## V2.45.0 · 冬天手绘雪堆（已提交 main）
 - 测试：冬天无头截图，无脚本错误。
 
