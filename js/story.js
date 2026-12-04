@@ -92,13 +92,15 @@ const FORM_ART={"cat":{"stand":[147,300,70],"walk1":[159,297,70],"walk2":[157,29
  // ---------- 舞台 ----------
  const el=document.createElement('div');el.className='story';el.hidden=true;stage.append(el);
  el.innerHTML=`<div class="st-night"></div><div class="st-cg"></div><p class="st-cap"></p><div class="st-crane"></div><div class="st-twin"></div><div class="st-orb"></div><div class="st-flash"></div>
-  <div class="st-box" hidden><div class="st-face"></div><div class="st-txt"><b></b><p></p><div class="st-ch"></div></div><span class="st-more">▸</span></div>
+  <div class="st-box" hidden><div class="st-face"></div><div class="st-txt"><b></b><p></p><div class="st-ch"></div></div><span class="st-more">▸</span><div class="st-me" aria-hidden="true"></div></div>
   <div class="st-modal" hidden></div><button class="st-skip" type="button"></button>`;
  const q=s=>el.querySelector(s),box=q('.st-box'),cr=q('.st-crane'),modal=q('.st-modal');
  const cg=n=>{const c=q('.st-cg');if(n&&n!=='ticket')n+='2';if(!n||!ok('cg-'+n)){c.classList.remove('on');return}c.style.backgroundImage=`url(${A}cg-${n}.webp)`;c.classList.add('on')};
  let walkT=null;const walkTo=(x,ms)=>{if(!ok('crane-walk1')){cr.style.left=x+'px';return}let k=0;clearInterval(walkT);walkT=setInterval(()=>{cr.innerHTML=craneHtml(++k%2?'walk1':'walk2')},220);cr.style.transitionDuration=ms+'ms';cr.style.left=x+'px';setTimeout(()=>{clearInterval(walkT);cr.innerHTML=craneHtml('lamp')},ms)};
  const wait=ms=>new Promise(r=>setTimeout(r,reduce?Math.min(ms,200):ms));
  let typing=null,adv=null,skipped=false;
+ // 选好形象后，对话框右边站着玩家选的那个形象，面朝鹤婆婆（原图朝右，翻转成朝左）
+ const meShow=on=>{const m=q('.st-me');box.classList.toggle('has-me',!!on);m.innerHTML=on?formHtml(S.form||'cat',96):''};
  function locoX(){const L=document.querySelector('.tcar-locomotive');if(!L)return 180;const sr=stage.getBoundingClientRect(),k=sr.width/1440,r=L.getBoundingClientRect();return (r.right-sr.left)/k}
  function say(key,vars,pose,face='calm'){
   if(skipped)return Promise.resolve();
@@ -123,7 +125,7 @@ const FORM_ART={"cat":{"stand":[147,300,70],"walk1":[159,297,70],"walk2":[157,29
   draw();modal.hidden=false;
   modal.onclick=e=>{const b=e.target.closest('[data-i]');if(b){cur=+b.dataset.i;window.sfx?.click?.();draw();return}if(e.target.closest('[data-pick]')){S.form=STORY_FORMS[cur];save();modal.onclick=null;modal.hidden=true;res(S.form)}}})}
  async function run(){
-  skipped=false;el.hidden=false;document.body.classList.add('story-on');q('.st-skip').textContent=t('st.skip');
+  skipped=false;meShow(false);el.hidden=false;document.body.classList.add('story-on');q('.st-skip').textContent=t('st.skip');
   requestAnimationFrame(()=>el.classList.add('dark'));
   const cap=q('.st-cap');cg('night');cap.textContent=t('st.cap1');cap.classList.add('on');await wait(3800);if(skipped)return;
   cap.textContent=t('st.cap2');window.sfx?.whistle?.();await wait(1800);cg(null);
@@ -144,7 +146,7 @@ const FORM_ART={"cat":{"stand":[147,300,70],"walk1":[159,297,70],"walk2":[157,29
   fl.classList.remove('on');await wait(1400);if(skipped)return;
   await say('st.l6b',null,'lamp','smile');if(skipped)return;
   cg('farewell');await say('st.l7',null,'lamp','calm');cg(null);await say('st.l8',null,'lamp','smile');if(skipped)return;
-  box.hidden=true;await wardrobe();if(skipped)return;
+  box.hidden=true;await wardrobe();if(skipped)return;meShow(true);
   if(ok('orb-fly'))orb.innerHTML=`<img src="${A}orb-fly.webp" alt="" style="transform:scaleX(-1)">`;orb.classList.add('fly');await wait(900);orb.classList.remove('on','fly');
   await say('st.l9',null,'lamp','smile');
   for(const [g,k] of [['key','st.g1'],['bean','st.g2'],['book','st.g3']]){const p=say(k,null,'key','smile');q('.st-ch').innerHTML=`<span class="st-gift">${GIFT[g]}</span>`;window.sfx?.sparkle?.();await p;if(skipped)return}
@@ -154,7 +156,7 @@ const FORM_ART={"cat":{"stand":[147,300,70],"walk1":[159,297,70],"walk2":[157,29
  }
  function finish(fromSkip){
   if(el.hidden)return;S.done=1;if(!S.form)S.form='cat';save();clearInterval(typing);
-  modal.hidden=true;box.hidden=true;cg(null);clearInterval(walkT);el.classList.remove('dark');q('.st-cap').textContent=t('st.end');q('.st-cap').classList.add('on');
+  modal.hidden=true;box.hidden=true;meShow(false);cg(null);clearInterval(walkT);el.classList.remove('dark');q('.st-cap').textContent=t('st.end');q('.st-cap').classList.add('on');
   try{trainMotion.targetSpeed(1)}catch{}
   setTimeout(()=>{el.hidden=true;document.body.classList.remove('story-on');cr.className='st-crane';q('.st-twin').className='st-twin';q('.st-cap').classList.remove('on');window.goals?.render?.()},fromSkip?600:1800);
  }

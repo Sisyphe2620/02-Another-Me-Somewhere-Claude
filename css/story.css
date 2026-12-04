@@ -118,3 +118,10 @@
 .st-orb.on{transform:none;animation-delay:1.2s}
 .st-face img{filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 3px 4px #5a3a1a40)}
 @media (prefers-reduced-motion:reduce){.st-flash,.st-orb{transition:opacity .2s}}
+/* V2.48.1 对话框右边显示玩家选好的形象，和鹤婆婆面对面 */
+.st-me{position:absolute;right:-6px;bottom:4px;pointer-events:none;transform:scaleX(-1);filter:drop-shadow(0 3px 4px #5a3a1a40)}
+.st-me:empty{display:none}
+.st-me img{display:block;height:128px!important;width:auto}
+.st-me svg{display:block;height:128px;width:auto}
+.st-box.has-me{padding-right:110px}
+.st-box.has-me .st-more{right:112px}
