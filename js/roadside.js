@@ -11,20 +11,18 @@
  const BUSH=['bush0','bush1','bush2','bush3','bush4','bush5'],GRASS=['grass0','grass1','grass2','grass3','grass4','grass5'],FENCE=['fence0','fence1','fence2'];
  // 偶尔路过的小物件（铁轨前面，做得小一点，只挡住一点车轮）：[图, 高度px]
  const PROPS=[['crossing',62],['crossing',62],['signal',58],['milestone',28],['busstop',52],['lantern',38],['mailbox',38],['scarecrow',50],['cat',28],['sheep0',30],['sheep1',22],['sign',36]];
- // 车厢几乎占满整条，比车厢矮的东西放在铁轨后面会被挡住，所以：后面只放高树和电线杆/风车，矮的东西都放到铁轨前面
+ // 铁轨后面只放灌木（树太干扰，V2.47.1），小草、栅栏和偶尔路过的小物件放在铁轨前面
  const mk=(cls,z)=>{const d=document.createElement('div');d.className='rs-layer '+cls;d.style.zIndex=z;scene.insertBefore(d,scene.querySelector('.rail'));return d};
  const far=mk('rs-far',1),back=mk('rs-back',2),front=document.createElement('div');front.className='rs-layer rs-front';front.style.zIndex=7;scene.insertBefore(front,scene.querySelector('#near'));
  scene.classList.add('rs-on');
  const L=[
-  {el:far,slot:40,k:FAR_K,gen:(k)=>{const h=H(k,1);if(h<.55)return[pick(TREES,H(k,2)),78+H(k,3)*34,48];return null}},
-  {el:back,slot:62,k:1,gen:(k)=>{const h=H(k,1);
-    if(H(k,9)<.03)return[H(k,10)<.5?'pole':'windmill',H(k,10)<.5?118:104,44];
-    if(h<.42)return[pick(TREES,H(k,2)),116+H(k,3)*52,40+H(k,4)*6];return null}},
+  {el:far,slot:40,k:FAR_K,gen:()=>null},// 远处不放东西（V2.47.1 用户：树太干扰）
+  {el:back,slot:54,k:1,gen:(k)=>{const h=H(k,1);if(h<.5)return[pick(BUSH,H(k,2)),46+H(k,3)*26,24+H(k,4)*6];return null}},// 铁轨后面只放灌木，从车厢下沿露出一点
   {el:front,slot:70,k:1,gen:(k)=>{const h=H(k,1);
-    if(H(k,9)<.045){const p=PROPS[Math.floor(H(k,10)*PROPS.length)];return[p[0],p[1],4,p[0]==='crossing']}
-    if(h<.26)return[pick(GRASS,H(k,2)),18+H(k,3)*8,2+H(k,4)*6];
-    if(h<.38)return[pick(BUSH,H(k,2)),26+H(k,3)*14,0+H(k,4)*5];
-    if(h<.42)return[pick(FENCE,H(k,2)),22,4];return null}}
+    if(H(k,9)<.045){const p=PROPS[Math.floor(H(k,10)*PROPS.length)];return[p[0],p[1],-6,p[0]==='crossing']}
+    if(h<.26)return[pick(GRASS,H(k,2)),18+H(k,3)*8,-8+H(k,4)*5];
+    if(h<.38)return[pick(BUSH,H(k,2)),26+H(k,3)*14,-10+H(k,4)*5];
+    if(h<.42)return[pick(FENCE,H(k,2)),22,-6];return null}}
  ];
  L.forEach(l=>l.live=new Map());
  const VW=()=>scene.clientWidth||1440;

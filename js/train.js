@@ -4,7 +4,7 @@ const trainMotion=(()=>{
  const scene=document.querySelector('.railscene'),host=$('newtrain');
  const svgNS='http://www.w3.org/2000/svg',reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const mod=(v,n)=>((v%n)+n)%n;
- const STAGE_W=1440,MARGIN=48,WHEEL_LINE=40,GAP=14,MAX_ZOOM=2.0,GROUND=96,RAIL_TILE=133.5;// RAIL_TILE：铁轨图 assets/roadside/rail.webp 一块的显示宽度
+ const STAGE_W=1440,MARGIN=48,WHEEL_LINE=24,GAP=14,MAX_ZOOM=2.0,GROUND=96,RAIL_TILE=133.5;// RAIL_TILE：铁轨图 assets/roadside/rail.webp 一块的显示宽度
 
  // ---------- build cars ----------
  const cars=TRAIN_ORDER.map(key=>{

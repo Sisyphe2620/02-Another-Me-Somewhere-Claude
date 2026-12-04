@@ -1,7 +1,7 @@
 /* Another Me Somewhere · 分层列车与车厢内部视图 */
 .railscene{clip-path:inset(-480px 0 0 0)}
 .newtrain{position:absolute;inset:0;z-index:6;pointer-events:none}
-.tcar{position:absolute;left:0;bottom:40px;transform-origin:0 100%;pointer-events:auto;cursor:pointer;outline:none;filter:drop-shadow(0 6px 4px #485b4048);will-change:transform}
+.tcar{position:absolute;left:0;bottom:24px;transform-origin:0 100%;pointer-events:auto;cursor:pointer;outline:none;filter:drop-shadow(0 6px 4px #485b4048);will-change:transform}
 .tcar:focus-visible{filter:drop-shadow(0 0 6px #fff6c8) drop-shadow(0 6px 4px #485b4048)}
 .tshell,.twheel,.tcargo,.trod{position:absolute;user-select:none;-webkit-user-drag:none}
 .tshell{left:0;top:0;z-index:1}
@@ -48,7 +48,7 @@
 .wl-item i.wl-none{background:repeating-linear-gradient(45deg,#e9dcc0 0 6px,#f6eedb 6px 12px)}
 .wl-item[aria-checked=true]{border-color:#507164;background:#fff8e8}
 .wl-item:focus-visible{outline:3px solid #f2c46b;outline-offset:1px}
-.tstation{position:absolute;left:0;bottom:44px;z-index:2;display:none;pointer-events:none;filter:drop-shadow(0 4px 3px #3d2a1450)}
+.tstation{position:absolute;left:0;bottom:28px;z-index:2;display:none;pointer-events:none;filter:drop-shadow(0 4px 3px #3d2a1450)}
 .tstation img{display:block;width:100%}
 .tstation span{position:absolute;display:grid;place-items:center;font:700 14px/1 "Songti SC","STSong",Georgia,serif;color:#5b3c1c;letter-spacing:1px;white-space:nowrap;overflow:hidden}
 .tstation .st-next{font-size:8px;letter-spacing:0}
@@ -115,4 +115,4 @@
 .railscene .rs-far{filter:saturate(.72) brightness(1.06) opacity(.82)}
 .railscene .rs-far img{filter:none}
 .railscene.rs-on #far,.railscene.rs-on #near{display:none}
-.railscene.rs-on .rail{z-index:3;height:32px;bottom:16px;border:0;background:url(../assets/roadside/rail.webp) repeat-x 0 0/auto 32px}
+.railscene.rs-on .rail{z-index:3;height:32px;bottom:0;border:0;background:url(../assets/roadside/rail.webp) repeat-x 0 0/auto 32px}

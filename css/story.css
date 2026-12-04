@@ -13,9 +13,9 @@
 .story.dark .st-night{opacity:1}
 .st-cap{position:absolute;left:0;right:0;top:330px;text-align:center;color:#f4ecd8;font:400 22px Georgia,"Songti SC",serif;letter-spacing:1px;opacity:0;transition:opacity 1.2s;text-shadow:0 2px 12px #0008}
 .st-cap.on{opacity:1}
-.st-crane{position:absolute;bottom:40px;left:-200px;width:90px;height:130px;opacity:0;transition:left 1.6s ease-in-out,opacity .4s;filter:drop-shadow(0 0 14px #ffd56a40)}
+.st-crane{position:absolute;bottom:24px;left:-200px;width:90px;height:130px;opacity:0;transition:left 1.6s ease-in-out,opacity .4s;filter:drop-shadow(0 0 14px #ffd56a40)}
 .st-crane.in{opacity:1}.st-crane.out{transition:left 2.2s ease-in,opacity 2.2s;opacity:0}
-.st-twin{position:absolute;bottom:40px;width:80px;height:99px;opacity:0;transform:scaleY(.05);transform-origin:50% 100%;transition:transform 1.2s cubic-bezier(.3,1.4,.5,1),opacity .4s,left 1.4s,bottom 1.4s}
+.st-twin{position:absolute;bottom:24px;width:80px;height:99px;opacity:0;transform:scaleY(.05);transform-origin:50% 100%;transition:transform 1.2s cubic-bezier(.3,1.4,.5,1),opacity .4s,left 1.4s,bottom 1.4s}
 .st-twin.up{opacity:1;transform:scaleY(1)}
 .st-twin.home{left:150px!important;bottom:520px;transform:scale(.6);opacity:0}
 .st-orb{position:absolute;bottom:90px;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,#fffbe8 0 30%,#ffe9a0 45%,#b8f0e055 70%,#0000 72%);box-shadow:0 0 30px 10px #ffe9a066;opacity:0;transition:opacity .8s,bottom 1.6s,left .9s ease-in}
