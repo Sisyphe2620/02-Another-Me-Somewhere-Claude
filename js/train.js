@@ -4,7 +4,7 @@ const trainMotion=(()=>{
  const scene=document.querySelector('.railscene'),host=$('newtrain');
  const svgNS='http://www.w3.org/2000/svg',reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const mod=(v,n)=>((v%n)+n)%n;
- const STAGE_W=1440,MARGIN=48,WHEEL_LINE=40,GAP=14,MAX_ZOOM=2.0,GROUND=96;
+ const STAGE_W=1440,MARGIN=48,WHEEL_LINE=40,GAP=14,MAX_ZOOM=2.0,GROUND=96,RAIL_TILE=133.5;// RAIL_TILE：铁轨图 assets/roadside/rail.webp 一块的显示宽度
 
  // ---------- build cars ----------
  const cars=TRAIN_ORDER.map(key=>{
@@ -183,7 +183,7 @@ const trainMotion=(()=>{
  function render(){
   if(stationDist!==null){const x=stationX()-(stationDist-dist)*GROUND;if(x>STAGE_W+40){stationDist=null;stationEl.style.display='none'}else{stationEl.style.display='block';stationEl.style.transform='translateX('+x.toFixed(1)+'px)'}}
   tunnelEl.style.opacity=stationDist!==null?'0':'';
-  farEl.style.transform='translateX('+(-1440+mod(dist*1440/34,1440))+'px)';nearEl.style.transform='translateX('+(-1440+mod(dist*GROUND,1440))+'px)';railEl.style.backgroundPosition=mod(dist*GROUND,70)+'px 0';tunnelEl.style.transform='translateX('+(-225+mod((dist+14)*GROUND,1680))+'px)';
+  farEl.style.transform='translateX('+(-1440+mod(dist*1440/34,1440))+'px)';nearEl.style.transform='translateX('+(-1440+mod(dist*GROUND,1440))+'px)';railEl.style.backgroundPosition=mod(dist*GROUND,RAIL_TILE)+'px 0';window.roadside?.(dist);tunnelEl.style.transform='translateX('+(-225+mod((dist+14)*GROUND,1680))+'px)';
   host.style.transform=(intro?'translateX('+intro.px.toFixed(1)+'px) ':'')+'translateY('+(-.65*(1-Math.cos(dist*2*Math.PI/1.8))/2*speed)+'px)';
   for(const c of cars){
    for(const w of c.wheels){const deg=-((dist*GROUND+(intro?intro.ground:0))/(w.r*s0))*180/Math.PI;w.el.style.transform='rotate('+(deg%360).toFixed(2)+'deg)';w.deg=deg}
