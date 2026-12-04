@@ -63,7 +63,7 @@
 
 /* V2.55.0 鱼缸锁定成动态桌面 */
 .fs-lock{border:0;border-radius:999px;padding:4px 12px;background:#507164;color:#fff4dc;font:600 12px system-ui,"Microsoft YaHei",sans-serif;cursor:pointer;align-self:center}
-.fs-unlock{display:none;position:absolute;right:16px;top:16px;z-index:3;border:0;border-radius:999px;padding:5px 12px;background:#fbf4e2cc;color:#4f6656;font:600 12px system-ui,"Microsoft YaHei",sans-serif;cursor:pointer;opacity:.35;transition:opacity .3s}
-.fs-unlock:hover,.fs-unlock:focus-visible{opacity:1}
+.fs-unlock{display:none;position:absolute;right:20px;top:20px;z-index:3;border:0;border-radius:999px;padding:8px 18px;background:#fbf4e2;color:#3f5a4c;font:700 14px system-ui,"Microsoft YaHei",sans-serif;cursor:pointer;box-shadow:0 0 0 3px #fff,0 4px 14px #0a142c66;opacity:.9;transition:opacity .3s,transform .2s}
+.fs-unlock:hover,.fs-unlock:focus-visible{opacity:1;transform:scale(1.06)}
 .fishsea.locked .fs-bar{display:none}
 .fishsea.locked .fs-unlock{display:block}
