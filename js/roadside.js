@@ -19,10 +19,10 @@
   {el:far,slot:40,k:FAR_K,gen:()=>null},// 远处不放东西（V2.47.1 用户：树太干扰）
   {el:back,slot:54,k:1,gen:(k)=>{const h=H(k,1);if(h<.5)return[pick(BUSH,H(k,2)),23+H(k,3)*13,24+H(k,4)*4];return null}},// 铁轨后面只放小灌木（V2.47.2 缩到 0.5 倍：23-36px）
   {el:front,slot:70,k:1,gen:(k)=>{const h=H(k,1);
-    if(H(k,9)<.045){const p=PROPS[Math.floor(H(k,10)*PROPS.length)];return[p[0],p[1],-6,p[0]==='crossing']}
-    if(h<.26)return[pick(GRASS,H(k,2)),18+H(k,3)*8,-8+H(k,4)*5];
-    if(h<.36)return[pick(BUSH,H(k,2)),32+H(k,3)*18,-10+H(k,4)*5];// 火车前景灌木：时不时出现，32-50px（原后排灌木的 0.7 倍）
-    if(h<.42)return[pick(FENCE,H(k,2)),22,-6];return null}}
+    if(H(k,9)<.045){const p=PROPS[Math.floor(H(k,10)*PROPS.length)];return[p[0],p[1],0,p[0]==='crossing']}
+    if(h<.26)return[pick(GRASS,H(k,2)),18+H(k,3)*8,0];
+    if(h<.36)return[pick(BUSH,H(k,2)),32+H(k,3)*18,0];// 火车前景灌木：时不时出现，32-50px（原后排灌木的 0.7 倍）；底边贴屏幕底，不能是负数，否则会被屏幕底裁掉
+    if(h<.42)return[pick(FENCE,H(k,2)),22,0];return null}}
  ];
  L.forEach(l=>l.live=new Map());
  const VW=()=>scene.clientWidth||1440;
