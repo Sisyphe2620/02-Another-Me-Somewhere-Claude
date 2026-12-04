@@ -137,7 +137,8 @@
  // ---------- 有面板打开时收起隐藏；番茄钟标签显示时间 ----------
  const pomoTime=dock.querySelector('.dk-pomo .dk-time'),side=document.querySelector('.side strong');
  setInterval(()=>{
-  const busy=document.body.classList.contains('story-on')||stageEl.classList.contains('farm-open')||!!stageEl.querySelector('.carview:not([hidden])');
+  const col=document.querySelector('.colony');// V2.55.8：农场打开时标签照样显示，只有精灵之家地下面板打开时才藏起来
+  const busy=document.body.classList.contains('story-on')||!!(col&&!col.hidden&&col.classList.contains('on'))||!!stageEl.querySelector('.carview:not([hidden])');
   if(busy&&!dock.classList.contains('off'))open(null);dock.classList.toggle('off',busy);
   if(pomoTime&&side)pomoTime.textContent=side.textContent;
  },300);
