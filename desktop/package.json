@@ -1,0 +1,33 @@
+{
+  "name": "another-me-somewhere-desktop",
+  "productName": "Another Me Somewhere",
+  "version": "0.1.0",
+  "description": "远方的我 · 桌面测试版外壳（打开时加载 GitHub Pages 预览页）",
+  "main": "main.js",
+  "author": "Sisyphe2620",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win nsis --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8"
+  },
+  "build": {
+    "appId": "com.sisyphe2620.anothermesomewhere",
+    "productName": "Another Me Somewhere",
+    "directories": { "output": "dist" },
+    "files": ["main.js", "offline.html", "package.json"],
+    "win": { "target": "nsis" },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "远方的我 Another Me Somewhere",
+      "artifactName": "AnotherMeSomewhere-Setup-${version}.${ext}"
+    }
+  }
+}

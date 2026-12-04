@@ -1,5 +1,10 @@
 # 版本记录
 下列历史根据 GitHub 提交记录整理；未独立验证全部视觉与交互。
+## 桌面测试版外壳 desktop 0.1.0（游戏版本不变）
+- 新增 `desktop/`：Electron 外壳，打开时加载 GitHub Pages 预览页（每次清缓存拿最新版），断网显示重试页；F5/F11/F12 快捷键。
+- 新增 `.github/workflows/desktop-windows.yml`：GitHub Actions 在 Windows 上打 NSIS 安装包，发布到 Releases `desktop-latest`。
+- 验证：只做了 main.js 语法检查和 JSON/YAML 格式检查；本地无法联网安装 Electron，没实际打包，Actions 能否跑通未确认。
+
 ## V2.47.5 — 精灵之家地下面板加明显的关闭按钮
 - 原来的收起按钮是底部状态条里的小 ✕，不容易找到。现在面板右上角有一个奶油色的"✕ 关闭"按钮（文字走 i18n `cl.close`）；按 Esc 也会先收起地下面板，不会连农场一起关掉；再点一次小树桩屋照旧可以收起。
 - 验证：只做了 node --check 语法检查，未截图、未在浏览器里实测。

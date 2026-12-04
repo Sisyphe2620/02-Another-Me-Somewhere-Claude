@@ -1,0 +1,38 @@
+# 打 Windows 安装包：desktop/ 有改动推送到 main，或在 Actions 页面手动运行。
+# 打好的安装包放到 Releases 里的 "desktop-latest"（每次覆盖）。
+name: Desktop · Windows 安装包
+on:
+  push:
+    branches: [main]
+    paths: ['desktop/**', '.github/workflows/desktop-windows.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: 安装依赖并打包
+        working-directory: desktop
+        run: |
+          npm install --no-audit --no-fund
+          npm run dist:win
+      - name: 上传到 Actions 产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: AnotherMeSomewhere-Windows
+          path: desktop/dist/*.exe
+      - name: 发布到 Releases（desktop-latest）
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete desktop-latest --yes --cleanup-tag || true
+          gh release create desktop-latest desktop/dist/*.exe \
+            --title "桌面测试版 · Windows（最新）" \
+            --notes "远方的我 · Windows 安装包。打开时加载 GitHub Pages 上的最新预览页，需要联网。构建自 ${GITHUB_SHA::7}。" \
+            --prerelease

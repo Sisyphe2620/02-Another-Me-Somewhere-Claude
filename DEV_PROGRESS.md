@@ -4,6 +4,9 @@
 ## 本仓库说明
 `Sisyphe2620/02-Another-Me-Somewhere-Claude` 是从 `Another-Me-Somewhere` 导入的独立副本，由 Claude 接手开发，与 ChatGPT/Codex 仓库并行、互不合并，用于对比效果。下方 V2.9.2 及以前的记录是导入时的历史。
 
+## 桌面测试版外壳 desktop 0.1.0（已提交 main）
+- Windows 安装包由 GitHub Actions 打，发到 Releases `desktop-latest`。测试：仅语法检查，打包结果和安装运行未确认。
+
 ## V2.47.5 · 地下面板关闭按钮（已提交 main）
 - 测试：仅语法检查；按钮位置、Esc 行为、手机布局未实测。
 
