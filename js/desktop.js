@@ -35,7 +35,7 @@
   if(e.target===box||e.target.closest('[data-x]')){closePick();return}
   const ar=e.target.closest('.wp-arrow');if(ar){const l=box.querySelector('.wp-list');l.scrollBy({left:+ar.dataset.dir*l.clientWidth*.9,behavior:'smooth'});return}
   const b=e.target.closest('[data-k]');if(!b||b.disabled)return;
-  cur=b.dataset.k;try{localStorage.setItem(KEY,cur)}catch{}apply();window.sfx?.sparkle?.();render();
+  const sl=box.querySelector('.wp-list')?.scrollLeft||0;cur=b.dataset.k;try{localStorage.setItem(KEY,cur)}catch{}apply();window.sfx?.sparkle?.();render();{const l=box.querySelector('.wp-list');if(l){l.style.scrollBehavior='auto';l.scrollLeft=sl;l.style.scrollBehavior=''}}// V2.56.5：选完停在原来的位置
   const msg=box.querySelector('.wp-msg');
   if(clear&&D.setWallpaper){msg.textContent='…';const r=await D.setWallpaper(new URL(fileOf(cur),location.href).href);msg.textContent=r&&r.ok?t('wp.ok'):t('wp.fail',{e:r&&r.error||'?'})}
   else msg.textContent=t('wp.ok');
