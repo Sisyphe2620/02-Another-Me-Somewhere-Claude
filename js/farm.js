@@ -423,7 +423,7 @@ Object.entries(DECO).forEach(([k,d])=>{COST[k]=d[2];NAMES[k]=d[0]});
     const k0=d<pT?'tree':d<pB?'bush':d<pP?(propKey(c,r,si)||(ok('gx0')?'gx'+pick(c,r,12,z==='wi'?[0,4,7,8]:G_WILDX):'rock')):d<pW?(weed(c,r,si,1)||(z!=='wi'?'flowers':null)):null,k=k0==='tree'&&treeKey(c,r,si)?treeKey(c,r,si):k0==='bush'&&bushKey(c,r,si)?bushKey(c,r,si):k0&&(k0==='tree'||k0==='bush')&&ok(k0+'-'+z)?k0+'-'+z:k0;if(!k)return;
     const isTree=k.startsWith('tr'),sc=isTree?1.4+N(c,r,19)*.3:k.startsWith('bu')?1.1:1,ox=isTree?Math.round((N(c,r,17)-.5)*8):0,oy=isTree?Math.round((N(c,r,18)-.5)*4):0,cx=c*T+8+ox,by=r*T+T+oy;
     if(isProp(k)&&!/^rk[01]$/.test(k)||k.startsWith('gx')&&G_WILDX.includes(+k.slice(2))){g.fillStyle='#00000028';g.beginPath();g.ellipse(cx,by-1,isTree?10:7,isTree?2.6:2,0,0,7);g.fill()}
-    const sk=si===3&&ok(k+'-snow');spr(sk?k+'-snow':k,cx,by+(isTree?2:0),isTree&&N(c,r,20)<.5,sc);if(si===3&&!sk)snowCap(k,cx,by+2,sc);// V2.56.1：冬天换成盖了厚雪的版本if(si===3&&!/^(tr|bu|rk|st|lg)/.test(k)&&(k==='rock'||k.startsWith('gx'))){g.fillStyle='#ffffffcc';g.fillRect(c*T+4,r*T+T-IMG[k].naturalHeight/2,8,1.5)}}
+    const sk=si===3&&ok(k+'-snow');spr(sk?k+'-snow':k,cx,by+(isTree?2:0),isTree&&N(c,r,20)<.5,sc);if(si===3&&!sk)snowCap(k,cx,by+2,sc);/* V2.56.1：冬天换成盖了厚雪的版本 */if(si===3&&!/^(tr|bu|rk|st|lg)/.test(k)&&(k==='rock'||k.startsWith('gx'))){g.fillStyle='#ffffffcc';g.fillRect(c*T+4,r*T+T-IMG[k].naturalHeight/2,8,1.5)}}
  // ---------- 宽屏两侧延伸（V2.55.1）：主画布本身往两边加宽 EX 列，草地、斑纹、压暗、树荫、底边、野地树都接着原来的画法往外画，交界处是连续的 ----------
  let EX=0;
  const R=4;// V2.56.0：画布 4 倍分辨率（高清素材 1:1）
