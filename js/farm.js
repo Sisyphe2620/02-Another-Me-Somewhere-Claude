@@ -424,44 +424,37 @@ Object.entries(DECO).forEach(([k,d])=>{COST[k]=d[2];NAMES[k]=d[0]});
     const isTree=k.startsWith('tr'),sc=isTree?1.4+N(c,r,19)*.3:k.startsWith('bu')?1.1:1,ox=isTree?Math.round((N(c,r,17)-.5)*8):0,oy=isTree?Math.round((N(c,r,18)-.5)*4):0,cx=c*T+8+ox,by=r*T+T+oy;
     if(isProp(k)&&!/^rk[01]$/.test(k)||k.startsWith('gx')&&G_WILDX.includes(+k.slice(2))){g.fillStyle='#00000028';g.beginPath();g.ellipse(cx,by-1,isTree?10:7,isTree?2.6:2,0,0,7);g.fill()}
     spr(k,cx,by+(isTree?2:0),isTree&&N(c,r,20)<.5,sc);if(si===3)snowCap(k,cx,by+2,sc);if(si===3&&!/^(tr|bu|rk|st|lg)/.test(k)&&(k==='rock'||k.startsWith('gx'))){g.fillStyle='#ffffffcc';g.fillRect(c*T+4,r*T+T-IMG[k].naturalHeight/2,8,1.5)}}
- // ---------- 宽屏两侧延伸（V2.54.0）：农场两边按屏幕露出的宽度自动生成野地（草地＋越来越密的树），不重复、不镜像 ----------
- const sideCv=['l','r'].map(k=>{const c=document.createElement('canvas');c.className='fm-side fm-side-'+k;c.setAttribute('aria-hidden','true');wrap.prepend(c);return c});
- let sideKey='';
- function drawSides(si){const gap=window.stageGap||0,E=Math.ceil(gap/(T*2))+1,key=si+':'+E+':'+st.lo+':'+st.hi+':'+Object.keys(IMG).filter(ok).length;if(key===sideKey)return;sideKey=key;
-  wrap.style.setProperty('--side',(E*T*2)+'px');if(gap<=0){sideCv.forEach(c=>c.width=0);return}
-  const S=SEASONS[si],keep=g;
-  for(const [cvx,c0] of [[sideCv[0],-E],[sideCv[1],COLS]]){cvx.width=E*T*2;cvx.height=(LH+HEAD)*2;g=cvx.getContext('2d');g.imageSmoothingEnabled=false;g.setTransform(2,0,0,2,-c0*T*2,HEAD*2);
-   for(let r=0;r<ROWS;r++)for(let c=c0;c<c0+E;c++)grassTile(c,r,S,true);
-   g.fillStyle='rgba(29,42,24,.30)';g.fillRect(c0*T,0,E*T,LH);// 和主画面最外侧野地一样压暗
-   g.fillStyle='rgba(20,34,18,.16)';for(let r=0;r<ROWS;r++)for(let c=c0;c<c0+E;c++){if(N(c,r,9)>=.82)continue;g.beginPath();g.ellipse(c*T+8,r*T+T-3,13,7,0,0,7);g.fill()}
-   if(ok('edge')){const e=si===2&&ok('edge-au')?IMG['edge-au']:IMG.edge,ew=e.naturalWidth/2,eh=e.naturalHeight/2;for(let x=c0*T-((c0*T)%ew+ew)%ew;x<(c0+E)*T;x+=ew)g.drawImage(e,x,LH-eh,ew,eh)}
-   if(ok('tree'))for(let r=0;r<ROWS;r++)for(let c=c0;c<c0+E;c++)wildCell(c,r,si)}
-  g=keep}
+ // ---------- 宽屏两侧延伸（V2.55.1）：主画布本身往两边加宽 EX 列，草地、斑纹、压暗、树荫、底边、野地树都接着原来的画法往外画，交界处是连续的 ----------
+ let EX=0;
+ function fitWide(){const e=Math.ceil((window.stageGap||0)/(T*2))+1;if(e===EX)return;EX=e;cv.width=(LW+2*EX*T)*2;cv.style.left=(-EX*T*2)+'px';cv.style.width='calc(100% + '+(EX*T*4)+'px)';g.imageSmoothingEnabled=false}
  function draw(){
-  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);g.setTransform(2,0,0,2,0,HEAD*2);g.imageSmoothingEnabled=false;
-  g.save();g.beginPath();g.rect(0,-HEAD,LW,LH+HEAD);g.clip();
-  const tt=(performance.now()-t0)/1000,si=seasonAt(Date.now()),S=SEASONS[si];drawSides(si);
+  fitWide();g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);g.setTransform(2,0,0,2,EX*T*2,HEAD*2);g.imageSmoothingEnabled=false;
+  const XL=-EX*T,XW=LW+2*EX*T;// 加宽后的左边界和总宽
+  g.save();g.beginPath();g.rect(XL,-HEAD,XW,LH+HEAD);g.clip();
+  const tt=(performance.now()-t0)/1000,si=seasonAt(Date.now()),S=SEASONS[si];
   const NEWG=ok('gn-'+SZ[si]);
-  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)grassTile(c,r,S,!inside(c,r));
-  if(NEWG){g.drawImage(toneLayer(si),0,0,LW,LH);// 斑纹：只落在草地上（不压小路、田和地砖），锁住的区域一样撒
+  for(let r=0;r<ROWS;r++)for(let c=-EX;c<COLS+EX;c++)grassTile(c,r,S,!inside(c,r));
+  if(NEWG){const TL=toneLayer(si);g.drawImage(TL,0,0,LW,LH);if(EX){g.save();g.scale(-1,1);g.drawImage(TL,0,0,LW,LH);g.drawImage(TL,-2*LW,0,LW,LH);g.restore()}// 两边用镜像接上，交界处连续
+  // 斑纹：只落在草地上（不压小路、田和地砖），锁住的区域一样撒
    const soft=(c,r)=>{const v=st.g[r]?.[c];return c>=0&&c<COLS&&r>=0&&r<ROWS&&(!inside(c,r)||v==='grass'||v==='home'||v.startsWith('d-')||v.startsWith('x-'))};
    for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){if(N(c,r,21)>.09)continue;if(!(soft(c,r)&&soft(c+1,r)&&soft(c,r+1)&&soft(c+1,r+1)))continue;
     const k='gp-'+SZ[si]+((N(c,r,22)*5)|0);if(!ok(k))continue;const i=IMG[k];g.globalAlpha=.55+N(c,r,23)*.3;g.drawImage(i,c*T+((N(c,r,24)*6)|0),r*T+((N(c,r,25)*6)|0),i.naturalWidth/2,i.naturalHeight/2);g.globalAlpha=1}
    drawPonds(si,tt);
    // 野地压暗：从围栏往外越来越深（参考图：树多的地方地面更深）
    for(const [x0,x1] of [[st.lo*T,0],[st.hi*T,LW]]){if(x0===x1)continue;const gr=g.createLinearGradient(x0,0,x1,0);gr.addColorStop(0,'rgba(29,42,24,.10)');gr.addColorStop(Math.min(1,4*T/Math.abs(x1-x0)),'rgba(29,42,24,.30)');gr.addColorStop(1,'rgba(29,42,24,.36)');g.fillStyle=gr;g.fillRect(Math.min(x0,x1),0,Math.abs(x1-x0),LH)}
+   if(EX){g.fillStyle='rgba(29,42,24,.36)';g.fillRect(XL,0,EX*T,LH);g.fillRect(LW,0,EX*T,LH)}
    // 树荫：每棵野地树底下一团深色，树挤在一起的地方连成一片
-   g.fillStyle='rgba(20,34,18,.16)';for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){if(inside(c,r)||inPond(c,r))continue;const dist=c<st.lo?st.lo-c:c-st.hi+1;if(N(c,r,9)>=treeP(dist))continue;g.beginPath();g.ellipse(c*T+8,r*T+T-3,13,7,0,0,7);g.fill()}}
+   g.fillStyle='rgba(20,34,18,.16)';for(let r=0;r<ROWS;r++)for(let c=-EX;c<COLS+EX;c++){if(inside(c,r)||inPond(c,r))continue;const dist=c<st.lo?st.lo-c:c-st.hi+1;if(N(c,r,9)>=treeP(dist))continue;g.beginPath();g.ellipse(c*T+8,r*T+T-3,13,7,0,0,7);g.fill()}}
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const v=st.g[r][c],lock=!inside(c,r);
    if(!lock&&v==='f-stone'&&ok('ss0')){stoneTile(c,r);if(si===3){g.fillStyle='#eef4fa30';g.fillRect(c*T,r*T,T,T)}}else if(!lock&&v.startsWith('f-')&&ok(v)){g.drawImage(IMG[v],c*T,r*T,T,T);if(si===3){g.fillStyle='#eef4fa30';g.fillRect(c*T,r*T,T,T)}}if(!lock&&v==='path')pathTile(c,r);if(!lock&&v==='plot')plotTile(c,r,si)}
   if(NEWG)g.drawImage(pathLayer(si),0,0,LW,LH);
   // 平铺的石头广场、路缘：画在小路之上、建筑之下
   for(let r=0;r<ROWS;r++)for(let c=st.lo;c<st.hi;c++){const v=st.g[r][c];if(!FLAT(v)||!ok(v))continue;const i=IMG[v],w=i.naturalWidth/2,h=i.naturalHeight/2;g.drawImage(i,Math.round(c*T+8-w/2),Math.round(r*T+8-h/2),w,h)}
   // 底边深橄榄绿（tools/slice_edge.py）：让草地像有一层厚度，压在地面上、作物和建筑下面
-  if(ok('edge')){const e=si===2&&ok('edge-au')?IMG['edge-au']:IMG.edge,ew=e.naturalWidth/2,eh=e.naturalHeight/2;for(let x=0;x<LW;x+=ew)g.drawImage(e,x,LH-eh,ew,eh)}
+  if(ok('edge')){const e=si===2&&ok('edge-au')?IMG['edge-au']:IMG.edge,ew=e.naturalWidth/2,eh=e.naturalHeight/2;for(let x=-Math.ceil(EX*T/ew)*ew;x<LW+EX*T;x+=ew)g.drawImage(e,x,LH-eh,ew,eh)}
   // 围栏：沙盘可用范围的左右边
   // 季节色调
-  const art=ok('g-sp0');if(si===2){g.fillStyle=art?'#e6a84a14':'#e6a84a40';g.fillRect(0,0,LW,LH)}if(si===3){g.fillStyle=art?'#eef4fa08':'#eef4fa88';g.fillRect(0,0,LW,LH)}if(si===1){g.fillStyle='#fff0a014';g.fillRect(0,0,LW,LH)}
+  const art=ok('g-sp0');if(si===2){g.fillStyle=art?'#e6a84a14':'#e6a84a40';g.fillRect(XL,0,XW,LH)}if(si===3){g.fillStyle=art?'#eef4fa08':'#eef4fa88';g.fillRect(XL,0,XW,LH)}if(si===1){g.fillStyle='#fff0a014';g.fillRect(XL,0,XW,LH)}
   for(const c of [st.lo,st.hi]){if(ok('fence'))for(let r=0;r<ROWS;r++)spr('fence',c*T,r*T+T+1);else{for(let y=1;y<LH;y+=8){px(c*T-1,y,'#7a5028',2,6);px(c*T-1,y,'#c9955a',1,1)}px(c*T,0,'#a8763e',1,LH)}}
   // 按行从上往下画：作物、建筑、咖啡小精灵（下面的会盖住上面的）
   const ants=[...st.ants].sort((a,b)=>a.y-b.y);let ai=0;
@@ -469,13 +462,13 @@ Object.entries(DECO).forEach(([k,d])=>{COST[k]=d[2];NAMES[k]=d[0]});
    if(st.home&&r===st.home.r+homeH()-1)drawHome(tt,si);
    for(let c=st.lo;c<st.hi;c++){const v=st.g[r][c];if(v==='home')continue;if(v==='plot')plant(c,r,tt,si);else if(v.startsWith('f-'))continue;else if(v.startsWith('x-')){if(!FLAT(v))deco(v,c,r,tt,si)}else if(v.startsWith('d-')){const z=SZ[si],b=v.slice(2),k=b==='tree'&&treeKey(c,r,si)?treeKey(c,r,si):b==='bush'&&bushKey(c,r,si)?bushKey(c,r,si):b==='rock'&&ok('rk2')?'rk'+pick(c,r,16,[2,3,4]):(b==='tree'||b==='bush')&&ok(b+'-'+z)?b+'-'+z:b;if(b==='flowers'&&si===3){}else if(ok(k)){if(b!=='flowers'){g.fillStyle='#00000028';g.beginPath();g.ellipse(c*T+8,r*T+T-1,7,2,0,0,7);g.fill()}spr(k,c*T+8,r*T+T+(b==='tree'?2:0),N(c,r,3)<.5,b==='tree'?1.25:b==='bush'?1.15:1);if(si===3&&b!=='flowers')snowCap(k,c*T+8,r*T+T+(b==='tree'?2:0))}}else if(v!=='grass'&&v!=='path')building(v,c,r,tt,si);else if(v==='grass'){const k=weed(c,r,si,.12);if(k)spr(k,c*T+8,r*T+T-1,N(c,r,9)<.5);else if(!ok('gw0')&&si!==3&&ok('flowers')&&N(c,r,4)<.07)spr('flowers',c*T+8,r*T+T-1)}}
    // 野地：离农场越远树越密（靠近建筑和田地慢慢变成草地）；树放大并在格子里错开，前后叠在一起
-   if(ok('tree'))for(let c=0;c<COLS;c++){if(inside(c,r)||NEWG&&inPond(c,r))continue;wildCell(c,r,si)}
+   if(ok('tree'))for(let c=-EX;c<COLS+EX;c++){if(inside(c,r)||NEWG&&inPond(c,r))continue;wildCell(c,r,si)}
    while(ai<ants.length&&ants[ai].y<(r+1)*T)ant(ants[ai++],tt);
   }
   while(ai<ants.length)ant(ants[ai++],tt);
   // 天气与小动物
   const raining=rainNow(Date.now());
-  if(raining){g.fillStyle='#3a5a8a22';g.fillRect(0,0,LW,LH);g.fillStyle='#cfe6ff99';for(let k=0;k<70;k++){const x=(N(k,1,7)*LW+tt*40*(1+N(k,2,7)))%LW,y=(N(k,3,7)*LH+tt*120*(1+N(k,4,7)*.5))%LH;g.fillRect(x,y,.5,3)}
+  if(raining){g.fillStyle='#3a5a8a22';g.fillRect(XL,0,XW,LH);g.fillStyle='#cfe6ff99';for(let k=0;k<70;k++){const x=(N(k,1,7)*LW+tt*40*(1+N(k,2,7)))%LW,y=(N(k,3,7)*LH+tt*120*(1+N(k,4,7)*.5))%LH;g.fillRect(x,y,.5,3)}
    if(Math.random()<.3){const p=cellsOf('plot');if(p.length){const c=p[(Math.random()*p.length)|0];particles.push({x:c.c*T+2+Math.random()*12,y:c.r*T+10,vy:0,c:'#cfe6ff',life:.4,ring:true})}}}
   // V2.54.0：去掉夜里整块压暗（只压到农场格子、没压到探出去的树，看着像蒙了一层灰）；夜里的灯光、萤火虫照旧
   if(si===1&&nightNow()){for(let k=0;k<18;k++){const x=st.lo*T+((N(k,5,9)*(st.hi-st.lo)*T+Math.sin(tt*.6+k)*12)%((st.hi-st.lo)*T)),y=6+N(k,6,9)*(LH-12)+Math.sin(tt*.9+k*2)*5,on=(Math.sin(tt*2+k*1.7)+1)/2;if(on>.3){g.fillStyle='#fff6a060';g.fillRect(x-2,y-2,5,5);px(x-.5,y-.5,'#fffbd0',2,2)}}}

@@ -159,7 +159,9 @@
  }
  function pet(p,e){
   clearTimeout(p.walkT);freezeWalk(p);clearTimeout(p.timer);p.state='petted';setPose(p,'petted');p.el.classList.add('purr');heart(p,e);
-  p.timer=setTimeout(()=>{p.state='happy';setPose(p,'happy');p.el.classList.remove('purr');p.timer=setTimeout(()=>{p.state='idle';setPose(p,p.idle);schedulePetWalk(p)},1600)},700);
+  // V2.55.1：跟着手的位置歪头、往手那边蹭（正式的撸猫撸狗动画等出图后再换）
+  {const r=p.el.getBoundingClientRect(),rel=Math.max(-.5,Math.min(.5,(e.clientX-r.left)/r.width-.5))*(p.flip?-1:1);p.el.style.rotate=(-rel*9).toFixed(1)+'deg'}
+  p.timer=setTimeout(()=>{p.state='happy';setPose(p,'happy');p.el.classList.remove('purr');p.el.style.rotate='';p.timer=setTimeout(()=>{p.state='idle';setPose(p,p.idle);schedulePetWalk(p)},1600)},700);
  }
 
  // ---------- clicks, open/close ----------

@@ -142,7 +142,7 @@ const FORM_ART={"cat":{"stand":[147,300,70],"walk1":[159,297,70],"walk2":[157,29
   // 剪票钳"咔嗒"：整个屏幕白光一闪，光汇聚成一团灵魂，浮在鹤婆婆身边（不画玩家本人）
   box.hidden=true;cr.innerHTML=craneHtml('punch');window.sfx?.click?.();await wait(500);
   const fl=q('.st-flash');fl.classList.add('on');window.sfx?.sparkle?.();await wait(700);
-  const orb=q('.st-orb');if(ok('orb-s'))orb.innerHTML=`<img src="${A}orb-s.webp" alt="">`;orb.style.left=(x0+290)+'px';orb.classList.add('on');
+  const orb=q('.st-orb');if(ok('orb-s'))orb.innerHTML=`<img src="${A}orb-s.webp" alt="">`;orb.style.left=(x0+268)+'px';orb.classList.add('on');
   fl.classList.remove('on');await wait(1400);if(skipped)return;
   await say('st.l6b',null,'lamp','smile');if(skipped)return;
   cg('farewell');await say('st.l7',null,'lamp','calm');cg(null);await say('st.l8',null,'lamp','smile');if(skipped)return;

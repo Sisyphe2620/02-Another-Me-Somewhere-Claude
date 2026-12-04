@@ -92,9 +92,6 @@
 html.desk-clear,html.desk-clear body{background:transparent!important}
 html.desk-clear .wallpaper{display:none!important}
 /* V2.54.0 农场两侧延伸画布、工具图标栏贴屏幕顶、温室沙盘 */
-.farm>canvas.fm-side{left:auto;width:var(--side,0px);pointer-events:none}
-.farm>canvas.fm-side-l{left:calc(-1*var(--side,0px))}
-.farm>canvas.fm-side-r{left:auto;right:calc(-1*var(--side,0px))}
 .toolrow{top:0!important;border-radius:0 0 16px 16px!important;border-top:0!important}
 .carview .gh-sandbox{display:none!important}
 .gh-sandbox-big{margin-bottom:-14px}
@@ -127,3 +124,20 @@ html.desk-clear .wallpaper{display:none!important}
 .ar-btns{display:flex;justify-content:flex-end;gap:10px;margin-top:14px}
 .ar-btns button{border:0;border-radius:9px;padding:8px 16px;font-weight:600;cursor:pointer}
 .ar-cancel{background:#e6e2cf;color:#587361}.ar-done{background:#e8b84a;color:#3a2a10}
+/* V2.55.1 遮罩铺满宽屏两侧、地下面板贴窗口右边、农场顶部阴影 */
+#stage>.carview,#stage>.wp-pick,#stage>.fishsea,.st-night,.st-modal,.st-flash,.st-cg{left:calc(-1*var(--gap,0px))!important;right:calc(-1*var(--gap,0px))!important}
+.colony{right:calc(-1*var(--gap,0px))}
+.farm{box-shadow:none}
+.farm::before{content:'';position:absolute;left:calc(-1*var(--gap,0px));right:calc(-1*var(--gap,0px));top:0;height:1px;box-shadow:0 -6px 18px #0003;pointer-events:none}
+/* 番茄钟红按钮：整体再往上抬，黄色底座下面多露 */
+.pb-ctrl .pb-main{box-shadow:0 3px 0 #a9452f,0 7px 0 3px #f6d39a!important}
+/* 撸猫撸狗：歪头过渡 */
+.cv-pet{transition:rotate .25s ease-out}
+/* 开场：灵魂在鹤婆婆右边、对话框下面上下浮动，选完衣服才飞走 */
+.st-orb.on{bottom:112px!important;z-index:6}
+/* 开场：右边玩家形象改成半身像 */
+.st-me{height:112px;overflow:hidden;bottom:0!important}
+.st-me img{height:210px!important}
+.st-me svg{height:210px}
+/* 开场礼物：咖啡豆和手账补一圈贴纸白边（钥匙图自带白边） */
+.st-treasure .st-gift img[src*="item-bean"],.st-treasure .st-gift img[src*="item-book"]{filter:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 0 16px #ffe9a0cc) drop-shadow(0 8px 10px #0a142c55)}
