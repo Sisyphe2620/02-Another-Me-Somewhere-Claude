@@ -29,6 +29,9 @@
  function place(){const r=stageEl.getBoundingClientRect(),k=r.height/900||1;dock.style.top=r.top+'px';dock.style.transform='scale('+k+')';
   // 宽屏时舞台两边露出的宽度（舞台坐标），铁轨和路边景物按它往两边延伸
   const vw=document.documentElement.clientWidth||innerWidth,gap=Math.max(0,Math.ceil((vw/k-1440)/2));if(window.stageGap!==gap){window.stageGap=gap;stageEl.style.setProperty('--gap',gap+'px')}}
+ // 标签按实际高度往下排，每个之间留一样的空隙（番茄钟标签带时间会更高）
+ function stack(){let y=120;for(const d of drawers){const h=d.querySelector('.dk-tab').offsetHeight||104;if(d.style.top!==y+'px'){d.style.top=y+'px';d.querySelector('.dk-body').style.maxHeight=(880-y)+'px'}y+=h+14}}
+ setInterval(stack,500);requestAnimationFrame(stack);
  addEventListener('resize',place);setInterval(place,1000);place();requestAnimationFrame(place);
 
  // ---------- 手账抽屉 ----------
