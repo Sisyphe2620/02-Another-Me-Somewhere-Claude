@@ -54,3 +54,12 @@
 .loco-say{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);white-space:nowrap;background:#fcf8eaf4;color:#5b4a2a;font-size:12px;font-weight:600;padding:4px 10px;border-radius:10px;box-shadow:0 3px 10px #243e6640;animation:locoSay 1.6s ease forwards;pointer-events:none;z-index:5}
 @keyframes locoSay{0%{opacity:0;transform:translate(-50%,6px)}15%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-6px)}}
 @media (prefers-reduced-motion:reduce){.bookzone{transition:opacity .3s}.bk-magic.on b,.bk-magic.on .bk-ring{animation:none}}
+/* V2.52.0 宽屏时铁轨、路边景物、隧道延伸到屏幕两边：舞台左右不再裁切（上下仍裁），--gap 由 dock.js 算出 */
+#stage{overflow:visible!important;clip-path:inset(0 calc(-1*var(--gap,0px)))}
+#stage:not(.farm-open) .railscene{clip-path:inset(-480px calc(-1*var(--gap,0px)) 0);background:none}
+#stage:not(.farm-open) .railscene.rs-on .rail{left:calc(-1*var(--gap,0px));right:calc(-1*var(--gap,0px));width:auto}
+.railscene .rs-layer{left:calc(-1*var(--gap,0px));right:calc(-1*var(--gap,0px))}
+/* 左上角小按钮：重看开场 */
+.replay-btn{position:fixed;left:8px;top:8px;z-index:41;border:0;border-radius:8px;padding:3px 9px;background:#fcf8eacc;color:#5b4a2a;font:600 11px system-ui,"Microsoft YaHei",sans-serif;cursor:pointer;opacity:.7;box-shadow:0 2px 6px #243e6633}
+.replay-btn:hover{opacity:1}
+.story-on .replay-btn{display:none}

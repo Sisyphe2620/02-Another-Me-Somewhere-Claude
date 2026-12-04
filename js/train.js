@@ -183,7 +183,7 @@ const trainMotion=(()=>{
  function render(){
   if(stationDist!==null){const x=stationX()-(stationDist-dist)*GROUND;if(x>STAGE_W+40){stationDist=null;stationEl.style.display='none'}else{stationEl.style.display='block';stationEl.style.transform='translateX('+x.toFixed(1)+'px)'}}
   tunnelEl.style.opacity=stationDist!==null?'0':'';
-  farEl.style.transform='translateX('+(-1440+mod(dist*1440/34,1440))+'px)';nearEl.style.transform='translateX('+(-1440+mod(dist*GROUND,1440))+'px)';railEl.style.backgroundPosition=mod(dist*GROUND,RAIL_TILE)+'px 0';window.roadside?.(dist);tunnelEl.style.transform='translateX('+(-225+mod((dist+14)*GROUND,1680))+'px)';
+  farEl.style.transform='translateX('+(-1440+mod(dist*1440/34,1440))+'px)';nearEl.style.transform='translateX('+(-1440+mod(dist*GROUND,1440))+'px)';railEl.style.backgroundPosition=mod(dist*GROUND,RAIL_TILE)+'px 0';window.roadside?.(dist);{const G=window.stageGap||0;tunnelEl.style.transform='translateX('+(-225-G+mod((dist+14)*GROUND,1680+2*G))+'px)'}
   host.style.transform=(intro?'translateX('+intro.px.toFixed(1)+'px) ':'')+'translateY('+(-.65*(1-Math.cos(dist*2*Math.PI/1.8))/2*speed)+'px)';
   for(const c of cars){
    for(const w of c.wheels){const deg=-((dist*GROUND+(intro?intro.ground:0))/(w.r*s0))*180/Math.PI;w.el.style.transform='rotate('+(deg%360).toFixed(2)+'deg)';w.deg=deg}

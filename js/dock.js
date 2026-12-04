@@ -6,10 +6,10 @@
 (()=>{
  Object.assign(I18N.zh,{'dk.notes':'笔记','dk.goals':'目标','dk.pomo':'番茄钟','dk.book':'手账','dk.set':'设置','dk.aria':'侧边抽屉',
   'dk.summon':'✨ 取出手账','dk.dismiss':'收起手账','dk.yaw':'左右旋转','dk.pitch':'上下旋转','dk.lang':'语言','dk.sound':'声音',
-  'dk.stop':'列车停一会儿','dk.go':'继续出发'});
+  'dk.stop':'列车停一会儿','dk.go':'继续出发','dk.replay':'重看开场'});
  Object.assign(I18N.en,{'dk.notes':'Notes','dk.goals':'Goals','dk.pomo':'Focus','dk.book':'Journal','dk.set':'Settings','dk.aria':'Side drawers',
   'dk.summon':'✨ Bring out the journal','dk.dismiss':'Put it away','dk.yaw':'Turn left / right','dk.pitch':'Tilt up / down','dk.lang':'Language','dk.sound':'Sound',
-  'dk.stop':'Taking a short stop','dk.go':'Off we go'});
+  'dk.stop':'Taking a short stop','dk.go':'Off we go','dk.replay':'Replay intro'});
  const stageEl=document.getElementById('stage'),$id=id=>document.getElementById(id);
  const dock=document.createElement('div');dock.className='dock';dock.setAttribute('role','region');dock.setAttribute('aria-label',t('dk.aria'));
  // [键, 卡片选择器或 null, 图标, 顶部位置]
@@ -26,7 +26,9 @@
  dock.addEventListener('click',e=>{const tab=e.target.closest('.dk-tab');if(tab){open(tab.closest('.dk'));window.sfx?.click?.()}});
  document.addEventListener('click',e=>{if(!dock.contains(e.target)&&!e.target.closest?.('.bookzone'))drawers.forEach(x=>{x.classList.remove('on');x.querySelector('.dk-tab').setAttribute('aria-expanded','false')})});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&drawers.some(x=>x.classList.contains('on')))open(null)});
- function place(){const r=stageEl.getBoundingClientRect(),k=r.height/900||1;dock.style.top=r.top+'px';dock.style.transform='scale('+k+')'}
+ function place(){const r=stageEl.getBoundingClientRect(),k=r.height/900||1;dock.style.top=r.top+'px';dock.style.transform='scale('+k+')';
+  // 宽屏时舞台两边露出的宽度（舞台坐标），铁轨和路边景物按它往两边延伸
+  const vw=document.documentElement.clientWidth||innerWidth,gap=Math.max(0,Math.ceil((vw/k-1440)/2));if(window.stageGap!==gap){window.stageGap=gap;stageEl.style.setProperty('--gap',gap+'px')}}
  addEventListener('resize',place);setInterval(place,1000);place();requestAnimationFrame(place);
 
  // ---------- 手账抽屉 ----------
@@ -77,6 +79,10 @@
   const s=document.createElement('span');s.className='loco-say';s.textContent=stopped?t('dk.stop'):t('dk.go');loco.append(s);setTimeout(()=>s.remove(),1600);
  },true);
  document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&document.activeElement?.classList.contains('tcar-locomotive')){e.preventDefault();e.stopPropagation();document.activeElement.click()}},true);
+
+ // ---------- 左上角小按钮：重看开场（测试用） ----------
+ const rp=document.createElement('button');rp.type='button';rp.className='replay-btn';rp.textContent='↺ '+t('dk.replay');rp.title=t('dk.replay');
+ rp.onclick=()=>{open(null);window.story?.replay?.()};document.body.append(rp);
 
  // ---------- 有面板打开时收起隐藏；番茄钟标签显示时间 ----------
  const pomoTime=dock.querySelector('.dk-pomo .dk-time'),side=document.querySelector('.side strong');
