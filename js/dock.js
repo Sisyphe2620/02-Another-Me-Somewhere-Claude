@@ -86,6 +86,8 @@
  // ---------- 左上角小按钮：重看开场（测试用） ----------
  const rp=document.createElement('button');rp.type='button';rp.className='replay-btn';rp.textContent='↺ '+t('dk.replay');rp.title=t('dk.replay');
  rp.onclick=()=>{open(null);window.story?.replay?.()};document.body.append(rp);
+ // 版本号从右下角挪到这个按钮右边
+ {const fn=document.querySelector('.footnote'),m=fn&&fn.textContent.match(/\d+\.\d+\.\d+/);if(m){const v=document.createElement('span');v.className='ver-tag';v.textContent='V'+m[0];document.body.append(v)}}
 
  // ---------- 有面板打开时收起隐藏；番茄钟标签显示时间 ----------
  const pomoTime=dock.querySelector('.dk-pomo .dk-time'),side=document.querySelector('.side strong');

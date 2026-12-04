@@ -63,3 +63,7 @@
 .replay-btn{position:fixed;left:8px;top:8px;z-index:41;border:0;border-radius:8px;padding:3px 9px;background:#fcf8eacc;color:#5b4a2a;font:600 11px system-ui,"Microsoft YaHei",sans-serif;cursor:pointer;opacity:.7;box-shadow:0 2px 6px #243e6633}
 .replay-btn:hover{opacity:1}
 .story-on .replay-btn{display:none}
+/* V2.52.3 版本号放在"重看开场"右边，右下角的去掉 */
+.footnote{display:none!important}
+.ver-tag{position:fixed;left:112px;top:11px;z-index:41;font:600 11px ui-monospace,Menlo,monospace;color:#fcf8ea;text-shadow:0 1px 3px #0008;opacity:.8;pointer-events:none}
+.story-on .ver-tag{display:none}
