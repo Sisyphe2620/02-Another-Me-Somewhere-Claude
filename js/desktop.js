@@ -24,13 +24,16 @@
  }
  // ---------- 选择面板 ----------
  const box=document.createElement('div');box.className='wp-pick';box.hidden=true;stageEl.append(box);
- function render(){box.innerHTML=`<div class="wp-card"><h3>🔭 ${t('wp.title')}</h3><p>${t(clear?'wp.hintDesk':'wp.hint')}</p><div class="wp-list">`+
+ function render(){box.innerHTML=`<div class="wp-card"><h3>🔭 ${t('wp.title')}</h3><p>${t(clear?'wp.hintDesk':'wp.hint')}</p><div class="wp-scroll"><button type="button" class="wp-arrow" data-dir="-1" aria-label="←">‹</button><div class="wp-list">`+
   WALLPAPERS.map(([k,f])=>`<button type="button" class="wp-it${k===cur?' on':''}" data-k="${k}" ${ok[k]?'':'disabled'}>${ok[k]?`<img src="${f}" alt="">`:`<span class="wp-soon">${t('wp.soon')}</span>`}<b>${t('wp.'+k)}</b>${k===cur?`<em>${t('wp.on')}</em>`:''}</button>`).join('')+
-  `</div><p class="wp-msg" aria-live="polite"></p><button type="button" class="wp-x" data-x>${t('wp.close')}</button></div>`}
- function openPick(){render();box.hidden=false;window.sfx?.open?.()}
+  `</div><button type="button" class="wp-arrow" data-dir="1" aria-label="→">›</button></div><p class="wp-msg" aria-live="polite"></p><button type="button" class="wp-x" data-x>${t('wp.close')}</button></div>`}
+ function openPick(){render();box.hidden=false;window.sfx?.open?.();const on=box.querySelector('.wp-it.on');on?.scrollIntoView({block:'nearest',inline:'center'})}
  function closePick(){box.hidden=true}
+ // V2.56.3：横向滚动，左右箭头一次翻一屏；鼠标滚轮上下滚也换成左右滚
+ box.addEventListener('wheel',e=>{const l=e.target.closest?.('.wp-list');if(l&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){l.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
  box.addEventListener('click',async e=>{
   if(e.target===box||e.target.closest('[data-x]')){closePick();return}
+  const ar=e.target.closest('.wp-arrow');if(ar){const l=box.querySelector('.wp-list');l.scrollBy({left:+ar.dataset.dir*l.clientWidth*.9,behavior:'smooth'});return}
   const b=e.target.closest('[data-k]');if(!b||b.disabled)return;
   cur=b.dataset.k;try{localStorage.setItem(KEY,cur)}catch{}apply();window.sfx?.sparkle?.();render();
   const msg=box.querySelector('.wp-msg');
