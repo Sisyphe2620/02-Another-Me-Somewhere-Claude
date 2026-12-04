@@ -136,8 +136,17 @@ html.desk-clear .wallpaper{display:none!important}
 /* 开场：灵魂在鹤婆婆右边、对话框下面上下浮动，选完衣服才飞走 */
 .st-orb.on{bottom:112px!important;z-index:6}
 /* 开场：右边玩家形象改成半身像 */
-.st-me{height:112px;overflow:hidden;bottom:0!important}
-.st-me img{height:210px!important}
-.st-me svg{height:210px}
 /* 开场礼物：咖啡豆和手账补一圈贴纸白边（钥匙图自带白边） */
 .st-treasure .st-gift img[src*="item-bean"],.st-treasure .st-gift img[src*="item-book"]{filter:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 0 16px #ffe9a0cc) drop-shadow(0 8px 10px #0a142c55)}
+/* V2.55.5 右边玩家形象：和鹤婆婆一样的大半身像，头的一半高出对话框；底部淡出 */
+.st-me{top:-74px!important;bottom:10px!important;right:10px!important;height:auto!important;overflow:hidden;filter:none!important;
+ -webkit-mask-image:linear-gradient(#000 80%,#0000);mask-image:linear-gradient(#000 80%,#0000)}
+.st-me img,.st-me svg{display:block;height:380px!important;width:auto;filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 3px 4px #5a3a1a40)}
+.st-box.has-me{padding-right:190px!important}
+.st-box.has-me .st-more{right:192px}
+/* 灵魂光球：呼吸灯一样的光晕 */
+.st-orb::before{content:'';position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;background:radial-gradient(circle,#fff6d0cc 0 18%,#ffe9a066 38%,#b8f0e033 58%,#0000 72%);animation:orbBreath 2.6s ease-in-out infinite;pointer-events:none;z-index:-1}
+.st-orb img{animation:orbGlow 2.6s ease-in-out infinite}
+@keyframes orbBreath{0%,100%{transform:scale(.75);opacity:.55}50%{transform:scale(1.15);opacity:1}}
+@keyframes orbGlow{0%,100%{filter:drop-shadow(0 0 8px #ffe9a0) drop-shadow(0 0 16px #ffe9a088)}50%{filter:drop-shadow(0 0 16px #fff6d0) drop-shadow(0 0 36px #ffe9a0) drop-shadow(0 0 60px #b8f0e088)}}
+@media (prefers-reduced-motion:reduce){.st-orb::before,.st-orb img{animation:none}}
