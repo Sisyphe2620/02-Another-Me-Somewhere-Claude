@@ -18,7 +18,7 @@ let cfg = { mode: 'clear', top: false };
 try { cfg = Object.assign(cfg, JSON.parse(fs.readFileSync(cfgFile(), 'utf8'))); } catch {}
 const saveCfg = () => { try { fs.writeFileSync(cfgFile(), JSON.stringify(cfg)); } catch {} };
 
-let win = null, tray = null;
+let win = null, tray = null, fishWin = null;
 const clear = () => cfg.mode === 'clear';
 
 function load() { win.loadURL(GAME_URL + '?t=' + Date.now()).catch(() => {}); }
@@ -59,6 +59,7 @@ function create() {
 
 function relaunch() { saveCfg(); app.relaunch(); app.exit(0); }
 
+let buildTrayMenu = () => {};
 function buildTray() {
   const img = nativeImage.createFromPath(path.join(__dirname, 'icon.png')).resize({ width: 16, height: 16 });
   tray = new Tray(img);
@@ -70,12 +71,64 @@ function buildTray() {
     { label: '窗口模式（带游戏壁纸）', type: 'radio', checked: !clear(), click: () => { if (clear()) { cfg.mode = 'window'; relaunch(); } } },
     { label: '总在最上层', type: 'checkbox', checked: !!cfg.top, click: (it) => { cfg.top = it.checked; saveCfg(); win.setAlwaysOnTop(cfg.top); } },
     { type: 'separator' },
+    ...(fishWin ? [{ label: '关掉鱼缸动态壁纸', click: () => fishWall(false) }] : []),
     { label: '刷新（拿最新版本）', click: () => load() },
     { label: '退出', click: () => app.quit() }
   ]);
-  tray.setContextMenu(menu());
+  buildTrayMenu = () => tray.setContextMenu(menu());
+  buildTrayMenu();
   tray.on('click', () => { if (win.isVisible()) { win.focus(); } else { win.show(); } });
 }
+
+// ---- 鱼缸动态壁纸（仅 Windows）：另开一个只显示鱼缸的窗口，塞到桌面图标后面（WorkerW），图标留在鱼缸前面 ----
+function pinBehindIcons(hwnd) {
+  return new Promise((resolve, reject) => {
+    const ps = `Add-Type -TypeDefinition @'
+using System; using System.Runtime.InteropServices;
+public class AmsW {
+  [DllImport("user32.dll", SetLastError=true)] public static extern IntPtr FindWindow(string c, string n);
+  [DllImport("user32.dll", SetLastError=true)] public static extern IntPtr FindWindowEx(IntPtr p, IntPtr a, string c, string n);
+  [DllImport("user32.dll")] public static extern IntPtr SendMessageTimeout(IntPtr h, uint m, IntPtr w, IntPtr l, uint f, uint t, out IntPtr r);
+  [DllImport("user32.dll")] public static extern IntPtr SetParent(IntPtr c, IntPtr p);
+  public delegate bool EP(IntPtr h, IntPtr l);
+  [DllImport("user32.dll")] public static extern bool EnumWindows(EP cb, IntPtr l);
+  public static IntPtr Host() {
+    IntPtr pm = FindWindow("Progman", null); IntPtr r;
+    SendMessageTimeout(pm, 0x052C, new IntPtr(0xD), new IntPtr(0x1), 0, 1000, out r);
+    SendMessageTimeout(pm, 0x052C, IntPtr.Zero, IntPtr.Zero, 0, 1000, out r);
+    IntPtr ww = IntPtr.Zero;
+    EnumWindows((h, l) => { if (FindWindowEx(h, IntPtr.Zero, "SHELLDLL_DefView", null) != IntPtr.Zero) { IntPtr n = FindWindowEx(IntPtr.Zero, h, "WorkerW", null); if (n != IntPtr.Zero) ww = n; } return true; }, IntPtr.Zero);
+    if (ww == IntPtr.Zero) ww = FindWindowEx(pm, IntPtr.Zero, "WorkerW", null);  // Windows 11 24H2 起 WorkerW 在 Progman 里面
+    if (ww == IntPtr.Zero) ww = pm;
+    return ww;
+  }
+}
+'@; [AmsW]::SetParent([IntPtr][long]$env:AMS_HWND, [AmsW]::Host()) | Out-Null`;
+    execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', ps],
+      { env: { ...process.env, AMS_HWND: String(hwnd) }, windowsHide: true }, err => err ? reject(err) : resolve());
+  });
+}
+async function fishWall(on) {
+  if (process.platform !== 'win32') return { ok: false, error: 'only windows' };
+  if (!on) { if (fishWin) { fishWin.destroy(); fishWin = null; } buildTrayMenu(); return { ok: true }; }
+  if (fishWin) return { ok: true };
+  const b = screen.getPrimaryDisplay().bounds;
+  fishWin = new BrowserWindow({ x: 0, y: 0, width: b.width, height: b.height, frame: false, skipTaskbar: true, focusable: false, show: false,
+    resizable: false, backgroundColor: '#0b2a3a', webPreferences: { contextIsolation: true, nodeIntegration: false, backgroundThrottling: false } });
+  fishWin.webContents.setAudioMuted(true);
+  fishWin.on('closed', () => { fishWin = null; });
+  await fishWin.loadURL(GAME_URL + '?fishwall=1&t=' + Date.now()).catch(() => {});
+  try {
+    const buf = fishWin.getNativeWindowHandle();
+    const hwnd = buf.length >= 8 ? buf.readBigUInt64LE(0) : BigInt(buf.readUInt32LE(0));
+    fishWin.showInactive();
+    await pinBehindIcons(hwnd);
+    fishWin.setBounds({ x: 0, y: 0, width: b.width, height: b.height });
+    buildTrayMenu();
+    return { ok: true };
+  } catch (err) { if (fishWin) fishWin.destroy(); fishWin = null; return { ok: false, error: String(err && err.message || err) }; }
+}
+ipcMain.handle('ams-fishwall', (e, on) => fishWall(!!on));
 
 // ---- 网页那边的请求 ----
 ipcMain.on('ams-mode', e => { e.returnValue = cfg.mode; });

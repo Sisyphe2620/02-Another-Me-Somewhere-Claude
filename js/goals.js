@@ -89,9 +89,9 @@
  function render(){if(document.body.classList.contains('story-on')){setPulse(null);return}const s=track();
   if(G.tut<TUT.length){const T=TUT[G.tut];if(!G.tutBase){G.tutBase=s;save()}
    if(T.ok(s,G.tutBase)){give(T.rw);toast(t('gl.tutToast',{t:t('tut.'+T.k),r:rwText(T.rw)}));G.tut++;G.tutBase=null;save();return render()}
-   setPulse(T.pulse);
+   setPulse(T.pulse);window.tutStep={k:T.k,pulse:T.pulse||'',title:t('tut.'+T.k),hint:t('tut.'+T.k+'.h')};// V2.57.0：纸鹤指路读这里
    el.innerHTML=`<small>${t('gl.tutHead')} · ${G.tut+1}/${TUT.length}</small><h3>${t('tut.'+T.k)}</h3><p class="gl-hint">${t('tut.'+T.k+'.h')}</p><div class="gl-steps">${TUT.map((_,i)=>`<i class="${i<G.tut?'d':i===G.tut?'c':''}"></i>`).join('')}</div><p class="gl-rw">${t('gl.reward',{r:rwText(T.rw)})}</p><button class="gl-skip" data-skip>${t('gl.skip')}</button>`;return}
-  setPulse(null);
+  setPulse(null);window.tutStep=null;
   if(!G.day||G.day.key!==dayKey())newDay(s);
   const D=G.day;let all=true;
   const rows=D.list.map((g,i)=>{const P=POOL[g.id],v=Math.max(0,(s[P.k]||0)-g.base),done=g.done||v>=g.n;if(done&&!g.done){g.done=true;give(D.rw);toast(t('gl.dayToast',{t:P.t(g.n),r:rwText(D.rw)}));save()}if(!done)all=false;

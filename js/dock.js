@@ -32,7 +32,10 @@
  // 标签按实际高度往下排，每个之间留一样的空隙（番茄钟标签带时间会更高）
  function stack(){let y=120;for(const d of drawers){const h=d.querySelector('.dk-tab').offsetHeight||104;if(d.style.top!==y+'px'){d.style.top=y+'px';d.querySelector('.dk-body').style.maxHeight=(880-y)+'px'}y+=h+14}}
  setInterval(stack,500);requestAnimationFrame(stack);
- addEventListener('resize',place);setInterval(place,1000);place();requestAnimationFrame(place);
+ // V2.57.0：舞台上下有空（竖屏手机）时，上下各一条遮罩，弹窗打开时和舞台里的遮罩一起盖满屏幕
+ const dimT=document.createElement('div'),dimB=document.createElement('div');dimT.className=dimB.className='edge-dim';document.body.append(dimT,dimB);
+ function placeDim(){const r=stageEl.getBoundingClientRect();dimT.style.top='0';dimT.style.height=Math.max(0,r.top)+'px';dimB.style.top=r.bottom+'px';dimB.style.height=Math.max(0,innerHeight-r.bottom)+'px'}
+ addEventListener('resize',place);setInterval(place,1000);place();requestAnimationFrame(place);addEventListener('resize',placeDim);placeDim();
 
  // ---------- 手账抽屉 ----------
  const bookBody=dock.querySelector('.dk-book .dk-body'),ctl=document.querySelector('.controls');
@@ -140,6 +143,7 @@
   const col=document.querySelector('.colony');// V2.55.8：农场打开时标签照样显示，只有精灵之家地下面板打开时才藏起来
   const busy=document.body.classList.contains('story-on')||!!(col&&!col.hidden&&col.classList.contains('on'))||!!stageEl.querySelector('.carview:not([hidden])');
   if(busy&&!dock.classList.contains('off'))open(null);dock.classList.toggle('off',busy);
+  {const fs=document.querySelector('.fishsea');const dim=document.body.classList.contains('story-on')||!!stageEl.querySelector('.carview:not([hidden])')||!!document.querySelector('.wp-pick:not([hidden])')||!!(fs&&!fs.hidden&&!fs.classList.contains('locked'));dimT.classList.toggle('on',dim);dimB.classList.toggle('on',dim);if(dim)placeDim()}
   if(pomoTime&&side)pomoTime.textContent=side.textContent;
  },300);
 })();

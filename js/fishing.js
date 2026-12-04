@@ -61,7 +61,10 @@
  document.addEventListener('pointermove',e=>{if(sea.hidden)return;const r=sea.getBoundingClientRect(),k=r.width/sea.clientWidth;pointer={x:(e.clientX-r.left)/k,y:(e.clientY-r.top)/k}});
  sea.addEventListener('pointerleave',()=>pointer=null);
  // V2.55.0 锁定：鱼一直在屏幕上游，点空白、按 Esc 都不会关；右上角小按钮解锁
- const setLock=on=>{sea.classList.toggle('locked',on);sea.querySelector('.fs-lock').setAttribute('aria-pressed',on);if(!on)card.hidden=true};
+ const setLock=on=>{
+  // V2.57.0：桌面版透明模式（Windows）锁定时，把鱼缸做成真正的动态壁纸：另开一个窗口放到桌面图标后面，这边的鱼缸关掉
+  const D=window.amsDesktop;if(on&&D?.transparent&&D.fishWall&&!document.documentElement.classList.contains('fishwall')){D.fishWall(true).then(r=>{if(r&&r.ok){closeSea();window.fishWallOn=true}else{sea.classList.add('locked')}});return}
+  sea.classList.toggle('locked',on);sea.querySelector('.fs-lock').setAttribute('aria-pressed',on);if(!on)card.hidden=true};
  sea.addEventListener('click',e=>{
   if(e.target.closest('.fs-lock')){setLock(true);window.sfx?.click?.();return}
   if(e.target.closest('.fs-unlock')){setLock(false);window.sfx?.click?.();return}
@@ -139,5 +142,7 @@
  fillTank();
 
  window.openAquarium=openSea;window.openFishing=openPond;
+ // 鱼缸动态壁纸窗口（桌面版另开的那个窗口，地址带 ?fishwall=1）：只显示鱼缸
+ if(/[?&]fishwall=1/.test(location.search)){document.documentElement.classList.add('fishwall');const go=()=>{openSea();sea.classList.add('locked')};if(document.readyState==='complete')setTimeout(go,300);else addEventListener('load',()=>setTimeout(go,300))}
  window.amsFish={caught:()=>caught,info:INFO,add(type){caught.push({type,at:Date.now(),station:'测试'});save();fillTank()}};
 })();

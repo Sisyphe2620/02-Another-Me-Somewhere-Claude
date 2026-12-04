@@ -73,7 +73,7 @@ const FORM_ART={"cat":{"stand":[147,300,70],"walk1":[159,297,70],"walk2":[157,29
   'st.l6b':'刚才那一下，我把你真正的灵魂取出来了。喏，就在我旁边。','st.c1':'可是明天还要上班……','st.c2':'我走了，谁来过日子？','st.l6':'放心，规矩我懂。','st.l7':'你的灵魂复制体已经留在你原本的身体里，它会替你上班、吃饭、按时睡觉。现在，真正的你，跟我一起乘上这趟列车，去梦想的远方吧。',
   'st.l8':'灵魂光着身子会被风吹散。挑一套喜欢的衣服，先住进去吧。','st.wd.title':'旅人衣柜','st.wd.pick':'就是它了',
   'st.l9':'很合身。最后，送你三样东西。','st.g1':'黄铜钥匙：从现在起，远方号归你了。','st.g2':'一颗发光的咖啡豆：这是你上车时多出来的一点热乎气。种下它，会长出第一只咖啡豆精灵。','st.g3':'一本空白手账：把路上看到的写下来，记得给家里的那个你寄明信片。',
-  'st.l10':'我在终点站等你。慢慢来，不着急。','st.end':'远方号 · 出发',
+  'st.l9c':'对了，我在车上留了一只纸鹤。你要是一时不知道该做什么，它会飞过去给你指个方向。','st.l10':'我在终点站等你。慢慢来，不着急。','st.end':'远方号 · 出发',
   'f.cat':'橘猫旅人','f.cat.d':'慵懒爱撒娇，空闲时趴在窗边打盹。','f.shiba':'柴犬旅人','f.shiba.d':'热情话多，乘客上车会摇尾巴挥手。','f.squirrel':'松鼠旅人','f.squirrel.d':'收集控，喜欢翻抽屉、数豆子。',
   'f.raven':'渡鸦兜帽客','f.raven.d':'看不清脸，只有两点白光眼睛。安静神秘，夜里坐在车顶看星星。','f.moon':'月光精灵','f.moon.d':'月白发光的脸，头顶两片小嫩芽。慢慢来本人，走过的地方会飘一点光尘。','f.latte':'拿铁杯旅人','f.latte.d':'头是一只拿铁杯，表情全靠拉花。开心时蒸汽冒成小爱心。'
  });
@@ -85,7 +85,7 @@ const FORM_ART={"cat":{"stand":[147,300,70],"walk1":[159,297,70],"walk2":[157,29
   'st.l6b':'With that click, I lifted out your real soul. See? It\'s floating right beside me.','st.c1':'But I have work tomorrow…','st.c2':'If I leave, who will live my life?','st.l6':'Don\'t worry, I know the rules.','st.l7':'A copy of your soul has stayed behind in your own body. It will go to work, eat and sleep on time for you. Now, the real you: come aboard with me, and let\'s ride this train to the faraway place you\'ve dreamed of.',
   'st.l8':'A bare soul blows away in the wind. Pick some clothes you like and settle in for now.','st.wd.title':'The Travelers\' Wardrobe','st.wd.pick':'This one',
   'st.l9':'A perfect fit. Last of all, three gifts.','st.g1':'A brass key: from now on, the Somewhere Express is yours.','st.g2':'A glowing coffee bean: the bit of warmth left over when you boarded. Plant it and your first coffee sprite will grow.','st.g3':'A blank journal: write down what you see, and send postcards to the you back home.',
-  'st.l10':'I\'ll be waiting at the last stop. Take your time.','st.end':'Somewhere Express · Departing',
+  'st.l9c':'Oh, and I left a paper crane on board. If you ever don\'t know what to do next, it will fly over and point the way.','st.l10':'I\'ll be waiting at the last stop. Take your time.','st.end':'Somewhere Express · Departing',
   'f.cat':'Tabby Traveler','f.cat.d':'Lazy and cuddly; naps by the window.','f.shiba':'Shiba Traveler','f.shiba.d':'Warm and chatty; waves at every new passenger.','f.squirrel':'Squirrel Traveler','f.squirrel.d':'A collector who loves drawers and counting beans.',
   'f.raven':'Raven Hood','f.raven.d':'No face to see, only two glowing white eyes. Quiet; watches the stars from the roof at night.','f.moon':'Moon Sprite','f.moon.d':'A softly glowing moon-white face and two tiny sprouts. Never in a hurry; leaves a little stardust behind.','f.latte':'Latte Traveler','f.latte.d':'A latte cup for a head; every mood is a new latte art. Steam turns into hearts when happy.'
  });
@@ -151,6 +151,7 @@ const FORM_ART={"cat":{"stand":[147,300,70],"walk1":[159,297,70],"walk2":[157,29
   await say('st.l9',null,'lamp','smile');
   for(const [g,k] of [['key','st.g1'],['bean','st.g2'],['book','st.g3']]){const p=say(k,null,'key','smile');q('.st-treasure').innerHTML=`<span class="st-gift">${GIFT[g]}</span>`;window.sfx?.sparkle?.();await p;if(skipped)return}
   q('.st-treasure').innerHTML='';
+  await say('st.l9c',null,'lamp','smile');if(skipped)return;// V2.57.0：交代纸鹤
   await say('st.l10',null,'bow','sad');if(skipped)return;
   box.hidden=true;cr.classList.add('out');cr.style.transform='scaleX(-1)';walkTo(-160,2200);await wait(2300);cr.style.transform='';
   finish(false);

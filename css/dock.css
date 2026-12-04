@@ -159,3 +159,30 @@ html.desk-clear .wallpaper{display:none!important}
 .wp-card .wp-it{flex:0 0 calc((100% - 24px)/3);scroll-snap-align:start}
 .wp-arrow{flex:none;width:34px;height:34px;border:0;border-radius:50%;background:#efe8d2;color:#5b4a2a;font:700 22px/1 Georgia,serif;cursor:pointer;box-shadow:0 2px 0 #cdb486}
 .wp-arrow:hover{background:#f6e3c4}
+/* V2.57.0 说明卡、右上角问号、纸鹤指路 */
+.hp-q{position:fixed;right:14px;top:12px;z-index:95;width:34px;height:34px;border:0;border-radius:50%;background:#fcf8eaf2;color:#5b4a2a;font:700 18px Georgia,"Songti SC",serif;cursor:pointer;box-shadow:0 0 0 2px #fff,0 4px 12px #0a142c55}
+.hp-q:hover{background:#ffe9b0}
+.hp-card{position:fixed;inset:0;z-index:96;display:grid;place-items:center;background:#14214a55}
+.hp-card[hidden],.hp-q[hidden],.crane-guide[hidden],.crane-tip[hidden]{display:none}
+.hp-in{width:min(90vw,560px);max-height:80vh;overflow:auto;background:#fcf8eaf8;border-radius:18px;padding:18px 22px;box-shadow:0 14px 50px #0a142c80;color:#4f6656;font:14px/1.7 system-ui,"Microsoft YaHei",sans-serif}
+.hp-in h3{margin:12px 0 2px;font:600 17px Georgia,"Songti SC",serif;color:#5b4a2a}.hp-in h3:first-child{margin-top:0}
+.hp-in p{margin:0 0 6px}
+.hp-x{margin-top:10px;border:0;border-radius:9px;padding:7px 16px;background:#507164;color:#fff4dc;font-weight:600;cursor:pointer}
+.hp-set{display:grid;gap:6px;margin-top:6px}
+.hp-set button{border:0;border-radius:9px;padding:8px 12px;background:#efe8d2;color:#557367;font:600 12px system-ui,"Microsoft YaHei",sans-serif;text-align:left;cursor:pointer}
+.crane-guide{position:fixed;left:0;top:0;z-index:90;width:64px;height:48px;padding:0;border:0;background:none;cursor:pointer;transition:transform 1.5s cubic-bezier(.4,.1,.3,1);filter:drop-shadow(0 4px 6px #0a142c55)}
+.crane-guide svg{width:100%;height:100%;animation:cgBob 1.6s ease-in-out infinite}
+.crane-guide .cw-l{transform-origin:40px 34px;animation:cgFlapL .7s ease-in-out infinite alternate}
+.crane-guide .cw-r{transform-origin:40px 34px;animation:cgFlapR .7s ease-in-out infinite alternate}
+@keyframes cgFlapL{from{transform:rotate(0)}to{transform:rotate(-24deg) scaleY(.7)}}
+@keyframes cgFlapR{from{transform:rotate(0)}to{transform:rotate(22deg) scaleY(.7)}}
+@keyframes cgBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.crane-tip{position:fixed;z-index:91;width:250px;background:#fcf8eaf8;border-radius:14px;padding:10px 12px;box-shadow:0 10px 30px #0a142c66;color:#4f6656;font:13px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+.crane-tip small{display:block;color:#9a7a4a;font-size:11px}.crane-tip b{display:block;color:#5b4a2a;font:600 15px Georgia,"Songti SC",serif;margin:2px 0}
+.crane-tip p{margin:0 0 8px}.crane-tip div{display:flex;gap:6px;justify-content:flex-end}
+.crane-tip button{border:0;border-radius:8px;padding:5px 10px;background:#efe8d2;color:#557367;font-weight:600;font-size:12px;cursor:pointer}
+.crane-tip button[data-g=ok]{background:#e8b84a;color:#3a2a10}
+@media (prefers-reduced-motion:reduce){.crane-guide svg,.crane-guide .cw-l,.crane-guide .cw-r{animation:none}.crane-guide{transition:none}}
+/* 竖屏等舞台上下有空的时候：弹窗遮罩的上下两条（dock.js 控制） */
+.edge-dim{position:fixed;left:0;right:0;z-index:1;background:#14214a66;pointer-events:none;opacity:0;transition:opacity .3s}
+.edge-dim.on{opacity:1}

@@ -70,3 +70,7 @@
 /* V2.55.3 锁定后变成背景：沉到列车、手账等后面，鼠标点穿下去，车厢、桌面图标都能点；只有解锁按钮能点 */
 .fishsea.locked{z-index:1;pointer-events:none}
 .fishsea.locked .fs-unlock{pointer-events:auto;z-index:3}
+/* V2.57.0 鱼缸动态壁纸窗口：只留鱼缸，其余全部藏起来 */
+html.fishwall body>*:not(#stage):not(.wallpaper),html.fishwall #stage>*:not(.fishsea){display:none!important}
+html.fishwall .fishsea{z-index:5!important;left:calc(-1*var(--gap,0px))!important;right:calc(-1*var(--gap,0px))!important}
+html.fishwall .fs-unlock,html.fishwall .fs-bar{display:none!important}
