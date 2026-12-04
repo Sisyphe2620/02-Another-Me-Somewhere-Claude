@@ -125,3 +125,11 @@
 .st-me svg{display:block;height:128px;width:auto}
 .st-box.has-me{padding-right:110px}
 .st-box.has-me .st-more{right:112px}
+/* V2.48.2 三件礼物：透明背景，悬浮在对话框正上方轻轻上下浮动 */
+.st-treasure{position:absolute;left:50%;bottom:calc(100% + 26px);transform:translateX(-50%);pointer-events:none}
+.st-treasure:empty{display:none}
+.st-treasure .st-gift{display:block;padding:0;border-radius:0;background:none;box-shadow:none;animation:stPop .5s cubic-bezier(.3,1.6,.5,1),stFloat 2.6s ease-in-out .5s infinite}
+.st-treasure .st-gift img{height:130px!important;display:block;filter:drop-shadow(0 0 16px #ffe9a0cc) drop-shadow(0 8px 10px #0a142c55)}
+.st-treasure .st-gift svg{width:110px;height:110px;filter:drop-shadow(0 0 16px #ffe9a0cc)}
+@keyframes stFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@media (prefers-reduced-motion:reduce){.st-treasure .st-gift{animation:none}}
