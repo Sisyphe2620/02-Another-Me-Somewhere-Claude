@@ -1,6 +1,9 @@
 /* 玻璃沙盘蚂蚁农场（底部像素横条） */
 .railscene{transition:transform .45s cubic-bezier(.3,.8,.3,1)}
 #stage.farm-open .railscene{transform:translateY(-192px) scale(.74);transform-origin:50% 100%}
+/* 打开农场时铁轨缩小：铁轨和路边景物左右多延伸，缩小后仍铺满屏幕（V2.47.4） */
+#stage.farm-open .railscene{clip-path:inset(-480px -40% 0 -40%);background:none}
+.railscene.rs-on .rail{left:-40%;right:-40%;width:auto}
 .farm{position:absolute;left:0;right:0;bottom:0;height:192px;z-index:30;transform:translateY(100%);transition:transform .4s cubic-bezier(.3,.8,.3,1);box-shadow:0 -6px 18px #0003}
 .farm.on{transform:none}
 .farm>canvas{position:absolute;left:0;bottom:0;display:block;width:100%;height:248px;pointer-events:none;image-rendering:pixelated;image-rendering:crisp-edges;cursor:default}

@@ -26,7 +26,7 @@
  ];
  L.forEach(l=>l.live=new Map());
  const VW=()=>scene.clientWidth||1440;
- function place(l,off,t){const w=VW(),k0=Math.floor((-off-220)/l.slot),k1=Math.ceil((-off+w+60)/l.slot),seen=new Set();
+ function place(l,off,t){const w=VW(),k0=Math.floor((-off-220-w*.4)/l.slot),k1=Math.ceil((-off+w*1.4+60)/l.slot),seen=new Set();
   for(let k=k0;k<=k1;k++){const g=l.gen(k);if(!g)continue;seen.add(k);let it=l.live.get(k);
    if(!it){const im=document.createElement('img');im.alt='';im.draggable=false;im.decoding='async';im.src=P+g[0]+'.webp';im.style.height=g[1].toFixed(0)+'px';im.style.bottom=g[2].toFixed(0)+'px';if(H(k,7)<.5&&!/crossing|signal|sign|busstop|milestone|mailbox|windmill|pole/.test(g[0]))im.dataset.flip=1;
     it={im,x:k*l.slot+H(k,5)*l.slot*.6,blink:g[3]};l.el.appendChild(im);l.live.set(k,it)}
