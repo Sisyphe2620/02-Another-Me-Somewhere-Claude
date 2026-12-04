@@ -67,3 +67,6 @@
 .fs-unlock:hover,.fs-unlock:focus-visible{opacity:1;transform:scale(1.06)}
 .fishsea.locked .fs-bar{display:none}
 .fishsea.locked .fs-unlock{display:block}
+/* V2.55.3 锁定后变成背景：沉到列车、手账等后面，鼠标点穿下去，车厢、桌面图标都能点；只有解锁按钮能点 */
+.fishsea.locked{z-index:1;pointer-events:none}
+.fishsea.locked .fs-unlock{pointer-events:auto;z-index:3}

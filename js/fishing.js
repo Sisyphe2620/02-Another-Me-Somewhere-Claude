@@ -58,7 +58,7 @@
   sea.querySelector('.fs-empty').hidden=caught.length>0;
  }
  function closeSea(){sea.classList.remove('on');setTimeout(()=>{sea.hidden=true;seaFish.innerHTML='';seaList=[]},250);lastFocus?.focus?.()}
- sea.addEventListener('pointermove',e=>{const r=sea.getBoundingClientRect(),k=r.width/sea.clientWidth;pointer={x:(e.clientX-r.left)/k,y:(e.clientY-r.top)/k}});
+ document.addEventListener('pointermove',e=>{if(sea.hidden)return;const r=sea.getBoundingClientRect(),k=r.width/sea.clientWidth;pointer={x:(e.clientX-r.left)/k,y:(e.clientY-r.top)/k}});
  sea.addEventListener('pointerleave',()=>pointer=null);
  // V2.55.0 锁定：鱼一直在屏幕上游，点空白、按 Esc 都不会关；右上角小按钮解锁
  const setLock=on=>{sea.classList.toggle('locked',on);sea.querySelector('.fs-lock').setAttribute('aria-pressed',on);if(!on)card.hidden=true};
