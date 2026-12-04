@@ -94,7 +94,7 @@ html.desk-clear .wallpaper{display:none!important}
 /* V2.54.0 农场两侧延伸画布、工具图标栏贴屏幕顶、温室沙盘 */
 .toolrow{top:0!important;border-radius:0 0 16px 16px!important;border-top:0!important}
 .carview .gh-sandbox{display:none!important}
-.gh-sandbox-big{margin-bottom:-14px}
+/* V2.55.7：沙盘不再下移（车厢房间会裁掉超出底边的部分，把底部切掉了）；后面露出的旧占位箱子已经隐藏 */
 /* V2.54.1 番茄钟红色主按钮：黄色底座往下错开，上面被红按钮压住、下面多露一点，和按钮的厚度方向一致 */
 .pb-ctrl .pb-main{box-shadow:0 3px 0 #a9452f,0 4px 0 3px #f6d39a!important}
 /* V2.55.0 隧道压在铁轨后面 */
