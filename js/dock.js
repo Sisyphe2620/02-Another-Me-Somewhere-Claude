@@ -38,7 +38,7 @@
  const bookBody=dock.querySelector('.dk-book .dk-body'),ctl=document.querySelector('.controls');
  if(bookBody){
   bookBody.innerHTML=`<div class="dk-bk"><button type="button" class="dk-summon"></button><div class="dk-ctl"></div>
-   <div class="dk-pad"><label class="dk-v"><input type="range" class="dk-pitch" min="-55" max="55" value="0" aria-label="${t('dk.pitch')}"><span>${t('dk.pitch')}</span></label>
+   <div class="dk-pad"><label class="dk-v"><input type="range" class="dk-pitch" min="-90" max="90" value="0" aria-label="${t('dk.pitch')}"><span>${t('dk.pitch')}</span></label>
    <div class="dk-h"><input type="range" class="dk-yaw" min="-70" max="70" value="0" aria-label="${t('dk.yaw')}"><span>${t('dk.yaw')}</span></div></div></div>`;
   if(ctl)bookBody.querySelector('.dk-ctl').append(...ctl.childNodes);
   const sm=bookBody.querySelector('.dk-summon'),yawIn=bookBody.querySelector('.dk-yaw'),pitIn=bookBody.querySelector('.dk-pitch');

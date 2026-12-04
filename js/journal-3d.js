@@ -139,7 +139,7 @@ async function mount(){
  const textureLoader=new T.TextureLoader();const load=src=>new Promise((ok,bad)=>textureLoader.load(src,ok,undefined,bad));
  await Promise.all(assets.map(async a=>{const tex=await load(a.src||art[a.key]);if(a.crop){tex.repeat.set(a.crop[1]-a.crop[0],1);tex.offset.x=a.crop[0]}tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());const parent=a.side==='left'?left:right;const g=new T.Group(),w=a.w/100,h=a.h/100;g.position.set((a.side==='left'?-W:0)+(a.x+a.w/2)/100,.041,(a.y+a.h)/100-2.35);parent.add(g);const m=new T.MeshStandardMaterial({map:tex,alphaTest:.35,side:T.DoubleSide,roughness:.94});const plane=new T.Mesh(new T.PlaneGeometry(w,h),m);plane.position.y=h/2;plane.castShadow=true;plane.receiveShadow=true;plane.customDepthMaterial=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map:tex,alphaTest:.35,side:T.DoubleSide});g.add(plane);a.g=g;a.plane=plane;const support=new T.Mesh(new T.PlaneGeometry(w*.22,h*.35),new T.MeshStandardMaterial({color:0xdcc7a2,side:T.DoubleSide}));support.position.set(0,h*.17,-h*.08);support.rotation.x=.6;g.add(support);a.support=support}));
  // The wallpaper sits outside the 3D scene. Journal meshes still receive shadows.
- let ay=0,ap=0;const center=new T.Vector3();function render(){center.set(root.position.x+W/2*(1-q),.7,0);let radius=15.4;C.position.set(Math.sin(ay)*radius,9.6+ap*3,Math.cos(ay)*radius);C.lookAt(0,.4,0);R.render(S,C)}
+ let ay=0,ap=0;const center=new T.Vector3();function render(){center.set(root.position.x+W/2*(1-q),.7,0);let radius=15.4;C.position.set(Math.sin(ay)*radius,9.6+ap*5,Math.cos(ay)*radius);C.lookAt(0,.4,0);R.render(S,C)}
  const api={pose(p){root.position.x=-W/2*(1-p);const openPhase=smooth((p-.16)/.84);hinge.rotation.z=-Math.PI*(1-openPhase);clasp.rotation.z=Math.PI*(1-smooth(p/.16));binding.position.y=.095-.14*openPhase;binding.scale.y=2.34-.80*openPhase;charm.rotation.y=Math.max(-.20,Math.min(.20,ay*.30));for(const a of assets){const k=rise(a,p);a.g.visible=inChapter(a);if(a.stall&&a.g.visible){a.g.position.x=(a.side==='left'?-W:0)+(a.x+a.w/2)/100;a.g.position.z=(a.y+a.h)/100-2.35;a.plane.position.y=a.h/200+(a.bob||0)/100}a.g.rotation.x=-Math.PI/2*(1-k);a.support.visible=k>.6}turningLeaf.visible=turnVisible;turningLeaf.rotation.z=turnAngle;render()},view(y,p){ay=y*.72;ap=p;render()},retex(a,src){load(src).then(tex=>{tex.colorSpace=T.SRGBColorSpace;if(a.crop){tex.repeat.set(a.crop[1]-a.crop[0],1);tex.offset.x=a.crop[0]}if(!a.plane)return;a.plane.material.map=tex;a.plane.material.needsUpdate=true;a.plane.customDepthMaterial.map=tex;a.plane.customDepthMaterial.needsUpdate=true;render()}).catch(()=>{})},chapter:chapterArt,focusBookmark,pick(x,y){
   const rect=R.domElement.getBoundingClientRect();
   if(x<rect.left||x>rect.right||y<rect.top||y>rect.bottom)return -1;
@@ -148,6 +148,10 @@ async function mount(){
   // Only the exposed leather is interactive; the seam and cover lip sit above this cutoff.
   const hit=ray.intersectObjects(bookmarkMeshes,false).find(hit=>hit.point.z>pageFoot+.114);
   return hit?hit.object.userData.chapter:-1;
+ },
+ hitClasp(x,y){// 打开状态下右边那条皮革扣
+  const rect=R.domElement.getBoundingClientRect();if(x<rect.left||x>rect.right||y<rect.top||y>rect.bottom)return false;
+  mouse.set((x-rect.left)/rect.width*2-1,-(y-rect.top)/rect.height*2+1);ray.setFromCamera(mouse,C);return ray.intersectObject(clasp,true).length>0;
  }};three=api;api.chapter(section);host.style.display='block';$('csshost').style.display='none';access.hidden=false;$('mode').textContent='Three.js + CSS 3D';api.pose(q);api.view(yaw,pitch);R.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();three=null;access.hidden=true;host.style.display='none';$('csshost').style.display='block';$('mode').textContent='CSS 3D 备用模式';pose(q)});
 }
 setTimeout(()=>{if(!three)$('mode').textContent='CSS 3D 备用模式 · 等待 Three.js'},4500);

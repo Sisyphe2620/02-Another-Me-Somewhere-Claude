@@ -183,7 +183,7 @@ Object.entries(DECO).forEach(([k,d])=>{COST[k]=d[2];NAMES[k]=d[0]});
   <div class="fm-tools"><button data-mode="build">规划</button><button data-hatch>唤醒小精灵</button><button data-expand>扩建</button><button data-close aria-label="收起农场">收起</button></div>
   <div class="fm-palette" hidden></div><div class="fm-pop" hidden></div><div class="fm-tip" aria-live="polite"></div>`;
  stage.append(wrap);
- const cv=wrap.querySelector('canvas'),g=cv.getContext('2d');g.imageSmoothingEnabled=false;
+ const cv=wrap.querySelector('canvas');let g=cv.getContext('2d');g.imageSmoothingEnabled=false;// g 用 let：两侧延伸画布（V2.54.0）临时借用同一套画图函数
  const q=s=>wrap.querySelector(s);
  // 像素素材（assets/farm，按 2 倍分辨率画：32 像素 = 一格）
  const IMG={};[...Object.keys(DECO),'home1','home2','home3','home4','soil','grass1','grass2','grass3','grass4','path','plot','wild','fence','nest','well','silo','prism','tree','bush','rock','flowers','jar0','jar1','jar2','jar-inside',...['sp','su','au','wi'].flatMap(z=>['tree-'+z,'bush-'+z,'g-'+z+'0','g-'+z+'1','gn-'+z,...[0,1,2,3,4].map(k=>'gp-'+z+k)]),...Array.from({length:12},(_,k)=>'tr'+k),...Array.from({length:13},(_,k)=>'ss'+k),...['sp','su','au','wi'].flatMap(z=>['pond0-'+z,'pond1-'+z]),...['d','w'].flatMap(t=>Array.from({length:9},(_,k)=>'soil-'+t+k)),...['arabica','robusta','cacao','geisha'].map(v=>v+'-h'),'edge','edge-au',...Array.from({length:35},(_,k)=>'snow'+k),'dock','lily0','lily1','lily2','lotus0','lotus1','reed0','reed1','ripple',...Array.from({length:23},(_,k)=>'bu'+k),...['rk','st','lg'].flatMap(p=>Array.from({length:7},(_,k)=>p+k)),...[['gw',16],['gl',12],['gt',10],['gx',10]].flatMap(([p,n])=>Array.from({length:n},(_,k)=>[p+k,p+k+'-au']).flat()).filter(n=>!/^g[lx].*-au$/.test(n)),...['arabica','robusta','cacao','geisha'].flatMap(v=>[0,1,2,3,4,5].map(k=>v+'-s'+k).concat([v+'-w0',v+'-w1'])),...['arabica','robusta','cacao','geisha'].flatMap(v=>[0,1,2,3].map(k=>v+'-'+k)),...['plant','water','haul'].flatMap(r=>['a','b','z'].map(f=>'sp-'+r+'-'+f))].forEach(n=>{const i=new Image();i.src='assets/farm/'+n+'.png';IMG[n]=i});
@@ -417,10 +417,30 @@ Object.entries(DECO).forEach(([k,d])=>{COST[k]=d[2];NAMES[k]=d[0]});
   if(si===3&&d[1]!=='flower'){g.fillStyle='#ffffffcc';g.fillRect(cx-5,by-h+1,10,1)}
   if(d[3]&&Math.floor(tt*1.5+c*3+r)%5===0)px(cx-5+((c*7+r*3)%10),by-h*.5-((tt*4)%6),'#fff6c0')
  }
+
+ // 野地一格：树、灌木、小物件（离农场越远树越密）。主画面和两侧延伸画布共用
+ function wildCell(c,r,si){const d=N(c,r,9),z=SZ[si],dist=c<st.lo?st.lo-c:c-st.hi+1,pT=treeP(dist),pB=pT+.09,pP=pB+.05,pW=pP+.12;
+    const k0=d<pT?'tree':d<pB?'bush':d<pP?(propKey(c,r,si)||(ok('gx0')?'gx'+pick(c,r,12,z==='wi'?[0,4,7,8]:G_WILDX):'rock')):d<pW?(weed(c,r,si,1)||(z!=='wi'?'flowers':null)):null,k=k0==='tree'&&treeKey(c,r,si)?treeKey(c,r,si):k0==='bush'&&bushKey(c,r,si)?bushKey(c,r,si):k0&&(k0==='tree'||k0==='bush')&&ok(k0+'-'+z)?k0+'-'+z:k0;if(!k)return;
+    const isTree=k.startsWith('tr'),sc=isTree?1.4+N(c,r,19)*.3:k.startsWith('bu')?1.1:1,ox=isTree?Math.round((N(c,r,17)-.5)*8):0,oy=isTree?Math.round((N(c,r,18)-.5)*4):0,cx=c*T+8+ox,by=r*T+T+oy;
+    if(isProp(k)&&!/^rk[01]$/.test(k)||k.startsWith('gx')&&G_WILDX.includes(+k.slice(2))){g.fillStyle='#00000028';g.beginPath();g.ellipse(cx,by-1,isTree?10:7,isTree?2.6:2,0,0,7);g.fill()}
+    spr(k,cx,by+(isTree?2:0),isTree&&N(c,r,20)<.5,sc);if(si===3)snowCap(k,cx,by+2,sc);if(si===3&&!/^(tr|bu|rk|st|lg)/.test(k)&&(k==='rock'||k.startsWith('gx'))){g.fillStyle='#ffffffcc';g.fillRect(c*T+4,r*T+T-IMG[k].naturalHeight/2,8,1.5)}}
+ // ---------- 宽屏两侧延伸（V2.54.0）：农场两边按屏幕露出的宽度自动生成野地（草地＋越来越密的树），不重复、不镜像 ----------
+ const sideCv=['l','r'].map(k=>{const c=document.createElement('canvas');c.className='fm-side fm-side-'+k;c.setAttribute('aria-hidden','true');wrap.prepend(c);return c});
+ let sideKey='';
+ function drawSides(si){const gap=window.stageGap||0,E=Math.ceil(gap/(T*2))+1,key=si+':'+E+':'+st.lo+':'+st.hi+':'+Object.keys(IMG).filter(ok).length;if(key===sideKey)return;sideKey=key;
+  wrap.style.setProperty('--side',(E*T*2)+'px');if(gap<=0){sideCv.forEach(c=>c.width=0);return}
+  const S=SEASONS[si],keep=g;
+  for(const [cvx,c0] of [[sideCv[0],-E],[sideCv[1],COLS]]){cvx.width=E*T*2;cvx.height=(LH+HEAD)*2;g=cvx.getContext('2d');g.imageSmoothingEnabled=false;g.setTransform(2,0,0,2,-c0*T*2,HEAD*2);
+   for(let r=0;r<ROWS;r++)for(let c=c0;c<c0+E;c++)grassTile(c,r,S,true);
+   g.fillStyle='rgba(29,42,24,.30)';g.fillRect(c0*T,0,E*T,LH);// 和主画面最外侧野地一样压暗
+   g.fillStyle='rgba(20,34,18,.16)';for(let r=0;r<ROWS;r++)for(let c=c0;c<c0+E;c++){if(N(c,r,9)>=.82)continue;g.beginPath();g.ellipse(c*T+8,r*T+T-3,13,7,0,0,7);g.fill()}
+   if(ok('edge')){const e=si===2&&ok('edge-au')?IMG['edge-au']:IMG.edge,ew=e.naturalWidth/2,eh=e.naturalHeight/2;for(let x=c0*T-((c0*T)%ew+ew)%ew;x<(c0+E)*T;x+=ew)g.drawImage(e,x,LH-eh,ew,eh)}
+   if(ok('tree'))for(let r=0;r<ROWS;r++)for(let c=c0;c<c0+E;c++)wildCell(c,r,si)}
+  g=keep}
  function draw(){
   g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);g.setTransform(2,0,0,2,0,HEAD*2);g.imageSmoothingEnabled=false;
   g.save();g.beginPath();g.rect(0,-HEAD,LW,LH+HEAD);g.clip();
-  const tt=(performance.now()-t0)/1000,si=seasonAt(Date.now()),S=SEASONS[si];
+  const tt=(performance.now()-t0)/1000,si=seasonAt(Date.now()),S=SEASONS[si];drawSides(si);
   const NEWG=ok('gn-'+SZ[si]);
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)grassTile(c,r,S,!inside(c,r));
   if(NEWG){g.drawImage(toneLayer(si),0,0,LW,LH);// 斑纹：只落在草地上（不压小路、田和地砖），锁住的区域一样撒
@@ -449,11 +469,7 @@ Object.entries(DECO).forEach(([k,d])=>{COST[k]=d[2];NAMES[k]=d[0]});
    if(st.home&&r===st.home.r+homeH()-1)drawHome(tt,si);
    for(let c=st.lo;c<st.hi;c++){const v=st.g[r][c];if(v==='home')continue;if(v==='plot')plant(c,r,tt,si);else if(v.startsWith('f-'))continue;else if(v.startsWith('x-')){if(!FLAT(v))deco(v,c,r,tt,si)}else if(v.startsWith('d-')){const z=SZ[si],b=v.slice(2),k=b==='tree'&&treeKey(c,r,si)?treeKey(c,r,si):b==='bush'&&bushKey(c,r,si)?bushKey(c,r,si):b==='rock'&&ok('rk2')?'rk'+pick(c,r,16,[2,3,4]):(b==='tree'||b==='bush')&&ok(b+'-'+z)?b+'-'+z:b;if(b==='flowers'&&si===3){}else if(ok(k)){if(b!=='flowers'){g.fillStyle='#00000028';g.beginPath();g.ellipse(c*T+8,r*T+T-1,7,2,0,0,7);g.fill()}spr(k,c*T+8,r*T+T+(b==='tree'?2:0),N(c,r,3)<.5,b==='tree'?1.25:b==='bush'?1.15:1);if(si===3&&b!=='flowers')snowCap(k,c*T+8,r*T+T+(b==='tree'?2:0))}}else if(v!=='grass'&&v!=='path')building(v,c,r,tt,si);else if(v==='grass'){const k=weed(c,r,si,.12);if(k)spr(k,c*T+8,r*T+T-1,N(c,r,9)<.5);else if(!ok('gw0')&&si!==3&&ok('flowers')&&N(c,r,4)<.07)spr('flowers',c*T+8,r*T+T-1)}}
    // 野地：离农场越远树越密（靠近建筑和田地慢慢变成草地）；树放大并在格子里错开，前后叠在一起
-   if(ok('tree'))for(let c=0;c<COLS;c++){if(inside(c,r)||NEWG&&inPond(c,r))continue;const d=N(c,r,9),z=SZ[si],dist=c<st.lo?st.lo-c:c-st.hi+1,pT=treeP(dist),pB=pT+.09,pP=pB+.05,pW=pP+.12;
-    const k0=d<pT?'tree':d<pB?'bush':d<pP?(propKey(c,r,si)||(ok('gx0')?'gx'+pick(c,r,12,z==='wi'?[0,4,7,8]:G_WILDX):'rock')):d<pW?(weed(c,r,si,1)||(z!=='wi'?'flowers':null)):null,k=k0==='tree'&&treeKey(c,r,si)?treeKey(c,r,si):k0==='bush'&&bushKey(c,r,si)?bushKey(c,r,si):k0&&(k0==='tree'||k0==='bush')&&ok(k0+'-'+z)?k0+'-'+z:k0;if(!k)continue;
-    const isTree=k.startsWith('tr'),sc=isTree?1.4+N(c,r,19)*.3:k.startsWith('bu')?1.1:1,ox=isTree?Math.round((N(c,r,17)-.5)*8):0,oy=isTree?Math.round((N(c,r,18)-.5)*4):0,cx=c*T+8+ox,by=r*T+T+oy;
-    if(isProp(k)&&!/^rk[01]$/.test(k)||k.startsWith('gx')&&G_WILDX.includes(+k.slice(2))){g.fillStyle='#00000028';g.beginPath();g.ellipse(cx,by-1,isTree?10:7,isTree?2.6:2,0,0,7);g.fill()}
-    spr(k,cx,by+(isTree?2:0),isTree&&N(c,r,20)<.5,sc);if(si===3)snowCap(k,cx,by+2,sc);if(si===3&&!/^(tr|bu|rk|st|lg)/.test(k)&&(k==='rock'||k.startsWith('gx'))){g.fillStyle='#ffffffcc';g.fillRect(c*T+4,r*T+T-IMG[k].naturalHeight/2,8,1.5)}}
+   if(ok('tree'))for(let c=0;c<COLS;c++){if(inside(c,r)||NEWG&&inPond(c,r))continue;wildCell(c,r,si)}
    while(ai<ants.length&&ants[ai].y<(r+1)*T)ant(ants[ai++],tt);
   }
   while(ai<ants.length)ant(ants[ai++],tt);
@@ -461,7 +477,7 @@ Object.entries(DECO).forEach(([k,d])=>{COST[k]=d[2];NAMES[k]=d[0]});
   const raining=rainNow(Date.now());
   if(raining){g.fillStyle='#3a5a8a22';g.fillRect(0,0,LW,LH);g.fillStyle='#cfe6ff99';for(let k=0;k<70;k++){const x=(N(k,1,7)*LW+tt*40*(1+N(k,2,7)))%LW,y=(N(k,3,7)*LH+tt*120*(1+N(k,4,7)*.5))%LH;g.fillRect(x,y,.5,3)}
    if(Math.random()<.3){const p=cellsOf('plot');if(p.length){const c=p[(Math.random()*p.length)|0];particles.push({x:c.c*T+2+Math.random()*12,y:c.r*T+10,vy:0,c:'#cfe6ff',life:.4,ring:true})}}}
-  if(nightNow()){g.fillStyle='#1a2448'+(si===3?'40':'55');g.fillRect(0,0,LW,LH)}
+  // V2.54.0：去掉夜里整块压暗（只压到农场格子、没压到探出去的树，看着像蒙了一层灰）；夜里的灯光、萤火虫照旧
   if(si===1&&nightNow()){for(let k=0;k<18;k++){const x=st.lo*T+((N(k,5,9)*(st.hi-st.lo)*T+Math.sin(tt*.6+k)*12)%((st.hi-st.lo)*T)),y=6+N(k,6,9)*(LH-12)+Math.sin(tt*.9+k*2)*5,on=(Math.sin(tt*2+k*1.7)+1)/2;if(on>.3){g.fillStyle='#fff6a060';g.fillRect(x-2,y-2,5,5);px(x-.5,y-.5,'#fffbd0',2,2)}}}
   if(si===2&&!ok('g-au1'))for(let r=0;r<ROWS;r++)for(let c=st.lo;c<st.hi;c++){if(st.g[r][c]!=='grass'||N(c,r,77)>.22)continue;const x=c*T+3+N(c,r,78)*8,y=r*T+9+N(c,r,79)*4;px(x,y,'#c9532a',4,2);px(x+1,y-1,'#e07a2e',3,1);px(x+3,y+1,'#a8421e',2,1)}
   if(si===3||nightNow())for(const n of cellsOf('nest')){for(let k=0;k<3;k++){const ph=(tt*.5+k/3)%1;g.fillStyle=`rgba(240,240,236,${(.55*(1-ph)).toFixed(2)})`;g.fillRect(n.c*T+11+Math.sin(ph*6)*1.5,n.r*T-6-ph*12,2+ph*2,2+ph*2)}

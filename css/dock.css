@@ -91,3 +91,10 @@
 /* 桌面版透明模式：不显示游戏壁纸，透出电脑桌面 */
 html.desk-clear,html.desk-clear body{background:transparent!important}
 html.desk-clear .wallpaper{display:none!important}
+/* V2.54.0 农场两侧延伸画布、工具图标栏贴屏幕顶、温室沙盘 */
+.farm>canvas.fm-side{left:auto;width:var(--side,0px);pointer-events:none}
+.farm>canvas.fm-side-l{left:calc(-1*var(--side,0px))}
+.farm>canvas.fm-side-r{left:auto;right:calc(-1*var(--side,0px))}
+.toolrow{top:0!important;border-radius:0 0 16px 16px!important;border-top:0!important}
+.carview .gh-sandbox{display:none!important}
+.gh-sandbox-big{margin-bottom:-14px}
