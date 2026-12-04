@@ -17,3 +17,40 @@
 .story-on .dock{display:none}
 @media (prefers-reduced-motion:reduce){.dk{transition:none}}
 .gl-pop{left:auto!important;right:330px}
+/* V2.51.0 手账抽屉、设置抽屉、手账魔法出场、点火车头暂停 */
+.dk-bk,.dk-st{width:270px;padding:14px 16px;color:#4f6656;font-size:12px}
+.dk-summon{width:100%;border:0;border-radius:10px;padding:10px;background:#e8b84a;color:#3a2a10;font:700 14px Georgia,"Songti SC",serif;cursor:pointer;box-shadow:0 2px 0 #8a5c34}
+.dk-summon:hover{background:#f2c95e}
+.dk-ctl,.dk-pad{transition:opacity .3s}.dk-ctl.off,.dk-pad.off{opacity:.35;pointer-events:none}
+.dk-ctl{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px 8px;margin-top:12px}
+.dk-ctl #toggle{grid-column:1/-1}
+.dk-ctl #reset{grid-column:1/-1}
+.dk-ctl button{border:0;border-radius:9px;padding:8px 12px;background:#507164;color:#fff4dc;font-weight:600;font-size:13px;cursor:pointer}
+.dk-ctl .secondary{background:#e6e2cf;color:#587361}
+.dk-ctl label{font-size:12px;color:#718475}
+.dk-ctl input{accent-color:#729080;width:100%}
+.dk-ctl output{font-size:12px;font-variant-numeric:tabular-nums;min-width:34px;text-align:right}
+.dk-pad{display:grid;grid-template-columns:54px 1fr;align-items:center;gap:6px;margin-top:12px;padding:10px;background:#efe8d2;border-radius:12px}
+.dk-v{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:#718475;text-align:center}
+.dk-v input{writing-mode:vertical-lr;direction:rtl;height:120px;width:22px;accent-color:#c98a3a}
+.dk-h{display:flex;flex-direction:column;gap:4px;font-size:11px;color:#718475;text-align:center}
+.dk-h input{width:100%;accent-color:#c98a3a}
+.controls{display:none!important}
+.dk-st p{margin:4px 0 6px;font:600 13px Georgia,"Songti SC",serif;color:#5b4a2a}
+.dk-st p+div{margin-bottom:10px}
+.dk-st .trainctl{position:static!important;min-width:0;width:100%;border-radius:9px;padding:8px 12px;font-size:12px;background:#efe8d2;color:#557367;text-align:left}
+.dk-st .lang-menu{position:static!important;margin-top:6px;width:auto;box-shadow:none;background:#f6efda}
+#pause{display:none!important}
+/* 手账：没取出时不在桌面上；取出时从中央放大、带光环和星星 */
+.bookzone{transition:opacity .7s ease,transform 1s cubic-bezier(.2,1.35,.4,1),filter .7s}
+#stage.book-away .bookzone{opacity:0;transform:scale(.35) rotate(-6deg);filter:blur(8px);pointer-events:none}
+.bk-magic{position:absolute;left:720px;top:410px;width:0;height:0;z-index:14;pointer-events:none}
+.bk-magic b{position:absolute;left:0;top:0;color:#ffe9a0;font-size:calc(18px*var(--s));text-shadow:0 0 10px #fff6c8,0 0 22px #ffd56a;opacity:0}
+.bk-magic.on b{animation:bkStar 1.4s var(--d) ease-out forwards}
+.bk-magic .bk-ring{position:absolute;left:-60px;top:-60px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,#fffbe8 0 20%,#ffe9a088 45%,#0000 70%);opacity:0}
+.bk-magic.on .bk-ring{animation:bkRing 1.2s ease-out forwards}
+@keyframes bkStar{0%{opacity:0;transform:translate(0,0) scale(.3)}20%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1) rotate(160deg)}}
+@keyframes bkRing{0%{opacity:0;transform:scale(.2)}25%{opacity:1}100%{opacity:0;transform:scale(7)}}
+.loco-say{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);white-space:nowrap;background:#fcf8eaf4;color:#5b4a2a;font-size:12px;font-weight:600;padding:4px 10px;border-radius:10px;box-shadow:0 3px 10px #243e6640;animation:locoSay 1.6s ease forwards;pointer-events:none;z-index:5}
+@keyframes locoSay{0%{opacity:0;transform:translate(-50%,6px)}15%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-6px)}}
+@media (prefers-reduced-motion:reduce){.bookzone{transition:opacity .3s}.bk-magic.on b,.bk-magic.on .bk-ring{animation:none}}
