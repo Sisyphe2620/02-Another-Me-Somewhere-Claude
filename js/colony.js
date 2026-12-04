@@ -5,10 +5,10 @@
  const F=window.farm;if(!F)return;
  const st=()=>F.state(),stage=$('stage'),toast=m=>(window.cafe?.toast||console.log)(m);
  const CW=6,CH=14,RW=26,RH=16,GAP=0,PADX=3,SKY=30,TURF=8,TOP=SKY+TURF+2;
- const LW=PADX*2+CW*RW+(CW-1)*GAP,LH=TOP+CH*(RH+GAP)+4,S=2;
+ const LW=PADX*2+CW*RW+(CW-1)*GAP,LH=TOP+CH*(RH+GAP)+4,S=4;// V2.56.0：4 倍分辨率配高清素材
  const key=(c,r)=>c+','+r;
  // 美术素材：墙面 cw0–4、房间家具 cr-*、剖面草皮/泥土、梯子、拱门、井架（没加载好就退回代码画的）
- const IM={};['cw0','cw1','cw2','cw3','cw4','cr-rest','cr-office','cr-play','cr-store','cl-turf','cl-dirt','cl-ladder','cl-arch','cl-frame','cr2-rest','cr2-office','cr2-play','cr2-store','cr2-empty','cl2-dirt','cl2-dirt2','cl2-turf','cl2-ladder','cl2-arch','cl2-shaft'].forEach(n=>{const i=new Image();i.src='assets/farm/'+n+'.png';IM[n]=i});
+ const IM={};['cw0','cw1','cw2','cw3','cw4','cr-rest','cr-office','cr-play','cr-store','cl-turf','cl-dirt','cl-ladder','cl-arch','cl-frame','cr2-rest','cr2-office','cr2-play','cr2-store','cr2-empty','cl2-dirt','cl2-dirt2','cl2-turf','cl2-ladder','cl2-arch','cl2-shaft'].forEach(n=>{IM[n]=farmImg(n)});
  const ok=n=>IM[n]&&IM[n].complete&&IM[n].naturalWidth;let dirtPat=null;
  // 旧存档是 3 列：整体右移 1 列放进 6 列网格里
  {const C=st().col;if(!C.v2){const R={};for(const [k,t] of Object.entries(C.rooms)){const [c,r]=k.split(',').map(Number);R[(c+2)+','+r]=t}C.rooms=R;C.v2=1;F.save()}}
@@ -96,7 +96,7 @@
   // 草皮截面 + 地上的房子
   const grass=si===3?'#eef3f7':si===2?'#c9a24a':si===1?'#4f9a3a':'#7cc35a';
   const v2=V2()&&ok('cl2-turf'),art=v2||ok('cl-turf')&&ok('cl-dirt');
-  if(art){if(dirtPat&&dirtPat.v2!==v2)dirtPat=null;if(!dirtPat){dirtPat=g.createPattern(IM[v2?'cl2-dirt':'cl-dirt'],'repeat');dirtPat.setTransform(new DOMMatrix().scale(.5));dirtPat.v2=v2;if(v2){dirtPat2=g.createPattern(IM['cl2-dirt2'],'repeat');dirtPat2.setTransform(new DOMMatrix().scale(.5))}}}
+  if(art){if(dirtPat&&dirtPat.v2!==v2)dirtPat=null;if(!dirtPat){dirtPat=g.createPattern(IM[v2?'cl2-dirt':'cl-dirt'],'repeat');dirtPat.setTransform(new DOMMatrix().scale(.5/(IM[v2?'cl2-dirt':'cl-dirt']._k||1)));dirtPat.v2=v2;if(v2){dirtPat2=g.createPattern(IM['cl2-dirt2'],'repeat');dirtPat2.setTransform(new DOMMatrix().scale(.5/(IM['cl2-dirt2']._k||1)))}}}
   else{px(0,SKY,'#8a5c34',LW,TURF);px(0,SKY,grass,LW,3);for(let k=0;k<LW;k+=3)px(k,SKY-1,grass,1,1+(k%2))}
   const hn=F.H().img||('home'+lv);
   // 泥土

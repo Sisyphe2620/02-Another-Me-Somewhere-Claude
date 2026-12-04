@@ -25,6 +25,7 @@
 - `js/sfx.js`（在 train-data.js 之前加载）：合成音效 `window.sfx`、车轮声、声音模式按钮，存储键 `ams-sfx-v1`；新玩法要出声就调 `window.sfx?.xxx()`。`js/bgm.js`：车厢背景音乐，按当前打开的面板自动切换（`window.carViewKey` 由 car-view.js 设置），预设在 `P` 表里。
 - `js/me.js`：列车生活层——主角在可进入的车厢间走动（活动表 `ACTS`、选择逻辑 `choose()`），咖啡车厢乘客胸像坐在椅子上；主角正式图放 `assets/me/<pose>.webp` 并登记到 `ART`。
 - `js/farm.js` + `css/farm.css`：玻璃沙盘蚂蚁农场（底部像素横条，俯视 4×30 格，`window.farm`），存储键 `ams-farm-v1`，像素素材 `assets/farm/`（由 tools 切图，32 像素一格），光之瓶接光小游戏、巨型树在 farm.js，站台收豆在 workshop.js（`STATION_WANT`、`BEAN_PRICE`）；品种表 `VARIETY`、饮品对应 `DRINK_BEAN`；cafe.js 结账时调 `farm.useBean(order)`。打开时 `#stage` 加 `farm-open`，列车缩小上移。
+- `js/farm-hires.js`（farm.js 之前加载，V2.56.0）：农场/地下高清素材表 `FARM_HIRES` 和 `farmImg(n)`；高清图（4 倍像素）的 naturalWidth/Height 报成实际一半，农场画布 R=4、地下画布 S=4。重切素材用 `tools/hires_run.py` 包着原切图脚本跑。
 - `js/colony.js`：精灵之家地下面板（`window.colony`），房间存在 `ams-farm-v1` 的 `col.rooms`（键 'c,r'），房间类型与加成在 farm.js 的 `ROOMS`、`colBonus()`，等级表 `HOME`。
 - `js/goals.js` + `css/goals.css`：旅程目标卡（新手旅程、今日小目标、里程碑），存储键 `ams-goals-v1`；进度靠轮询各玩法存档算出，不改其他玩法代码。数值模拟脚本思路见 CHANGELOG V2.36.0（farm.js 暴露 `farm._dev` 供快进）。
 - `js/dock.js` + `css/dock.css`（goals.js 之后加载）：右侧抽屉标签，把 `.work`、`.goals`、`.side` 三张卡片移进窗口右边的抽屉（舞台外、fixed，按舞台比例缩放）；还有手账抽屉（`#stage.book-away` 时手账隐藏，`window.journalShow`）、设置抽屉（语言、声音按钮）、点火车头暂停（隐藏的 #pause 仍由 train.js 管）。
