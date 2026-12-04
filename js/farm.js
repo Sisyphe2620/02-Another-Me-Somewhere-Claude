@@ -199,7 +199,7 @@ Object.entries(DECO).forEach(([k,d])=>{COST[k]=d[2];NAMES[k]=d[0]});
  const G_PETAL=[0,1,2,3,4],G_LEAF=[5,6],G_BIGFLOWER=[9,10,11],G_SMALLX=[1,6,9],G_MUSH=[5,6],G_WILDX=[0,2,3,4,5,7,8];
  const pick=(c,r,k,list)=>list[(N(c,r,k)*list.length)|0];
  // 野地树木（tools/slice_trees.py）：tr0-4 绿色圆树（0/4 浅绿、1 中绿、2 深绿、3 薄荷）、tr5-7 秋色、tr8-11 松树
- const TREES={sp:[0,4,3,0,8,10],su:[1,2,1,3,8,9,11],au:[5,6,7,5,6,7,8,11],wi:[8,9,10,11]};
+ const TREES={sp:[0,4,3,0,4,8,10,0,4,6],su:[1,2,1,3,8,9,11,1,2,5],au:[5,6,7,5,6,7,5,6,7,1,8],wi:[8,9,10,11]};// 春夏混少量橘黄树，秋天以橘黄树为主
  const treeKey=(c,r,si)=>ok('tr0')?'tr'+pick(c,r,13,TREES[SZ[si]]):null;
  // 灌木（tools/slice_props.py）bu0-22：0-4 小到大绿/开花，5 深绿 6 红果 7 灰绿 8 黄绿 9 橙，10-13 大号同色，14-17 树篱，18-22 灌木丛
  const BUSHES={sp:[0,1,2,4,7,11,15,19,21],su:[2,3,5,6,10,14,18,22,7],au:[8,9,12,13,16,17,20,9,13],wi:[5,10,14,22,3]};
@@ -207,7 +207,8 @@ Object.entries(DECO).forEach(([k,d])=>{COST[k]=d[2];NAMES[k]=d[0]});
  // 野地小物：rk0-6 石头（小→大，3/6 带苔藓）、st0-6 树桩、lg0-6 木头（4 带蘑菇）
  const propKey=(c,r,si)=>{if(!ok('rk0'))return null;const n=N(c,r,15),i=(N(c,r,16)*7)|0;return n<.45?'rk'+i:n<.75?'st'+i:si===3&&i===4?'lg0':'lg'+i};
  const isProp=k=>/^(rk|st|lg|bu|tr)/.test(k)||k==='rock';
- function snowCap(k,cx,by){if(!/^(tr|bu|rk|st|lg)/.test(k))return;const h=IMG[k].naturalHeight/2,w=IMG[k].naturalWidth/2;g.fillStyle='#ffffffdd';if(!k.startsWith('tr')){g.fillRect(cx-w*.3,by-h+.5,w*.6,1.5);return}g.fillRect(cx-2,by-h+1,4,1.5);g.fillRect(cx-5,by-h*.62,10,1.5);g.fillRect(cx-7,by-h*.32,14,1.5)}
+ function snowCap(k,cx,by,sc=1){if(!/^(tr|bu|rk|st|lg)/.test(k))return;const h=IMG[k].naturalHeight/2*sc,w=IMG[k].naturalWidth/2*sc;g.fillStyle='#f4f8fbe6';if(!k.startsWith('tr')){g.fillRect(cx-w*.3,by-h+.5,w*.6,1.5);return}
+  const top=by-h;g.fillRect(cx-w*.08,top+h*.05,w*.16,2);g.fillStyle='#f4f8fbcc';g.fillRect(cx-w*.22,top+h*.36,w*.3,1.5);g.fillRect(cx+w*.02,top+h*.56,w*.24,1.5)}
  function weed(c,r,si,rate){if(!ok('gw0')||N(c,r,4)>=(si===3?rate*.3:rate))return null;const n=N(c,r,8),au=si===2;let k;
   if(si===3)k=ok('rk0')?'rk'+pick(c,r,10,[0,1,0]):'gx'+pick(c,r,10,[1,9,9]);// 冬天：只露出小石子
   else if(au)k=n<.5?'gw'+pick(c,r,10,[...Array(16).keys()])+'-au':n<.75?'gt'+pick(c,r,10,G_LEAF)+'-au':'gx'+pick(c,r,10,G_MUSH);
@@ -218,13 +219,18 @@ Object.entries(DECO).forEach(([k,d])=>{COST[k]=d[2];NAMES[k]=d[0]});
   else k=si===0?'gt'+pick(c,r,10,G_PETAL):ok('rk0')?pick(c,r,10,['rk0','rk1','gx6']):'gx'+pick(c,r,10,G_SMALLX);
   return ok(k)?k:null}
  // 深浅草坪：程序按平滑噪声画浅/深两档色块，像素台阶边；每季缓存一张离屏图（1 逻辑像素=1 美术像素）
- const TONES={sp:['#9dad39','#688133'],su:['#789c2b','#4f7429'],au:['#a89a3d','#7a7536'],wi:['#dce4ea','#ccd6dd']},toneCache={};// 浅/深两档已往中间色靠一半，只做轻微起伏
+ const TONES={sp:['#9dad39','#688133'],su:['#789c2b','#4f7429'],au:['#ea9338','#c1672d'],wi:['#7a9648','#5d7b42']},toneCache={};// 浅/深两档已往中间色靠一半，只做轻微起伏；秋天取自橘黄树、冬天草取自松树（tools/recolor_seasons.py），冬天这一层改画雪
  const hh=(x,y)=>{const v=Math.sin(x*127.1+y*311.7)*43758.5453;return v-Math.floor(v)};
  const vn=(x,y)=>{const ix=Math.floor(x),iy=Math.floor(y),fx=x-ix,fy=y-iy,ux=fx*fx*(3-2*fx),uy=fy*fy*(3-2*fy);
   const a=hh(ix,iy),b=hh(ix+1,iy),c=hh(ix,iy+1),d=hh(ix+1,iy+1);return a+(b-a)*ux+(c-a)*uy+(a-b-c+d)*ux*uy};
  function toneLayer(si){const z=SZ[si];if(toneCache[z])return toneCache[z];
   const cv2=document.createElement('canvas');cv2.width=LW;cv2.height=LH;const x2=cv2.getContext('2d'),id=x2.createImageData(LW,LH),hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
   const [Lc,Dc]=TONES[z].map(hex);
+  if(z==='wi'){// 冬天：草地上盖一滩一滩的雪——大片雪地＋零星小雪块，雪的下沿一道浅蓝阴影
+   const snow=new Uint8Array(LW*LH);for(let y=0;y<LH;y++)for(let x=0;x<LW;x++){const f=.7*vn(x/34+5.3,y/19+1.9)+.3*vn(x/10+2.2,y/7+8.1),sm=vn(x/4.5+11,y/3.5+3);snow[y*LW+x]=f>.56||(f>.4&&sm>.78)?1:0}
+   const S1=[240,245,248],S2=[221,232,240],SH=[188,206,220];
+   for(let y=0;y<LH;y++)for(let x=0;x<LW;x++){if(!snow[y*LW+x])continue;const below=y+1<LH&&!snow[(y+1)*LW+x],col=below?SH:vn(x/6+1,y/5+2)>.6?S2:S1,o=(y*LW+x)*4;id.data[o]=col[0];id.data[o+1]=col[1];id.data[o+2]=col[2];id.data[o+3]=255}
+   x2.putImageData(id,0,0);return toneCache[z]=cv2}
   for(let y=0;y<LH;y++)for(let x=0;x<LW;x++){const f=.75*vn(x/44+3.1,y/24+7.7)+.25*vn(x/13+1.3,y/8+4.2),col=f>.66?Lc:f<.31?Dc:null;if(!col)continue;const o=(y*LW+x)*4;id.data[o]=col[0];id.data[o+1]=col[1];id.data[o+2]=col[2];id.data[o+3]=255}
   x2.putImageData(id,0,0);return toneCache[z]=cv2}
  function grassTile(c,r,S,locked){const x0=c*T,y0=r*T;
@@ -419,14 +425,19 @@ Object.entries(DECO).forEach(([k,d])=>{COST[k]=d[2];NAMES[k]=d[0]});
   for(let r=0;r<ROWS;r++)for(let c=st.lo;c<st.hi;c++){const v=st.g[r][c];if(!FLAT(v)||!ok(v))continue;const i=IMG[v],w=i.naturalWidth/2,h=i.naturalHeight/2;g.drawImage(i,Math.round(c*T+8-w/2),Math.round(r*T+8-h/2),w,h)}
   // 围栏：沙盘可用范围的左右边
   // 季节色调
-  const art=ok('g-sp0');if(si===2){g.fillStyle=art?'#e6a84a14':'#e6a84a40';g.fillRect(0,0,LW,LH)}if(si===3){g.fillStyle=art?'#eef4fa20':'#eef4fa88';g.fillRect(0,0,LW,LH)}if(si===1){g.fillStyle='#fff0a014';g.fillRect(0,0,LW,LH)}
+  const art=ok('g-sp0');if(si===2){g.fillStyle=art?'#e6a84a14':'#e6a84a40';g.fillRect(0,0,LW,LH)}if(si===3){g.fillStyle=art?'#eef4fa08':'#eef4fa88';g.fillRect(0,0,LW,LH)}if(si===1){g.fillStyle='#fff0a014';g.fillRect(0,0,LW,LH)}
   for(const c of [st.lo,st.hi]){if(ok('fence'))for(let r=0;r<ROWS;r++)spr('fence',c*T,r*T+T+1);else{for(let y=1;y<LH;y+=8){px(c*T-1,y,'#7a5028',2,6);px(c*T-1,y,'#c9955a',1,1)}px(c*T,0,'#a8763e',1,LH)}}
   // 按行从上往下画：作物、建筑、咖啡小精灵（下面的会盖住上面的）
   const ants=[...st.ants].sort((a,b)=>a.y-b.y);let ai=0;
   for(let r=0;r<ROWS;r++){
    if(st.home&&r===st.home.r+homeH()-1)drawHome(tt,si);
    for(let c=st.lo;c<st.hi;c++){const v=st.g[r][c];if(v==='home')continue;if(v==='plot')plant(c,r,tt,si);else if(v.startsWith('f-'))continue;else if(v.startsWith('x-')){if(!FLAT(v))deco(v,c,r,tt,si)}else if(v.startsWith('d-')){const z=SZ[si],b=v.slice(2),k=b==='tree'&&treeKey(c,r,si)?treeKey(c,r,si):b==='bush'&&bushKey(c,r,si)?bushKey(c,r,si):b==='rock'&&ok('rk2')?'rk'+pick(c,r,16,[2,3,4]):(b==='tree'||b==='bush')&&ok(b+'-'+z)?b+'-'+z:b;if(b==='flowers'&&si===3){}else if(ok(k)){if(b!=='flowers'){g.fillStyle='#00000028';g.beginPath();g.ellipse(c*T+8,r*T+T-1,7,2,0,0,7);g.fill()}spr(k,c*T+8,r*T+T+(b==='tree'?2:0),N(c,r,3)<.5,b==='tree'?1.25:b==='bush'?1.15:1);if(si===3&&b!=='flowers')snowCap(k,c*T+8,r*T+T+(b==='tree'?2:0))}}else if(v!=='grass'&&v!=='path')building(v,c,r,tt,si);else if(v==='grass'){const k=weed(c,r,si,.12);if(k)spr(k,c*T+8,r*T+T-1,N(c,r,9)<.5);else if(!ok('gw0')&&si!==3&&ok('flowers')&&N(c,r,4)<.07)spr('flowers',c*T+8,r*T+T-1)}}
-   if(ok('tree'))for(let c=0;c<COLS;c++){if(inside(c,r)||NEWG&&inPond(c,r))continue;const d=N(c,r,9);const z=SZ[si],k0=d<.12?'tree':d<.2?'bush':d<.25?(propKey(c,r,si)||(ok('gx0')?'gx'+pick(c,r,12,z==='wi'?[0,4,7,8]:G_WILDX):'rock')):d<.36?(weed(c,r,si,1)||(z!=='wi'?'flowers':null)):null,k=k0==='tree'&&treeKey(c,r,si)?treeKey(c,r,si):k0==='bush'&&bushKey(c,r,si)?bushKey(c,r,si):k0&&(k0==='tree'||k0==='bush')&&ok(k0+'-'+z)?k0+'-'+z:k0;if(k){if(isProp(k)&&!/^rk[01]$/.test(k)||k.startsWith('gx')&&G_WILDX.includes(+k.slice(2))){g.fillStyle='#00000028';g.beginPath();g.ellipse(c*T+8,r*T+T-1,7,2,0,0,7);g.fill()}spr(k,c*T+8,r*T+T+(k.startsWith('tr')?2:0));if(si===3)snowCap(k,c*T+8,r*T+T+2);if(si===3&&!/^(tr|bu|rk|st|lg)/.test(k)&&(k==='rock'||k.startsWith('gx'))){g.fillStyle='#ffffffcc';g.fillRect(c*T+4,r*T+T-IMG[k].naturalHeight/2,8,1.5)}}}
+   // 野地：离农场越远树越密（靠近建筑和田地慢慢变成草地）；树放大并在格子里错开，前后叠在一起
+   if(ok('tree'))for(let c=0;c<COLS;c++){if(inside(c,r)||NEWG&&inPond(c,r))continue;const d=N(c,r,9),z=SZ[si],dist=c<st.lo?st.lo-c:c-st.hi+1,pT=Math.min(.62,.04+.11*(dist-1)),pB=pT+.09,pP=pB+.05,pW=pP+.12;
+    const k0=d<pT?'tree':d<pB?'bush':d<pP?(propKey(c,r,si)||(ok('gx0')?'gx'+pick(c,r,12,z==='wi'?[0,4,7,8]:G_WILDX):'rock')):d<pW?(weed(c,r,si,1)||(z!=='wi'?'flowers':null)):null,k=k0==='tree'&&treeKey(c,r,si)?treeKey(c,r,si):k0==='bush'&&bushKey(c,r,si)?bushKey(c,r,si):k0&&(k0==='tree'||k0==='bush')&&ok(k0+'-'+z)?k0+'-'+z:k0;if(!k)continue;
+    const isTree=k.startsWith('tr'),sc=isTree?1.4+N(c,r,19)*.3:k.startsWith('bu')?1.1:1,ox=isTree?Math.round((N(c,r,17)-.5)*8):0,oy=isTree?Math.round((N(c,r,18)-.5)*4):0,cx=c*T+8+ox,by=r*T+T+oy;
+    if(isProp(k)&&!/^rk[01]$/.test(k)||k.startsWith('gx')&&G_WILDX.includes(+k.slice(2))){g.fillStyle='#00000028';g.beginPath();g.ellipse(cx,by-1,isTree?10:7,isTree?2.6:2,0,0,7);g.fill()}
+    spr(k,cx,by+(isTree?2:0),isTree&&N(c,r,20)<.5,sc);if(si===3)snowCap(k,cx,by+2,sc);if(si===3&&!/^(tr|bu|rk|st|lg)/.test(k)&&(k==='rock'||k.startsWith('gx'))){g.fillStyle='#ffffffcc';g.fillRect(c*T+4,r*T+T-IMG[k].naturalHeight/2,8,1.5)}}
    while(ai<ants.length&&ants[ai].y<(r+1)*T)ant(ants[ai++],tt);
   }
   while(ai<ants.length)ant(ants[ai++],tt);
