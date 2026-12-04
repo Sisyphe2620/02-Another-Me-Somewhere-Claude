@@ -284,6 +284,7 @@ Object.entries(DECO).forEach(([k,d])=>{COST[k]=d[2];NAMES[k]=d[0]});
    if(si!==3&&ok('ripple')){const ph=(tt/3.2+N(p.c0,p.r0,75))%1,j=Math.floor(tt/3.2+N(p.c0,p.r0,75)),s2=spots[j%spots.length],ri=IMG.ripple,sc=.5+ph;g.globalAlpha=.75*(1-ph);g.drawImage(ri,cx+s2[0]*.6-ri.naturalWidth/4*sc,cy+s2[1]*.6-ri.naturalHeight/4*sc,ri.naturalWidth/2*sc,ri.naturalHeight/2*sc);g.globalAlpha=1}
    if(big&&ok('dock')){const di=IMG.dock,dw=di.naturalWidth/2,dh=di.naturalHeight/2;g.drawImage(di,Math.round(cx-w/2+6),Math.round(cy+h/2-dh-1),dw,dh)}
    if(si!==3)[['reed0',-w/2+4,h/2-2],['reed1',w/2-5,h/2-4]].forEach(([rk,dx,dy],j)=>{if(!big&&j)return;if(ok(rk)){const ri=IMG[rk];g.drawImage(ri,Math.round(cx+dx-ri.naturalWidth/4),Math.round(cy+dy-ri.naturalHeight/2),ri.naturalWidth/2,ri.naturalHeight/2)}})}}
+ const treeP=dist=>Math.min(.82,.08+.16*(dist-1));// 野地长树的概率：紧挨围栏 8%，往外每格 +16%，最外侧约八成
  const FLAT=v=>v.startsWith('x-plaza')||v==='x-curb';// 平铺在地上的石头装饰：在地面层画，小精灵从上面走过
  function stoneTile(c,r){const n=2+(N(c,r,41)<.4?1:0),sl=[[2,4],[3,5,7],[5,7,9,10]];for(let k=0;k<n;k++){const pool=sl[Math.min(k,2)],i=IMG['ss'+pool[(N(c,r,42+k)*pool.length)|0]],w=i.naturalWidth/2,h=i.naturalHeight/2,cx=c*T+(k===0?5:k===1?11:7)+(N(c,r,45+k)*3|0),cy=r*T+(k===0?5:k===1?10:13)+(N(c,r,48+k)*2|0);g.drawImage(i,Math.round(cx-w/2),Math.round(cy-h/2),w,h)}}
  function pathTile(c,r){if(ok('gn-sp'))return;const x0=c*T,y0=r*T,P=(cc,rr)=>st.g[rr]?.[cc]==='path'&&inside(cc,rr);
@@ -422,7 +423,10 @@ Object.entries(DECO).forEach(([k,d])=>{COST[k]=d[2];NAMES[k]=d[0]});
    for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){if(N(c,r,21)>.09)continue;if(!(soft(c,r)&&soft(c+1,r)&&soft(c,r+1)&&soft(c+1,r+1)))continue;
     const k='gp-'+SZ[si]+((N(c,r,22)*5)|0);if(!ok(k))continue;const i=IMG[k];g.globalAlpha=.55+N(c,r,23)*.3;g.drawImage(i,c*T+((N(c,r,24)*6)|0),r*T+((N(c,r,25)*6)|0),i.naturalWidth/2,i.naturalHeight/2);g.globalAlpha=1}
    drawPonds(si,tt);
-   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(!inside(c,r)){g.fillStyle='#1d2a1840';g.fillRect(c*T,r*T,T,T)}}
+   // 野地压暗：从围栏往外越来越深（参考图：树多的地方地面更深）
+   for(const [x0,x1] of [[st.lo*T,0],[st.hi*T,LW]]){if(x0===x1)continue;const gr=g.createLinearGradient(x0,0,x1,0);gr.addColorStop(0,'rgba(29,42,24,.10)');gr.addColorStop(Math.min(1,4*T/Math.abs(x1-x0)),'rgba(29,42,24,.30)');gr.addColorStop(1,'rgba(29,42,24,.36)');g.fillStyle=gr;g.fillRect(Math.min(x0,x1),0,Math.abs(x1-x0),LH)}
+   // 树荫：每棵野地树底下一团深色，树挤在一起的地方连成一片
+   g.fillStyle='rgba(20,34,18,.16)';for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){if(inside(c,r)||inPond(c,r))continue;const dist=c<st.lo?st.lo-c:c-st.hi+1;if(N(c,r,9)>=treeP(dist))continue;g.beginPath();g.ellipse(c*T+8,r*T+T-3,13,7,0,0,7);g.fill()}}
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const v=st.g[r][c],lock=!inside(c,r);
    if(!lock&&v==='f-stone'&&ok('ss0')){stoneTile(c,r);if(si===3){g.fillStyle='#eef4fa30';g.fillRect(c*T,r*T,T,T)}}else if(!lock&&v.startsWith('f-')&&ok(v)){g.drawImage(IMG[v],c*T,r*T,T,T);if(si===3){g.fillStyle='#eef4fa30';g.fillRect(c*T,r*T,T,T)}}if(!lock&&v==='path')pathTile(c,r);if(!lock&&v==='plot')plotTile(c,r,si)}
   if(NEWG)g.drawImage(pathLayer(si),0,0,LW,LH);
@@ -438,7 +442,7 @@ Object.entries(DECO).forEach(([k,d])=>{COST[k]=d[2];NAMES[k]=d[0]});
    if(st.home&&r===st.home.r+homeH()-1)drawHome(tt,si);
    for(let c=st.lo;c<st.hi;c++){const v=st.g[r][c];if(v==='home')continue;if(v==='plot')plant(c,r,tt,si);else if(v.startsWith('f-'))continue;else if(v.startsWith('x-')){if(!FLAT(v))deco(v,c,r,tt,si)}else if(v.startsWith('d-')){const z=SZ[si],b=v.slice(2),k=b==='tree'&&treeKey(c,r,si)?treeKey(c,r,si):b==='bush'&&bushKey(c,r,si)?bushKey(c,r,si):b==='rock'&&ok('rk2')?'rk'+pick(c,r,16,[2,3,4]):(b==='tree'||b==='bush')&&ok(b+'-'+z)?b+'-'+z:b;if(b==='flowers'&&si===3){}else if(ok(k)){if(b!=='flowers'){g.fillStyle='#00000028';g.beginPath();g.ellipse(c*T+8,r*T+T-1,7,2,0,0,7);g.fill()}spr(k,c*T+8,r*T+T+(b==='tree'?2:0),N(c,r,3)<.5,b==='tree'?1.25:b==='bush'?1.15:1);if(si===3&&b!=='flowers')snowCap(k,c*T+8,r*T+T+(b==='tree'?2:0))}}else if(v!=='grass'&&v!=='path')building(v,c,r,tt,si);else if(v==='grass'){const k=weed(c,r,si,.12);if(k)spr(k,c*T+8,r*T+T-1,N(c,r,9)<.5);else if(!ok('gw0')&&si!==3&&ok('flowers')&&N(c,r,4)<.07)spr('flowers',c*T+8,r*T+T-1)}}
    // 野地：离农场越远树越密（靠近建筑和田地慢慢变成草地）；树放大并在格子里错开，前后叠在一起
-   if(ok('tree'))for(let c=0;c<COLS;c++){if(inside(c,r)||NEWG&&inPond(c,r))continue;const d=N(c,r,9),z=SZ[si],dist=c<st.lo?st.lo-c:c-st.hi+1,pT=Math.min(.62,.04+.11*(dist-1)),pB=pT+.09,pP=pB+.05,pW=pP+.12;
+   if(ok('tree'))for(let c=0;c<COLS;c++){if(inside(c,r)||NEWG&&inPond(c,r))continue;const d=N(c,r,9),z=SZ[si],dist=c<st.lo?st.lo-c:c-st.hi+1,pT=treeP(dist),pB=pT+.09,pP=pB+.05,pW=pP+.12;
     const k0=d<pT?'tree':d<pB?'bush':d<pP?(propKey(c,r,si)||(ok('gx0')?'gx'+pick(c,r,12,z==='wi'?[0,4,7,8]:G_WILDX):'rock')):d<pW?(weed(c,r,si,1)||(z!=='wi'?'flowers':null)):null,k=k0==='tree'&&treeKey(c,r,si)?treeKey(c,r,si):k0==='bush'&&bushKey(c,r,si)?bushKey(c,r,si):k0&&(k0==='tree'||k0==='bush')&&ok(k0+'-'+z)?k0+'-'+z:k0;if(!k)continue;
     const isTree=k.startsWith('tr'),sc=isTree?1.4+N(c,r,19)*.3:k.startsWith('bu')?1.1:1,ox=isTree?Math.round((N(c,r,17)-.5)*8):0,oy=isTree?Math.round((N(c,r,18)-.5)*4):0,cx=c*T+8+ox,by=r*T+T+oy;
     if(isProp(k)&&!/^rk[01]$/.test(k)||k.startsWith('gx')&&G_WILDX.includes(+k.slice(2))){g.fillStyle='#00000028';g.beginPath();g.ellipse(cx,by-1,isTree?10:7,isTree?2.6:2,0,0,7);g.fill()}
