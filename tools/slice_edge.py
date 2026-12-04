@@ -12,8 +12,9 @@ cl=[];[cl.append(p) for p in peaks if not cl or p-cl[-1]>20]
 period=int(round(np.median(np.diff(cl)))); x0=cl[0]-period//2
 tile=band[:,x0:x0+period].copy(); tm=m[:,x0:x0+period]
 L=tile[...,:3]@[.3,.59,.11]; dark=L<L[tm].mean()  # 深色实心 / 浅色亮边
-DARK=np.array([94,116,54]); RIM=np.array([116,133,58])
-tile[...,:3]=np.where(dark[...,None],DARK,RIM); tile[...,3]=np.where(tm,255,0)
-W=16; H=max(3,round(tile.shape[0]*W/period))
-t=Image.fromarray(tile.astype(np.uint8),'RGBA').resize((W,H),Image.NEAREST)
-t.resize((W*2,H*2),Image.NEAREST).save(f'{OUT}/edge.png'); print('period',period,'h',tile.shape[0],'->',W,H)
+# 0.25 倍：一个周期 4 逻辑像素宽，图按屏幕像素（2 倍）存成 8 像素宽
+W=8; H=max(3,round(tile.shape[0]*W/period)); tile[...,3]=np.where(tm,255,0)
+for name,DARK,RIM in [('edge',(94,116,54),(116,133,58)),('edge-au',(193,103,45),(207,113,48))]:  # 夏绿=参考图底边；秋=秋天草地最深色 #c1672d
+    t2=tile.copy(); t2[...,:3]=np.where(dark[...,None],np.array(DARK),np.array(RIM))
+    Image.fromarray(t2.astype(np.uint8),'RGBA').resize((W,H),Image.NEAREST).save(f'{OUT}/{name}.png')
+print('period',period,'h',tile.shape[0],'->',W,H)
