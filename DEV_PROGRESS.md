@@ -4,6 +4,9 @@
 ## 本仓库说明
 `Sisyphe2620/02-Another-Me-Somewhere-Claude` 是从 `Another-Me-Somewhere` 导入的独立副本，由 Claude 接手开发，与 ChatGPT/Codex 仓库并行、互不合并，用于对比效果。下方 V2.9.2 及以前的记录是导入时的历史。
 
+## V2.47.5 · 地下面板关闭按钮（已提交 main）
+- 测试：仅语法检查；按钮位置、Esc 行为、手机布局未实测。
+
 ## V2.47.4 · 农场打开时铁轨铺满（已提交 main）
 
 ## V2.47.3 · 前景底边齐平（已提交 main）

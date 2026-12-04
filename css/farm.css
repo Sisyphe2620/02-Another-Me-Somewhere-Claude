@@ -63,6 +63,7 @@
 .cl-go{background:#ffd24a;box-shadow:0 2px 0 #8a5c34;padding:5px 12px}
 .cl-stats{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;opacity:.9}.cl-stats span{background:#ffffff14;border-radius:6px;padding:1px 6px}
 .cl-up{border-top:1px dashed #fff3;margin-top:6px;padding-top:4px}.cl-need .no{color:#ff8a7a}
+.cl-close{position:absolute;top:8px;right:8px;z-index:2;border:0;border-radius:8px;background:#fbf4e2;color:#5b3c14;font:700 13px system-ui,'Microsoft YaHei',sans-serif;padding:5px 11px;cursor:pointer;box-shadow:0 2px 0 #8a5c34,0 0 0 2px #fff6}.cl-close:hover{background:#ffd24a}
 .cl-x{position:absolute;top:8px;right:8px;border:0;background:none;color:#fff4dc;cursor:pointer;font-size:14px}
 .fm-sw-d-flowers{background:#e07aa8;border-radius:50%}.fm-sw-d-bush{background:#4f9a3a;border-radius:50%}.fm-sw-d-tree{background:#2f6e2a}.fm-sw-d-rock{background:#9a958a;border-radius:3px}
 /* 咖啡童话装饰 */

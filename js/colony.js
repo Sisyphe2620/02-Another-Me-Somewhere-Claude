@@ -23,10 +23,12 @@
   {bg:'#c07050',bg2:'#a85e42',floor:'#7a4a2a',trim:'#d0904a',name:'砖墙'},
   {bg:'#c8c0b0',bg2:'#b0a898',floor:'#8a7a68',trim:'#e0c070',name:'石墙'}
  ];
+ Object.assign(I18N.zh,{'cl.close':'关闭'});Object.assign(I18N.en,{'cl.close':'Close'});
  // ---------- 面板 ----------
  const o=document.createElement('div');o.className='colony';o.hidden=true;o.setAttribute('role','region');o.setAttribute('aria-label','精灵之家地下');
  o.innerHTML=`<canvas width="${LW*S}" height="${LH*S}"></canvas>
-  <div class="cl-head"><b data-name></b><span data-lv></span><i class="cl-sp"></i><button data-x aria-label="收起">✕</button></div>
+  <div class="cl-head"><b data-name></b><span data-lv></span><i class="cl-sp"></i></div>
+  <button class="cl-close" data-x type="button" aria-label="${t('cl.close')}" title="${t('cl.close')}">✕ ${t('cl.close')}</button>
   <div class="cl-info" data-info hidden></div>`;
  stage.append(o);
  const cv=o.querySelector('canvas'),g=cv.getContext('2d');g.imageSmoothingEnabled=false;
@@ -165,6 +167,8 @@
  function close(){openOn=false;o.classList.remove('on');clearInterval(timer);setTimeout(()=>{if(!openOn)o.hidden=true},300)}
  // 农场收起时一起收起
  setInterval(()=>{if(openOn&&!F.isOpen())close()},500);
+ // Esc 先收起地下面板，不连带关掉农场
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&openOn){close();e.stopImmediatePropagation()}},true);
  setInterval(()=>{if(openOn)info()},3000);
  window.colony={open,close,toggle:()=>openOn?close():open(),isOpen:()=>openOn};
 })();
