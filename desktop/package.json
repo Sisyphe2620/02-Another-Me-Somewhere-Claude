@@ -1,8 +1,8 @@
 {
   "name": "another-me-somewhere-desktop",
   "productName": "Another Me Somewhere",
-  "version": "0.1.0",
-  "description": "远方的我 · 桌面测试版外壳（打开时加载 GitHub Pages 预览页）",
+  "version": "0.2.0",
+  "description": "远方的我 · 桌面版外壳（透明桌面模式 / 窗口模式，加载 GitHub Pages 预览页）",
   "main": "main.js",
   "author": "Sisyphe2620",
   "license": "UNLICENSED",
@@ -18,9 +18,20 @@
   "build": {
     "appId": "com.sisyphe2620.anothermesomewhere",
     "productName": "Another Me Somewhere",
-    "directories": { "output": "dist" },
-    "files": ["main.js", "offline.html", "package.json"],
-    "win": { "target": "nsis" },
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "offline.html",
+      "icon.png",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "icon.png"
+    },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,

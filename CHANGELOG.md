@@ -1,5 +1,13 @@
 # 版本记录
 下列历史根据 GitHub 提交记录整理；未独立验证全部视觉与交互。
+## V2.53.0 — 透明桌面版、望远镜换壁纸、标签变窄上色
+- 新增 `js/desktop.js`：观景车厢点望远镜弹出"换一片风景"面板，3 张壁纸（樱花富士、海边小镇、雪夜星空；后两张等图，放 assets/wallpapers/wp-coast.jpg、wp-snow.jpg 自动出现），选择存 ams-wallpaper-v1。
+- 桌面版透明模式（`window.amsDesktop.transparent`）：页面加 `html.desk-clear`，不显示游戏壁纸；跟踪鼠标，空白处点穿到电脑桌面；选壁纸直接换电脑桌面壁纸。
+- 桌面外壳 desktop 0.2.0：透明无边框窗口铺满屏幕工作区（默认），托盘菜单切换透明/窗口模式、总在最上层、刷新、退出；preload 提供 mode / setIgnore / setWallpaper；Windows 用 PowerShell 调 SystemParametersInfo 换壁纸，Mac 用 osascript；应用图标用鹤婆婆头像。
+- 右侧抽屉标签宽度 38→26px，每个标签一种淡色（手账杏色、笔记薄荷、目标天蓝、番茄钟樱粉、设置淡紫），内容区同色系连在一起。
+- 提示词页"桌面壁纸"一节新增 WP-02 海边小镇、WP-03 雪夜星空，和现有壁纸同一系列画风。
+- 验证：网页和外壳都只做了 node --check；透明窗口、点穿、换电脑壁纸、托盘都没在 Windows 上实测，打包是否成功待 Actions 结果。
+
 ## V2.52.3 — 版本号挪到左上角
 - 右下角的版本号隐藏，改在左上角"↺ 重看开场"按钮右边显示（V02.x.y）。
 - 验证：仅 node --check，未截图。
