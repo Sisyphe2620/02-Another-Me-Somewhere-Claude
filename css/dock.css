@@ -150,3 +150,5 @@ html.desk-clear .wallpaper{display:none!important}
 @keyframes orbBreath{0%,100%{transform:scale(.75);opacity:.55}50%{transform:scale(1.15);opacity:1}}
 @keyframes orbGlow{0%,100%{filter:drop-shadow(0 0 8px #ffe9a0) drop-shadow(0 0 16px #ffe9a088)}50%{filter:drop-shadow(0 0 16px #fff6d0) drop-shadow(0 0 36px #ffe9a0) drop-shadow(0 0 60px #b8f0e088)}}
 @media (prefers-reduced-motion:reduce){.st-orb::before,.st-orb img{animation:none}}
+/* V2.56.2 望远镜壁纸 6 张：两排 */
+.wp-card{max-height:86%;overflow:auto}

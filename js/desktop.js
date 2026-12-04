@@ -3,9 +3,9 @@
 // 桌面版（desktop/ 的 Electron 外壳）透明模式下：不显示游戏壁纸，直接透出电脑桌面；选壁纸会直接换电脑的桌面壁纸。
 //   空白处鼠标要点穿到桌面，有东西的地方才能点：这里跟踪鼠标，告诉外壳切换 setIgnore。
 (()=>{
- Object.assign(I18N.zh,{'wp.title':'望远镜 · 换一片风景','wp.hint':'选一张，桌面的风景就换成它。','wp.hintDesk':'选一张，会直接换成你电脑的桌面壁纸。','wp.fuji':'樱花富士','wp.coast':'海边小镇','wp.snow':'雪夜星空','wp.soon':'等图','wp.on':'正在用','wp.ok':'风景换好了','wp.fail':'没换成功：{e}','wp.close':'关闭'});
- Object.assign(I18N.en,{'wp.title':'Telescope · A New View','wp.hint':'Pick one and the desk scenery changes to it.','wp.hintDesk':'Pick one and it becomes your computer\'s desktop wallpaper.','wp.fuji':'Sakura & Fuji','wp.coast':'Seaside Town','wp.snow':'Snowy Starry Night','wp.soon':'Coming soon','wp.on':'In use','wp.ok':'New view set','wp.fail':'Could not change it: {e}','wp.close':'Close'});
- const WALLPAPERS=[['fuji','assets/wallpaper-fuji.jpg'],['coast','assets/wallpapers/wp-coast.jpg'],['snow','assets/wallpapers/wp-snow.jpg']];
+ Object.assign(I18N.zh,{'wp.title':'望远镜 · 换一片风景','wp.hint':'选一张，桌面的风景就换成它。','wp.hintDesk':'选一张，会直接换成你电脑的桌面壁纸。','wp.fuji':'樱花富士','wp.coast':'海边小镇','wp.snow':'雪夜星空','wp.autumn':'秋日枫谷','wp.lavender':'薰衣草田','wp.firefly':'萤火虫之夜','wp.soon':'等图','wp.on':'正在用','wp.ok':'风景换好了','wp.fail':'没换成功：{e}','wp.close':'关闭'});
+ Object.assign(I18N.en,{'wp.title':'Telescope · A New View','wp.hint':'Pick one and the desk scenery changes to it.','wp.hintDesk':'Pick one and it becomes your computer\'s desktop wallpaper.','wp.fuji':'Sakura & Fuji','wp.coast':'Seaside Town','wp.snow':'Snowy Starry Night','wp.autumn':'Autumn Maple Valley','wp.lavender':'Lavender Fields','wp.firefly':'Firefly Night','wp.soon':'Coming soon','wp.on':'In use','wp.ok':'New view set','wp.fail':'Could not change it: {e}','wp.close':'Close'});
+ const WALLPAPERS=[['fuji','assets/wallpaper-fuji.jpg'],['coast','assets/wallpapers/wp-coast.jpg'],['snow','assets/wallpapers/wp-snow.jpg'],['autumn','assets/wallpapers/wp-autumn.jpg'],['lavender','assets/wallpapers/wp-lavender.jpg'],['firefly','assets/wallpapers/wp-firefly.jpg']];
  const D=window.amsDesktop,clear=!!(D&&D.transparent),stageEl=document.getElementById('stage');
  const KEY='ams-wallpaper-v1';let cur='fuji';try{cur=localStorage.getItem(KEY)||'fuji'}catch{}
  const fileOf=k=>(WALLPAPERS.find(w=>w[0]===k)||WALLPAPERS[0])[1];
