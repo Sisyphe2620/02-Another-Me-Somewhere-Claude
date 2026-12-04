@@ -1,5 +1,5 @@
 // Another Me Somewhere · 开场故事：远方号进站，列车长鹤婆婆下车，把列车交给你，
-// 从影子里剪出"纸片的你"留在现实，你的灵魂在旅人衣柜里挑一个形象住进去，收下三件礼物后出发。
+// 剪票钳一响、白光一闪，取出你真正的灵魂；灵魂复制体留在你原本的身体里，你的灵魂在旅人衣柜里挑一个形象住进去，收下三件礼物后出发。
 // 第一次打开时自动播放（可跳过）；window.story.replay() 可重看。存储键 ams-story-v1：{done,name,form}。
 // 正式美术到位前，鹤婆婆和六个形象用代码画的占位图；放 assets/story/ 的图后在 ART 里登记即可替换。
 const STORY_FORMS=['cat','shiba','squirrel','raven','moon','latte'];
@@ -70,7 +70,7 @@ const FORM_ART={"cat":{"stand":[147,300,70],"walk1":[159,297,70],"walk2":[157,29
   'st.l1':'总算找到你了。你的车票寄出去好多年了，一直没人来取。','st.l2':'别紧张，我是远方号的列车长。不过今天，是我开的最后一班车了。',
   'st.l3':'上车之前，先在这里写下你的名字。','st.tk.title':'远方号 · 车票','st.tk.name':'乘客','st.tk.ph':'写下你的名字','st.tk.date':'出发','st.tk.to':'目的地','st.tk.far':'远方','st.tk.ok':'盖章',
   'st.l4':'{name}，好名字。这列车需要一个新车主。它不快，也不赶时间，只会一站一站地去那些你一直想去、却总说"以后再说"的地方。','st.l5':'我想把它交给你。',
-  'st.c1':'可是明天还要上班……','st.c2':'我走了，谁来过日子？','st.l6':'放心，规矩我懂。','st.l7':'它会替你上班、吃饭、按时睡觉。真正的你，跟我上车。',
+  'st.l6b':'刚才那一下，我把你真正的灵魂取出来了。喏，就在我旁边。','st.c1':'可是明天还要上班……','st.c2':'我走了，谁来过日子？','st.l6':'放心，规矩我懂。','st.l7':'你的灵魂复制体已经留在你原本的身体里，它会替你上班、吃饭、按时睡觉。现在，真正的你，跟我一起乘上这趟列车，去梦想的远方吧。',
   'st.l8':'灵魂光着身子会被风吹散。挑一套喜欢的衣服，先住进去吧。','st.wd.title':'旅人衣柜','st.wd.pick':'就是它了',
   'st.l9':'很合身。最后，送你三样东西。','st.g1':'黄铜钥匙：从现在起，远方号归你了。','st.g2':'一颗发光的咖啡豆：这是你上车时多出来的一点热乎气。种下它，会长出第一只咖啡豆精灵。','st.g3':'一本空白手账：把路上看到的写下来，记得给家里的那个你寄明信片。',
   'st.l10':'我在终点站等你。慢慢来，不着急。','st.end':'远方号 · 出发',
@@ -82,7 +82,7 @@ const FORM_ART={"cat":{"stand":[147,300,70],"walk1":[159,297,70],"walk2":[157,29
   'st.l1':'Finally, there you are. Your ticket was sent out years ago, and nobody ever came to collect it.','st.l2':'Don\'t worry, I\'m the conductor of the Somewhere Express. Though tonight is my very last run.',
   'st.l3':'Before you board, write your name here.','st.tk.title':'Somewhere Express · Ticket','st.tk.name':'Passenger','st.tk.ph':'Your name','st.tk.date':'Departs','st.tk.to':'Destination','st.tk.far':'Somewhere','st.tk.ok':'Stamp it',
   'st.l4':'{name}. A fine name. This train needs a new owner. It isn\'t fast and it never hurries. It only goes, stop by stop, to the places you always meant to visit "some other time".','st.l5':'I\'d like to leave it to you.',
-  'st.c1':'But I have work tomorrow…','st.c2':'If I leave, who will live my life?','st.l6':'Don\'t worry, I know the rules.','st.l7':'It will go to work, eat and sleep on time for you. The real you comes aboard with me.',
+  'st.l6b':'With that click, I lifted out your real soul. See? It\'s floating right beside me.','st.c1':'But I have work tomorrow…','st.c2':'If I leave, who will live my life?','st.l6':'Don\'t worry, I know the rules.','st.l7':'A copy of your soul has stayed behind in your own body. It will go to work, eat and sleep on time for you. Now, the real you: come aboard with me, and let\'s ride this train to the faraway place you\'ve dreamed of.',
   'st.l8':'A bare soul blows away in the wind. Pick some clothes you like and settle in for now.','st.wd.title':'The Travelers\' Wardrobe','st.wd.pick':'This one',
   'st.l9':'A perfect fit. Last of all, three gifts.','st.g1':'A brass key: from now on, the Somewhere Express is yours.','st.g2':'A glowing coffee bean: the bit of warmth left over when you boarded. Plant it and your first coffee sprite will grow.','st.g3':'A blank journal: write down what you see, and send postcards to the you back home.',
   'st.l10':'I\'ll be waiting at the last stop. Take your time.','st.end':'Somewhere Express · Departing',
@@ -91,7 +91,7 @@ const FORM_ART={"cat":{"stand":[147,300,70],"walk1":[159,297,70],"walk2":[157,29
  });
  // ---------- 舞台 ----------
  const el=document.createElement('div');el.className='story';el.hidden=true;stage.append(el);
- el.innerHTML=`<div class="st-night"></div><div class="st-cg"></div><p class="st-cap"></p><div class="st-crane"></div><div class="st-twin"></div><div class="st-orb"></div>
+ el.innerHTML=`<div class="st-night"></div><div class="st-cg"></div><p class="st-cap"></p><div class="st-crane"></div><div class="st-twin"></div><div class="st-orb"></div><div class="st-flash"></div>
   <div class="st-box" hidden><div class="st-face"></div><div class="st-txt"><b></b><p></p><div class="st-ch"></div></div><span class="st-more">▸</span></div>
   <div class="st-modal" hidden></div><button class="st-skip" type="button"></button>`;
  const q=s=>el.querySelector(s),box=q('.st-box'),cr=q('.st-crane'),modal=q('.st-modal');
@@ -137,9 +137,12 @@ const FORM_ART={"cat":{"stand":[147,300,70],"walk1":[159,297,70],"walk2":[157,29
   box.hidden=true;cg('ticket');const name=await ticket();cg(null);if(skipped)return;
   await say('st.l4',{name},'lamp','calm');await say('st.l5',null,'key','smile');if(skipped)return;
   await choose(['st.c1','st.c2']);await say('st.l6',null,'lamp','wink');if(skipped)return;
-  // 剪票钳"咔嗒"：影子立起来，变成纸片的你，回到书桌前
-  box.hidden=true;cr.innerHTML=craneHtml('punch');window.sfx?.click?.();const tw=q('.st-twin');tw.innerHTML=ok('twin-rise')?`<img src="${A}twin-rise.webp" alt="">`:twinSvg;tw.style.left=(x0+260)+'px';tw.classList.add('up');await wait(1600);
-  if(ok('twin-rub'))tw.innerHTML=`<img src="${A}twin-rub.webp" alt="">`;const orb=q('.st-orb');if(ok('orb-s'))orb.innerHTML=`<img src="${A}orb-s.webp" alt="">`;orb.style.left=(x0+290)+'px';orb.classList.add('on');await wait(900);tw.classList.add('home');await wait(1400);if(skipped)return;
+  // 剪票钳"咔嗒"：整个屏幕白光一闪，光汇聚成一团灵魂，浮在鹤婆婆身边（不画玩家本人）
+  box.hidden=true;cr.innerHTML=craneHtml('punch');window.sfx?.click?.();await wait(500);
+  const fl=q('.st-flash');fl.classList.add('on');window.sfx?.sparkle?.();await wait(700);
+  const orb=q('.st-orb');if(ok('orb-s'))orb.innerHTML=`<img src="${A}orb-s.webp" alt="">`;orb.style.left=(x0+290)+'px';orb.classList.add('on');
+  fl.classList.remove('on');await wait(1400);if(skipped)return;
+  await say('st.l6b',null,'lamp','smile');if(skipped)return;
   cg('farewell');await say('st.l7',null,'lamp','calm');cg(null);await say('st.l8',null,'lamp','smile');if(skipped)return;
   box.hidden=true;await wardrobe();if(skipped)return;
   if(ok('orb-fly'))orb.innerHTML=`<img src="${A}orb-fly.webp" alt="" style="transform:scaleX(-1)">`;orb.classList.add('fly');await wait(900);orb.classList.remove('on','fly');
