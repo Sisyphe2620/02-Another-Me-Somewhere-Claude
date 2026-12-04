@@ -27,6 +27,7 @@
 - `js/farm.js` + `css/farm.css`：玻璃沙盘蚂蚁农场（底部像素横条，俯视 4×30 格，`window.farm`），存储键 `ams-farm-v1`，像素素材 `assets/farm/`（由 tools 切图，32 像素一格），光之瓶接光小游戏、巨型树在 farm.js，站台收豆在 workshop.js（`STATION_WANT`、`BEAN_PRICE`）；品种表 `VARIETY`、饮品对应 `DRINK_BEAN`；cafe.js 结账时调 `farm.useBean(order)`。打开时 `#stage` 加 `farm-open`，列车缩小上移。
 - `js/colony.js`：精灵之家地下面板（`window.colony`），房间存在 `ams-farm-v1` 的 `col.rooms`（键 'c,r'），房间类型与加成在 farm.js 的 `ROOMS`、`colBonus()`，等级表 `HOME`。
 - `js/goals.js` + `css/goals.css`：旅程目标卡（新手旅程、今日小目标、里程碑），存储键 `ams-goals-v1`；进度靠轮询各玩法存档算出，不改其他玩法代码。数值模拟脚本思路见 CHANGELOG V2.36.0（farm.js 暴露 `farm._dev` 供快进）。
+- `js/dock.js` + `css/dock.css`（goals.js 之后加载）：右侧抽屉标签，把 `.work`、`.goals`、`.side` 三张卡片移进窗口右边的抽屉（舞台外、fixed，按舞台比例缩放）。
 - `js/i18n.js`（在 sfx.js 之前加载）：多语言，全局 `LANGS`、`LANG`、`I18N`、`t(key,vars)`，右下角语言按钮，存储键 `ams-lang-v1`。新文字写成 `I18N.zh` / `I18N.en` 的条目再用 `t()` 取，不要再直接写死中文。目前已抽出：开场故事、旅程目标卡；其余界面待抽。
 - `js/story.js` + `css/story.css`：开场故事（鹤婆婆、车票写名、纸片分身、旅人衣柜六个形象、三件礼物），存储键 `ams-story-v1`（name/form/done），`window.story.replay()` 重看；形象正式图放 `assets/me/<形象>/<动作>.webp` 后把形象名加进 `FORM_ART`，me.js 自动换图。
 - `js/stall.js` + `css/stall.css`：手账「咖啡」章节的站外小摊（场景贴纸推进 journal.js 的 `assets`，带 `stall:true`；`rise` 被包了一层控制前后排立起；journal-3d.js 的 `api.retex` 换图、`api.pose` 每次同步小摊贴纸位置）。存储键 `ams-stall-v1`；`window.stall.holding()` 让 pomodoro.js 整点停站时多等；正式图放 `assets/stall/`。

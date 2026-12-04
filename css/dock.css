@@ -1,0 +1,19 @@
+/* V2.50.0 右侧抽屉标签：卡片收在屏幕最右边，点标签往左伸出 */
+.dock{position:fixed;right:0;top:0;width:0;height:900px;z-index:40;transform-origin:100% 0;pointer-events:none;transition:opacity .3s}
+.dock.off{opacity:0;visibility:hidden}
+.dk{position:absolute;right:0;display:flex;align-items:flex-start;pointer-events:auto;transform:translateX(calc(100% - 38px));transition:transform .38s cubic-bezier(.3,.9,.3,1);filter:drop-shadow(-4px 6px 12px #243e6655)}
+.dk.on{transform:none;z-index:2}
+.dk-tab{flex:none;width:38px;min-height:104px;margin:0;border:0;border-radius:12px 0 0 12px;background:#fcf8eaf2;color:#5b4a2a;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 0;font:600 13px Georgia,"Songti SC",serif}
+.dk-tab i{font-style:normal;font-size:16px;line-height:1}
+.dk-tab span{writing-mode:vertical-rl;letter-spacing:2px}
+.dk-tab .dk-time{font:600 10px ui-monospace,Menlo,monospace;color:#8a6a3a;writing-mode:vertical-rl}
+.dk-tab .dk-time:empty{display:none}
+.dk:not(.dk-pomo) .dk-time{display:none}
+.dk-tab:hover{background:#fff3d4}
+.dk-tab:focus-visible{outline:3px solid #8cc8ec;outline-offset:-3px}
+.dk.on .dk-tab{background:#fcf8ea}
+.dk-body{background:#fcf8eaf2;border-radius:0 0 0 14px;max-height:620px;overflow:auto}
+.dk-body>.work,.dk-body>.goals,.dk-body>.side{position:static!important;transform:none!important;margin:0;box-shadow:none!important;border-radius:0 0 0 14px;border:0;background:none;backdrop-filter:none}
+.story-on .dock{display:none}
+@media (prefers-reduced-motion:reduce){.dk{transition:none}}
+.gl-pop{left:auto!important;right:330px}
