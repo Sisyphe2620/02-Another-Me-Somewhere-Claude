@@ -98,3 +98,5 @@ html.desk-clear .wallpaper{display:none!important}
 .toolrow{top:0!important;border-radius:0 0 16px 16px!important;border-top:0!important}
 .carview .gh-sandbox{display:none!important}
 .gh-sandbox-big{margin-bottom:-14px}
+/* V2.54.1 番茄钟红色主按钮：黄色底座往下错开，上面被红按钮压住、下面多露一点，和按钮的厚度方向一致 */
+.pb-ctrl .pb-main{box-shadow:0 3px 0 #a9452f,0 4px 0 3px #f6d39a!important}
