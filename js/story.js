@@ -128,7 +128,7 @@ const FORM_ART={"cat":{"stand":[147,300,70],"walk1":[159,297,70],"walk2":[157,29
   skipped=false;meShow(false);el.hidden=false;document.body.classList.add('story-on');q('.st-skip').textContent=t('st.skip');
   requestAnimationFrame(()=>el.classList.add('dark'));
   const cap=q('.st-cap');cg('night');cap.textContent=t('st.cap1');cap.classList.add('on');await wait(3800);if(skipped)return;
-  cap.textContent=t('st.cap2');window.sfx?.whistle?.();await wait(1800);cg(null);
+  cap.textContent=t('st.cap2');try{trainMotion.whistle(2)}catch{}// V2.55.4：sfx 里没有 whistle，改用列车自己的汽笛（两声）await wait(1800);cg(null);
   // 等开场的铁轨和列车开进来，再让列车停下
   for(let k=0;k<120&&trainMotion.getState().speed<.98;k++)await wait(100);
   await wait(1200);if(skipped)return;cap.classList.remove('on');trainMotion.targetSpeed(0);await wait(3600);if(skipped)return;

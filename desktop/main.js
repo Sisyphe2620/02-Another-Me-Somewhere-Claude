@@ -28,7 +28,7 @@ function create() {
     title: '远方的我 · Another Me Somewhere',
     icon: path.join(__dirname, 'icon.png'),
     show: false,
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, spellcheck: false }
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, spellcheck: false, autoplayPolicy: 'no-user-gesture-required' }
   };
   if (clear()) {
     const wa = screen.getPrimaryDisplay().workArea;
