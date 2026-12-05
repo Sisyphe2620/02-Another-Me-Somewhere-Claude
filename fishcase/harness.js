@@ -88,7 +88,7 @@ export const MOODS = {
  */
 export function createHarness({ bounds = { x0: -64, x1: 64, z0: -62, z1: 38 }, ground = '#d9d2c2', view: view0 = {}, testView = { dist: 38, target: [3, 1.5, -6] },
   heroHeight = 3.6, light = {}, lens = {}, walk: walkOpts = { step: 0.75, radius: 0.6 }, moods = MOODS, play = false, focus = null, mood = null, stock = '#f7f0e2', walkArea = null, camBox = null,
-  size = null, aspect = null, subject = null, rotate = false, autoOpen = true, flapVoicing = null, roam = false, crossTurn = 24 } = {}) {
+  size = null, aspect = null, subject = null, rotate = false, autoOpen = true, transparent = false, flapVoicing = null, roam = false, crossTurn = 24 } = {}) {
   const T0 = performance.now();
   // print costs by the scene line that asked for them: __papercraft.printStats() (and a console line when the build is
   // slow) says which pieces to print smaller (popup res), share (one print, many cards) or cut
@@ -115,7 +115,7 @@ export function createHarness({ bounds = { x0: -64, x1: 64, z0: -62, z1: 38 }, g
   if (Q.has('capture')) document.getElementById('hint')?.remove();
 
   // ---- renderer, the output frame, camera, paper ------------------------------------------------------------------
-  const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+  const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', alpha: transparent }); // 远方的我：transparent 时世界以外透明
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.BasicShadowMap;     // the PCSS patch reads raw depth
   document.body.appendChild(renderer.domElement);
@@ -369,7 +369,7 @@ export function createHarness({ bounds = { x0: -64, x1: 64, z0: -62, z1: 38 }, g
     const farMap = paper.map.clone(); farMap.repeat.set(160, 160); farMap.needsUpdate = true; // plain card beyond the print
     const beyond = new THREE.Mesh(new THREE.PlaneGeometry(800, 800), paperMaterial({ color: ground, map: farMap }));
     beyond.rotation.x = -Math.PI / 2; beyond.position.y = -0.02; beyond.receiveShadow = true;
-    scene.add(sheet, beyond);
+    if (transparent) scene.add(sheet); else scene.add(sheet, beyond);
     return sheet;
   }
 

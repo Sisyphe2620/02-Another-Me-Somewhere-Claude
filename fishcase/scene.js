@@ -20,8 +20,13 @@ const POND = { x: 0, z: -3, rx: 11, rz: 6.2 };
 const inPond = (x, z, k = 1) => ((x - POND.x) / (POND.rx * k)) ** 2 + ((z - POND.z) / (POND.rz * k)) ** 2 < 1;
 const pondPts = (k) => Array.from({ length: 48 }, (_, i) => { const a = i / 48 * Math.PI * 2, w = 1 + 0.06 * Math.sin(a * 3 + 1) + 0.04 * Math.sin(a * 5); return [POND.x + Math.cos(a) * POND.rx * k * w, POND.z + Math.sin(a) * POND.rz * k * w]; });
 const HERO_AT = [5, -0.6];                                // 栈桥尽头（伸进池塘里）
-const H = createHarness({ ground: C.ground, view: { pitch: 52, dist: 78, target: [0, 1, -2] }, bounds: B, play: false, subject: HERO_AT, heroHeight: 3.6 });
-H.scene.background = new H.THREE.Color(C.table);
+const H = createHarness({ ground: C.ground, view: { pitch: 52, dist: 105, target: [0, 1, -2] }, bounds: B, play: false, subject: HERO_AT, heroHeight: 3.6, autoOpen: false, transparent: true });
+H.scene.background = new H.THREE.Color(C.leatherD);
+// V2.58.1：箱子以外透明——最后一道调色里，没画到东西（深度=1）的像素输出全透明（预乘 alpha，颜色也清零）
+// （补丁在 H.start() 之后打，见文件末尾）
+// V2.58.1：点鼠标不再折倒世界（autoOpen:false）；打开时立起来一次，只有关闭时才倒下
+H.cue(0.3, () => H.setOpen(true));
+window.fcClose = () => { if (window.fcClosing) return; window.fcClosing = 1; try { H.setOpen(false); } catch {} setTimeout(() => (window.parent !== window ? parent.postMessage('fishcase-close', '*') : history.back()), 1600); };
 const { walk, flags } = H;
 let RES = 1;
 const popup = (pts, paint, o = {}) => H.popup(pts, paint, { res: RES, ...o });
@@ -379,3 +384,12 @@ H.onStep((t, dt) => {
   reset();
 }
 H.start();
+{ const g = window.__papercraft?.post?.grade; if (g) { g.fragmentShader = g.fragmentShader.replace('gl_FragColor = vec4( clamp( col, 0.0, 1.0 ), 1.0 );', 'float fcA = depth >= 0.99999 ? 0.0 : 1.0; gl_FragColor = vec4( clamp( col, 0.0, 1.0 ) * fcA, fcA );'); g.needsUpdate = true; } }
+// V2.58.1：鼠标滚轮 / 双指缩放箱子（拉远=变小）；远处不加雾，免得箱子拉远后发白
+{ const PC = window.__papercraft, v = PC?.view; if (PC?.post?.o && 'hazeAmount' in PC.post.o) PC.post.o.hazeAmount = 0;
+  if (v) { const clamp = (d) => Math.max(55, Math.min(200, d));
+    addEventListener('wheel', (e) => { e.preventDefault(); v.dist = clamp(v.dist * Math.exp(e.deltaY * 0.0012)); }, { passive: false });
+    let pinch = 0; const tp = new Map();
+    addEventListener('pointerdown', (e) => { tp.set(e.pointerId, [e.clientX, e.clientY]); });
+    addEventListener('pointermove', (e) => { if (!tp.has(e.pointerId)) return; tp.set(e.pointerId, [e.clientX, e.clientY]); if (tp.size === 2) { const [a, b] = [...tp.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) v.dist = clamp(v.dist * pinch / d); pinch = d; } });
+    addEventListener('pointerup', (e) => { tp.delete(e.pointerId); pinch = 0; }); addEventListener('pointercancel', (e) => { tp.delete(e.pointerId); pinch = 0; }); } }
