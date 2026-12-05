@@ -90,6 +90,7 @@ export function createHarness({ bounds = { x0: -64, x1: 64, z0: -62, z1: 38 }, g
   heroHeight = 3.6, light = {}, lens = {}, walk: walkOpts = { step: 0.75, radius: 0.6 }, moods = MOODS, play = false, focus = null, mood = null, stock = '#f7f0e2', walkArea = null, camBox = null,
   size = null, aspect = null, subject = null, rotate = false, autoOpen = true, transparent = false, flapVoicing = null, roam = false, crossTurn = 24 } = {}) {
   const T0 = performance.now();
+  const bounds0 = { ...bounds };     // 远方的我：transparent 时地面只铺这一块（不随镜头覆盖范围扩大），箱子外面才是透明的
   // print costs by the scene line that asked for them: __papercraft.printStats() (and a console line when the build is
   // slow) says which pieces to print smaller (popup res), share (one print, many cards) or cut
   const printLog = new Map(); let printN = 0, printMs = 0, printPx = 0;
@@ -270,7 +271,7 @@ export function createHarness({ bounds = { x0: -64, x1: 64, z0: -62, z1: 38 }, g
    * in drifts: fn(px, py) at clustered sheet positions) }. Then the paper is multiplied in and the sheet laid down.
    */
   function printGround(draw, { ppu = 22, seed = 20 } = {}) {
-    const G = bounds, gw = G.x1 - G.x0, gd = G.z1 - G.z0, W = Math.round(gw * ppu), H = Math.round(gd * ppu), rnd = P2.rng(seed);
+    const G = transparent ? bounds0 : bounds, gw = G.x1 - G.x0, gd = G.z1 - G.z0, W = Math.round(gw * ppu), H = Math.round(gd * ppu), rnd = P2.rng(seed);
     // the sheet prints finer with the frame (PRINT), inside browser canvas limits; draw works in ppu pixels regardless
     const k = Math.min(PRINT, 16000 / Math.max(W, H), Math.sqrt(1.2e8 / (W * H))), dens = gw * gd / AREA0;
     const c = document.createElement('canvas'); c.width = Math.round(W * k); c.height = Math.round(H * k);
