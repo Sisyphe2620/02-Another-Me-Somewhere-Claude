@@ -6,7 +6,7 @@ import * as P2 from 'papercraft/lib/paperkit-2d.js';
 import { makeCard, layeredCard, clusterLayout, platform, imageCard } from 'papercraft/lib/paperkit-3d.js';
 import * as EX from 'papercraft/examples/countryside.js';
 import { createLife } from 'papercraft/lib/paper-life.js';
-import { createHarness } from './harness.js?v=02.59.1';
+import { createHarness } from './harness.js?v=02.59.2';
 
 // 这个世界自己的配色：清新的黄绿草地、清透的湖蓝水；箱子是棕色皮革（参考手账封面的质感）
 const C = {
@@ -35,7 +35,7 @@ const popup = (pts, paint, o = {}) => H.popup(pts, paint, { res: RES, ...o });
 const IMG = {};
 await Promise.all(['ground', 'pier', 'leather', 'lining', 'stickers', 'tent', 'fire', 'lantern', 'fisher1', 'fisher2', 'fisher3', 'sign', 'stump', 'mushroom', 'grass', 'flowers1', 'flowers2', 'rock1', 'rock2', 'bushA', 'bushB', 'bushF',
   ...[1, 2, 3, 4].map((i) => 'reed' + i), ...[1, 2, 3, 4, 5, 6, 7, 8].map((i) => 'tree' + i), ...[1, 2, 3, 4].map((i) => 'pine' + i), ...Array.from({ length: 12 }, (_, i) => 'bush' + (i + 1))].map((n) => {
-  const im = new Image(); im.src = new URL('../assets/fishcase/' + n + '.webp?v=02.59.1', import.meta.url).href; IMG[n] = im; return im.decode(); }));
+  const im = new Image(); im.src = new URL('../assets/fishcase/' + n + '.webp?v=02.59.2', import.meta.url).href; IMG[n] = im; return im.decode(); }));
 H.printGround(({ g, X, Z }) => {
   const x0 = Math.min(X(B.x0), X(B.x1)), y0 = Math.min(Z(B.z0), Z(B.z1));
   g.drawImage(IMG.ground, x0, y0, Math.abs(X(B.x1) - X(B.x0)), Math.abs(Z(B.z1) - Z(B.z0)));
@@ -296,18 +296,15 @@ function buildCase() {
   const W = B.x1 - B.x0, D2 = B.z1 - B.z0, brass = new T3.MeshLambertMaterial({ color: C.brass });
   // 一面墙的 6 个面各按自己的长宽铺皮革（贴图上下各一条缝线，正好落在墙的上下沿）
   const leatherBox = (w, h, d) => [[d, h], [d, h], [w / h, d / h], [w / h, d / h], [w, h], [w, h]].map(([a, b], i) => new T3.MeshLambertMaterial({ map: tx(IMG.leather, i < 2 ? a / h : i < 4 ? a : a / h, i < 2 ? 1 : i < 4 ? b : 1) }));
-  const wall = (w, d, x, z) => { const m = new T3.Mesh(new T3.BoxGeometry(w, HW, d), leatherBox(w, HW, d)); m.position.set(x, BOT + HW / 2, z); m.castShadow = m.receiveShadow = true; g.add(m); };
-  wall(W + Tk * 2, Tk, 0, B.z0 - Tk / 2); wall(W + Tk * 2, Tk, 0, B.z1 + Tk / 2); wall(Tk, D2, B.x0 - Tk / 2, (B.z0 + B.z1) / 2); wall(Tk, D2, B.x1 + Tk / 2, (B.z0 + B.z1) / 2);
+  const wall = (w, d, x, z, face) => { const mats = leatherBox(w, HW, d); if (face) mats[4] = face; const m = new T3.Mesh(new T3.BoxGeometry(w, HW, d), mats); m.position.set(x, BOT + HW / 2, z); m.castShadow = m.receiveShadow = true; g.add(m); };
+  wall(W + Tk * 2, Tk, 0, B.z0 - Tk / 2); wall(W + Tk * 2, Tk, 0, B.z1 + Tk / 2, new T3.MeshLambertMaterial({ map: tx(IMG.stickers) }));   // V2.59.2：正面整面就是那张贴纸皮面（图本身带包角和缝线，和箱壁比例几乎一样） wall(Tk, D2, B.x0 - Tk / 2, (B.z0 + B.z1) / 2); wall(Tk, D2, B.x1 + Tk / 2, (B.z0 + B.z1) / 2);
   for (const [x, z] of [[B.x0 - Tk / 2, B.z0 - Tk / 2], [B.x1 + Tk / 2, B.z0 - Tk / 2], [B.x0 - Tk / 2, B.z1 + Tk / 2], [B.x1 + Tk / 2, B.z1 + Tk / 2]]) { const m = new T3.Mesh(new T3.BoxGeometry(Tk * 1.6, H0 * 0.5, Tk * 1.6), brass); m.position.set(x, H0 - 0.9, z); g.add(m); const m2 = m.clone(); m2.position.y = BOT + 0.9; g.add(m2); }
   { const floor = new T3.Mesh(new T3.BoxGeometry(W + Tk * 2, Tk, D2 + Tk * 2), leatherBox(W + Tk * 2, Tk, D2 + Tk * 2)); floor.position.set(0, BOT + Tk / 2, (B.z0 + B.z1) / 2); g.add(floor); }
   // 箱盖：铰链在后壁上沿，往后仰；朝里那面是内衬贴图（按贴图比例定箱盖高度，不变形）
   const LW = W + Tk * 2, lidH = LW * IMG.lining.naturalHeight / IMG.lining.naturalWidth, lid = new T3.Group(); lid.position.set(0, H0 - 0.4, B.z0 - Tk); lid.rotation.x = -0.32;
   const lm = leatherBox(LW, lidH, Tk * 0.8); lm[4] = new T3.MeshLambertMaterial({ map: tx(IMG.lining) });
   const lidM = new T3.Mesh(new T3.BoxGeometry(LW, lidH, Tk * 0.8), lm); lidM.position.set(0, lidH / 2, -Tk * 0.4); lidM.castShadow = true; lid.add(lidM); g.add(lid);
-  // 正面中间一条旅行贴纸
-  const sh = HW * 0.62, sw = sh * IMG.stickers.naturalWidth / IMG.stickers.naturalHeight;
-  const front = new T3.Mesh(new T3.PlaneGeometry(sw, sh), new T3.MeshLambertMaterial({ map: tx(IMG.stickers) }));
-  front.position.set(0, BOT + HW / 2, B.z1 + Tk + 0.02); g.add(front);
+
   H.scene.add(g);
 }
 
