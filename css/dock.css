@@ -189,3 +189,6 @@ html.desk-clear .wallpaper{display:none!important}
 .fm-palx:hover{background:#ffd24a}
 /* V2.58.0 旅行箱钓鱼场（试玩）全屏 iframe */
 .fc-frame{position:fixed;inset:0;width:100vw;height:100vh;border:0;z-index:120;background:transparent;color-scheme:normal}
+/* V2.59.39 舞台贴着可视区域的下沿：屏幕比 16:10 高（iPad 等）时多出来的空间放在上面（露壁纸），铁轨始终贴底。
+   浏览器 / 桌面版窗口的可视区域本来就不含系统任务栏和工具条，所以有任务栏时自动贴在任务栏上沿，没有就贴屏幕下沿 */
+#stage{top:auto!important;bottom:0!important;transform:translateX(-50%) scale(var(--fit,.45))!important;transform-origin:50% 100%!important}
