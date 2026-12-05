@@ -119,5 +119,5 @@
 
 /* V2.59.47 省电：铁轨贴图放在 ::before 上用 transform 平移（只合成不重画）；滚动的图层提前升成独立图层 */
 .railscene.rs-on .rail{background:none;overflow:hidden}
-.railscene.rs-on .rail::before{content:'';position:absolute;top:0;bottom:0;left:-133.5px;right:0;background:url(../assets/roadside/rail.webp) repeat-x 0 0/auto 32px;transform:translateX(var(--rx,0px));will-change:transform}
+.railscene.rs-on .rail::before{content:'';position:absolute;top:0;bottom:0;left:-133.5px;right:0;width:auto;height:auto;box-shadow:none;background:url(../assets/roadside/rail.webp) repeat-x 0 0/auto 32px;transform:translateX(var(--rx,0px));will-change:transform}
 #far,#near,.railscene .tunnel,.trod{will-change:transform}

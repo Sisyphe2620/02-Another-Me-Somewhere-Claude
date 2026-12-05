@@ -1,5 +1,9 @@
 # 版本记录
 下列历史根据 GitHub 提交记录整理；未独立验证全部视觉与交互。
+## V2.59.50 — 修铁轨不见
+- V2.59.48 把铁轨贴图挪到 .rail::before，但 game.css 旧规则 `.rail:before{width:100%;height:4px;top:3px}` 还在，::before 只剩 4px 高，铁轨看不见。补上 width/height:auto、box-shadow:none。
+- 验证：node --check；没看过画面。
+
 ## V2.59.49 — 钓鱼场池塘对岸加深蓝
 - 用户给参考图：对岸一带要深一点的蓝，看起来有深度。codeGround 里先整片铺深蓝 rgb(38,98,128)，再把池塘形状逐层往镜头这边错开（28 层，最多错开池塘深度的 25%），颜色渐变回原水色 #4f8a72；结果是贴着对岸、中间宽两头细的月牙深水。没用 ctx.filter（iPad Safari 不一定支持）。
 - 验证：node --check；没看过画面。想调宽窄改 0.25，想调颜色改 DEEP。
