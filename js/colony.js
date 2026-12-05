@@ -10,6 +10,9 @@
  // 美术素材：墙面 cw0–4、房间家具 cr-*、剖面草皮/泥土、梯子、拱门、井架（没加载好就退回代码画的）
  const IM={};['cw0','cw1','cw2','cw3','cw4','cr-rest','cr-office','cr-play','cr-store','cl-turf','cl-dirt','cl-ladder','cl-arch','cl-frame','cr2-rest','cr2-office','cr2-play','cr2-store','cr2-empty','cl2-dirt','cl2-dirt2','cl2-turf','cl2-ladder','cl2-arch','cl2-shaft'].forEach(n=>{IM[n]=null;IM.__names=(IM.__names||[]).concat(n)});   /* V2.59.42：先只记名字，第一次打开地下时才加载 */
  const loadIM=()=>{if(IM.__loaded)return;IM.__loaded=1;for(const n of IM.__names)IM[n]=farmImg(n)};
+ /* V2.59.43：打开农场后在后台空闲时预载地下素材，点精灵之家时已经下好；没打开农场就不下载 */
+ {const st=document.getElementById('stage'),pre=()=>{if(IM.__loaded)return;(window.requestIdleCallback||((f)=>setTimeout(f,1200)))(loadIM)};
+  if(st){if(st.classList.contains('farm-open'))pre();else{const mo=new MutationObserver(()=>{if(st.classList.contains('farm-open')){mo.disconnect();pre()}});mo.observe(st,{attributes:true,attributeFilter:['class']})}}}
  const ok=n=>IM[n]&&IM[n].complete&&IM[n].naturalWidth;let dirtPat=null;
  // 旧存档是 3 列：整体右移 1 列放进 6 列网格里
  {const C=st().col;if(!C.v2){const R={};for(const [k,t] of Object.entries(C.rooms)){const [c,r]=k.split(',').map(Number);R[(c+2)+','+r]=t}C.rooms=R;C.v2=1;F.save()}}
