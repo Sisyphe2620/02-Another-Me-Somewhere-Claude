@@ -6,7 +6,7 @@ import * as P2 from 'papercraft/lib/paperkit-2d.js';
 import { makeCard, layeredCard, clusterLayout, platform, imageCard } from 'papercraft/lib/paperkit-3d.js';
 import * as EX from 'papercraft/examples/countryside.js';
 import { createLife } from 'papercraft/lib/paper-life.js';
-import { createHarness } from './harness.js?v=02.59.3';
+import { createHarness } from './harness.js?v=02.59.4';
 
 // 这个世界自己的配色：清新的黄绿草地、清透的湖蓝水；箱子是棕色皮革（参考手账封面的质感）
 const C = {
@@ -19,7 +19,7 @@ const B = { x0: -24, x1: 24, z0: -17, z1: 13 };          // 箱子里的地面
 const POND = { x: -0.5, z: -3.9, rx: 12.3, rz: 10.2 };   // V2.59.0：按贴图 ground.webp 里池塘的位置量出来的
 const inPond = (x, z, k = 1) => ((x - POND.x) / (POND.rx * k)) ** 2 + ((z - POND.z) / (POND.rz * k)) ** 2 < 1;
 const pondPts = (k) => Array.from({ length: 48 }, (_, i) => { const a = i / 48 * Math.PI * 2, w = 1 + 0.06 * Math.sin(a * 3 + 1) + 0.04 * Math.sin(a * 5); return [POND.x + Math.cos(a) * POND.rx * k * w, POND.z + Math.sin(a) * POND.rz * k * w]; });
-const HERO_AT = [3, 1.6];                                 // 栈桥尽头（伸进池塘里）
+const HERO_AT = [-0.8, 1.4];   // V2.59.4：按用户标注的白框挪到池塘正前方                                 // 栈桥尽头（伸进池塘里）
 const H = createHarness({ ground: C.ground, view: { pitch: 52, dist: 105, target: [0, 1, -3] }, bounds: B, play: false, subject: HERO_AT, heroHeight: 3.6, autoOpen: false, transparent: true });
 H.scene.background = new H.THREE.Color(C.leatherD);
 // V2.58.1：箱子以外透明——最后一道调色里，没画到东西（深度=1）的像素输出全透明（预乘 alpha，颜色也清零）
@@ -35,7 +35,7 @@ const popup = (pts, paint, o = {}) => H.popup(pts, paint, { res: RES, ...o });
 const IMG = {};
 await Promise.all(['ground', 'pier', 'leather', 'lining', 'stickers', 'tent', 'fire', 'lantern', 'fisher1', 'fisher2', 'fisher3', 'sign', 'stump', 'mushroom', 'grass', 'flowers1', 'flowers2', 'rock1', 'rock2', 'bushA', 'bushB', 'bushF',
   ...[1, 2, 3, 4].map((i) => 'reed' + i), ...[1, 2, 3, 4, 5, 6, 7, 8].map((i) => 'tree' + i), ...[1, 2, 3, 4].map((i) => 'pine' + i), ...Array.from({ length: 12 }, (_, i) => 'bush' + (i + 1))].map((n) => {
-  const im = new Image(); im.src = new URL('../assets/fishcase/' + n + '.webp?v=02.59.3', import.meta.url).href; IMG[n] = im; return im.decode(); }));
+  const im = new Image(); im.src = new URL('../assets/fishcase/' + n + '.webp?v=02.59.4', import.meta.url).href; IMG[n] = im; return im.decode(); }));
 H.printGround(({ g, X, Z }) => {
   const x0 = Math.min(X(B.x0), X(B.x1)), y0 = Math.min(Z(B.z0), Z(B.z1));
   g.drawImage(IMG.ground, x0, y0, Math.abs(X(B.x1) - X(B.x0)), Math.abs(Z(B.z1) - Z(B.z0)));
@@ -258,25 +258,23 @@ function buildWorld() {
     let cur = -1; setPose = (k) => { if (k === cur) return; cur = k; frames.forEach((f, i) => (f.node.visible = i === k)); ROD_TIP.position.set(frames[k].tip[0], frames[k].tip[1], 0.1); };
     setPose(0); }
   // 露营：左下踩秃的空地上搭帐篷，旁边篝火、提灯
-  const TENT = [-16, 8.4];
+  const TENT = [15.5, -3.4];   // V2.59.4：挪到池塘右边（用户标注的黄框）
   card('tent', 4.2, { x: TENT[0], z: TENT[1], yaw: 0.2 }); mark(TENT[0], TENT[1], 4.5);
   card('fire', 1.7, { x: -10.6, z: 10.6 }); H.lamp(-10.6, 1.2, 10.6, 0.9, 7); mark(-10.6, 10.6, 1.8);
-  card('lantern', 3, { x: TENT[0] + 3.4, z: TENT[1] + 0.4 }); H.lamp(TENT[0] + 4, 2.2, TENT[1] + 0.4, 0.6, 6); mark(TENT[0] + 3.4, TENT[1] + 0.4, 1.4);   // 提灯挂在帐篷旁边
+  card('lantern', 3, { x: TENT[0] + 3.6, z: TENT[1] + 1.2 }); H.lamp(TENT[0] + 4.2, 2.2, TENT[1] + 1.2, 0.6, 6); mark(TENT[0] + 3.6, TENT[1] + 1.2, 1.4);   // 提灯挂在帐篷旁边
   card('sign', 1.9, { x: px + 2.6, z: pz + 3.4 }); mark(px + 2.6, pz + 3.4, 1.2);
-  // 池边的芦苇
+  // 池边的芦苇（V2.59.4：按用户标注的位置，投到池塘边上）
   rnd = P2.rng(77);
-  for (const [a, r] of [[2.3, 1.03], [2.75, 1.05], [3.5, 1.02], [3.95, 1.04], [5.6, 1.03], [0.2, 1.04], [0.75, 1.03], [4.7, 1.05]]) {
-    const x = POND.x + Math.cos(a) * POND.rx * r, z = POND.z + Math.sin(a) * POND.rz * r; if (Math.hypot(x - px, z - pz) < 3) continue;
-    card('reed' + (1 + Math.floor(rnd() * 4)), 1.9 + rnd() * 0.5, { x, z, yaw: (rnd() - 0.5) * 0.5, sway: 0.7 }); mark(x, z, 0.8); }
+  for (const [rx, rz] of [[-12.8, -10], [-14, -6.4], [-13.3, -2.3], [-12.6, 0.1], [7.2, -11.1], [9.5, -4], [9.8, -1.5], [-10.5, 3.5]]) {
+    const ang = Math.atan2((rz - POND.z) / POND.rz, (rx - POND.x) / POND.rx), k = 1.02 + rnd() * 0.05, x = POND.x + Math.cos(ang) * POND.rx * k, z = POND.z + Math.sin(ang) * POND.rz * k;
+    for (let j = 0; j < 2; j++) card('reed' + (1 + Math.floor(rnd() * 4)), 2 + rnd() * 0.6, { x: x + (j ? 0.9 : 0) * Math.cos(ang + 1.6), z: z + (j ? 0.9 : 0) * Math.sin(ang + 1.6), yaw: (rnd() - 0.5) * 0.5, sway: 0.7 });
+    mark(x, z, 1.2); }
   // 树沿着箱子边围一圈；空处放成组的灌木、花、蘑菇、石头
+  // 树（V2.59.4：按用户画的红圈位置和大小，比之前大约 1.6 倍）；大灌木按蓝线
   rnd = P2.rng(202);
-  const trees = [];
-  for (let k = 0; k < 400 && trees.length < 20; k++) {
-    const edge = rnd() < 0.75, x = edge ? (rnd() < 0.5 ? B.x0 + 2 + rnd() * 5 : B.x1 - 2 - rnd() * 5) : B.x0 + 2 + rnd() * (B.x1 - B.x0 - 4), z = edge ? B.z0 + 1.5 + rnd() * (B.z1 - B.z0 - 3) : B.z0 + 1.5 + rnd() * 2.5;
-    if (!free(x, z, 1.6) || trees.some(([tx, tz]) => Math.hypot(x - tx, z - tz) < 4.2)) continue;
-    trees.push([x, z]); mark(x, z, 1.8);
-    if (rnd() < 0.3) card('pine' + (1 + Math.floor(rnd() * 4)), 5.6 + rnd() * 1.6, { x, z, sway: 0.4 }); else card('tree' + (1 + Math.floor(rnd() * 8)), 5 + rnd() * 1.6, { x, z, sway: 0.6 });
-  }
+  const TREES = [[-19.6, -13.4], [-14.4, -13.2], [-7.3, -14.0], [5.3, -12.0], [10.1, -13.8], [15.7, -11.0], [12.9, -8.4], [17.5, -6.7], [19.6, -1.5], [20.1, 6.3], [15.2, 10.6], [-21.8, -9.2], [-16.3, -7.1], [-20.5, 5.5]];
+  TREES.forEach(([x, z], i) => { mark(x, z, 2.6); if (i % 4 === 2) card('pine' + (1 + Math.floor(rnd() * 4)), 8.4 + rnd() * 1.2, { x, z, sway: 0.4 }); else card('tree' + (1 + Math.floor(rnd() * 8)), 7.8 + rnd() * 1.4, { x, z, sway: 0.5 }); });
+  for (const [x, z, n] of [[-10.8, -12.6, 'bush3'], [-6.2, -15, 'bush9'], [11.6, -10, 'bush1']]) { card(n, 2.8, { x, z, sway: 0.3 }); mark(x, z, 2.4); }
   const SMALL = [['bushA', 1.7], ['bushB', 1.7], ['bushF', 1.7], ['flowers1', 1.3], ['flowers2', 1.3], ['grass', 1.2], ['mushroom', 1.2], ['rock1', 1.3], ['rock2', 0.9], ['stump', 1.2],
     ...Array.from({ length: 12 }, (_, i) => ['bush' + (i + 1), 1.4 + (i % 3) * 0.25])];
   for (let k = 0; k < 220; k++) {
