@@ -99,43 +99,102 @@
   'Granny Crane wrote to me. She says you\'re doing well. Her handwriting is lovely, like a row of tiny footprints.',
   'The lights at Origin are on again. Whether you come home or not, I won\'t worry anymore. You\'re always on the road, and always home.']};
  const letters=()=>{const H=(E.cycle||1)>1?HOME2:HOME;return H[LANG]||(String(LANG).startsWith('zh')?H.zh:H.en)};
+ /* V2.59.58 用户要求（方案 1+2 + 地图碎片）：
+    · 车站等级 lv：0 没有碎片；1 收集到地图碎片（简陋小站，1 星）；2 翻修一新（2 星）；3 两层车站（3 星）。
+    · 第一次停稳时点车站上的「地图碎片」才收集到，错过就等下次轮到这站；收集后要到下一次停靠才能升级，每次停靠最多升一级，也要亲手点车站上的「升级」。
+    · 车站翻修（lv≥2）后才卖明信片；寄出的明信片隔天才有回信，一天最多来一封家书。 */
+ Object.assign(I18N.zh,{'eco.frag':'地图碎片','eco.fragGot':'收集到{st}的地图碎片！在手账「地图」页能看到','eco.upTok':'升级车站','eco.upTitle':'升级{st}',
+  'eco.upCost':'需要 {c} 金币、{b} 颗咖啡豆','eco.upGo':'升级','eco.upLater':'下次再说','eco.upNext':'下次停靠就能看到新样子',
+  'eco.postLock':'这座车站翻修一新之后，才有明信片卖。','eco.renoStars':'车站等级','eco.renoHint0':'停靠时点车站上的「地图碎片」收集它，之后才能修缮。','eco.renoHint':'停靠时点车站上的「升级车站」，每次停靠最多升一级。','eco.renoMax':'这座车站已经修到最好了，谢谢你。',
+  'eco.wait':'家书在路上，明天才到','mp.title':'旅行地图','mp.hint':'到每座整点大站，停稳时点车站上的地图碎片收集它。集齐 12 片，就是远方号的整条路线。','mp.got':'已收集 {n} / 12','mp.stars':'★ 越多，车站修得越好：一星收集、二星翻修、三星加盖两层'});
+ Object.assign(I18N.en,{'eco.frag':'Map piece','eco.fragGot':'Got the map piece of {st}! See the Map page in your journal','eco.upTok':'Upgrade station','eco.upTitle':'Upgrade {st}',
+  'eco.upCost':'Needs {c} coins and {b} beans','eco.upGo':'Upgrade','eco.upLater':'Later','eco.upNext':'You\'ll see the new look next stop',
+  'eco.postLock':'Postcards are sold once this station is restored.','eco.renoStars':'Station level','eco.renoHint0':'Tap the map piece on the station when stopped to collect it; then you can restore it.','eco.renoHint':'Tap "Upgrade station" on the station when stopped, one level per stop.','eco.renoMax':'This station is fully restored. Thank you.',
+  'eco.wait':'A letter is on its way, arriving tomorrow','mp.title':'Travel Map','mp.hint':'At each hourly station, tap the map piece on the station while stopped. Collect all 12 to see the whole route.','mp.got':'{n} / 12 collected','mp.stars':'More ★ means a better station: 1 collected, 2 restored, 3 two floors'});
+ E.sentAt=E.sentAt||{};E.cards.forEach(i=>{if(!E.sentAt[i])E.sentAt[i]=Date.now()});
+ const DAY=ts=>Math.floor((ts-new Date(ts).getTimezoneOffset()*60000)/864e5);
+ function availCount(){let prev=-1e9,n=0;const today=DAY(Date.now());for(const i of E.cards){const d=Math.max(DAY(E.sentAt[i]||0)+1,prev+1);if(d>today)break;prev=d;n++}return n}
+ setInterval(()=>{const n=availCount();if(n>(E.noti||0)){E.noti=n;save();window.sfx?.sparkle?.();toast(t('eco.letterNew'))}},5000);
  function openLetters(){
   let o=document.querySelector('.eco-pop');if(!o){o=document.createElement('div');o.className='eco-pop';document.body.append(o);o.addEventListener('click',e=>{if(e.target===o||e.target.closest('.carview-close'))o.hidden=true})}
-  const L=letters().slice(0,E.cards.length);E.read=E.cards.length;save();
-  o.innerHTML=`<div class="cf-paper"><button class="carview-close" aria-label="✕">✕</button><h3>${t('eco.lettersTitle')}${(E.cycle||1)>1?' · '+t('eco.cycle',{n:E.cycle}):''}</h3>${L.length?L.map((s,i)=>`<p><b>${i+1}.</b> ${s}</p>`).join(''):`<p>${t('eco.noLetter')}</p>`}</div>`;o.hidden=false}
+  const n=availCount(),L=letters().slice(0,n);E.read=n;E.noti=Math.max(E.noti||0,n);save();
+  o.innerHTML=`<div class="cf-paper"><button class="carview-close" aria-label="✕">✕</button><h3>${t('eco.lettersTitle')}${(E.cycle||1)>1?' · '+t('eco.cycle',{n:E.cycle}):''}</h3>${L.length?L.map((s,i)=>`<p><b>${i+1}.</b> ${s}</p>`).join(''):`<p>${t('eco.noLetter')}</p>`}${E.cards.length>n?`<p class="ws-meta">✉ ${t('eco.wait')}</p>`:''}</div>`;o.hidden=false}
  addEventListener('keydown',e=>{const o=document.querySelector('.eco-pop');if(e.key==='Escape'&&o&&!o.hidden)o.hidden=true});
- function sendCard(i){if(E.cards.includes(i)||!coins(CARD_PRICE))return false;window.sfx?.buy();E.cards.push(i);save();setTimeout(()=>{window.sfx?.sparkle?.();toast(t('eco.letterNew'))},1500);return true}
+ function sendCard(i){if(E.cards.includes(i)||lv(i)<2||!coins(CARD_PRICE))return false;window.sfx?.buy();E.cards.push(i);E.sentAt[i]=Date.now();save();toast(t('eco.wait'));return true}
 
- // ---------- 车站修缮 ----------
- /* V2.59.55 用户调整：车站三个样子——1 级简陋旧的一层小站（-a 图，初始）→ 2 级翻修一新、仍是一层（-b 图）→ 3 级就是现在的两层车站（原图）。所以修缮是 2 个阶段 */
- const STAGES=[{c:600,b:150,name:{zh:'把旧车站翻修一新',en:'Restore the old station'}},{c:2000,b:500,name:{zh:'加盖第二层',en:'Build a second floor'}}];
- const R=i=>{const r=E.reno[i]||(E.reno[i]={s:0,c:0,b:0});if(r.s>2)r.s=2;return r};
- const stage=i=>R(i).s;
- const capBonus=i=>stage(i)>=1?20:0,stallBonus=i=>stage(i)>=1?2:0;
- function give(i,kind){const r=R(i),S=STAGES[r.s];if(!S)return;
-  if(kind==='c'){const n=Math.min(100,S.c-r.c);if(n<=0||!coins(n))return;r.c+=n}else{const n=Math.min(40,S.b-r.b);if(n<=0||!beans(n))return;r.b+=n}
-  window.sfx?.coin?.();if(r.c>=S.c&&r.b>=S.b){r.s++;r.c=0;r.b=0;window.sfx?.sparkle?.();toast(t('eco.renoDone',{st:HOUR_STATIONS[i]})+' '+t('eco.renoR'+r.s))}save()}
- // 车站图：0 级 station-NN-a.webp、1 级 station-NN-b.webp、2 级原图。图还没放进来就用原图；
- // 招牌位置登记在 STATION_SIGNS 的 'NNa' / 'NNb'（没登记就用默认位置）
- const NN=i=>String(i+1).padStart(2,'0'),VAR=['a','b',''],vOK={};
- function preloadV(i,v){const k=i+v;if(k in vOK)return;vOK[k]=false;const im=new Image();im.onload=()=>vOK[k]=true;im.src='assets/stations/station-'+NN(i)+'-'+v+'.webp'}
- HOUR_STATIONS.forEach((_,i)=>{const v=VAR[stage(i)];if(v)preloadV(i,v)});
- function stationImg(name,img){const i=HOUR_STATIONS.indexOf(name);if(i<0||!img)return null;const v=VAR[stage(i)];if(v)preloadV(i,v);
+ // ---------- 车站等级：地图碎片 + 修缮 ----------
+ const UPS=[null,null,{c:600,b:150},{c:2000,b:500}];   /* 升到 2 级、3 级的花费 */
+ const R=i=>{const r=E.reno[i]||(E.reno[i]={lv:0});if(r.lv==null)r.lv=r.s>0?Math.min(3,r.s+1):0;return r};
+ const lv=i=>R(i).lv;
+ const capBonus=i=>lv(i)>=2?20:0,stallBonus=i=>lv(i)>=2?2:0;
+ // 车站图：0、1 级 station-NN-a.webp（简陋），2 级 -b（翻新），3 级原图。图没放进来就用原图；招牌位置登记在 STATION_SIGNS 'NNa'/'NNb'
+ const NN=i=>String(i+1).padStart(2,'0'),VAR=['a','a','b',''],vOK={};
+ function preloadV(i,v){const k=i+v;if(k in vOK)return;vOK[k]=false;const im=new Image();im.onload=()=>{vOK[k]=true;drawMap()};im.src='assets/stations/station-'+NN(i)+'-'+v+'.webp'}
+ HOUR_STATIONS.forEach((_,i)=>{const v=VAR[lv(i)];if(v)preloadV(i,v)});
+ const imgOf=i=>{const v=VAR[lv(i)];return v&&vOK[i+v]?'assets/stations/station-'+NN(i)+'-'+v+'.webp':'assets/stations/station-'+NN(i)+'.webp'};
+ function stationImg(name,img){const i=HOUR_STATIONS.indexOf(name);if(i<0||!img)return null;const v=VAR[lv(i)];if(v)preloadV(i,v);
   return v&&vOK[i+v]?{img:'assets/stations/station-'+NN(i)+'-'+v+'.webp',sign:NN(i)+v}:null}
+ const visitKey=i=>(window.cafe?.hourKey?.()||'')+'#'+i;
+ // 停稳在大站时，车站左上角浮一个小按钮：没碎片→「地图碎片」；有碎片、这次停靠还没动过、没满级→「升级车站」
+ const tok=document.createElement('button');tok.type='button';tok.className='eco-tok';tok.hidden=true;document.querySelector('.railscene')?.append(tok);
+ function curStation(){if(typeof trainMotion==='undefined'||trainMotion.stationKind?.()!=='big'||trainMotion.getState().phase!=='stopped')return -1;return HOUR_STATIONS.indexOf(trainMotion.stationName?.()||'')}
+ setInterval(()=>{const i=curStation();let kind='';if(i>=0){const r=R(i);if(r.lv===0)kind='frag';else if(r.lv<3&&r.visit!==visitKey(i))kind='up'}
+  if(!kind){tok.hidden=true;tok.dataset.k='';return}
+  if(tok.dataset.k!==kind+i){tok.dataset.k=kind+i;tok.dataset.i=i;tok.className='eco-tok eco-tok-'+kind;tok.innerHTML=kind==='frag'?'<i>🗺</i><span>'+t('eco.frag')+'</span>':'<i>🔨</i><span>'+t('eco.upTok')+'</span>';tok.hidden=false;tok.classList.add('pop')}
+  const sc=document.querySelector('.railscene'),se=document.querySelector('.tstation');if(sc&&se){const A=sc.getBoundingClientRect(),S=se.getBoundingClientRect(),k=A.width/sc.offsetWidth||1;tok.style.left=Math.round((S.left-A.left+S.width*.12)/k)+'px';tok.style.bottom=Math.round((A.bottom-S.top)/k-30)+'px'}},700);
+ tok.addEventListener('click',()=>{const i=+tok.dataset.i,r=R(i);if(curStation()!==i)return;
+  if(r.lv===0){r.lv=1;r.visit=visitKey(i);save();window.sfx?.sparkle?.();toast(t('eco.fragGot',{st:HOUR_STATIONS[i]}));tok.hidden=true;tok.dataset.k='';drawMap();return}
+  if(r.lv>=3||r.visit===visitKey(i))return;const U=UPS[r.lv+1];
+  let o=document.querySelector('.eco-pop');if(!o){o=document.createElement('div');o.className='eco-pop';document.body.append(o);o.addEventListener('click',e=>{if(e.target===o||e.target.closest('.carview-close'))o.hidden=true})}
+  o.innerHTML=`<div class="cf-paper eco-upbox"><button class="carview-close" aria-label="✕">✕</button><h3>${t('eco.upTitle',{st:HOUR_STATIONS[i]})}</h3><p class="eco-stars">${stars(r.lv)} → ${stars(r.lv+1)}</p><p>${t('eco.renoR'+(r.lv-1+1))}</p><p class="ws-meta">${t('eco.upCost',{c:U.c,b:U.b})}</p><p><button class="fp-btn" data-go>${t('eco.upGo')}</button> <button class="cf-mini" data-no>${t('eco.upLater')}</button></p></div>`;o.hidden=false;
+  o.querySelector('[data-no]').onclick=()=>o.hidden=true;
+  o.querySelector('[data-go]').onclick=()=>{if(curStation()!==i||R(i).visit===visitKey(i)){o.hidden=true;return}const s=C(),f=F();
+   if(!s||s.coins<U.c){toast(t('eco.noCoin',{n:U.c-(s?.coins||0)}));return}if(!f||f.beans()<U.b){toast(t('eco.noBean',{n:U.b}));return}
+   s.coins-=U.c;window.cafe.save();f.spendBeans(U.b);f.save?.();r.lv++;r.visit=visitKey(i);save();preloadV(i,VAR[r.lv]||'b');window.sfx?.sparkle?.();
+   o.hidden=true;toast(t('eco.renoDone',{st:HOUR_STATIONS[i]})+' '+t('eco.upNext'));tok.hidden=true;tok.dataset.k='';drawMap()}});
+ const stars=n=>'★'.repeat(Math.max(0,n))+'☆'.repeat(Math.max(0,3-n));
+
+ // ---------- 手账「地图」页：12 片撕开的地图碎片，左页 1–6 站、右页 7–12 站 ----------
+ const pages=[];
+ {const old=assets.find(a=>a.key==='map');if(old){old.key='map-ph';if(old.el)old.el.style.display='none'}
+  for(const side of ['left','right']){const c=document.createElement('canvas');c.width=880;c.height=820;
+   const a={key:'map',side,x:14,y:20,w:440,h:410,mapPage:true,src:''};const card=document.createElement('div');card.className='card';Object.assign(card.style,{left:a.x+'px',top:a.y+'px',width:a.w+'px',height:a.h+'px'});
+   const im=document.createElement('img');im.alt='';card.append(im);document.getElementById(side)?.append(card);a.el=card;a.img=im;a.cv=c;assets.push(a);pages.push(a)}
+  const _rise=rise;rise=(a,p)=>a.mapPage?0:_rise(a,p)}
+ const thumbs={};const thumb=i=>{const src=imgOf(i);if(!thumbs[src]){const im=new Image();im.onload=()=>drawMap();im.src=src;thumbs[src]=im}return thumbs[src]};
+ let mapT=0;function drawMap(){clearTimeout(mapT);mapT=setTimeout(drawMapNow,60)}
+ function drawMapNow(){const got=HOUR_STATIONS.filter((_,i)=>lv(i)>0).length;
+  pages.forEach((a,pi)=>{const c=a.cv,g=c.getContext('2d'),W=c.width,H=c.height;g.clearRect(0,0,W,H);
+   g.fillStyle='#5a4630';g.textAlign='left';g.textBaseline='top';
+   if(pi===0){g.font='600 44px "Songti SC",Georgia,serif';g.fillText(t('mp.title'),24,10);g.font='26px "Songti SC",Georgia,serif';g.fillStyle='#8a6a40';g.fillText(t('mp.got',{n:got}),26,64)}
+   else{g.font='22px "Songti SC",Georgia,serif';g.fillStyle='#8a6a40';wrap(g,got?t('mp.stars'):t('mp.hint'),24,18,W-48,30)}
+   for(let k=0;k<6;k++){const i=pi*6+k,cx=k%2,cy=k>>1,x=24+cx*424,y=118+cy*232,w=408,h=218;piece(g,i,x,y,w,h)}});
+  pages.forEach(a=>{const url=a.cv.toDataURL('image/png');a.src=url;a.img.src=url;if(typeof three!=='undefined'&&three?.retex)three.retex(a,url)})}
+ function wrap(g,s,x,y,w,lh){let line='';for(const ch of s){if(g.measureText(line+ch).width>w){g.fillText(line,x,y);y+=lh;line=ch}else line+=ch}g.fillText(line,x,y)}
+ function piece(g,i,x,y,w,h){const L=lv(i);let r=i*977+13;const rnd=()=>((r=(r*16807)%2147483647)/2147483647);
+  const pts=[];const N=9,jag=()=>(rnd()-.5)*12;for(let k=0;k<=N;k++)pts.push([x+w*k/N,y+jag()]);for(let k=1;k<=N;k++)pts.push([x+w+jag(),y+h*k/N]);for(let k=N-1;k>=0;k--)pts.push([x+w*k/N,y+h+jag()]);for(let k=N-1;k>0;k--)pts.push([x+jag(),y+h*k/N]);
+  g.beginPath();pts.forEach(([px,py],k)=>k?g.lineTo(px,py):g.moveTo(px,py));g.closePath();
+  if(!L){g.setLineDash([10,8]);g.strokeStyle='#b8a27c';g.lineWidth=3;g.stroke();g.setLineDash([]);g.fillStyle='#b8a27c';g.font='600 64px Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.fillText('?',x+w/2,y+h/2-14);g.font='24px "Songti SC",Georgia,serif';g.fillText((i+1)+' : 00',x+w/2,y+h/2+40);g.textAlign='left';g.textBaseline='top';return}
+  g.save();g.shadowColor='rgba(60,40,20,.25)';g.shadowBlur=8;g.shadowOffsetY=3;g.fillStyle='#f3e4c2';g.fill();g.restore();g.strokeStyle='#b58f5a';g.lineWidth=2.5;g.stroke();
+  g.save();g.clip();g.strokeStyle='rgba(150,120,80,.35)';g.lineWidth=2;g.setLineDash([6,8]);g.beginPath();g.moveTo(x,y+h*.75);g.bezierCurveTo(x+w*.3,y+h*.55,x+w*.6,y+h*.95,x+w,y+h*.7);g.stroke();g.setLineDash([]);
+   const im=thumb(i);if(im.complete&&im.naturalWidth){const bw=w-40,bh=h-74,s=Math.min(bw/im.naturalWidth,bh/im.naturalHeight),iw=im.naturalWidth*s,ih=im.naturalHeight*s;g.drawImage(im,x+(w-iw)/2,y+12+(bh-ih)/2,iw,ih)}g.restore();
+  g.fillStyle='#5a4630';g.font='600 26px "Songti SC",Georgia,serif';g.textAlign='left';g.textBaseline='alphabetic';g.fillText(HOUR_STATIONS[i],x+18,y+h-18);
+  g.textAlign='right';g.font='32px Georgia,serif';for(let k=0;k<3;k++){g.fillStyle=k<L?'#e0a63a':'rgba(0,0,0,0)';g.strokeStyle='#b07a2a';g.lineWidth=1.5;const sx=x+w-20-(2-k)*34;g.fillText('★',sx,y+h-16);g.strokeText('★',sx,y+h-16)}
+  g.textAlign='left';g.textBaseline='top'}
+ drawMap();
+
  // ---------- 小摊面板里加的几块 ----------
  function stallExtra(body,i){
-  const ING=window.cafe.INGREDIENTS,stn=HOUR_STATIONS[i],r=R(i),S=STAGES[r.s];
+  const ING=window.cafe.INGREDIENTS,stn=HOUR_STATIONS[i],L=lv(i);
   let h='';
-  if(r.s>=2){const id=Object.keys(ING).find(k=>ING[k].from===(i+6)%12);if(id){const g=ING[id];h+=`<div class="pb-card ws-stallcard">${window.cafe.ingSvg(id,90)}<div><h3>${t('eco.second')}：${g.name}</h3><p>${g.desc}</p><button class="fp-btn" data-eco2="${id}">${t('eco.buyOne',{p:g.price})}</button></div></div>`}}
-  h+=`<div class="pb-card eco-post"><div class="eco-card"><img src="assets/stations/station-${String(i+1).padStart(2,'0')}.webp" alt=""><span>${stn}</span></div><div><h3>✉ ${t('eco.post')} <small>${t('eco.postAll',{n:E.cards.length})}</small></h3><p>${t('eco.postDesc',{st:stn})}</p>
-   ${E.cards.includes(i)?`<p class="ws-meta">${t('eco.postSent')}</p>`:`<button class="fp-btn" data-ecocard>${t('eco.postBuy',{p:CARD_PRICE})}</button>`} <button class="cf-mini" data-ecoletters>${t('eco.letters')}</button></div></div>`;
-  h+=`<div class="pb-card eco-reno"><h3>🛠 ${t('eco.reno')}</h3>`+(S?`<p>${t('eco.renoStage',{s:r.s+1,name:S.name[LANG]||S.name.en||S.name.zh})}</p><div class="eco-bar"><i style="width:${Math.round(((r.c/S.c)+(r.b/S.b))*50)}%"></i></div><p class="ws-meta">${t('eco.renoNeed',{c:S.c-r.c,b:S.b-r.b})} · ${t('eco.renoR'+(r.s+1))}</p>
-   <button class="cf-mini" data-ecogive="c" ${r.c>=S.c?'disabled':''}>${t('eco.renoGiveC',{n:Math.min(100,S.c-r.c)})}</button> <button class="cf-mini" data-ecogive="b" ${r.b>=S.b?'disabled':''}>${t('eco.renoGiveB',{n:Math.min(40,S.b-r.b)})}</button>`:`<p>${t('eco.renoAll')}</p>`)+`</div>`;
+  if(L>=3){const id=Object.keys(ING).find(k=>ING[k].from===(i+6)%12);if(id){const g=ING[id];h+=`<div class="pb-card ws-stallcard">${window.cafe.ingSvg(id,90)}<div><h3>${t('eco.second')}：${g.name}</h3><p>${g.desc}</p><button class="fp-btn" data-eco2="${id}">${t('eco.buyOne',{p:g.price})}</button></div></div>`}}
+  h+=`<div class="pb-card eco-post"><div class="eco-card"><img src="${imgOf(i)}" alt=""><span>${stn}</span></div><div><h3>✉ ${t('eco.post')} <small>${t('eco.postAll',{n:E.cards.length})}</small></h3>`+
+   (L<2?`<p>${t('eco.postLock')}</p>`:`<p>${t('eco.postDesc',{st:stn})}</p>${E.cards.includes(i)?`<p class="ws-meta">${t('eco.postSent')}</p>`:`<button class="fp-btn" data-ecocard>${t('eco.postBuy',{p:CARD_PRICE})}</button>`}`)+` <button class="cf-mini" data-ecoletters>${t('eco.letters')}</button></div></div>`;
+  h+=`<div class="pb-card eco-reno"><h3>🛠 ${t('eco.renoStars')} <span class="eco-stars">${stars(L)}</span></h3><p class="ws-meta">${L===0?t('eco.renoHint0'):L<3?t('eco.renoHint')+' '+t('eco.upCost',{c:UPS[L+1]?.c||0,b:UPS[L+1]?.b||0}):t('eco.renoMax')}</p></div>`;
   body.insertAdjacentHTML('beforeend',h);
   const rerender=()=>window.amsEco._stall?.render?.();
   body.querySelector('[data-ecocard]')?.addEventListener('click',()=>{if(sendCard(i))rerender()});
   body.querySelector('[data-ecoletters]')?.addEventListener('click',openLetters);
-  body.querySelectorAll('[data-ecogive]').forEach(b=>b.addEventListener('click',()=>{give(i,b.dataset.ecogive);rerender()}));
   body.querySelector('[data-eco2]')?.addEventListener('click',e=>{const id=e.target.dataset.eco2,g=ING[id];if(!coins(g.price))return;const s=C();s.inv[id]=(s.inv[id]||0)+1;window.cafe.save();window.sfx?.buy();toast('+1 '+g.name)});
  }
 
@@ -166,7 +225,7 @@
   b.onclick=()=>{if(!coins(U.price))return;window.sfx?.sparkle?.();E.up[key]=1;save();try{trainLayout.reset(key)}catch(e){}toast(t('eco.upDone',{name:U.name}));setTimeout(()=>location.reload(),1600)};
   (ov.querySelector('.carview-tip')||ov).before(b)},600);
  /* 新的旅程（二周目）：明信片和家书重来一轮、换第二组家书；金币、豆子、收藏、车站和列车都保留 */
- function newJourney(){E.cycle=(E.cycle||1)+1;E.cards=[];E.read=0;E.originDone=false;save()}
- window.amsEco={save,newJourney,onSettle,stallExtra,capBonus,stallBonus,stationImg,openLetters,wallOwned,buyWall,WALL_PRICE,LIVERIES,LIV_PRICE,livOwned:id=>E.liv.includes(id),livery:()=>E.livery,setLivery,applyLivery,state:()=>E,_stall:null};
+ function newJourney(){E.cycle=(E.cycle||1)+1;E.cards=[];E.sentAt={};E.read=0;E.noti=0;E.originDone=false;save()}
+ window.amsEco={save,newJourney,availCount,lv,drawMap,onSettle,stallExtra,capBonus,stallBonus,stationImg,openLetters,wallOwned,buyWall,WALL_PRICE,LIVERIES,LIV_PRICE,livOwned:id=>E.liv.includes(id),livery:()=>E.livery,setLivery,applyLivery,state:()=>E,_stall:null};
  window.openHomeLetters=openLetters;
 })();

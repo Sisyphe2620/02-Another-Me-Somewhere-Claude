@@ -163,3 +163,12 @@
 .cv-price::before{content:''}
 .wl-item.wl-lock i{opacity:.55}
 .wl-item.wl-lock span{color:#8a6a2a}
+/* V2.59.58 车站上的地图碎片 / 升级按钮（economy.js 按 .tstation 位置放） */
+.eco-tok{position:absolute;z-index:9;pointer-events:auto;display:flex;align-items:center;gap:6px;padding:6px 12px 6px 8px;border:0;border-radius:999px;background:#fffaf0;color:#5b3c14;box-shadow:0 0 0 2.5px #6b4a2a,0 0 16px #ffd56a99,0 6px 12px #0003;font:700 13px "Songti SC",Georgia,serif;cursor:pointer;animation:wsbob 1.6s ease-in-out infinite}
+.eco-tok[hidden]{display:none}
+.eco-tok i{font-style:normal;font-size:18px}
+.eco-tok-frag{background:#fff4d6}
+.eco-tok.pop{animation:wsPop .45s cubic-bezier(.3,1.6,.5,1),wsbob 1.6s ease-in-out .45s infinite}
+.eco-stars{color:#d79a2e;letter-spacing:2px}
+.eco-upbox{text-align:center}
+@media(prefers-reduced-motion:reduce){.eco-tok,.eco-tok.pop{animation:none}}
