@@ -316,17 +316,14 @@ function buildCase() {
   const wall = (w, d, x, z, face) => { const mats = leatherBox(w, HW, d); if (face) mats[4] = face; const m = new T3.Mesh(new T3.BoxGeometry(w, HW, d), mats); m.position.set(x, BOT + HW / 2, z); m.castShadow = m.receiveShadow = true; g.add(m); };
   wall(W + Tk * 2, Tk, 0, B.z0 - Tk / 2); wall(W + Tk * 2, Tk, 0, B.z1 + Tk / 2);   // V2.59.2：正面整面就是那张贴纸皮面（图本身带包角和缝线，和箱壁比例几乎一样）
   /* V2.59.7：左右两面箱壁之前被上一行的 // 注释吃掉了，所以侧面是空的 */ wall(Tk, D2, B.x0 - Tk / 2, (B.z0 + B.z1) / 2); wall(Tk, D2, B.x1 + Tk / 2, (B.z0 + B.z1) / 2);
-  // V2.59.5：四边箱沿：一圈深色皮包边压在箱壁顶上（左右两边之前从正面几乎看不出边）
-  { const rimM = leatherBox(1, 0.7, 1).map((m) => { m.color = new T3.Color(CASE_RIM); return m; }), RT = Tk + 0.7, RH = 0.7;
-    for (const [w, d, x, z] of [[W + Tk * 2 + 0.7, RT, 0, B.z0 - Tk / 2], [W + Tk * 2 + 0.7, RT, 0, B.z1 + Tk / 2], [RT, D2 + Tk * 2, B.x0 - Tk / 2, (B.z0 + B.z1) / 2], [RT, D2 + Tk * 2, B.x1 + Tk / 2, (B.z0 + B.z1) / 2]]) {
-      const m = new T3.Mesh(new T3.BoxGeometry(w, RH, d), rimM); m.position.set(x, H0 - 0.4 + RH / 2 - 0.05, z); m.castShadow = true; g.add(m); } }
-  for (const [x, z] of [[B.x0 - Tk / 2, B.z0 - Tk / 2], [B.x1 + Tk / 2, B.z0 - Tk / 2], [B.x0 - Tk / 2, B.z1 + Tk / 2], [B.x1 + Tk / 2, B.z1 + Tk / 2]]) { const m = new T3.Mesh(new T3.BoxGeometry(Tk * 1.6, H0 * 0.5, Tk * 1.6), brass); m.position.set(x, H0 - 0.9, z); g.add(m); const m2 = m.clone(); m2.position.y = BOT + 0.9; g.add(m2); }
+  /* V2.59.21：去掉箱壁顶上那一圈额外的包边（真皮箱没有），箱盖直接扣在箱壁上 */
+  for (const [x, z] of [[B.x0 - Tk / 2, B.z0 - Tk / 2], [B.x1 + Tk / 2, B.z0 - Tk / 2], [B.x0 - Tk / 2, B.z1 + Tk / 2], [B.x1 + Tk / 2, B.z1 + Tk / 2]]) { const m = new T3.Mesh(new T3.BoxGeometry(Tk * 1.6, H0 * 0.5, Tk * 1.6), brass); m.position.set(x, H0 - 0.4 - H0 * 0.25, z); g.add(m); const m2 = m.clone(); m2.position.y = BOT + 0.9; g.add(m2); }
   { const floor = new T3.Mesh(new T3.BoxGeometry(W + Tk * 2, Tk, D2 + Tk * 2), leatherBox(W + Tk * 2, Tk, D2 + Tk * 2)); floor.position.set(0, BOT + Tk / 2, (B.z0 + B.z1) / 2); g.add(floor); }
   // 箱盖：铰链在后壁上沿，往后仰；朝里那面是内衬贴图（按贴图比例定箱盖高度，不变形）
   /* V2.59.20 箱盖做成和下半箱一样的"浅盒子"：顶板 + 四面边，凹进去的深度比下半箱浅一点（0.85 倍）。
      铰链在后沿；lid 的本地 y 是箱子前后方向，本地 -z 是盒子的深度（合上时朝上） */
-  const LW = W + Tk * 2 + 0.7, lidH = D2 + Tk * 2 + 0.7, LD = Math.min(HW * 0.85, 7), PT = Tk * 0.8, lid = new T3.Group();
-  lid.position.set(0, H0 + 0.25, B.z0 - Tk - 0.35); lid.rotation.x = lidA;
+  const LW = W + Tk * 2, lidH = D2 + Tk * 2, LD = Math.min(HW * 0.85, 7), PT = Tk * 0.8, lid = new T3.Group();
+  lid.position.set(0, H0 - 0.4, B.z0 - Tk); lid.rotation.x = lidA;
   const inM = new T3.MeshLambertMaterial({ color: CASE_IN }), outM = new T3.MeshLambertMaterial({ color: CASE });
   const part = (w, h, d, x, y, z, innerFace) => { const mats = Array(6).fill(outM); if (innerFace != null) mats[innerFace] = inM; const m = new T3.Mesh(new T3.BoxGeometry(w, h, d), mats); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; lid.add(m); return m; };
   const lidM = part(LW, lidH, PT, 0, lidH / 2, -LD + PT / 2, 4);   /* 顶板，+z 面朝里 */
@@ -340,7 +337,7 @@ function buildCase() {
     for (const sx of [-3, 3]) { const m = new T3.Mesh(new T3.BoxGeometry(1.1, 1.3, 0.5), brass); m.position.set(sx, yTop - 1.4, zf + 0.2); g.add(m); }
     for (const sx of [-W * 0.32, W * 0.32]) { const m = new T3.Mesh(new T3.BoxGeometry(2, 1.6, 0.45), brass); m.position.set(sx, yTop - 0.6, zf + 0.25); m.castShadow = true; g.add(m);
       const k = new T3.Mesh(new T3.BoxGeometry(0.6, 0.5, 0.2), new T3.MeshLambertMaterial({ color: '#7a5a24' })); k.position.set(sx, yTop - 0.75, zf + 0.5); g.add(k); }
-    for (const sx of [-W * 0.32, W * 0.32]) { const m = new T3.Mesh(new T3.CylinderGeometry(0.45, 0.45, 3, 12), brass); m.rotation.z = Math.PI / 2; m.position.set(sx, H0 + 0.25, B.z0 - Tk - 0.35); g.add(m); } }
+    for (const sx of [-W * 0.32, W * 0.32]) { const m = new T3.Mesh(new T3.CylinderGeometry(0.45, 0.45, 3, 12), brass); m.rotation.z = Math.PI / 2; m.position.set(sx, H0 - 0.4, B.z0 - Tk); g.add(m); } }
 
   H.scene.add(g);
 }
