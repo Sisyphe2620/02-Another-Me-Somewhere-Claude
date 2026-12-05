@@ -60,6 +60,13 @@
  function closeSea(){unlock2.hidden=true;sea.classList.remove('on');setTimeout(()=>{sea.hidden=true;seaFish.innerHTML='';seaList=[]},250);lastFocus?.focus?.()}
  document.addEventListener('pointermove',e=>{if(sea.hidden)return;const r=sea.getBoundingClientRect(),k=r.width/sea.clientWidth;pointer={x:(e.clientX-r.left)/k,y:(e.clientY-r.top)/k}});
  sea.addEventListener('pointerleave',()=>pointer=null);
+ /* V2.59.24：桌面版鱼缸动态壁纸窗口在桌面图标后面，收不到鼠标；主窗口（透明、鼠标会转发过来）把鼠标的屏幕坐标
+    用 BroadcastChannel 发给壁纸窗口，壁纸窗口换算成自己的坐标，鱼照样会躲 */
+ const fwChan='BroadcastChannel' in window?new BroadcastChannel('ams-fishwall'):null;let fwIdle=0;
+ if(fwChan){
+  if(document.documentElement.classList.contains('fishwall'))fwChan.onmessage=({data:d})=>{if(!d||sea.hidden)return;const cx=d.x-window.screenX,cy=d.y-window.screenY,r=sea.getBoundingClientRect(),k=r.width/sea.clientWidth;pointer={x:(cx-r.left)/k,y:(cy-r.top)/k};clearTimeout(fwIdle);fwIdle=setTimeout(()=>pointer=null,600)};
+  else addEventListener('mousemove',e=>{if(window.fishWallOn)fwChan.postMessage({x:e.screenX,y:e.screenY})},{passive:true});
+ }
  // V2.55.0 锁定：鱼一直在屏幕上游，点空白、按 Esc 都不会关；右上角小按钮解锁
  const setLock=on=>{
   // V2.57.0：桌面版透明模式（Windows）锁定时，把鱼缸做成真正的动态壁纸：另开一个窗口放到桌面图标后面，这边的鱼缸关掉
