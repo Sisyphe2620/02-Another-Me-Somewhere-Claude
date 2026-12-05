@@ -7,7 +7,7 @@ import { makeCard, layeredCard, clusterLayout, platform, imageCard } from 'paper
 import * as EX from 'papercraft/examples/countryside.js';
 import { createLife } from 'papercraft/lib/paper-life.js';
 import { RoundedBoxGeometry } from 'https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { createHarness } from './harness.js?v=02.59.27';
+import { createHarness } from './harness.js?v=02.59.28';
 
 // 这个世界自己的配色：清新的黄绿草地、清透的湖蓝水；箱子是棕色皮革（参考手账封面的质感）
 const C = {
@@ -67,7 +67,7 @@ function codeGround() {
 const IMG = {};
 await Promise.all(['ground', 'pier', 'leather', 'lining', 'stickers', 'tent', 'fire', 'lantern', 'fisher1', 'fisher2', 'fisher3', 'sign', 'stump', 'mushroom', 'grass', 'flowers1', 'flowers2', 'rock1', 'rock2', 'bushA', 'bushB', 'bushF',
   ...[1, 2, 3, 4].map((i) => 'reed' + i), ...[1, 2, 3, 4, 5, 6, 7, 8].map((i) => 'tree' + i), ...[1, 2, 3, 4].map((i) => 'pine' + i), ...Array.from({ length: 12 }, (_, i) => 'bush' + (i + 1))].map((n) => {
-  const im = new Image(); im.src = new URL('../assets/fishcase/' + n + '.webp?v=02.59.27', import.meta.url).href; IMG[n] = im; return im.decode(); }));
+  const im = new Image(); im.src = new URL('../assets/fishcase/' + n + '.webp?v=02.59.28', import.meta.url).href; IMG[n] = im; return im.decode(); }));
 if (GROUND_CODE) IMG.ground = codeGround();
 H.printGround(({ g, X, Z }) => {
   const x0 = Math.min(X(B.x0), X(B.x1)), y0 = Math.min(Z(B.z0), Z(B.z1));
@@ -419,7 +419,9 @@ if (!flags.TEST) {
 // ---- 水面的动态：几圈慢慢扩散的波纹 ----
 const T3 = H.THREE;
 const ripples = [];
-for (let i = 0; i < 7; i++) { const m = new T3.Mesh(new T3.RingGeometry(0.85, 1, 40), new T3.MeshBasicMaterial({ color: '#eef8f0', transparent: true, opacity: 0, depthWrite: false })); m.rotation.x = -Math.PI / 2; H.scene.add(m); ripples.push({ m, t: Math.random() * 4, x: 0, z: 0 }); }
+/* V2.59.28 波纹：每处 4 圈细环，一圈接一圈从里往外扩（间隔 0.5 秒），外圈更淡；环做细、在水面上略压扁 */
+const RING_GEO = new T3.RingGeometry(0.955, 1, 64);
+for (let i = 0; i < 6; i++) { const rings = Array.from({ length: 4 }, () => { const m = new T3.Mesh(RING_GEO, new T3.MeshBasicMaterial({ color: '#eef6ea', transparent: true, opacity: 0, depthWrite: false })); m.rotation.x = -Math.PI / 2; H.scene.add(m); return m; }); ripples.push({ rings, t: Math.random() * 5, x: 0, z: 0 }); }
 const placeRipple = (r) => { const a = Math.random() * 6.283, k = Math.sqrt(Math.random()) * 0.8; r.x = POND.x + Math.cos(a) * POND.rx * k; r.z = POND.z + Math.sin(a) * POND.rz * k; r.t = 0; };
 ripples.forEach(placeRipple);
 
@@ -546,7 +548,7 @@ H.renderer.domElement.addEventListener('pointerdown', (e) => {
 H.onStep((t, dt) => {
   setPose(S === 'cast' ? 1 : S === 'fight' ? 2 : 0);
   refl(t);
-  for (const r of ripples) { r.t += dt; const k = r.t / 4; r.m.position.set(r.x, 0.06, r.z); r.m.scale.setScalar(0.3 + k * 2.4); r.m.material.opacity = k < 1 ? 0.45 * (1 - k) : 0; if (k >= 1.3) placeRipple(r); }
+  for (const r of ripples) { r.t += dt; r.rings.forEach((m, j) => { const k = (r.t - j * 0.5) / 3.2; m.position.set(r.x, 0.06, r.z); if (k <= 0 || k >= 1) { m.material.opacity = 0; return; } const sc = 0.15 + k * (2.6 - j * 0.3); m.scale.set(sc, sc * 0.9, 1); m.material.opacity = (0.5 - j * 0.09) * Math.sin(k * Math.PI) * (1 - k * 0.4); }); if (r.t >= 5.4) placeRipple(r); }
   if (!ROD_TIP) return;
   const tipP = ROD_TIP.getWorldPosition(tmp.set(0, 0, 0)).clone();
   if (S === 'cast') { st.t += dt / 0.7; const k = Math.min(1, st.t); bob.position.lerpVectors(st.from, st.to, k); bob.position.y = (1 - k) * st.from.y + Math.sin(k * Math.PI) * 4 + 0.15 * k;
@@ -570,7 +572,7 @@ H.onStep((t, dt) => {
     if (st.ten >= 1) lose('线断了……鱼带着鱼钩跑了。再试一次');
     else if (st.prog <= 0 && st.t > 3) lose('鱼挣脱了，游回深水里。再试一次');
     else if (st.prog >= 1) { S = 'done'; reelEl.hidden = true; bob.visible = line.visible = false; shadow.material.opacity = 0; line.material.color.set('#f4eee0'); const f = st.fish;
-      cardEl.innerHTML = `${f.img ? `<img src="assets/fish/${f.img}.webp?v=02.59.27" alt="">` : ''}<b>🎣 钓到了：${f.name}${f.rare ? '<em>稀有</em>' : ''}</b>${f.desc ? `<p>${f.desc}</p>` : ''}<p>要放进鱼缸车厢吗？</p><div><button type="button" data-k="keep">放进鱼缸</button><button type="button" data-k="free">放回池塘</button></div>`; cardEl.hidden = false; say(''); cardEl.fish = f; }
+      cardEl.innerHTML = `${f.img ? `<img src="assets/fish/${f.img}.webp?v=02.59.28" alt="">` : ''}<b>🎣 钓到了：${f.name}${f.rare ? '<em>稀有</em>' : ''}</b>${f.desc ? `<p>${f.desc}</p>` : ''}<p>要放进鱼缸车厢吗？</p><div><button type="button" data-k="keep">放进鱼缸</button><button type="button" data-k="free">放回池塘</button></div>`; cardEl.hidden = false; say(''); cardEl.fish = f; }
   }
   if (line.visible) { const a = lineGeo.attributes.position; a.setXYZ(0, tipP.x, tipP.y, tipP.z); a.setXYZ(1, bob.position.x, bob.position.y + 0.25, bob.position.z); a.needsUpdate = true; }
 });
