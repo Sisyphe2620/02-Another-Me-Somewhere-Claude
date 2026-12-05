@@ -52,6 +52,14 @@
  addEventListener('message',e=>{if(e.data==='fishcase-close')closeFC();else if(e.data&&e.data.fcClip){const f=document.querySelector('.fc-frame');if(f)f.style.clipPath=`path('${e.data.fcClip}')`}});   /* V2.59.25：只留箱子和按钮那块能点，其余点穿到火车、农场 */
  addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.fc-frame'))closeFC()});   /* 兜底：iframe 没反应时在外面按 Esc 也能关 */
  window.openFishCase=openFishCase;
+ /* V2.59.44 番茄钟第一次开始（专注或休息）时，在后台空闲时预载旅行箱钓鱼场：图片、场景代码、three.js；之后打开钓鱼场直接用缓存 */
+ window.prefetchFishCase=()=>{if(window.__fcPre)return;window.__fcPre=1;const V='02.59.44',U=p=>new URL(p,location.href).href;
+  (window.requestIdleCallback||(f=>setTimeout(f,1500)))(async()=>{try{
+   const m=await import(U('fishcase/assets.js?v='+V));for(const n of m.NAMES){const i=new Image();i.src=U('assets/fishcase/'+n+'.webp?a='+m.ASSET_V)}
+   const T='https://cdn.jsdelivr.net/npm/three@0.187.0/';
+   for(const u of ['fishcase/scene.js?v='+V,'fishcase/harness.js?v='+V,'vendor/papercraft/lib/paperkit-2d.js','vendor/papercraft/lib/paperkit-3d.js','vendor/papercraft/lib/paper-life.js','vendor/papercraft/lib/paper-motion.js','vendor/papercraft/lib/paper-sound.js','vendor/papercraft/lib/paper-music.js','vendor/papercraft/examples/countryside.js'])fetch(U(u)).catch(()=>{});
+   for(const u of ['build/three.module.js','examples/jsm/geometries/RoundedBoxGeometry.js','examples/jsm/environments/RoomEnvironment.js'])fetch(T+u).catch(()=>{});
+  }catch{}})};
  // ---------- 右上角"？"：有面板开着时出现，讲当前这个 ----------
  const q=document.createElement('button');q.type='button';q.className='hp-q';q.textContent='?';q.title=t('hp.q');q.setAttribute('aria-label',t('hp.q'));q.hidden=true;document.body.append(q);
  const ctx=()=>{const col=document.querySelector('.colony');if(col&&!col.hidden&&col.classList.contains('on'))return 'colony';
@@ -74,7 +82,7 @@
  const IDLE=35000;let lastAct=Date.now();['pointerdown','keydown','wheel'].forEach(ev=>addEventListener(ev,()=>{lastAct=Date.now()},{passive:true,capture:true}));
  /* 纸鹤贴纸帧（V2.59.8，tools/cut_crane.py 切）：飞行时 up/mid/down 循环，停下用 rest，离开用 glide */
  const CF=['flap-up','flap-mid','flap-down','glide','rest'],FLAP=['flap-up','flap-mid','flap-down','flap-mid'];
- const SVG=CF.map(n=>`<img class="cf" data-f="${n}" src="assets/crane/${n}.webp?v=02.59.43" alt="" draggable="false" hidden>`).join('');
+ const SVG=CF.map(n=>`<img class="cf" data-f="${n}" src="assets/crane/${n}.webp?v=02.59.44" alt="" draggable="false" hidden>`).join('');
  const el=document.createElement('button');el.type='button';el.className='crane-guide';el.hidden=true;el.innerHTML=SVG;el.setAttribute('aria-label',t('gd.from'));document.body.append(el);
  const RM=matchMedia('(prefers-reduced-motion:reduce)');let fi=0,flapT=0,lastX=null;
  function frame(n){el.querySelectorAll('.cf').forEach(i=>{i.hidden=i.dataset.f!==n})}

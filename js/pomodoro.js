@@ -114,7 +114,7 @@
 
  // ---------- timer ----------
  let ticker=0;
- function start(){if(pomo.running)return;if(pomo.left<=0)pomo.left=total();if(pomo.left>=total())pomo.startedAt=Date.now();pomo.endAt=Date.now()+pomo.left;pomo.running=true;savePomo();ensureTick();
+ function start(){if(pomo.running)return;window.prefetchFishCase?.();   /* V2.59.44：第一次用番茄钟就在后台预载钓鱼场 */if(pomo.left<=0)pomo.left=total();if(pomo.left>=total())pomo.startedAt=Date.now();pomo.endAt=Date.now()+pomo.left;pomo.running=true;savePomo();ensureTick();
   if(pomo.mode==='focus'&&trainMotion.getState().phase!=='running')trainMotion.targetSpeed(1);renderAll()}
  function pause(){if(!pomo.running)return;pomo.left=remaining();pomo.running=false;savePomo();renderAll()}
  function reset(){pomo.running=false;pomo.left=total();savePomo();renderAll()}

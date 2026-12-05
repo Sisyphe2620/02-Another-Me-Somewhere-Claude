@@ -8,7 +8,8 @@ import * as EX from 'papercraft/examples/countryside.js';
 import { createLife } from 'papercraft/lib/paper-life.js';
 import { RoomEnvironment } from 'https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { createHarness } from './harness.js?v=02.59.43';
+import { createHarness } from './harness.js?v=02.59.44';
+import { ASSET_V, NAMES } from './assets.js?v=02.59.44';
 
 // 这个世界自己的配色：清新的黄绿草地、清透的湖蓝水；箱子是棕色皮革（参考手账封面的质感）
 const C = {
@@ -69,10 +70,8 @@ function codeGround() {
 
 // V2.59.0 素材：用户出的贴纸图（tools/cut_fishcase.py 切好放在 assets/fishcase/）
 const IMG = {};
-/* V2.59.40：素材的缓存版本单独记，只有换图时才改 ASSET_V；之前跟着游戏版本号走，每出一版都要把 90 张图全部重新下载 */
-const ASSET_V = 1;
-await Promise.all(['case-lining', 'case-leather', ...Array.from({ length: 40 }, (_, i) => 'case-st' + (i + 1)), ...(GROUND_CODE ? [] : ['ground']), 'tent',   /* V2.59.40：不再加载已经不用的 pier / leather / lining / stickers（和代码画地面时的 ground） */ 'fire', 'lantern', 'fisher1', 'fisher2', 'fisher3', 'sign', 'stump', 'mushroom', 'grass', 'flowers1', 'flowers2', 'rock1', 'rock2', 'bushA', 'bushB', 'bushF',
-  ...[1, 2, 3, 4].map((i) => 'reed' + i), ...[1, 2, 3, 4, 5, 6, 7, 8].map((i) => 'tree' + i), ...[1, 2, 3, 4].map((i) => 'pine' + i), ...Array.from({ length: 12 }, (_, i) => 'bush' + (i + 1))].map((n) => {
+/* V2.59.40：素材的缓存版本单独记（ASSET_V 和清单在 fishcase/assets.js），只有换图时才改 */
+await Promise.all([...NAMES, ...(GROUND_CODE ? [] : ['ground'])].map((n) => {
   const im = new Image(); im.src = new URL('../assets/fishcase/' + n + '.webp?a=' + ASSET_V, import.meta.url).href; IMG[n] = im; return im.decode(); }));
 if (GROUND_CODE) IMG.ground = codeGround();
 H.printGround(({ g, X, Z }) => {
@@ -311,7 +310,7 @@ function buildWorld() {
   // 露营：左下踩秃的空地上搭帐篷，旁边篝火、提灯
   const TENT = [18.6, -1.2];   /* V2.59.27：沙岸变宽后帐篷左边压到沙地，往右挪 */   // V2.59.5：再往前挪到那棵树前面（蓝框），看得见   // V2.59.4：挪到池塘右边（用户标注的黄框）
   card('tent', 4.2, { x: TENT[0], z: TENT[1], yaw: 0.2 }); mark(TENT[0], TENT[1], 4.5);
-  card('fire', 1.7, { x: -10.6, z: 10.6 }); H.lamp(-10.6, 1.2, 10.6, 0.9, 7); mark(-10.6, 10.6, 1.8);
+  card('fire', 1.7, { x: 18.2, z: 2.6 }); H.lamp(18.2, 1.2, 2.6, 0.9, 7); mark(18.2, 2.6, 1.8);   /* V2.59.44：篝火挪到帐篷正前方 */
   card('lantern', 3, { x: TENT[0] - 3.6, z: TENT[1] + 3.0 }); H.lamp(TENT[0] - 3, 2.2, TENT[1] + 3.0, 0.6, 6); mark(TENT[0] - 3.6, TENT[1] + 3.0, 1.4);   /* V2.59.27：提灯挪到帐篷左前方，避开前面那棵树 */   // 提灯挂在帐篷旁边
   card('sign', 1.9, { x: px + 2.6, z: pz + 3.4 }); mark(px + 2.6, pz + 3.4, 1.2);
   // 池边的芦苇（V2.59.4：按用户标注的位置，投到池塘边上）
@@ -326,7 +325,7 @@ function buildWorld() {
   /* V2.59.27：沙岸画到 1.12 倍池塘，树根离池塘中心不到 1.3 倍就沿径向往外推 */
   const offShore = (x, z, need = 1.3) => { const a = Math.atan2((z - POND.z) / POND.rz, (x - POND.x) / POND.rx), w = 1 + 0.06 * Math.sin(a * 3 + 1) + 0.04 * Math.sin(a * 5), k = Math.hypot((x - POND.x) / POND.rx, (z - POND.z) / POND.rz) / w;
     if (k >= need) return [x, z]; const f = need / k; return [POND.x + (x - POND.x) * f, Math.max(B.z0 + 0.9, POND.z + (z - POND.z) * f)]; };
-  const TREES = [[-19.6, -13.4], [-14.4, -13.2], [-7.3, -14.0], [5.3, -12.0], [10.1, -13.8], [15.7, -11.0], [12.9, -8.4], [16.8, -8.2], [21.2, -2.6], [20.1, 6.3], [15.2, 10.6], [-21.8, -9.2], [-16.3, -7.1], [-20.5, 5.5]];
+  const TREES = [[-19.6, -13.4], [-14.4, -13.2], [-7.3, -14.0], [5.3, -12.0], [10.1, -13.8], [15.7, -11.0], [12.9, -8.4], [16.8, -8.2], [21.2, -2.6], [21.6, 9.6] /* V2.59.44：原 (20.1, 6.3) 挡住帐篷前的篝火 */, [15.2, 10.6], [-21.8, -9.2], [-16.3, -7.1], [-20.5, 5.5]];
   // V2.59.5：白圈处补三棵（黄 / 浅绿 / 深绿）；木平台左边加一丛大灌木
   for (const [x, z, n] of [[-18.6, -2.4, 'tree4'], [-15.9, 7.6, 'tree6'], [18.6, -14.8, 'tree3']]) { card(n, 7.8 + rnd() * 1.2, { x, z, sway: 0.5 }); mark(x, z, 2.6); }
   card('bush3', 2.6, { x: -8.8, z: 7.4, sway: 0.3 }); mark(-8.8, 7.4, 2.4);
@@ -461,7 +460,7 @@ if (!flags.TEST) {
   const life = createLife({ scene: H.scene, camera: H.camera, heroHeight: H.heroHeight, seed: 41, wind: [0.94, 0.34], box: { w: 44, d: 28, h: 7 } });
   life.flock({ size: 4, height: 6, colors: ['#f6f1e6', '#e9e2d4'] });
   life.flyers({ count: 7, colors: ['#fff6e0', '#f6c64a', '#f2a0b4'], anchors: LIFE.flowers.slice(0, 7), roam: 1.4 });
-  life.puffs({ at: [[-10.6, 1.6, 10.6]], perEmitter: 3, life: 4, rise: 0.4, size: [0.2, 0.4], colors: ['#f3e8d2', '#ece0c8'] });
+  life.puffs({ at: [[18.2, 1.6, 2.6]], perEmitter: 3, life: 4, rise: 0.4, size: [0.2, 0.4], colors: ['#f3e8d2', '#ece0c8'] });
   life.reset(H.target);
   H.onStep((t, dt) => life.update(dt, H.target));
   H.onRestart(() => life.reset(H.target));
@@ -657,7 +656,7 @@ H.onStep((t, dt) => {
     if (st.ten >= 1) lose('线断了……鱼带着鱼钩跑了。再试一次');
     else if (st.prog <= 0 && st.t > 3) lose('鱼挣脱了，游回深水里。再试一次');
     else if (st.prog >= 1) { S = 'done'; reelEl.hidden = true; bob.visible = line.visible = false; shadow.material.opacity = 0; line.material.color.set('#f4eee0'); const f = st.fish;
-      cardEl.innerHTML = `${f.img ? `<img src="assets/fish/${f.img}.webp?v=02.59.43" alt="">` : ''}<b>🎣 钓到了：${f.name}${f.rare ? '<em>稀有</em>' : ''}</b>${f.desc ? `<p>${f.desc}</p>` : ''}<p>要放进鱼缸车厢吗？</p><div><button type="button" data-k="keep">放进鱼缸</button><button type="button" data-k="free">放回池塘</button></div>`; cardEl.hidden = false; say(''); cardEl.fish = f; }
+      cardEl.innerHTML = `${f.img ? `<img src="assets/fish/${f.img}.webp?v=02.59.44" alt="">` : ''}<b>🎣 钓到了：${f.name}${f.rare ? '<em>稀有</em>' : ''}</b>${f.desc ? `<p>${f.desc}</p>` : ''}<p>要放进鱼缸车厢吗？</p><div><button type="button" data-k="keep">放进鱼缸</button><button type="button" data-k="free">放回池塘</button></div>`; cardEl.hidden = false; say(''); cardEl.fish = f; }
   }
   if (line.visible) { const a = lineGeo.attributes.position; a.setXYZ(0, tipP.x, tipP.y, tipP.z); a.setXYZ(1, bob.position.x, bob.position.y + 0.25, bob.position.z); a.needsUpdate = true; }
 });
