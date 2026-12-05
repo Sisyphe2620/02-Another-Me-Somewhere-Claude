@@ -8,8 +8,8 @@ import * as EX from 'papercraft/examples/countryside.js';
 import { createLife } from 'papercraft/lib/paper-life.js';
 import { RoomEnvironment } from 'https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { createHarness } from './harness.js?v=02.59.45';
-import { ASSET_V, NAMES } from './assets.js?v=02.59.45';
+import { createHarness } from './harness.js?v=02.59.46';
+import { ASSET_V, NAMES } from './assets.js?v=02.59.46';
 
 // 这个世界自己的配色：清新的黄绿草地、清透的湖蓝水；箱子是棕色皮革（参考手账封面的质感）
 const C = {
@@ -657,7 +657,7 @@ H.onStep((t, dt) => {
     if (st.ten >= 1) lose('线断了……鱼带着鱼钩跑了。再试一次');
     else if (st.prog <= 0 && st.t > 3) lose('鱼挣脱了，游回深水里。再试一次');
     else if (st.prog >= 1) { S = 'done'; reelEl.hidden = true; bob.visible = line.visible = false; shadow.material.opacity = 0; line.material.color.set('#f4eee0'); const f = st.fish;
-      cardEl.innerHTML = `${f.img ? `<img src="assets/fish/${f.img}.webp?v=02.59.45" alt="">` : ''}<b>🎣 钓到了：${f.name}${f.rare ? '<em>稀有</em>' : ''}</b>${f.desc ? `<p>${f.desc}</p>` : ''}<p>要放进鱼缸车厢吗？</p><div><button type="button" data-k="keep">放进鱼缸</button><button type="button" data-k="free">放回池塘</button></div>`; cardEl.hidden = false; say(''); cardEl.fish = f; }
+      cardEl.innerHTML = `${f.img ? `<img src="assets/fish/${f.img}.webp?v=02.59.46" alt="">` : ''}<b>🎣 钓到了：${f.name}${f.rare ? '<em>稀有</em>' : ''}</b>${f.desc ? `<p>${f.desc}</p>` : ''}<p>要放进鱼缸车厢吗？</p><div><button type="button" data-k="keep">放进鱼缸</button><button type="button" data-k="free">放回池塘</button></div>`; cardEl.hidden = false; say(''); cardEl.fish = f; }
   }
   if (line.visible) { const a = lineGeo.attributes.position; a.setXYZ(0, tipP.x, tipP.y, tipP.z); a.setXYZ(1, bob.position.x, bob.position.y + 0.25, bob.position.z); a.needsUpdate = true; }
 });
@@ -671,7 +671,7 @@ H.start();
       .replace('vec3 wp = worldAt( vUv, depth );', 'vec3 wp = worldAt( vUv, depth );\n  if ( depth < 0.99999 && wp.y < 16.0 ) { vec2 cuv = ( wp.xz - uCloudR.xy ) / uCloudR.zw; if ( cuv.x > 0.0 && cuv.x < 1.0 && cuv.y > 0.0 && cuv.y < 1.0 ) col *= 1.0 - uCloudK * texture2D( uCloud, vec2( cuv.x, 1.0 - cuv.y ) ).g; }'); } g.needsUpdate = true; } }
 // V2.58.1：鼠标滚轮 / 双指缩放箱子（拉远=变小）；远处不加雾，免得箱子拉远后发白
 { const PC = window.__papercraft, v = PC?.view; if (PC?.post?.o && 'hazeAmount' in PC.post.o) PC.post.o.hazeAmount = 0;
-  if (LITE && PC?.post?.o) { PC.post.o.ao = 0; PC.post.o.taps = 14; dispatchEvent(new Event('resize')); }   /* V2.59.45：触屏关掉接触阴影、景深少采样 */
+  if (PC?.post?.o) { PC.post.o.maxBlur = 0; PC.post.o.taps = 1; if (LITE) PC.post.o.ao = 0; dispatchEvent(new Event('resize')); }   /* V2.59.46：景深模糊（远近虚化）所有设备都关掉，只剩一次全屏复制；触屏另外关接触阴影 */
   if (v) { const clamp = (d) => Math.max(55, Math.min(240, d));   /* V2.59.19：一打开拉远看全箱子（150），滚轮/双指可以拉近 */
     addEventListener('wheel', (e) => { e.preventDefault(); if (document.querySelector('.fc-reel:not([hidden])')) return; v.dist = clamp(v.dist * Math.exp(e.deltaY * 0.0012)); }, { passive: false });
     let pinch = 0; const tp = new Map();
