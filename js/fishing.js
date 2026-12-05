@@ -78,7 +78,7 @@
   if(sea.classList.contains('locked')){card.hidden=true;return}
   closeSea();
  });
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sea.hidden&&!sea.classList.contains('locked'))closeSea()});
+ document.addEventListener('keydown',e=>{if(e.key!=='Escape'||sea.hidden)return;if(sea.classList.contains('locked')){if(!document.documentElement.classList.contains('fishwall'))setLock(false)}else closeSea()});   /* V2.59.15：锁定时 Esc 解锁 */
 
  // ---------- fishing ----------
  const rod=document.createElement('button');rod.type='button';rod.className='fish-rod';rod.hidden=true;rod.setAttribute('aria-label','去钓鱼');
