@@ -2,11 +2,12 @@
 // 本机存储：ams-fish-v1（钓到的鱼列表）。
 (()=>{
  const stage=$('stage');
+ // V2.59.38 全换成淡水鱼（文件名不变，存档兼容；海鲷→鳑鲏、飞鱼→马口鱼、灯笼鱼→霓虹灯鱼，稀有：梦幻斗鱼、霓虹凤尾鱼、雪纱鱼）
  // 12 站各一种鱼（按整点大站顺序），另有 4 种稀有鱼
  const FISH=[
   ['sakura-trout','樱花鳟'],['maple-carp','红叶鲫'],['koi','锦鲤'],['mushroom-catfish','斑点鲶'],['star-fish','星斑鱼'],['striped-perch','条纹鲈'],
-  ['sea-bream','海鲷'],['arctic-char','红点鲑'],['ice-fish','冰鳞鱼'],['flying-fish','飞鱼'],['lantern-fish','灯笼鱼'],['cloud-goldfish','云朵金鱼']];
- const RARE=[['golden-koi','黄金锦鲤'],['rainbow-angel','彩虹神仙鱼'],['star-ray','星空鳐'],['gem-puffer','宝石河豚']];
+  ['sea-bream','鳑鲏'],['arctic-char','红点鲑'],['ice-fish','冰鳞鱼'],['flying-fish','马口鱼'],['lantern-fish','霓虹灯鱼'],['cloud-goldfish','云朵金鱼']];
+ const RARE=[['golden-koi','黄金锦鲤'],['rainbow-angel','梦幻斗鱼'],['star-ray','霓虹凤尾鱼'],['gem-puffer','雪纱鱼']];
  const INFO=Object.fromEntries([...FISH.map((f,i)=>[f[0],{name:f[1],rare:false,home:HOUR_STATIONS[i]}]),...RARE.map(f=>[f[0],{name:f[1],rare:true}])]);
  const KEY='ams-fish-v1';
  let caught=[];try{caught=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(caught))caught=[]}catch(e){caught=[]}
