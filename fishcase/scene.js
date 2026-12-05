@@ -6,7 +6,7 @@ import * as P2 from 'papercraft/lib/paperkit-2d.js';
 import { makeCard, layeredCard, clusterLayout, platform, imageCard } from 'papercraft/lib/paperkit-3d.js';
 import * as EX from 'papercraft/examples/countryside.js';
 import { createLife } from 'papercraft/lib/paper-life.js';
-import { createHarness } from './harness.js?v=02.59.19';
+import { createHarness } from './harness.js?v=02.59.20';
 
 // 这个世界自己的配色：清新的黄绿草地、清透的湖蓝水；箱子是棕色皮革（参考手账封面的质感）
 const C = {
@@ -44,7 +44,7 @@ const popup = (pts, paint, o = {}) => H.popup(pts, paint, { res: RES, ...o });
 const IMG = {};
 await Promise.all(['ground', 'pier', 'leather', 'lining', 'stickers', 'tent', 'fire', 'lantern', 'fisher1', 'fisher2', 'fisher3', 'sign', 'stump', 'mushroom', 'grass', 'flowers1', 'flowers2', 'rock1', 'rock2', 'bushA', 'bushB', 'bushF',
   ...[1, 2, 3, 4].map((i) => 'reed' + i), ...[1, 2, 3, 4, 5, 6, 7, 8].map((i) => 'tree' + i), ...[1, 2, 3, 4].map((i) => 'pine' + i), ...Array.from({ length: 12 }, (_, i) => 'bush' + (i + 1))].map((n) => {
-  const im = new Image(); im.src = new URL('../assets/fishcase/' + n + '.webp?v=02.59.19', import.meta.url).href; IMG[n] = im; return im.decode(); }));
+  const im = new Image(); im.src = new URL('../assets/fishcase/' + n + '.webp?v=02.59.20', import.meta.url).href; IMG[n] = im; return im.decode(); }));
 H.printGround(({ g, X, Z }) => {
   const x0 = Math.min(X(B.x0), X(B.x1)), y0 = Math.min(Z(B.z0), Z(B.z1));
   g.drawImage(IMG.ground, x0, y0, Math.abs(X(B.x1) - X(B.x0)), Math.abs(Z(B.z1) - Z(B.z0)));
@@ -307,7 +307,7 @@ H.onStep(() => { if (lidAnim) { const k = Math.min(1, (performance.now() - lidAn
 function buildCase() {
   const T3 = H.THREE, g = new T3.Group();
   const tx = (im, rx = 1, ry = 1) => { const t = new T3.Texture(im); t.colorSpace = T3.SRGBColorSpace; t.wrapS = t.wrapT = T3.RepeatWrapping; t.repeat.set(rx, ry); t.needsUpdate = true; return t; };
-  const H0 = 4.2, Tk = 1.1, HW = (B.x1 - B.x0 + Tk * 2) * IMG.stickers.naturalHeight / IMG.stickers.naturalWidth, BOT = H0 - 0.4 - HW;   // V2.59.3：箱壁高度按正面贴图的比例定，贴图不变形   // V2.59.1：箱体加厚到 2.5 倍，往下加（上沿不变，免得挡住箱子里的东西）
+  const H0 = 4.2, Tk = 1.1, HW = 0.8 * (B.x1 - B.x0 + Tk * 2) * IMG.stickers.naturalHeight / IMG.stickers.naturalWidth /* V2.59.20：下半箱高度改成原来的 4/5 */, BOT = H0 - 0.4 - HW;   // V2.59.3：箱壁高度按正面贴图的比例定，贴图不变形   // V2.59.1：箱体加厚到 2.5 倍，往下加（上沿不变，免得挡住箱子里的东西）
   const W = B.x1 - B.x0, D2 = B.z1 - B.z0, brass = new T3.MeshLambertMaterial({ color: C.brass });
   // 一面墙的 6 个面各按自己的长宽铺皮革（贴图上下各一条缝线，正好落在墙的上下沿）
   /* V2.59.19：先去掉箱子的全部贴图（皮革、正面贴纸、内衬），纯色测试开场动画和尺寸；贴图之后再做 */
@@ -323,10 +323,24 @@ function buildCase() {
   for (const [x, z] of [[B.x0 - Tk / 2, B.z0 - Tk / 2], [B.x1 + Tk / 2, B.z0 - Tk / 2], [B.x0 - Tk / 2, B.z1 + Tk / 2], [B.x1 + Tk / 2, B.z1 + Tk / 2]]) { const m = new T3.Mesh(new T3.BoxGeometry(Tk * 1.6, H0 * 0.5, Tk * 1.6), brass); m.position.set(x, H0 - 0.9, z); g.add(m); const m2 = m.clone(); m2.position.y = BOT + 0.9; g.add(m2); }
   { const floor = new T3.Mesh(new T3.BoxGeometry(W + Tk * 2, Tk, D2 + Tk * 2), leatherBox(W + Tk * 2, Tk, D2 + Tk * 2)); floor.position.set(0, BOT + Tk / 2, (B.z0 + B.z1) / 2); g.add(floor); }
   // 箱盖：铰链在后壁上沿，往后仰；朝里那面是内衬贴图（按贴图比例定箱盖高度，不变形）
-  const LW = W + Tk * 2, lidH = D2 + Tk * 2 + 0.7, lid = new T3.Group(); lid.position.set(0, H0 + 0.25, B.z0 - Tk); lid.rotation.x = lidA;   /* 箱盖和箱子一样深，合上正好盖住；铰链抬到箱沿上面 */
-  const lm = leatherBox(LW, lidH, Tk * 0.8); lm[4] = new T3.MeshLambertMaterial({ color: CASE_IN });
-  const lidM = new T3.Mesh(new T3.BoxGeometry(LW, lidH, Tk * 0.8), lm); lidM.position.set(0, lidH / 2, -Tk * 0.4); lidM.castShadow = true; lid.add(lidM); g.add(lid);
+  /* V2.59.20 箱盖做成和下半箱一样的"浅盒子"：顶板 + 四面边，凹进去的深度比下半箱浅一点（0.85 倍）。
+     铰链在后沿；lid 的本地 y 是箱子前后方向，本地 -z 是盒子的深度（合上时朝上） */
+  const LW = W + Tk * 2 + 0.7, lidH = D2 + Tk * 2 + 0.7, LD = Math.min(HW * 0.85, 7), PT = Tk * 0.8, lid = new T3.Group();
+  lid.position.set(0, H0 + 0.25, B.z0 - Tk - 0.35); lid.rotation.x = lidA;
+  const inM = new T3.MeshLambertMaterial({ color: CASE_IN }), outM = new T3.MeshLambertMaterial({ color: CASE });
+  const part = (w, h, d, x, y, z, innerFace) => { const mats = Array(6).fill(outM); if (innerFace != null) mats[innerFace] = inM; const m = new T3.Mesh(new T3.BoxGeometry(w, h, d), mats); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; lid.add(m); return m; };
+  const lidM = part(LW, lidH, PT, 0, lidH / 2, -LD + PT / 2, 4);   /* 顶板，+z 面朝里 */
+  part(LW, Tk, LD - PT, 0, Tk / 2, -(LD - PT) / 2, 2); part(LW, Tk, LD - PT, 0, lidH - Tk / 2, -(LD - PT) / 2, 3);   /* 铰链边、前边 */
+  part(Tk, lidH - Tk * 2, LD - PT, -LW / 2 + Tk / 2, lidH / 2, -(LD - PT) / 2, 0); part(Tk, lidH - Tk * 2, LD - PT, LW / 2 - Tk / 2, lidH / 2, -(LD - PT) / 2, 1);   /* 左右边 */
+  g.add(lid);
   lidM.userData.w = LW; lidM.userData.h = lidH; LID = lid; LIDM = lidM; LID_AT = new T3.Vector3(); LID_TR = new T3.Vector3();   /* V2.59.9：收线转轮浮在箱盖上；箱盖会动，位置每帧算 */
+  /* 配件：前面的提手、两个锁扣，后面的两个铰链 */
+  { const handleM = new T3.MeshLambertMaterial({ color: '#6b4a30' }), zf = B.z1 + Tk, yTop = H0 - 0.4;
+    const handle = new T3.Mesh(new T3.TorusGeometry(3, 0.45, 10, 28, Math.PI), handleM); handle.rotation.x = Math.PI / 2; handle.position.set(0, yTop - 1.4, zf + 0.2); handle.castShadow = true; g.add(handle);
+    for (const sx of [-3, 3]) { const m = new T3.Mesh(new T3.BoxGeometry(1.1, 1.3, 0.5), brass); m.position.set(sx, yTop - 1.4, zf + 0.2); g.add(m); }
+    for (const sx of [-W * 0.32, W * 0.32]) { const m = new T3.Mesh(new T3.BoxGeometry(2, 1.6, 0.45), brass); m.position.set(sx, yTop - 0.6, zf + 0.25); m.castShadow = true; g.add(m);
+      const k = new T3.Mesh(new T3.BoxGeometry(0.6, 0.5, 0.2), new T3.MeshLambertMaterial({ color: '#7a5a24' })); k.position.set(sx, yTop - 0.75, zf + 0.5); g.add(k); }
+    for (const sx of [-W * 0.32, W * 0.32]) { const m = new T3.Mesh(new T3.CylinderGeometry(0.45, 0.45, 3, 12), brass); m.rotation.z = Math.PI / 2; m.position.set(sx, H0 + 0.25, B.z0 - Tk - 0.35); g.add(m); } }
 
   H.scene.add(g);
 }
@@ -482,7 +496,7 @@ H.onStep((t, dt) => {
     if (st.ten >= 1) lose('线断了……鱼带着鱼钩跑了。再试一次');
     else if (st.prog <= 0 && st.t > 3) lose('鱼挣脱了，游回深水里。再试一次');
     else if (st.prog >= 1) { S = 'done'; reelEl.hidden = true; bob.visible = line.visible = false; shadow.material.opacity = 0; line.material.color.set('#f4eee0'); const f = st.fish;
-      cardEl.innerHTML = `${f.img ? `<img src="assets/fish/${f.img}.webp?v=02.59.19" alt="">` : ''}<b>🎣 钓到了：${f.name}${f.rare ? '<em>稀有</em>' : ''}</b>${f.desc ? `<p>${f.desc}</p>` : ''}<p>要放进鱼缸车厢吗？</p><div><button type="button" data-k="keep">放进鱼缸</button><button type="button" data-k="free">放回池塘</button></div>`; cardEl.hidden = false; say(''); cardEl.fish = f; }
+      cardEl.innerHTML = `${f.img ? `<img src="assets/fish/${f.img}.webp?v=02.59.20" alt="">` : ''}<b>🎣 钓到了：${f.name}${f.rare ? '<em>稀有</em>' : ''}</b>${f.desc ? `<p>${f.desc}</p>` : ''}<p>要放进鱼缸车厢吗？</p><div><button type="button" data-k="keep">放进鱼缸</button><button type="button" data-k="free">放回池塘</button></div>`; cardEl.hidden = false; say(''); cardEl.fish = f; }
   }
   if (line.visible) { const a = lineGeo.attributes.position; a.setXYZ(0, tipP.x, tipP.y, tipP.z); a.setXYZ(1, bob.position.x, bob.position.y + 0.25, bob.position.z); a.needsUpdate = true; }
 });
