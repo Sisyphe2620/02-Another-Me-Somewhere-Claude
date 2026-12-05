@@ -140,12 +140,12 @@ const trainMotion=(()=>{
  let stationDist=null,pendingBrake=false,stationName='',stationKind='';
  // 两种车站：small 番茄钟途经的小站（station.webp）；big 整点大站（station-big.webp 或 assets/stations/station-NN.webp）
  const SMALL_SIGNS={main:[46.4,44.6,20,7.6],next:[84.2,42.5,10.9,5.3]},BIG_SIGNS={main:[8.89,53.22,44,7],next:[64.44,69.05,13.78,4.2]};
- function setupStation(opt){if(opt.kind==='big'&&opt.img)opt.img=window.amsEco?.stationImg?.(opt.name,opt.img)||opt.img;   /* V2.59.54：修缮完成的车站换新图 */
+ function setupStation(opt){if(opt.kind==='big'&&opt.img){const v=window.amsEco?.stationImg?.(opt.name,opt.img);if(v){opt.img=v.img;opt.signKey=v.sign}}   /* V2.59.55：车站按修缮等级换图（简陋/翻新/两层） */
   const im=stationEl.querySelector('.st-img'),m=stationEl.querySelector('.st-main'),nx=stationEl.querySelector('.st-next');
   const place=u=>[[m,u.main],[nx,u.next]].forEach(([el,r])=>{if(!r){el.style.display='none';return}el.style.display='';Object.assign(el.style,{left:r[0]+'%',top:r[1]+'%',width:r[2]+'%',height:r[3]+'%'})});
   stationKind=opt.kind==='big'?'big':'small';stationEl.classList.toggle('small',stationKind==='small');
   if(stationKind==='small'){stationW=230;im.onerror=null;im.src='assets/train/station.webp';place(SMALL_SIGNS)}
-  else{stationW=280;const sg=(window.STATION_SIGNS||{})[opt.id],use=sg&&opt.img?sg:BIG_SIGNS;
+  else{stationW=280;const SG=window.STATION_SIGNS||{},sg=opt.signKey?SG[opt.signKey]:SG[opt.id],use=sg&&opt.img?sg:BIG_SIGNS;
    im.onerror=()=>{im.onerror=null;im.src='assets/train/station-big.webp';place(BIG_SIGNS)};im.src=sg&&opt.img?opt.img:'assets/train/station-big.webp';place(use)}
   stationEl.style.width=stationW+'px';
   m.textContent=opt.name||'';nx.textContent=opt.next?'→ '+opt.next:'';stationName=opt.name||'';

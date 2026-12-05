@@ -1,5 +1,12 @@
 # 版本记录
 下列历史根据 GitHub 提交记录整理；未独立验证全部视觉与交互。
+## V2.59.55 — 车站修缮改成三个样子
+- 用户调整：现有两层车站是最终样子（3 级）；1 级是简陋、有点旧的一层小站（初始），2 级翻修一新但仍是一层。修缮改为 2 个阶段（600 金币+150 豆 / 2000+500）。
+- 奖励：①车站翻修一新、这站多收 20 颗豆、特产每次多买 2 份 ②加盖成两层（换回原图）、多卖一种特产。
+- 图：assets/stations/station-NN-a.webp（1 级）、station-NN-b.webp（2 级），放进来自动换；没有就用原图。招牌位置登记在 STATION_SIGNS 的 'NNa'/'NNb'（train.js setupStation 读 opt.signKey），没登记用默认位置。
+- 提示词页"二十七"的 ST-R 换成 ST-A（简陋一层）、ST-B（翻新一层）。
+- 验证：node --check；没在浏览器里跑过。
+
 ## V2.59.54 — 满级后的金币和豆子出口
 - 新文件 js/economy.js（help.js 之后加载，存储键 ams-eco-v1，`window.amsEco`）。
 - 农场装饰改用金币买：价格 = 原豆价 × 8（farm.js coinCost/DECO_COIN）；田、小路、井、仓等功能建筑仍用豆。

@@ -16,8 +16,8 @@
   'eco.roastGo':'开始深烘（{b} 颗豆）','eco.roasting':'正在深烘…还要 {m} 分钟','eco.roastLeft':'深烘特调还剩 {n} 杯，每站来一位熟客','eco.roastCome':'有位熟客专程来喝深烘特调 +{p}',
   'eco.post':'明信片','eco.postDesc':'买一张{st}的明信片寄回家，"家里的你"会回信。','eco.postBuy':'买下寄回家（{p} 金币）','eco.postSent':'这一站的明信片已经寄过了','eco.postAll':'已寄出 {n} / 12 张',
   'eco.letterNew':'收到一封家书','eco.letters':'读家书','eco.lettersTitle':'家里的你寄来的信','eco.noLetter':'还没有家书。在车站买明信片寄回家吧。',
-  'eco.reno':'车站修缮','eco.renoStage':'第 {s} / 3 阶段 · {name}','eco.renoNeed':'还需 {c} 金币、{b} 颗豆','eco.renoGiveC':'投 {n} 金币','eco.renoGiveB':'投 {n} 颗豆',
-  'eco.renoDone':'{st}修缮完成！','eco.renoAll':'这座车站已经修好了，谢谢你。','eco.renoR1':'奖励：这站多收 20 颗豆','eco.renoR2':'奖励：特产每次多买 2 份','eco.renoR3':'奖励：车站换新样子，还多卖一种特产',
+  'eco.reno':'车站修缮','eco.renoStage':'第 {s} / 2 阶段 · {name}','eco.renoNeed':'还需 {c} 金币、{b} 颗豆','eco.renoGiveC':'投 {n} 金币','eco.renoGiveB':'投 {n} 颗豆',
+  'eco.renoDone':'{st}修缮完成！','eco.renoAll':'这座车站已经修好了，谢谢你。','eco.renoR1':'奖励：车站翻修一新，这站多收 20 颗豆、特产多买 2 份','eco.renoR2':'奖励：车站加盖成两层，还多卖一种特产',
   'eco.second':'修缮谢礼 · 另一种特产','eco.buyOne':'买一份（{p} 金币）',
   'eco.wallBuy':'买下这面墙（{p} 金币）','eco.livery':'列车涂装','eco.livBuy':'{p} 金币'});
  Object.assign(I18N.en,{'eco.noCoin':'Not enough coins, {n} short','eco.noBean':'Not enough beans, need {n}',
@@ -25,8 +25,8 @@
   'eco.roastGo':'Start roasting ({b} beans)','eco.roasting':'Roasting… {m} min left','eco.roastLeft':'{n} cups of dark roast left, one regular per station','eco.roastCome':'A regular came for the dark roast +{p}',
   'eco.post':'Postcard','eco.postDesc':'Buy a postcard of {st} and send it home. The you back home will write back.','eco.postBuy':'Buy and send home ({p} coins)','eco.postSent':'Already sent a postcard from this station','eco.postAll':'{n} / 12 sent',
   'eco.letterNew':'A letter from home','eco.letters':'Letters from home','eco.lettersTitle':'From the you back home','eco.noLetter':'No letters yet. Send a postcard home from a station.',
-  'eco.reno':'Station restoration','eco.renoStage':'Stage {s} / 3 · {name}','eco.renoNeed':'Still needs {c} coins and {b} beans','eco.renoGiveC':'Give {n} coins','eco.renoGiveB':'Give {n} beans',
-  'eco.renoDone':'{st} restoration done!','eco.renoAll':'This station is fully restored. Thank you.','eco.renoR1':'Reward: this station buys 20 more beans','eco.renoR2':'Reward: buy 2 more specialties each stop','eco.renoR3':'Reward: a new station look and a second specialty',
+  'eco.reno':'Station restoration','eco.renoStage':'Stage {s} / 2 · {name}','eco.renoNeed':'Still needs {c} coins and {b} beans','eco.renoGiveC':'Give {n} coins','eco.renoGiveB':'Give {n} beans',
+  'eco.renoDone':'{st} restoration done!','eco.renoAll':'This station is fully restored. Thank you.','eco.renoR1':'Reward: a restored station, 20 more beans bought here, 2 more specialties each stop','eco.renoR2':'Reward: a second floor and a second specialty',
   'eco.second':'Thank-you gift · another specialty','eco.buyOne':'Buy one ({p} coins)',
   'eco.wallBuy':'Buy this wall ({p} coins)','eco.livery':'Train livery','eco.livBuy':'{p} coins'});
 
@@ -80,24 +80,26 @@
  function sendCard(i){if(E.cards.includes(i)||!coins(CARD_PRICE))return false;window.sfx?.buy();E.cards.push(i);save();setTimeout(()=>{window.sfx?.sparkle?.();toast(t('eco.letterNew'))},1500);return true}
 
  // ---------- 车站修缮 ----------
- const STAGES=[{c:300,b:80,name:{zh:'扫干净站台',en:'Sweep the platform'}},{c:800,b:200,name:{zh:'修好屋顶和招牌',en:'Fix the roof and sign'}},{c:2000,b:500,name:{zh:'重新粉刷、挂上灯',en:'Repaint and hang lights'}}];
- const R=i=>E.reno[i]||(E.reno[i]={s:0,c:0,b:0});
+ /* V2.59.55 用户调整：车站三个样子——1 级简陋旧的一层小站（-a 图，初始）→ 2 级翻修一新、仍是一层（-b 图）→ 3 级就是现在的两层车站（原图）。所以修缮是 2 个阶段 */
+ const STAGES=[{c:600,b:150,name:{zh:'把旧车站翻修一新',en:'Restore the old station'}},{c:2000,b:500,name:{zh:'加盖第二层',en:'Build a second floor'}}];
+ const R=i=>{const r=E.reno[i]||(E.reno[i]={s:0,c:0,b:0});if(r.s>2)r.s=2;return r};
  const stage=i=>R(i).s;
- const capBonus=i=>stage(i)>=1?20:0,stallBonus=i=>stage(i)>=2?2:0;
+ const capBonus=i=>stage(i)>=1?20:0,stallBonus=i=>stage(i)>=1?2:0;
  function give(i,kind){const r=R(i),S=STAGES[r.s];if(!S)return;
   if(kind==='c'){const n=Math.min(100,S.c-r.c);if(n<=0||!coins(n))return;r.c+=n}else{const n=Math.min(40,S.b-r.b);if(n<=0||!beans(n))return;r.b+=n}
-  window.sfx?.coin?.();if(r.c>=S.c&&r.b>=S.b){r.s++;r.c=0;r.b=0;window.sfx?.sparkle?.();toast(t('eco.renoDone',{st:HOUR_STATIONS[i]})+' '+t('eco.renoR'+r.s));if(r.s>=3)preloadR(i)}save()}
- // 修好的车站图：assets/stations/station-NN-r.webp（出图后放进去就自动换；没有图就用原图）
- const rOK={};function preloadR(i){if(i in rOK)return;rOK[i]=false;const im=new Image();im.onload=()=>rOK[i]=true;im.src=rImg(i)}
- const rImg=i=>'assets/stations/station-'+String(i+1).padStart(2,'0')+'-r.webp';
- Object.keys(E.reno).forEach(i=>{if(E.reno[i].s>=3)preloadR(+i)});
- function stationImg(name,img){const i=HOUR_STATIONS.indexOf(name);return i>=0&&stage(i)>=3&&rOK[i]&&img?rImg(i):img}
-
+  window.sfx?.coin?.();if(r.c>=S.c&&r.b>=S.b){r.s++;r.c=0;r.b=0;window.sfx?.sparkle?.();toast(t('eco.renoDone',{st:HOUR_STATIONS[i]})+' '+t('eco.renoR'+r.s))}save()}
+ // 车站图：0 级 station-NN-a.webp、1 级 station-NN-b.webp、2 级原图。图还没放进来就用原图；
+ // 招牌位置登记在 STATION_SIGNS 的 'NNa' / 'NNb'（没登记就用默认位置）
+ const NN=i=>String(i+1).padStart(2,'0'),VAR=['a','b',''],vOK={};
+ function preloadV(i,v){const k=i+v;if(k in vOK)return;vOK[k]=false;const im=new Image();im.onload=()=>vOK[k]=true;im.src='assets/stations/station-'+NN(i)+'-'+v+'.webp'}
+ HOUR_STATIONS.forEach((_,i)=>{const v=VAR[stage(i)];if(v)preloadV(i,v)});
+ function stationImg(name,img){const i=HOUR_STATIONS.indexOf(name);if(i<0||!img)return null;const v=VAR[stage(i)];if(v)preloadV(i,v);
+  return v&&vOK[i+v]?{img:'assets/stations/station-'+NN(i)+'-'+v+'.webp',sign:NN(i)+v}:null}
  // ---------- 小摊面板里加的几块 ----------
  function stallExtra(body,i){
   const ING=window.cafe.INGREDIENTS,stn=HOUR_STATIONS[i],r=R(i),S=STAGES[r.s];
   let h='';
-  if(r.s>=3){const id=Object.keys(ING).find(k=>ING[k].from===(i+6)%12);if(id){const g=ING[id];h+=`<div class="pb-card ws-stallcard">${window.cafe.ingSvg(id,90)}<div><h3>${t('eco.second')}：${g.name}</h3><p>${g.desc}</p><button class="fp-btn" data-eco2="${id}">${t('eco.buyOne',{p:g.price})}</button></div></div>`}}
+  if(r.s>=2){const id=Object.keys(ING).find(k=>ING[k].from===(i+6)%12);if(id){const g=ING[id];h+=`<div class="pb-card ws-stallcard">${window.cafe.ingSvg(id,90)}<div><h3>${t('eco.second')}：${g.name}</h3><p>${g.desc}</p><button class="fp-btn" data-eco2="${id}">${t('eco.buyOne',{p:g.price})}</button></div></div>`}}
   h+=`<div class="pb-card eco-post"><div class="eco-card"><img src="assets/stations/station-${String(i+1).padStart(2,'0')}.webp" alt=""><span>${stn}</span></div><div><h3>✉ ${t('eco.post')} <small>${t('eco.postAll',{n:E.cards.length})}</small></h3><p>${t('eco.postDesc',{st:stn})}</p>
    ${E.cards.includes(i)?`<p class="ws-meta">${t('eco.postSent')}</p>`:`<button class="fp-btn" data-ecocard>${t('eco.postBuy',{p:CARD_PRICE})}</button>`} <button class="cf-mini" data-ecoletters>${t('eco.letters')}</button></div></div>`;
   h+=`<div class="pb-card eco-reno"><h3>🛠 ${t('eco.reno')}</h3>`+(S?`<p>${t('eco.renoStage',{s:r.s+1,name:S.name[LANG]||S.name.en||S.name.zh})}</p><div class="eco-bar"><i style="width:${Math.round(((r.c/S.c)+(r.b/S.b))*50)}%"></i></div><p class="ws-meta">${t('eco.renoNeed',{c:S.c-r.c,b:S.b-r.b})} · ${t('eco.renoR'+(r.s+1))}</p>
