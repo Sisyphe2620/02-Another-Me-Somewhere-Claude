@@ -1,5 +1,10 @@
 # 版本记录
 下列历史根据 GitHub 提交记录整理；未独立验证全部视觉与交互。
+## V2.59.52 — 载入时不闪出手账和旧卡片
+- 原因：手账靠 dock.js 加 book-away 才藏起来，FOCUS NOTES / SLOW JOURNEY 两张卡片也要等 dock.js 移进右侧抽屉；脚本跑完之前的那一下会先画出来。
+- 改法：sticker-lab-02.html 里 #stage 一开始就带 book-away；dock.css 末尾让 .work/.side/.goals 在抽屉外先 visibility:hidden，进了 .dk-body 才显示。
+- 验证：node --check；没看过载入画面。
+
 ## V2.59.51 — 撸猫撸狗动画帧（PET-C1、PET-D2）
 - 用户出图：小猫被摸头 6 帧、小狗翻肚皮 6 帧。tools/cut_pets.py 切成 assets/pets/cat-pet1..6.webp、dog-belly1..6.webp：去掉白边（和原有宠物图一致）、丢掉动作线和感叹号，六帧同一外框、脚底对齐，按第 1 帧与 cat-happy / dog-lie 同高缩放。
 - car-view.js pet()：猫被摸时按 1-2-3-2-4-5-6-5 每 0.22 秒循环；狗先用原来的 petted 跟手歪头，连续摸 2.2 秒以上翻肚皮（1-3 翻过去，4/5 来回蹬腿），停手放第 6 帧坐起来，再回 happy。降低动态效果时不播动画。
