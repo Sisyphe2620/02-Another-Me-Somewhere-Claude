@@ -6,7 +6,7 @@ import * as P2 from 'papercraft/lib/paperkit-2d.js';
 import { makeCard, layeredCard, clusterLayout, platform, imageCard } from 'papercraft/lib/paperkit-3d.js';
 import * as EX from 'papercraft/examples/countryside.js';
 import { createLife } from 'papercraft/lib/paper-life.js';
-import { createHarness } from './harness.js?v=02.59.4';
+import { createHarness } from './harness.js?v=02.59.5';
 
 // 这个世界自己的配色：清新的黄绿草地、清透的湖蓝水；箱子是棕色皮革（参考手账封面的质感）
 const C = {
@@ -35,7 +35,7 @@ const popup = (pts, paint, o = {}) => H.popup(pts, paint, { res: RES, ...o });
 const IMG = {};
 await Promise.all(['ground', 'pier', 'leather', 'lining', 'stickers', 'tent', 'fire', 'lantern', 'fisher1', 'fisher2', 'fisher3', 'sign', 'stump', 'mushroom', 'grass', 'flowers1', 'flowers2', 'rock1', 'rock2', 'bushA', 'bushB', 'bushF',
   ...[1, 2, 3, 4].map((i) => 'reed' + i), ...[1, 2, 3, 4, 5, 6, 7, 8].map((i) => 'tree' + i), ...[1, 2, 3, 4].map((i) => 'pine' + i), ...Array.from({ length: 12 }, (_, i) => 'bush' + (i + 1))].map((n) => {
-  const im = new Image(); im.src = new URL('../assets/fishcase/' + n + '.webp?v=02.59.4', import.meta.url).href; IMG[n] = im; return im.decode(); }));
+  const im = new Image(); im.src = new URL('../assets/fishcase/' + n + '.webp?v=02.59.5', import.meta.url).href; IMG[n] = im; return im.decode(); }));
 H.printGround(({ g, X, Z }) => {
   const x0 = Math.min(X(B.x0), X(B.x1)), y0 = Math.min(Z(B.z0), Z(B.z1));
   g.drawImage(IMG.ground, x0, y0, Math.abs(X(B.x1) - X(B.x0)), Math.abs(Z(B.z1) - Z(B.z0)));
@@ -258,10 +258,10 @@ function buildWorld() {
     let cur = -1; setPose = (k) => { if (k === cur) return; cur = k; frames.forEach((f, i) => (f.node.visible = i === k)); ROD_TIP.position.set(frames[k].tip[0], frames[k].tip[1], 0.1); };
     setPose(0); }
   // 露营：左下踩秃的空地上搭帐篷，旁边篝火、提灯
-  const TENT = [15.5, -3.4];   // V2.59.4：挪到池塘右边（用户标注的黄框）
+  const TENT = [15.3, -1.0];   // V2.59.5：再往前挪到那棵树前面（蓝框），看得见   // V2.59.4：挪到池塘右边（用户标注的黄框）
   card('tent', 4.2, { x: TENT[0], z: TENT[1], yaw: 0.2 }); mark(TENT[0], TENT[1], 4.5);
   card('fire', 1.7, { x: -10.6, z: 10.6 }); H.lamp(-10.6, 1.2, 10.6, 0.9, 7); mark(-10.6, 10.6, 1.8);
-  card('lantern', 3, { x: TENT[0] + 3.6, z: TENT[1] + 1.2 }); H.lamp(TENT[0] + 4.2, 2.2, TENT[1] + 1.2, 0.6, 6); mark(TENT[0] + 3.6, TENT[1] + 1.2, 1.4);   // 提灯挂在帐篷旁边
+  card('lantern', 3, { x: TENT[0] + 3.4, z: TENT[1] + 1.8 }); H.lamp(TENT[0] + 4, 2.2, TENT[1] + 1.8, 0.6, 6); mark(TENT[0] + 3.4, TENT[1] + 1.8, 1.4);   // 提灯挂在帐篷旁边
   card('sign', 1.9, { x: px + 2.6, z: pz + 3.4 }); mark(px + 2.6, pz + 3.4, 1.2);
   // 池边的芦苇（V2.59.4：按用户标注的位置，投到池塘边上）
   rnd = P2.rng(77);
@@ -272,7 +272,10 @@ function buildWorld() {
   // 树沿着箱子边围一圈；空处放成组的灌木、花、蘑菇、石头
   // 树（V2.59.4：按用户画的红圈位置和大小，比之前大约 1.6 倍）；大灌木按蓝线
   rnd = P2.rng(202);
-  const TREES = [[-19.6, -13.4], [-14.4, -13.2], [-7.3, -14.0], [5.3, -12.0], [10.1, -13.8], [15.7, -11.0], [12.9, -8.4], [17.5, -6.7], [19.6, -1.5], [20.1, 6.3], [15.2, 10.6], [-21.8, -9.2], [-16.3, -7.1], [-20.5, 5.5]];
+  const TREES = [[-19.6, -13.4], [-14.4, -13.2], [-7.3, -14.0], [5.3, -12.0], [10.1, -13.8], [15.7, -11.0], [12.9, -8.4], [16.8, -8.2], [21.2, -2.6], [20.1, 6.3], [15.2, 10.6], [-21.8, -9.2], [-16.3, -7.1], [-20.5, 5.5]];
+  // V2.59.5：白圈处补三棵（黄 / 浅绿 / 深绿）；木平台左边加一丛大灌木
+  for (const [x, z, n] of [[-21.4, -2.4, 'tree4'], [-15.9, 7.6, 'tree6'], [21.3, -14.8, 'tree3']]) { card(n, 7.8 + rnd() * 1.2, { x, z, sway: 0.5 }); mark(x, z, 2.6); }
+  card('bush3', 2.6, { x: -8.8, z: 7.4, sway: 0.3 }); mark(-8.8, 7.4, 2.4);
   TREES.forEach(([x, z], i) => { mark(x, z, 2.6); if (i % 4 === 2) card('pine' + (1 + Math.floor(rnd() * 4)), 8.4 + rnd() * 1.2, { x, z, sway: 0.4 }); else card('tree' + (1 + Math.floor(rnd() * 8)), 7.8 + rnd() * 1.4, { x, z, sway: 0.5 }); });
   for (const [x, z, n] of [[-10.8, -12.6, 'bush3'], [-6.2, -15, 'bush9'], [11.6, -10, 'bush1']]) { card(n, 2.8, { x, z, sway: 0.3 }); mark(x, z, 2.4); }
   const SMALL = [['bushA', 1.7], ['bushB', 1.7], ['bushF', 1.7], ['flowers1', 1.3], ['flowers2', 1.3], ['grass', 1.2], ['mushroom', 1.2], ['rock1', 1.3], ['rock2', 0.9], ['stump', 1.2],
@@ -296,6 +299,10 @@ function buildCase() {
   const leatherBox = (w, h, d) => [[d, h], [d, h], [w / h, d / h], [w / h, d / h], [w, h], [w, h]].map(([a, b], i) => new T3.MeshLambertMaterial({ map: tx(IMG.leather, i < 2 ? a / h : i < 4 ? a : a / h, i < 2 ? 1 : i < 4 ? b : 1) }));
   const wall = (w, d, x, z, face) => { const mats = leatherBox(w, HW, d); if (face) mats[4] = face; const m = new T3.Mesh(new T3.BoxGeometry(w, HW, d), mats); m.position.set(x, BOT + HW / 2, z); m.castShadow = m.receiveShadow = true; g.add(m); };
   wall(W + Tk * 2, Tk, 0, B.z0 - Tk / 2); wall(W + Tk * 2, Tk, 0, B.z1 + Tk / 2, new T3.MeshLambertMaterial({ map: tx(IMG.stickers) }));   // V2.59.2：正面整面就是那张贴纸皮面（图本身带包角和缝线，和箱壁比例几乎一样） wall(Tk, D2, B.x0 - Tk / 2, (B.z0 + B.z1) / 2); wall(Tk, D2, B.x1 + Tk / 2, (B.z0 + B.z1) / 2);
+  // V2.59.5：四边箱沿：一圈深色皮包边压在箱壁顶上（左右两边之前从正面几乎看不出边）
+  { const rimM = leatherBox(1, 0.7, 1).map((m) => { m.color = new T3.Color('#a0623a'); return m; }), RT = Tk + 0.7, RH = 0.7;
+    for (const [w, d, x, z] of [[W + Tk * 2 + 0.7, RT, 0, B.z0 - Tk / 2], [W + Tk * 2 + 0.7, RT, 0, B.z1 + Tk / 2], [RT, D2 + Tk * 2, B.x0 - Tk / 2, (B.z0 + B.z1) / 2], [RT, D2 + Tk * 2, B.x1 + Tk / 2, (B.z0 + B.z1) / 2]]) {
+      const m = new T3.Mesh(new T3.BoxGeometry(w, RH, d), rimM); m.position.set(x, H0 - 0.4 + RH / 2 - 0.05, z); m.castShadow = true; g.add(m); } }
   for (const [x, z] of [[B.x0 - Tk / 2, B.z0 - Tk / 2], [B.x1 + Tk / 2, B.z0 - Tk / 2], [B.x0 - Tk / 2, B.z1 + Tk / 2], [B.x1 + Tk / 2, B.z1 + Tk / 2]]) { const m = new T3.Mesh(new T3.BoxGeometry(Tk * 1.6, H0 * 0.5, Tk * 1.6), brass); m.position.set(x, H0 - 0.9, z); g.add(m); const m2 = m.clone(); m2.position.y = BOT + 0.9; g.add(m2); }
   { const floor = new T3.Mesh(new T3.BoxGeometry(W + Tk * 2, Tk, D2 + Tk * 2), leatherBox(W + Tk * 2, Tk, D2 + Tk * 2)); floor.position.set(0, BOT + Tk / 2, (B.z0 + B.z1) / 2); g.add(floor); }
   // 箱盖：铰链在后壁上沿，往后仰；朝里那面是内衬贴图（按贴图比例定箱盖高度，不变形）
