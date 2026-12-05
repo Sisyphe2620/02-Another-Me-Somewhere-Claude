@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>远方的我 · 旅行箱钓鱼场（占位版）</title>
+<link rel="icon" href="data:,">
+<!-- 旅行箱钓鱼场（占位版）：用 papercraft 技能（vendor/papercraft，MIT）的立体书做法搭的 three.js 场景，场景在 fishcase/scene.js。
+     游戏里从设置抽屉"🎣 旅行箱钓鱼（试玩）"用 iframe 打开；也可以单独打开这个页面。 -->
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #e6d7ba; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: pointer; }
+  .fc-ui { position: fixed; inset: 0; pointer-events: none; font: 14px/1.5 system-ui, "Microsoft YaHei", sans-serif; color: #4f3a22; }
+  .fc-tip { position: absolute; left: 50%; top: 18px; transform: translateX(-50%); background: #fcf8eaf0; padding: 8px 18px; border-radius: 999px; box-shadow: 0 4px 14px #5a3a2040; font-weight: 600; white-space: nowrap; }
+  .fc-tip:empty { display: none; }
+  .fc-meter { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); width: min(80vw, 420px); background: #fcf8eaf2; border-radius: 14px; padding: 10px 14px; box-shadow: 0 6px 20px #5a3a2040; }
+  .fc-meter[hidden], .fc-card[hidden] { display: none; }
+  .fc-prog, .fc-ten { height: 10px; border-radius: 6px; background: #e6dcc4; overflow: hidden; margin: 4px 0; }
+  .fc-prog i, .fc-ten i { display: block; height: 100%; width: 0; border-radius: 6px; }
+  .fc-prog i { background: #5aa86a; } .fc-ten i { background: #e0634f; }
+  .fc-prog::before { content: '收线'; } .fc-ten::before { content: '鱼线紧绷'; }
+  .fc-prog::before, .fc-ten::before { position: absolute; margin-top: -2px; font-size: 0; }
+  .fc-dir { text-align: center; font-weight: 700; font-size: 16px; margin-top: 4px; }
+  .fc-dir.l { color: #2f6f8a; } .fc-dir.r { color: #8a4a2f; }
+  .fc-card { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(80vw, 320px); background: #fcf8eaf8; border-radius: 16px; padding: 16px 20px; box-shadow: 0 0 0 4px #fff, 0 14px 40px #3a241240; text-align: center; }
+  .fc-card b { display: block; font: 600 18px Georgia, "Songti SC", serif; margin-bottom: 6px; }
+  .fc-card p { margin: 0 0 8px; } .fc-card small { color: #9a7a4a; }
+  .fc-close { position: fixed; right: 14px; top: 14px; z-index: 5; width: 36px; height: 36px; border: 0; border-radius: 50%; background: #fcf8eaf2; color: #5b3c14; font: 700 16px system-ui, sans-serif; cursor: pointer; box-shadow: 0 0 0 2px #fff, 0 4px 12px #5a3a2050; }
+  .fc-close:hover { background: #ffe3a0; }
+  .fc-load { position: fixed; inset: 0; display: grid; place-items: center; font: italic 15px Georgia, "Songti SC", serif; color: #6a4a2a; pointer-events: none; }
+</style>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js", "papercraft/": "./vendor/papercraft/" } }</script>
+</head>
+<body>
+<div class="fc-load" id="load">正在打开旅行箱……</div>
+<button class="fc-close" type="button" aria-label="关闭" title="关闭" onclick="window.parent!==window?parent.postMessage('fishcase-close','*'):history.back()">✕</button>
+<script type="module">
+  import('./fishcase/scene.js').then(() => document.getElementById('load')?.remove()).catch((e) => { const l = document.getElementById('load'); if (l) l.textContent = '打开失败：' + e.message; console.error(e); });
+</script>
+</body>
+</html>

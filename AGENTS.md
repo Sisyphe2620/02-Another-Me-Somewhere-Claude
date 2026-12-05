@@ -31,6 +31,7 @@
 - `js/dock.js` + `css/dock.css`（goals.js 之后加载）：右侧抽屉标签，把 `.work`、`.goals`、`.side` 三张卡片移进窗口右边的抽屉（舞台外、fixed，按舞台比例缩放）；还有手账抽屉（`#stage.book-away` 时手账隐藏，`window.journalShow`）、设置抽屉（语言、声音按钮）、点火车头暂停（隐藏的 #pause 仍由 train.js 管）。
 - `js/desktop.js`（dock.js 之后）：望远镜换壁纸 `window.openWallpapers`、壁纸表 `WALLPAPERS`（存 ams-wallpaper-v1）；桌面版透明模式桥接 `window.amsDesktop`（desktop/preload.js 提供）。
 - `js/help.js`（desktop.js 之后，V2.57.0）：游戏说明 `H` 表与 `window.gameHelp`、面板右上角"？"、设置抽屉总说明；纸鹤指路读 goals.js 写的 `window.tutStep`（存 ams-guide-v1）。新玩法要在 `H`/`ORDER` 里补一节说明。
+- `fishing-case.html` + `fishcase/`（V2.58.0）：旅行箱钓鱼场，ES module + three.js，用 `vendor/papercraft`（MIT，不要改动）的立体书工具；从 help.js 的 `openFishCase` 以 iframe 打开，关闭靠 postMessage 'fishcase-close'。
 - `js/i18n.js`（在 sfx.js 之前加载）：多语言，全局 `LANGS`、`LANG`、`I18N`、`t(key,vars)`，右下角语言按钮，存储键 `ams-lang-v1`。新文字写成 `I18N.zh` / `I18N.en` 的条目再用 `t()` 取，不要再直接写死中文。目前已抽出：开场故事、旅程目标卡；其余界面待抽。
 - `js/story.js` + `css/story.css`：开场故事（鹤婆婆、车票写名、纸片分身、旅人衣柜六个形象、三件礼物），存储键 `ams-story-v1`（name/form/done），`window.story.replay()` 重看；形象正式图放 `assets/me/<形象>/<动作>.webp` 后把形象名加进 `FORM_ART`，me.js 自动换图。
 - `js/stall.js` + `css/stall.css`：手账「咖啡」章节的站外小摊（场景贴纸推进 journal.js 的 `assets`，带 `stall:true`；`rise` 被包了一层控制前后排立起；journal-3d.js 的 `api.retex` 换图、`api.pose` 每次同步小摊贴纸位置）。存储键 `ams-stall-v1`；`window.stall.holding()` 让 pomodoro.js 整点停站时多等；正式图放 `assets/stall/`。

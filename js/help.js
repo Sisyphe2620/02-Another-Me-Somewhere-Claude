@@ -36,9 +36,9 @@
  };
  const ORDER=['intro','locomotive','cafe','greenhouse','farm','colony','lab','aquarium','entertainment','observation','postal','bedroom','living','flatbed','journal','goals'];
  Object.assign(I18N.zh,{'hp.q':'这里怎么玩','hp.all':'📖 游戏说明','hp.close':'关闭','hp.guide':'🕊 纸鹤指路','hp.on':'开','hp.off':'关',
-  'hp.fwOff':'🐟 关掉鱼缸动态壁纸','gd.ok':'知道了','gd.stop':'不用指路了','gd.from':'纸鹤带来鹤婆婆的字条'});
+  'hp.fwOff':'🐟 关掉鱼缸动态壁纸','hp.fishcase':'🎣 旅行箱钓鱼（试玩）','gd.ok':'知道了','gd.stop':'不用指路了','gd.from':'纸鹤带来鹤婆婆的字条'});
  Object.assign(I18N.en,{'hp.q':'How this works','hp.all':'📖 How to play','hp.close':'Close','hp.guide':'🕊 Paper crane hints','hp.on':'On','hp.off':'Off',
-  'hp.fwOff':'🐟 Turn off fish wallpaper','gd.ok':'Got it','gd.stop':'No more hints','gd.from':'A note from Grandma Crane'});
+  'hp.fwOff':'🐟 Turn off fish wallpaper','hp.fishcase':'🎣 Suitcase fishing (preview)','gd.ok':'Got it','gd.stop':'No more hints','gd.from':'A note from Grandma Crane'});
  const stageEl=document.getElementById('stage');
  // ---------- 说明卡 ----------
  const card=document.createElement('div');card.className='hp-card';card.hidden=true;document.body.append(card);
@@ -46,6 +46,10 @@
  card.addEventListener('click',e=>{if(e.target===card||e.target.closest('.hp-x'))card.hidden=true});
  addEventListener('keydown',e=>{if(e.key==='Escape'&&!card.hidden){card.hidden=true;e.stopImmediatePropagation()}},true);
  window.gameHelp={show,all:()=>show(ORDER)};
+ // V2.58.0 旅行箱钓鱼场（占位版，fishing-case.html，papercraft 立体书做法）：全屏 iframe 打开，页面里的 ✕ 发 fishcase-close 关掉
+ function openFishCase(){if(document.querySelector('.fc-frame'))return;const f=document.createElement('iframe');f.className='fc-frame';f.src='fishing-case.html?v='+Date.now();f.title='旅行箱钓鱼';document.body.append(f);document.body.classList.add('fishcase-on')}
+ addEventListener('message',e=>{if(e.data==='fishcase-close'){document.querySelector('.fc-frame')?.remove();document.body.classList.remove('fishcase-on')}});
+ window.openFishCase=openFishCase;
  // ---------- 右上角"？"：有面板开着时出现，讲当前这个 ----------
  const q=document.createElement('button');q.type='button';q.className='hp-q';q.textContent='?';q.title=t('hp.q');q.setAttribute('aria-label',t('hp.q'));q.hidden=true;document.body.append(q);
  const ctx=()=>{const col=document.querySelector('.colony');if(col&&!col.hidden&&col.classList.contains('on'))return 'colony';
@@ -60,6 +64,7 @@
  const addSet=()=>{const st=document.querySelector('.dk-st');if(!st||st.querySelector('.hp-all'))return;
   const b=document.createElement('div');b.className='hp-set';b.innerHTML=`<button type="button" class="hp-all">${t('hp.all')}</button><button type="button" class="hp-gtog"></button>`+(window.amsDesktop?.fishWall?`<button type="button" class="hp-fw">${t('hp.fwOff')}</button>`:'');st.append(b);
   b.querySelector('.hp-fw')?.addEventListener('click',()=>{window.amsDesktop.fishWall(false);window.fishWallOn=false});
+  {const fc=document.createElement('button');fc.type='button';fc.textContent=t('hp.fishcase');fc.onclick=openFishCase;b.append(fc)}
   const tg=b.querySelector('.hp-gtog'),upd=()=>tg.textContent=t('hp.guide')+' · '+(G.off?t('hp.off'):t('hp.on'));upd();
   b.querySelector('.hp-all').onclick=()=>show(ORDER);tg.onclick=()=>{G.off=!G.off;saveG();upd();if(G.off)crane.leave()}};
  addSet();setTimeout(addSet,800);
