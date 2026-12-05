@@ -145,6 +145,7 @@
  // ---------- animation loop ----------
  let last=0;
  function frame(t){
+  if(last&&!seaList.length&&fstate!=='waiting'&&fstate!=='bite'&&t-last<(trainMotion?.frameGap?.()||0)-4){requestAnimationFrame(frame);return}   /* V2.59.47：只有鱼缸里的鱼在游时跟列车同帧率 */
   const dt=last?Math.min(.05,(t-last)/1000):0;last=t;
   if(!reduce){if(tankFish.length)stepSwimmers(tankFish,dt);if(seaList.length)stepSwimmers(seaList,dt,pointer)}
   if(fstate==='waiting'||fstate==='bite'){const dy=fstate==='bite'?14+Math.sin(t/60)*4:Math.sin(t/420)*3;bob.style.transform='translate(-50%,'+dy.toFixed(1)+'px)';setLine(dy)}

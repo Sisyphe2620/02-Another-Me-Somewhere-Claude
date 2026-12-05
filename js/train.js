@@ -184,7 +184,7 @@ const trainMotion=(()=>{
  function render(){
   if(stationDist!==null){const x=stationX()-(stationDist-dist)*GROUND;if(x>STAGE_W+40){stationDist=null;stationEl.style.display='none'}else{stationEl.style.display='block';stationEl.style.transform='translateX('+x.toFixed(1)+'px)'}}
   tunnelEl.style.opacity=stationDist!==null?'0':'';
-  farEl.style.transform='translateX('+(-1440+mod(dist*1440/34,1440))+'px)';nearEl.style.transform='translateX('+(-1440+mod(dist*GROUND,1440))+'px)';railEl.style.backgroundPosition=mod(dist*GROUND,RAIL_TILE)+'px 0';window.roadside?.(dist);{const G=window.stageGap||0,span=1680+2*G,v=(dist+14)*GROUND,cyc=Math.floor(v/span);tunnelEl.style.transform='translateX('+(-225-G+mod(v,span))+'px)';
+  farEl.style.transform='translateX('+(-1440+mod(dist*1440/34,1440))+'px)';nearEl.style.transform='translateX('+(-1440+mod(dist*GROUND,1440))+'px)';{const rx=mod(dist*GROUND,RAIL_TILE);if(railEl.parentElement.classList.contains('rs-on'))railEl.style.setProperty('--rx',rx.toFixed(1)+'px');else railEl.style.backgroundPosition=rx+'px 0'}   /* V2.59.47：铁轨用 transform 平移，不再每帧重画 */window.roadside?.(dist);{const G=window.stageGap||0,span=1680+2*G,v=(dist+14)*GROUND,cyc=Math.floor(v/span);tunnelEl.style.transform='translateX('+(-225-G+mod(v,span))+'px)';
    // V2.55.0：隧道大约十分钟才出现一次，其余几圈藏起来
    if(cyc!==tunnelCyc){tunnelCyc=cyc;const now=Date.now(),show=now-tunnelAt>=600000;if(show)tunnelAt=now;tunnelEl.style.visibility=show?'':'hidden'}}
   host.style.transform=(intro?'translateX('+intro.px.toFixed(1)+'px) ':'')+'translateY('+(-.65*(1-Math.cos(dist*2*Math.PI/1.8))/2*speed)+'px)';
@@ -193,8 +193,11 @@ const trainMotion=(()=>{
    if(c.rod){const a=c.wheels[0].deg*Math.PI/180,cr=c.rod.r*.5;c.rod.style.transform='translate('+(cr*Math.cos(a)).toFixed(2)+'px,'+(cr*Math.sin(a)).toFixed(2)+'px)'}
   }
  }
- function frame(now){handle=0;const dt=last?Math.min(.1,Math.max(0,(now-last)/1000)):0;last=now;step(dt*.5*(journey.boosting()?1.8:1));render();/* V2.57.1：整体行驶速度降一半 */if(phase!=='stopped'||particles.length)handle=requestAnimationFrame(frame);else last=0}
+ /* V2.59.47 省电：平时 30 帧；2 分钟没操作且窗口不在前台时 12 帧；页面隐藏时浏览器本来就暂停 */
+ let actAt=performance.now();for(const ev of ['pointermove','pointerdown','wheel','keydown','touchstart'])addEventListener(ev,()=>{actAt=performance.now()},{passive:true,capture:true});
+ const frameGap=()=>performance.now()-actAt>120000&&!document.hasFocus()?1000/12:1000/30;
+ function frame(now){handle=0;if(last&&now-last<frameGap()-4){handle=requestAnimationFrame(frame);return}const dt=last?Math.min(.1,Math.max(0,(now-last)/1000)):0;last=now;step(dt*.5*(journey.boosting()?1.8:1));render();/* V2.57.1：整体行驶速度降一半 */if(phase!=='stopped'||particles.length)handle=requestAnimationFrame(frame);else last=0}
  function wake(){if(!handle){last=0;handle=requestAnimationFrame(frame)}}
  button.onclick=()=>targetSpeed(1-goal);status();if(intro)label.textContent='● ON THE RAIL · 铺设铁轨…';layout();render();wake();
- return {whistle,stationName:()=>stationDist!==null?stationName:'',stationKind:()=>stationDist!==null?stationKind:'',getState:()=>({speed,dist,phase,particles:particles.length,hover,scales:cars.map(c=>+c.s.toFixed(3))}),targetSpeed,step,render,cars,hoverAt:x=>{mx=x;zoomTo(1)},unhover:()=>zoomTo(0),baseScale:s0};
+ return {whistle,stationName:()=>stationDist!==null?stationName:'',stationKind:()=>stationDist!==null?stationKind:'',getState:()=>({speed,dist,phase,particles:particles.length,hover,scales:cars.map(c=>+c.s.toFixed(3))}),targetSpeed,step,render,cars,hoverAt:x=>{mx=x;zoomTo(1)},unhover:()=>zoomTo(0),baseScale:s0,frameGap};
 })();
