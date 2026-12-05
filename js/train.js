@@ -193,7 +193,7 @@ const trainMotion=(()=>{
    if(c.rod){const a=c.wheels[0].deg*Math.PI/180,cr=c.rod.r*.5;c.rod.style.transform='translate('+(cr*Math.cos(a)).toFixed(2)+'px,'+(cr*Math.sin(a)).toFixed(2)+'px)'}
   }
  }
- function frame(now){handle=0;const dt=last?Math.min(.1,Math.max(0,(now-last)/1000)):0;last=now;step(dt*.5*(journey.boosting()?1.8:1));render();// V2.57.1：整体行驶速度降一半if(phase!=='stopped'||particles.length)handle=requestAnimationFrame(frame);else last=0}
+ function frame(now){handle=0;const dt=last?Math.min(.1,Math.max(0,(now-last)/1000)):0;last=now;step(dt*.5*(journey.boosting()?1.8:1));render();/* V2.57.1：整体行驶速度降一半 */if(phase!=='stopped'||particles.length)handle=requestAnimationFrame(frame);else last=0}
  function wake(){if(!handle){last=0;handle=requestAnimationFrame(frame)}}
  button.onclick=()=>targetSpeed(1-goal);status();if(intro)label.textContent='● ON THE RAIL · 铺设铁轨…';layout();render();wake();
  return {whistle,stationName:()=>stationDist!==null?stationName:'',stationKind:()=>stationDist!==null?stationKind:'',getState:()=>({speed,dist,phase,particles:particles.length,hover,scales:cars.map(c=>+c.s.toFixed(3))}),targetSpeed,step,render,cars,hoverAt:x=>{mx=x;zoomTo(1)},unhover:()=>zoomTo(0),baseScale:s0};
