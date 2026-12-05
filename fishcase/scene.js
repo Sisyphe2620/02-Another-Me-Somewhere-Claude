@@ -6,8 +6,9 @@ import * as P2 from 'papercraft/lib/paperkit-2d.js';
 import { makeCard, layeredCard, clusterLayout, platform, imageCard } from 'papercraft/lib/paperkit-3d.js';
 import * as EX from 'papercraft/examples/countryside.js';
 import { createLife } from 'papercraft/lib/paper-life.js';
+import { RoomEnvironment } from 'https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { createHarness } from './harness.js?v=02.59.33';
+import { createHarness } from './harness.js?v=02.59.34';
 
 // 这个世界自己的配色：清新的黄绿草地、清透的湖蓝水；箱子是棕色皮革（参考手账封面的质感）
 const C = {
@@ -67,7 +68,7 @@ function codeGround() {
 const IMG = {};
 await Promise.all(['case-lining', 'case-leather', ...Array.from({ length: 40 }, (_, i) => 'case-st' + (i + 1)), 'ground', 'pier', 'leather', 'lining', 'stickers', 'tent', 'fire', 'lantern', 'fisher1', 'fisher2', 'fisher3', 'sign', 'stump', 'mushroom', 'grass', 'flowers1', 'flowers2', 'rock1', 'rock2', 'bushA', 'bushB', 'bushF',
   ...[1, 2, 3, 4].map((i) => 'reed' + i), ...[1, 2, 3, 4, 5, 6, 7, 8].map((i) => 'tree' + i), ...[1, 2, 3, 4].map((i) => 'pine' + i), ...Array.from({ length: 12 }, (_, i) => 'bush' + (i + 1))].map((n) => {
-  const im = new Image(); im.src = new URL('../assets/fishcase/' + n + '.webp?v=02.59.33', import.meta.url).href; IMG[n] = im; return im.decode(); }));
+  const im = new Image(); im.src = new URL('../assets/fishcase/' + n + '.webp?v=02.59.34', import.meta.url).href; IMG[n] = im; return im.decode(); }));
 if (GROUND_CODE) IMG.ground = codeGround();
 H.printGround(({ g, X, Z }) => {
   const x0 = Math.min(X(B.x0), X(B.x1)), y0 = Math.min(Z(B.z0), Z(B.z1));
@@ -333,6 +334,9 @@ function buildWorld() {
 }
 
 // ---- 箱子（V2.59.0 换成贴图）：皮革箱壁、立在后面的箱盖（地图内衬）、黄铜包角、正面一条旅行贴纸 ----
+let METAL_ENV = null;
+function metalM(color, rough) { if (!METAL_ENV) { const pm = new H.THREE.PMREMGenerator(H.renderer); METAL_ENV = pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose(); }
+  return new H.THREE.MeshStandardMaterial({ color, metalness: 0.9, roughness: rough, envMap: METAL_ENV, envMapIntensity: 1.2 }); }
 let LID_AT = null, LID_TR = null, LID = null, LIDM = null, lidA = Math.PI / 2, lidAnim = null;   /* lidA：箱盖角度，π/2 = 合上，LID_OPEN = 打开 */
 const LID_OPEN = -0.75;
 function lidTo(to, dur) { lidAnim = { from: lidA, to, t0: performance.now(), dur: dur * 1000 }; }
@@ -343,7 +347,8 @@ function buildCase() {
   const T3 = H.THREE, g = new T3.Group();
   const tx = (im, rx = 1, ry = 1) => { const t = new T3.Texture(im); t.colorSpace = T3.SRGBColorSpace; t.wrapS = t.wrapT = T3.RepeatWrapping; t.repeat.set(rx, ry); t.needsUpdate = true; return t; };
   const H0 = 4.2, Tk = 1.1, HW = 0.8 * (B.x1 - B.x0 + Tk * 2) * IMG.stickers.naturalHeight / IMG.stickers.naturalWidth /* V2.59.20：下半箱高度改成原来的 4/5 */, BOT = H0 - 0.4 - HW;   // V2.59.3：箱壁高度按正面贴图的比例定，贴图不变形   // V2.59.1：箱体加厚到 2.5 倍，往下加（上沿不变，免得挡住箱子里的东西）
-  const W = B.x1 - B.x0, D2 = B.z1 - B.z0, brass = new T3.MeshLambertMaterial({ color: C.brass });
+  const W = B.x1 - B.x0, D2 = B.z1 - B.z0, brass = metalM('#d8ae52', 0.3);
+  /* V2.59.34 铜件改成真金属材质：MeshStandardMaterial（金属度 0.9）+ 一张"房间"环境反射图（只给铜件用，不影响纸片和皮革），有高光和反光 */
   /* V2.59.19：先去掉箱子的全部贴图，纯色测试开场动画和尺寸；贴图之后再做。
      V2.59.21：造型照用户给的参考图（黄色复古皮箱）：八个黄铜圆角包角、箱口一圈黄铜包边、前面皮提手 + 黄铜座、
      两个黄铜锁扣各连一条往下的皮带、箱盖前沿的锁扣座、后面铰链。颜色暂不跟参考图 */
@@ -351,7 +356,7 @@ function buildCase() {
   /* V2.59.29 用户出的浅棕皮革（无缝方图）：按每个面的实际尺寸铺，约 10 个单位一块，不拉伸 */
   const leatherTex = tx(IMG['case-leather']), LT = 10;
   const lb = (w, h, d) => { const geo = new T3.BoxGeometry(w, h, d), uv = geo.attributes.uv; for (let i = 0; i < 24; i++) { const f = i >> 2, [a, b2] = f < 2 ? [d, h] : f < 4 ? [w, d] : [w, h]; uv.setXY(i, uv.getX(i) * a / LT, uv.getY(i) * b2 / LT); } return geo; };
-  const outM = new T3.MeshLambertMaterial({ map: leatherTex }), inM = new T3.MeshLambertMaterial({ color: CASE_IN }), strapM = new T3.MeshLambertMaterial({ color: '#7a4a26' }), darkBrass = new T3.MeshLambertMaterial({ color: '#8a6a2a' });
+  const outM = new T3.MeshLambertMaterial({ map: leatherTex }), inM = new T3.MeshLambertMaterial({ color: CASE_IN }), strapM = new T3.MeshLambertMaterial({ color: '#7a4a26' }), darkBrass = metalM('#9a7430', 0.42);
   const OW = W + Tk * 2, OD = D2 + Tk * 2, ZC = (B.z0 + B.z1) / 2, TOP = H0 - 0.4;
   const add = (geo, mat, x, y, z, parent = g) => { const m = new T3.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
   const rbox = (w, h, d, r = 0.4) => new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2 - 0.01, h / 2 - 0.01, d / 2 - 0.01));
@@ -606,7 +611,7 @@ H.onStep((t, dt) => {
     if (st.ten >= 1) lose('线断了……鱼带着鱼钩跑了。再试一次');
     else if (st.prog <= 0 && st.t > 3) lose('鱼挣脱了，游回深水里。再试一次');
     else if (st.prog >= 1) { S = 'done'; reelEl.hidden = true; bob.visible = line.visible = false; shadow.material.opacity = 0; line.material.color.set('#f4eee0'); const f = st.fish;
-      cardEl.innerHTML = `${f.img ? `<img src="assets/fish/${f.img}.webp?v=02.59.33" alt="">` : ''}<b>🎣 钓到了：${f.name}${f.rare ? '<em>稀有</em>' : ''}</b>${f.desc ? `<p>${f.desc}</p>` : ''}<p>要放进鱼缸车厢吗？</p><div><button type="button" data-k="keep">放进鱼缸</button><button type="button" data-k="free">放回池塘</button></div>`; cardEl.hidden = false; say(''); cardEl.fish = f; }
+      cardEl.innerHTML = `${f.img ? `<img src="assets/fish/${f.img}.webp?v=02.59.34" alt="">` : ''}<b>🎣 钓到了：${f.name}${f.rare ? '<em>稀有</em>' : ''}</b>${f.desc ? `<p>${f.desc}</p>` : ''}<p>要放进鱼缸车厢吗？</p><div><button type="button" data-k="keep">放进鱼缸</button><button type="button" data-k="free">放回池塘</button></div>`; cardEl.hidden = false; say(''); cardEl.fish = f; }
   }
   if (line.visible) { const a = lineGeo.attributes.position; a.setXYZ(0, tipP.x, tipP.y, tipP.z); a.setXYZ(1, bob.position.x, bob.position.y + 0.25, bob.position.z); a.needsUpdate = true; }
 });
