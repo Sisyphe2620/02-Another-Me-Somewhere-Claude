@@ -273,7 +273,7 @@ let ROD_TIP = null, setPose = () => {};
 const CARD_CACHE = {}, CARD_H = 3;
 const card = (n, height, o = {}) => { let node;
   if (o.card) node = imageCard(IMG[n], { height, paper: null /* V2.59.23：去掉纸纹凹凸 */, ...o.card });
-  else { CARD_CACHE[n] ||= imageCard(IMG[n], { height: CARD_H, paper: null, maxPx: 640 }); node = CARD_CACHE[n].clone(); node.scale.multiplyScalar(height / CARD_H); }
+  else { CARD_CACHE[n] ||= imageCard(IMG[n], { height: CARD_H, paper: null, maxPx: 640 }); node = CARD_CACHE[n].clone(); return popup(null, null, { ...o, node, height: CARD_H, scale: (o.scale || 1) * height / CARD_H }); }   /* popup 会用 scale 覆盖 node 的缩放，所以缩放交给它 */
   return popup(null, null, { node, height, ...o }); };
 function buildWorld() {
   const T3 = H.THREE;
