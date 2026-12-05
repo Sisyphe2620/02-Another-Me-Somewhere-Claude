@@ -1,6 +1,6 @@
-# 远方的我 / Another Me Somewhere · 交接说明（2026-12-05，V2.59.28）
+# 远方的我 / Another Me Somewhere · 交接说明（2026-12-05，V2.59.46）
 
-新对话开工前先读：本文件 → AGENTS.md → DEV_PROGRESS.md → TODO.md → CHANGELOG.md 顶部几版。以仓库最新源码为准。
+新对话开工：只读本文件第 0 节 + AGENTS.md（省 token）。DEV_PROGRESS / TODO / GAME_DESIGN 按任务需要再读；CHANGELOG 很长（12 万字节），只在查某一版细节时用 grep 看，不要整篇读。源码也只读要改的那一段（grep 定位），不要整文件读（scene.js 8 万字节）。以仓库最新源码为准。
 
 - 仓库：`Sisyphe2620/02-another-me-somewhere-claude`，main 分支，直接推送
 - 入口：`sticker-lab-02.html`（唯一开发目标）
@@ -16,18 +16,18 @@
 - 行内插注释一律用 `/* */`，不要用 `//`：已经有好几次 `//` 把同一行后面的代码注释掉（farm.js、train.js、钓鱼场左右箱壁）。提交命令要接在 `node --check` 后面用 `&&` 连起来。
 - 新的界面文字写进 I18N（zh/en）再用 t() 取；已有白边的贴纸不要再加白边；不画玩家的性别和脸（只画背影、手、灵魂）。
 
-**当前在做：旅行箱钓鱼场（试玩）**——设置抽屉「🎣 旅行箱钓鱼（试玩）」用 iframe 全屏打开 `fishing-case.html`（help.js 的 `openFishCase`，✕ 发 postMessage 'fishcase-close'）
-- `fishcase/scene.js`（主场景）+ `fishcase/harness.js`（从 papercraft 模板复制，改过：`transparent` 选项、地面只铺 bounds0、alpha 渲染、触屏 LITE 画质）；库在 `vendor/papercraft/`（MIT，不要改）。three.js 从 jsdelivr 加载；模块 import 带 `?v=版本号` 防缓存；图片用 scene.js 的 `ASSET_V`（换图时才 +1，V2.59.46）。
-- 素材在 `assets/fishcase/`（V2.59.42 删了不用的 pier/leather/lining/stickers），用 `tools/cut_fishcase.py` 从用户原图切（贴纸统一重做一圈白边）。地面图 `ground.webp` 里池塘的位置对应 scene.js 的 `POND`。
-- 已做：
-  - 打开时纸片立起来一次，点击不会折倒，只有按 ✕ 关闭时才倒下。
-  - 箱外透明：grade shader 按深度输出 alpha。
-  - 滚轮和双指缩放；水面云影和倒影；钓鱼玩法（V2.59.8 改）：点池塘抛竿 → 咬钩自动钓住 → 右下角转轮，手指/鼠标转或滚滚轮收线；鱼挣扎时要停手，否则张力满断线。数值在 scene.js 的 fight 分支（st.v 转速、st.ten 张力、st.prog 收线）。V2.59.9：进度合进转轮（外圈收线、内圈张力），转轮跟着箱盖位置（LID_AT 投影）；钓到弹鱼图问放不放鱼缸；水面/云倒影/云影在 scene.js 的 CLOUDS、refl、shadowLayer；皮革已调浅。V2.59.19：开场动画（淡入→开盖→立起，lidTo/LID_OPEN），镜头拉远到 150；箱子贴图暂时全去掉（纯色 CASE/CASE_RIM/CASE_IN），等用户确认动画和尺寸后再重做贴图。V2.59.21 箱子配件照用户的黄色复古皮箱参考图（只取造型）：包角、箱口包边、皮提手、锁扣+皮带、铰链，都在 buildCase。V2.59.29/30 已贴上用户出的皮革（case-leather）、40 张旅行贴纸（case-st1..40，tools/cut_case_stickers.py / cut_case_stickers2.py，按面自动撒满）、箱盖内衬（case-lining）。番茄钟休息的鱼竿也改开钓鱼场（fishing.js 的 rod.onclick、amsFish.pick/add）。用户还没看。
-  - 小人是三帧背影，跟着状态切换。
-  - 箱子：皮革箱壁（高度按正面贴纸图比例），正面整面是旅行贴纸图，箱盖里面是 2:1 内衬图，四边有深色包边。
-  - 布局按用户在截图上画的标注摆：栈桥在池塘正前方，帐篷在池塘右边、树的前面，提灯在帐篷旁，14 棵大树加 3 棵补的树，3 丛大灌木，池边芦苇。
-- V2.59.7 刚改（用户还没确认）：补上左右箱壁、靠边的树往里收、颜色改成中性（白纸、白光、无暖调）去掉发黄。如果用户嫌太平或太冷，可以往回加一点暖色（createHarness 的 `stock` / `light` / `lens`）。
-- 出图提示词在提示词页第二十六节（FC-R1/R2、FC-01～10）。
+**当前在做：旅行箱钓鱼场**——`fishing-case.html` + `fishcase/scene.js`（主场景）+ `fishcase/harness.js`（papercraft 模板改过：透明、地面只铺 bounds0、触屏 LITE 画质）+ `fishcase/assets.js`（图片清单和 ASSET_V，换图才 +1）。从 help.js 的 `openFishCase` 以 iframe 打开；番茄钟休息的鱼竿（fishing.js）也开它；番茄钟第一次开始时 `prefetchFishCase` 后台预载。
+- 现状（用户都还在边看边提意见）：
+  - 开场：合着的箱子淡入 → 开盖（lidTo/LID_OPEN）→ 纸片立起；关闭倒过来。镜头 dist 150，可缩放。✕ 跟着箱盖右上角。iframe 用 clip-path 只留箱子和按钮，外面能点火车农场（sendClip）。
+  - 箱子（buildCase）：用户的浅棕皮革 case-leather、40 张贴纸 case-st1..40（箱盖顶照参考照片排 14+1 张，其余面自动撒）、箱盖内衬 case-lining；铜件是 MeshStandard + RoomEnvironment 旧铜磨砂；包角/包边/皮提手/锁扣+皮带/铰链照用户的黄色皮箱参考图。
+  - 地面：GROUND_CODE=true 用代码画（农场配色草地、沙岸、整片同色水 #4f8a72、荷叶、水波纹）；倒影/云影/岸边白浪/多圈波纹都是画布层；云影在 grade shader 里按世界坐标乘暗，只在开盖后。
+  - 玩法：点池塘抛竿 → 咬钩自动钓住 → 转轮（外圈收线、内圈张力，浮在箱盖上）手指/鼠标转或滚轮；挣扎时要停手否则断线；钓到弹鱼图问放不放鱼缸（amsFish.pick/add）。
+  - 声音：WebAudio 合成鸟叫、抛竿、落水，跟 ams-sfx-v1 开关走。
+  - 性能：景深模糊全关（maxBlur=0）；触屏 LITE：像素 ≤120 万、阴影 2048、无 AO、画布层隔帧。
+  - 用户还在看：贴纸大小位置、铜件质感、关掉景深后的效果、iPad 流畅度。
+- 鱼：assets/fish/ 16 张新淡水鱼（tools/cut_fish2.py），fishing.js 改了名（鳑鲏、马口鱼、霓虹灯鱼、梦幻斗鱼、霓虹凤尾鱼、雪纱鱼）。
+- 纸鹤指路：assets/crane/ 帧动画（help.js）。
+- 其他今天改的：舞台贴可视区域下沿（dock.css 末尾）；壁纸/开场故事/地下素材按需加载；农场换季淡入淡出；咖啡树缩小；鱼缸解锁按钮在顶部、桌面版鱼缸壁纸有关闭按钮并把鼠标转发给壁纸窗口。
 
 **其他待办**：
 - V2.59.8 纸鹤已换成用户出的绿色折纸贴纸（assets/crane/），用户还没看效果。
