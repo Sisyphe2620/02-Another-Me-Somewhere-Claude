@@ -17,7 +17,7 @@
 - 新的界面文字写进 I18N（zh/en）再用 t() 取；已有白边的贴纸不要再加白边；不画玩家的性别和脸（只画背影、手、灵魂）。
 
 **当前在做：旅行箱钓鱼场（试玩）**——设置抽屉「🎣 旅行箱钓鱼（试玩）」用 iframe 全屏打开 `fishing-case.html`（help.js 的 `openFishCase`，✕ 发 postMessage 'fishcase-close'）
-- `fishcase/scene.js`（主场景）+ `fishcase/harness.js`（从 papercraft 模板复制，改过：`transparent` 选项、地面只铺 bounds0、alpha 渲染）；库在 `vendor/papercraft/`（MIT，不要改）。three.js 从 jsdelivr 加载；模块 import 带 `?v=版本号` 防缓存；图片用 scene.js 的 `ASSET_V`（换图时才 +1，V2.59.40）。
+- `fishcase/scene.js`（主场景）+ `fishcase/harness.js`（从 papercraft 模板复制，改过：`transparent` 选项、地面只铺 bounds0、alpha 渲染）；库在 `vendor/papercraft/`（MIT，不要改）。three.js 从 jsdelivr 加载；模块 import 带 `?v=版本号` 防缓存；图片用 scene.js 的 `ASSET_V`（换图时才 +1，V2.59.41）。
 - 素材在 `assets/fishcase/`，用 `tools/cut_fishcase.py` 从用户原图切（贴纸统一重做一圈白边）。地面图 `ground.webp` 里池塘的位置对应 scene.js 的 `POND`。
 - 已做：
   - 打开时纸片立起来一次，点击不会折倒，只有按 ✕ 关闭时才倒下。
