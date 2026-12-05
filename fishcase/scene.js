@@ -355,8 +355,8 @@ const refl = (() => {
 
 // ---- 钓鱼（占位玩法） ----
 const ui = document.createElement('div'); ui.className = 'fc-ui'; document.body.append(ui);
-ui.innerHTML = `<div class="fc-tip"></div><div class="fc-meter" hidden><div class="fc-prog"><i></i></div><div class="fc-ten"><i></i></div><div class="fc-dir"></div></div><div class="fc-card" hidden></div>`;
-const tipEl = ui.querySelector('.fc-tip'), meter = ui.querySelector('.fc-meter'), prog = ui.querySelector('.fc-prog i'), ten = ui.querySelector('.fc-ten i'), dirEl = ui.querySelector('.fc-dir'), cardEl = ui.querySelector('.fc-card');
+ui.innerHTML = `<div class="fc-tip"></div><div class="fc-meter" hidden><div class="fc-lab">收线</div><div class="fc-prog"><i></i></div><div class="fc-lab">鱼线张力</div><div class="fc-ten"><i></i></div></div><div class="fc-reel" hidden><div class="fc-spool"><i class="fc-knob"></i></div><small>转动转轮收线</small></div><div class="fc-card" hidden></div>`;
+const tipEl = ui.querySelector('.fc-tip'), meter = ui.querySelector('.fc-meter'), prog = ui.querySelector('.fc-prog i'), ten = ui.querySelector('.fc-ten i'), reelEl = ui.querySelector('.fc-reel'), spool = ui.querySelector('.fc-spool'), cardEl = ui.querySelector('.fc-card');
 const say = (s) => { tipEl.textContent = s; };
 const bob = new T3.Group(); { const a = new T3.Mesh(new T3.SphereGeometry(0.28, 12, 10, 0, 6.283, 0, 1.6), new T3.MeshLambertMaterial({ color: '#e24a3a' })), b = new T3.Mesh(new T3.SphereGeometry(0.28, 12, 10, 0, 6.283, 1.6, 1.6), new T3.MeshLambertMaterial({ color: '#fbf4e2' })); bob.add(a, b); }
 bob.visible = false; H.scene.add(bob);
@@ -365,20 +365,30 @@ const shadow = new T3.Mesh(new T3.CircleGeometry(1, 24), new T3.MeshBasicMateria
 const FISH = [['小鲫鱼', '池塘里最常见的小鱼，银灰色，一受惊就钻进水草。'], ['金鳟', '鳞片在阳光下闪着金色，喜欢清凉的深水。'], ['花斑鲤', '身上有橘红色的花斑，慢悠悠地游，力气却很大。'], ['咖啡鲶', '颜色像一颗烘好的咖啡豆，总在栈桥下打盹。'], ['星光鱼', '只在晴天的池塘里出没，背上有一粒小小的光点。']];
 // 在游戏里打开时，用游戏的鱼表（钓到的鱼会放进鱼缸车厢）
 const GAME = (() => { try { return window.parent !== window && window.parent.amsFish ? window.parent.amsFish : null; } catch { return null; } })();
-const pickFish = () => { if (GAME) { const ks = Object.keys(GAME.info).filter((k) => !GAME.info[k].rare || Math.random() < 0.15), k = ks[Math.floor(Math.random() * ks.length)]; return { key: k, name: GAME.info[k].name, desc: GAME.info[k].rare ? '稀有！池塘里难得一见。' : '已经放进鱼缸车厢了。' }; }
-  const f = FISH[Math.floor(Math.random() * FISH.length)]; return { key: null, name: f[0], desc: f[1] }; };
+const pickFish = () => { if (GAME) { const ks = Object.keys(GAME.info).filter((k) => !GAME.info[k].rare || Math.random() < 0.15), k = ks[Math.floor(Math.random() * ks.length)]; return { key: k, rare: !!GAME.info[k].rare, name: GAME.info[k].name, desc: GAME.info[k].rare ? '稀有！池塘里难得一见。' : '已经放进鱼缸车厢了。' }; }
+  const f = FISH[Math.floor(Math.random() * FISH.length)]; return { key: null, rare: f[0] === '星光鱼', name: f[0], desc: f[1] }; };
+/* V2.59.8 转轮收线：手指/鼠标绕转轮中心转（两个方向都算），或滚鼠标滚轮；转得越快收得越快。
+   鱼会交替"挣扎/累了"：挣扎时还猛转，张力涨满就断线；咬钩自动钓住，1.6 秒内不开始转鱼就跑 */
+let rAng = 0, rAcc = 0, wAcc = 0, rp = null;
+const spin = (d, wheel) => { if (S !== 'fight') return; rAng += d; if (wheel) wAcc += Math.abs(d); else rAcc += Math.abs(d); };
+const reelAng = (e) => { const r = spool.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2); return Math.hypot(dx, dy) < r.width * 0.12 ? null : Math.atan2(dy, dx); };
+reelEl.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); try { reelEl.setPointerCapture(e.pointerId); } catch {} rp = { id: e.pointerId, a: reelAng(e) }; });
+reelEl.addEventListener('pointermove', (e) => { if (!rp || e.pointerId !== rp.id) return; const a = reelAng(e); if (a === null) { rp.a = null; return; } if (rp.a !== null) { const d = ((a - rp.a + 3 * Math.PI) % (2 * Math.PI)) - Math.PI; spin(d); } rp.a = a; });
+const endReel = (e) => { if (rp && e.pointerId === rp.id) rp = null; }; reelEl.addEventListener('pointerup', endReel); reelEl.addEventListener('pointercancel', endReel);
+addEventListener('wheel', (e) => { if (S !== 'fight') return; e.preventDefault(); const k = e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? 400 : 1; spin(Math.sign(e.deltaY || 1) * Math.min(Math.abs(e.deltaY * k), 100) / 100 * 0.9, true); }, { passive: false });
+function lose(msg) { say(msg); S = 'idle'; meter.hidden = reelEl.hidden = true; bob.visible = line.visible = false; shadow.material.opacity = 0; line.material.color.set('#f4eee0'); rp = null; }
+function hook(at) { const fish = pickFish(); fish.power = fish.rare ? 1.4 : 0.85 + Math.random() * 0.3;
+  S = 'fight'; st = { at, prog: 0.12, ten: 0.1, v: 0, t: 0, pull: false, pt: 2.2, started: 0, fish, home: new T3.Vector3() }; rAcc = wAcc = 0;
+  meter.hidden = reelEl.hidden = false; meter.classList.remove('pull'); say('咬钩了！快转动转轮收线'); }
 let S = 'idle', st = {}, tmp = new T3.Vector3();
 const raycaster = new T3.Raycaster(), plane = new T3.Plane(new T3.Vector3(0, 1, 0), -0.05);
 function groundHit(e) { const r = H.renderer.domElement.getBoundingClientRect(); raycaster.setFromCamera(new T3.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), H.camera); const p = new T3.Vector3(); return raycaster.ray.intersectPlane(plane, p) ? p : null; }
-function reset() { S = 'idle'; bob.visible = line.visible = false; shadow.material.opacity = 0; meter.hidden = true; say('点池塘里的任意一处，把鱼线抛过去'); }
+function reset() { S = 'idle'; bob.visible = line.visible = false; shadow.material.opacity = 0; meter.hidden = reelEl.hidden = true; line.material.color.set('#f4eee0'); say('点池塘里的任意一处，把鱼线抛过去'); }
 function cast(p) { S = 'cast'; st = { t: 0, to: p.clone(), from: new T3.Vector3() }; ROD_TIP.getWorldPosition(st.from); bob.visible = line.visible = true; say('等一等……看着浮漂'); }
 H.renderer.domElement.addEventListener('pointerdown', (e) => {
   if (S === 'idle') { const p = groundHit(e); if (p && inPond(p.x, p.z, 0.9)) cast(p); else if (p) say('要抛进池塘里才行'); }
-  else if (S === 'bite') { S = 'fight'; st = { prog: 0.15, ten: 0.2, dir: Math.random() < .5 ? -1 : 1, nt: 1 + Math.random() * 1.5, hold: 0, fish: pickFish() }; meter.hidden = false; say('鱼上钩了！它往哪边跑，就往反方向压竿'); }
-  else if (S === 'fight') { const r = H.renderer.domElement.getBoundingClientRect(); st.hold = e.clientX < r.left + r.width / 2 ? -1 : 1; st.holdT = 0.35; }
   else if (S === 'done') { cardEl.hidden = true; reset(); }
 });
-addEventListener('keydown', (e) => { if (S !== 'fight') return; if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { st.hold = -1; st.holdT = 0.35; } if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { st.hold = 1; st.holdT = 0.35; } });
 H.onStep((t, dt) => {
   setPose(S === 'cast' ? 1 : S === 'fight' ? 2 : 0);
   refl(t);
@@ -388,18 +398,24 @@ H.onStep((t, dt) => {
   if (S === 'cast') { st.t += dt / 0.7; const k = Math.min(1, st.t); bob.position.lerpVectors(st.from, st.to, k); bob.position.y = (1 - k) * st.from.y + Math.sin(k * Math.PI) * 4 + 0.15 * k;
     if (k >= 1) { S = 'wait'; st = { at: st.to, wait: 2 + Math.random() * 4, t: 0 }; shadow.position.set(st.at.x + 3, 0.05, st.at.z + 1.5); } }
   else if (S === 'wait') { st.t += dt; bob.position.set(st.at.x, 0.15 + Math.sin(t * 3) * 0.04, st.at.z); const k = Math.min(1, st.t / st.wait); shadow.material.opacity = 0.35 * k; shadow.position.lerp(new T3.Vector3(st.at.x, 0.05, st.at.z), dt * 0.8);
-    if (st.t >= st.wait) { S = 'bite'; st.bt = 0; say('！咬钩了，快点一下'); } }
-  else if (S === 'bite') { st.bt += dt; bob.position.y = -0.15 + Math.sin(t * 20) * 0.08; if (st.bt > 1.4) { say('慢了一步，鱼跑掉了。再抛一次吧'); S = 'idle'; bob.visible = line.visible = false; shadow.material.opacity = 0; } }
+    if (st.t >= st.wait) hook(st.at); }
   else if (S === 'fight') {
-    st.nt -= dt; if (st.nt <= 0) { st.dir = -st.dir; st.nt = 1 + Math.random() * 1.6; }
-    st.holdT -= dt; const holding = st.holdT > 0 ? st.hold : 0, good = holding === -st.dir, bad = holding === st.dir;
-    st.prog += (good ? 0.32 : -0.05) * dt; st.ten += (bad ? 0.55 : good ? -0.1 : 0.12) * dt;
-    if (bad && !st.warned) { say('按错了！鱼缓过来一点，往反方向压竿'); st.warned = 1; } if (good) st.warned = 0;
-    st.prog = Math.max(0, st.prog); st.ten = Math.max(0, st.ten); prog.style.width = Math.min(100, st.prog * 100) + '%'; ten.style.width = Math.min(100, st.ten * 100) + '%';
-    dirEl.textContent = st.dir < 0 ? '◀ 鱼往左跑' : '鱼往右跑 ▶'; dirEl.className = 'fc-dir ' + (st.dir < 0 ? 'l' : 'r');
-    const cx = bob.position.x + st.dir * dt * 1.2; if (inPond(cx, bob.position.z, 0.85)) bob.position.x = cx; bob.position.y = 0.05 + Math.sin(t * 14) * 0.06; shadow.position.set(bob.position.x, 0.05, bob.position.z);
-    if (st.ten >= 1) { say('线断了……鱼带着鱼钩跑了。再试一次'); S = 'idle'; meter.hidden = true; bob.visible = line.visible = false; shadow.material.opacity = 0; }
-    else if (st.prog >= 1) { S = 'done'; meter.hidden = true; bob.visible = line.visible = false; shadow.material.opacity = 0; const f = st.fish;
+    const w = (rAcc + Math.min(wAcc, 3.2 * 6.283 * dt)) / Math.max(dt, 1e-3); rAcc = wAcc = 0;   /* 滚轮每秒最多算 3.2 圈，触控板一推不会直接拉上来 */
+    st.v += (Math.min(w / 6.283, 4) - st.v) * Math.min(1, dt * 6); spool.style.transform = `rotate(${rAng}rad)`;
+    const P = st.fish.power; st.t += dt;
+    if (!st.started) { if (st.v > 0.4) st.started = 1; else if (st.t > 1.6) { lose('没来得及收线，鱼跑掉了。再抛一次吧'); return; } }
+    if (st.started) { st.pt -= dt; if (st.pt <= 0) { st.pull = !st.pull; st.pt = st.pull ? 0.9 + Math.random() * 1.1 * P : (2 + Math.random() * 2.2) / P; say(st.pull ? '鱼在挣扎！先停手，别把线扯断' : '鱼累了，快转！'); } }
+    if (st.pull) { st.ten += ((0.12 * P + st.v * 0.32) - (st.v < 0.3 ? 0.45 : 0)) * dt; st.prog -= 0.04 * P * dt; }
+    else { st.ten += (st.v > 3 ? 0.12 : -0.3) * dt; st.prog += (st.v * 0.085 / P - (st.started && st.v < 0.2 ? 0.03 : 0)) * dt; }
+    st.ten = Math.max(0, st.ten); st.prog = Math.min(1, st.prog);
+    prog.style.width = Math.max(0, st.prog) * 100 + '%'; ten.style.width = Math.min(100, st.ten * 100) + '%';
+    meter.classList.toggle('pull', st.pull); reelEl.classList.toggle('hot', st.ten > 0.7);
+    line.material.color.setRGB(0.96, 0.93 - st.ten * 0.6, 0.88 - st.ten * 0.65);
+    st.home.set(tipP.x, 0, tipP.z); const to = st.at.clone().lerp(st.home, Math.max(0, st.prog) * 0.75); if (st.pull) to.x += Math.sin(t * 9) * 0.35;
+    if (inPond(to.x, to.z, 0.9)) bob.position.set(to.x, 0, to.z); bob.position.y = (st.pull ? -0.1 : 0.05) + Math.sin(t * 14) * 0.06; shadow.position.set(bob.position.x, 0.05, bob.position.z);
+    if (st.ten >= 1) lose('线断了……鱼带着鱼钩跑了。再试一次');
+    else if (st.prog <= 0 && st.t > 3) lose('鱼挣脱了，游回深水里。再试一次');
+    else if (st.prog >= 1) { S = 'done'; meter.hidden = reelEl.hidden = true; bob.visible = line.visible = false; shadow.material.opacity = 0; line.material.color.set('#f4eee0'); const f = st.fish;
       cardEl.innerHTML = `<b>🎣 钓到了：${f.name}</b><p>${f.desc}</p><small>点一下继续</small>`; cardEl.hidden = false; say('');
       try { if (GAME && f.key) GAME.add(f.key); } catch {} }
   }
@@ -413,7 +429,7 @@ H.start();
 // V2.58.1：鼠标滚轮 / 双指缩放箱子（拉远=变小）；远处不加雾，免得箱子拉远后发白
 { const PC = window.__papercraft, v = PC?.view; if (PC?.post?.o && 'hazeAmount' in PC.post.o) PC.post.o.hazeAmount = 0;
   if (v) { const clamp = (d) => Math.max(55, Math.min(200, d));
-    addEventListener('wheel', (e) => { e.preventDefault(); v.dist = clamp(v.dist * Math.exp(e.deltaY * 0.0012)); }, { passive: false });
+    addEventListener('wheel', (e) => { e.preventDefault(); if (document.querySelector('.fc-reel:not([hidden])')) return; v.dist = clamp(v.dist * Math.exp(e.deltaY * 0.0012)); }, { passive: false });
     let pinch = 0; const tp = new Map();
     addEventListener('pointerdown', (e) => { tp.set(e.pointerId, [e.clientX, e.clientY]); });
     addEventListener('pointermove', (e) => { if (!tp.has(e.pointerId)) return; tp.set(e.pointerId, [e.clientX, e.clientY]); if (tp.size === 2) { const [a, b] = [...tp.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) v.dist = clamp(v.dist * pinch / d); pinch = d; } });
