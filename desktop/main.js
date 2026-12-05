@@ -39,7 +39,12 @@ function create() {
     // 0.3.1：先藏着，等网页加载完再显示；页面一开始就强制透明，避免刚打开时黑一阵
     win.webContents.on('dom-ready', () => { win.webContents.insertCSS('html,body{background:transparent!important}.wallpaper{display:none!important}').catch(() => {}); });
     let shown = false;
-    const reveal = () => { if (shown || !win) return; shown = true; win.showInactive(); };
+    // 0.3.2：窗口始终贴着任务栏上沿（工作区），换显示器、改缩放、任务栏挪位置时重新对齐
+    const fitWork = () => { if (!win || win.isDestroyed()) return; const d = screen.getDisplayMatching(win.getBounds()), w = d.workArea, b = win.getBounds();
+      if (b.x !== w.x || b.y !== w.y || b.width !== w.width || b.height !== w.height) win.setBounds({ x: w.x, y: w.y, width: w.width, height: w.height }); };
+    screen.on('display-metrics-changed', fitWork); screen.on('display-added', fitWork); screen.on('display-removed', fitWork);
+    setInterval(fitWork, 3000);
+    const reveal = () => { if (shown || !win) return; shown = true; win.showInactive(); fitWork(); setTimeout(fitWork, 500); };
     win.webContents.once('did-finish-load', () => setTimeout(reveal, 400));
     setTimeout(reveal, 15000);  // 网太慢也不至于一直不出现
   } else {
