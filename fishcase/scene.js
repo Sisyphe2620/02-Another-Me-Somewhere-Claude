@@ -7,7 +7,7 @@ import { makeCard, layeredCard, clusterLayout, platform, imageCard } from 'paper
 import * as EX from 'papercraft/examples/countryside.js';
 import { createLife } from 'papercraft/lib/paper-life.js';
 import { RoundedBoxGeometry } from 'https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { createHarness } from './harness.js?v=02.59.29';
+import { createHarness } from './harness.js?v=02.59.30';
 
 // 这个世界自己的配色：清新的黄绿草地、清透的湖蓝水；箱子是棕色皮革（参考手账封面的质感）
 const C = {
@@ -65,9 +65,9 @@ function codeGround() {
 
 // V2.59.0 素材：用户出的贴纸图（tools/cut_fishcase.py 切好放在 assets/fishcase/）
 const IMG = {};
-await Promise.all(['case-leather', ...Array.from({ length: 12 }, (_, i) => 'case-st' + (i + 1)), 'ground', 'pier', 'leather', 'lining', 'stickers', 'tent', 'fire', 'lantern', 'fisher1', 'fisher2', 'fisher3', 'sign', 'stump', 'mushroom', 'grass', 'flowers1', 'flowers2', 'rock1', 'rock2', 'bushA', 'bushB', 'bushF',
+await Promise.all(['case-lining', 'case-leather', ...Array.from({ length: 12 }, (_, i) => 'case-st' + (i + 1)), 'ground', 'pier', 'leather', 'lining', 'stickers', 'tent', 'fire', 'lantern', 'fisher1', 'fisher2', 'fisher3', 'sign', 'stump', 'mushroom', 'grass', 'flowers1', 'flowers2', 'rock1', 'rock2', 'bushA', 'bushB', 'bushF',
   ...[1, 2, 3, 4].map((i) => 'reed' + i), ...[1, 2, 3, 4, 5, 6, 7, 8].map((i) => 'tree' + i), ...[1, 2, 3, 4].map((i) => 'pine' + i), ...Array.from({ length: 12 }, (_, i) => 'bush' + (i + 1))].map((n) => {
-  const im = new Image(); im.src = new URL('../assets/fishcase/' + n + '.webp?v=02.59.29', import.meta.url).href; IMG[n] = im; return im.decode(); }));
+  const im = new Image(); im.src = new URL('../assets/fishcase/' + n + '.webp?v=02.59.30', import.meta.url).href; IMG[n] = im; return im.decode(); }));
 if (GROUND_CODE) IMG.ground = codeGround();
 H.printGround(({ g, X, Z }) => {
   const x0 = Math.min(X(B.x0), X(B.x1)), y0 = Math.min(Z(B.z0), Z(B.z1));
@@ -346,7 +346,7 @@ function buildCase() {
   /* V2.59.19：先去掉箱子的全部贴图，纯色测试开场动画和尺寸；贴图之后再做。
      V2.59.21：造型照用户给的参考图（黄色复古皮箱）：八个黄铜圆角包角、箱口一圈黄铜包边、前面皮提手 + 黄铜座、
      两个黄铜锁扣各连一条往下的皮带、箱盖前沿的锁扣座、后面铰链。颜色暂不跟参考图 */
-  const CASE = '#c9a27a', CASE_IN = '#efe2c6';
+  const CASE = '#c9a27a', CASE_IN = '#ead2b0';   /* V2.59.30：箱盖内侧四壁用内衬布的颜色 */
   /* V2.59.29 用户出的浅棕皮革（无缝方图）：按每个面的实际尺寸铺，约 10 个单位一块，不拉伸 */
   const leatherTex = tx(IMG['case-leather']), LT = 10;
   const lb = (w, h, d) => { const geo = new T3.BoxGeometry(w, h, d), uv = geo.attributes.uv; for (let i = 0; i < 24; i++) { const f = i >> 2, [a, b2] = f < 2 ? [d, h] : f < 4 ? [w, d] : [w, h]; uv.setXY(i, uv.getX(i) * a / LT, uv.getY(i) * b2 / LT); } return geo; };
@@ -380,6 +380,9 @@ function buildCase() {
     add(new T3.BoxGeometry(bt, lidH, bh), brass, -LW / 2 + Tk / 2, lidH / 2, -bh / 2, lid); add(new T3.BoxGeometry(bt, lidH, bh), brass, LW / 2 - Tk / 2, lidH / 2, -bh / 2, lid); }
   for (const [x, sx] of [[-LW / 2, -1], [LW / 2, 1]]) for (const [y, sy] of [[0, -1], [lidH, 1]]) { const s0 = 2.5, d0 = 2.1, e = 0.14;   /* 箱盖顶板四角的包角（本地 -z 是顶面） */
     add(rbox(s0, s0, d0, 0.5), brass, x - sx * (s0 / 2 - e), y - sy * (s0 / 2 - e), -LD - e + d0 / 2, lid); add(rivet, darkBrass, x - sx * 1.1, y + sy * e, -LD + 1.0, lid); add(rivet, darkBrass, x + sx * e, y - sy * 1.1, -LD + 1.0, lid); }
+  { /* V2.59.30 箱盖里面贴用户出的内衬图（明信片、车票、干花……），铺在四面侧壁围出来的那块平板上；图 3:2、板约 1.6:1，上下各裁一点不变形 */
+    const t = new T3.Texture(IMG['case-lining']); t.colorSpace = T3.SRGBColorSpace; const iw = LW - Tk * 2, ih = lidH - Tk * 2, ra = (iw / ih) / 1.5; t.repeat.set(1, 1 / ra); t.offset.set(0, (1 - 1 / ra) / 2); t.needsUpdate = true;
+    const m = new T3.Mesh(new T3.PlaneGeometry(iw, ih), new T3.MeshLambertMaterial({ map: t, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); m.position.set(0, lidH / 2, -LD + PT + 0.03); m.receiveShadow = true; lid.add(m); }
   g.add(lid);
   lidM.userData.w = LW; lidM.userData.h = lidH; LID = lid; LIDM = lidM; LID_AT = new T3.Vector3(); LID_TR = new T3.Vector3();   /* 收线转轮、关闭按钮跟着箱盖；箱盖会动，位置每帧算 */
   /* V2.59.29 旅行贴纸（用户出图，tools/cut_case_stickers.py 切）：前面 4 张、左右各 2 张（避开提手、锁扣、皮带、包角），箱盖顶 4 张（合上时看得到） */
@@ -585,7 +588,7 @@ H.onStep((t, dt) => {
     if (st.ten >= 1) lose('线断了……鱼带着鱼钩跑了。再试一次');
     else if (st.prog <= 0 && st.t > 3) lose('鱼挣脱了，游回深水里。再试一次');
     else if (st.prog >= 1) { S = 'done'; reelEl.hidden = true; bob.visible = line.visible = false; shadow.material.opacity = 0; line.material.color.set('#f4eee0'); const f = st.fish;
-      cardEl.innerHTML = `${f.img ? `<img src="assets/fish/${f.img}.webp?v=02.59.29" alt="">` : ''}<b>🎣 钓到了：${f.name}${f.rare ? '<em>稀有</em>' : ''}</b>${f.desc ? `<p>${f.desc}</p>` : ''}<p>要放进鱼缸车厢吗？</p><div><button type="button" data-k="keep">放进鱼缸</button><button type="button" data-k="free">放回池塘</button></div>`; cardEl.hidden = false; say(''); cardEl.fish = f; }
+      cardEl.innerHTML = `${f.img ? `<img src="assets/fish/${f.img}.webp?v=02.59.30" alt="">` : ''}<b>🎣 钓到了：${f.name}${f.rare ? '<em>稀有</em>' : ''}</b>${f.desc ? `<p>${f.desc}</p>` : ''}<p>要放进鱼缸车厢吗？</p><div><button type="button" data-k="keep">放进鱼缸</button><button type="button" data-k="free">放回池塘</button></div>`; cardEl.hidden = false; say(''); cardEl.fish = f; }
   }
   if (line.visible) { const a = lineGeo.attributes.position; a.setXYZ(0, tipP.x, tipP.y, tipP.z); a.setXYZ(1, bob.position.x, bob.position.y + 0.25, bob.position.z); a.needsUpdate = true; }
 });

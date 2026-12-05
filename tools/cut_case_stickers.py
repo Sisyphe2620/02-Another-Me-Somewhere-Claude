@@ -20,3 +20,4 @@ for k, (sl, i) in enumerate(items, 1):
     rgb = Image.fromarray(a[y0:y1, x0:x1].astype('uint8')); im = rgb.convert('RGBA'); im.putalpha(m)
     s = 360 / max(im.size); im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
     im.save(O + f'case-st{k}.webp', quality=90); print(k, im.size)
+# V2.59.30 箱盖内衬：Image.open(U + '1e49ea96-image.png').resize((1200, 800)) → case-lining.webp
