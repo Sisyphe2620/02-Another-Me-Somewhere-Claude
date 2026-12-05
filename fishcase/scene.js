@@ -65,7 +65,7 @@ function codeGround() {
 
 // V2.59.0 素材：用户出的贴纸图（tools/cut_fishcase.py 切好放在 assets/fishcase/）
 const IMG = {};
-await Promise.all(['ground', 'pier', 'leather', 'lining', 'stickers', 'tent', 'fire', 'lantern', 'fisher1', 'fisher2', 'fisher3', 'sign', 'stump', 'mushroom', 'grass', 'flowers1', 'flowers2', 'rock1', 'rock2', 'bushA', 'bushB', 'bushF',
+await Promise.all(['case-leather', ...Array.from({ length: 12 }, (_, i) => 'case-st' + (i + 1)), 'ground', 'pier', 'leather', 'lining', 'stickers', 'tent', 'fire', 'lantern', 'fisher1', 'fisher2', 'fisher3', 'sign', 'stump', 'mushroom', 'grass', 'flowers1', 'flowers2', 'rock1', 'rock2', 'bushA', 'bushB', 'bushF',
   ...[1, 2, 3, 4].map((i) => 'reed' + i), ...[1, 2, 3, 4, 5, 6, 7, 8].map((i) => 'tree' + i), ...[1, 2, 3, 4].map((i) => 'pine' + i), ...Array.from({ length: 12 }, (_, i) => 'bush' + (i + 1))].map((n) => {
   const im = new Image(); im.src = new URL('../assets/fishcase/' + n + '.webp?v=02.59.29', import.meta.url).href; IMG[n] = im; return im.decode(); }));
 if (GROUND_CODE) IMG.ground = codeGround();
@@ -347,15 +347,18 @@ function buildCase() {
      V2.59.21：造型照用户给的参考图（黄色复古皮箱）：八个黄铜圆角包角、箱口一圈黄铜包边、前面皮提手 + 黄铜座、
      两个黄铜锁扣各连一条往下的皮带、箱盖前沿的锁扣座、后面铰链。颜色暂不跟参考图 */
   const CASE = '#c9a27a', CASE_IN = '#efe2c6';
-  const outM = new T3.MeshLambertMaterial({ color: CASE }), inM = new T3.MeshLambertMaterial({ color: CASE_IN }), strapM = new T3.MeshLambertMaterial({ color: '#7a4a26' }), darkBrass = new T3.MeshLambertMaterial({ color: '#8a6a2a' });
+  /* V2.59.29 用户出的浅棕皮革（无缝方图）：按每个面的实际尺寸铺，约 10 个单位一块，不拉伸 */
+  const leatherTex = tx(IMG['case-leather']), LT = 10;
+  const lb = (w, h, d) => { const geo = new T3.BoxGeometry(w, h, d), uv = geo.attributes.uv; for (let i = 0; i < 24; i++) { const f = i >> 2, [a, b2] = f < 2 ? [d, h] : f < 4 ? [w, d] : [w, h]; uv.setXY(i, uv.getX(i) * a / LT, uv.getY(i) * b2 / LT); } return geo; };
+  const outM = new T3.MeshLambertMaterial({ map: leatherTex }), inM = new T3.MeshLambertMaterial({ color: CASE_IN }), strapM = new T3.MeshLambertMaterial({ color: '#7a4a26' }), darkBrass = new T3.MeshLambertMaterial({ color: '#8a6a2a' });
   const OW = W + Tk * 2, OD = D2 + Tk * 2, ZC = (B.z0 + B.z1) / 2, TOP = H0 - 0.4;
   const add = (geo, mat, x, y, z, parent = g) => { const m = new T3.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
   const rbox = (w, h, d, r = 0.4) => new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2 - 0.01, h / 2 - 0.01, d / 2 - 0.01));
   const leatherBox = () => Array(6).fill(outM);
   // 下半箱：四面壁 + 底
-  add(new T3.BoxGeometry(OW, HW, Tk), outM, 0, BOT + HW / 2, B.z0 - Tk / 2); add(new T3.BoxGeometry(OW, HW, Tk), outM, 0, BOT + HW / 2, B.z1 + Tk / 2);
-  add(new T3.BoxGeometry(Tk, HW, D2), outM, B.x0 - Tk / 2, BOT + HW / 2, ZC); add(new T3.BoxGeometry(Tk, HW, D2), outM, B.x1 + Tk / 2, BOT + HW / 2, ZC);
-  add(new T3.BoxGeometry(OW, Tk, OD), outM, 0, BOT + Tk / 2, ZC);
+  add(lb(OW, HW, Tk), outM, 0, BOT + HW / 2, B.z0 - Tk / 2); add(lb(OW, HW, Tk), outM, 0, BOT + HW / 2, B.z1 + Tk / 2);
+  add(lb(Tk, HW, D2), outM, B.x0 - Tk / 2, BOT + HW / 2, ZC); add(lb(Tk, HW, D2), outM, B.x1 + Tk / 2, BOT + HW / 2, ZC);
+  add(lb(OW, Tk, OD), outM, 0, BOT + Tk / 2, ZC);
   // 箱口一圈黄铜包边（略凸出箱壁）
   { const bh = 0.38, bt = Tk + 0.2; add(new T3.BoxGeometry(OW + 0.2, bh, bt), brass, 0, TOP - bh / 2, B.z0 - Tk / 2); add(new T3.BoxGeometry(OW + 0.2, bh, bt), brass, 0, TOP - bh / 2, B.z1 + Tk / 2);
     add(new T3.BoxGeometry(bt, bh, OD), brass, B.x0 - Tk / 2, TOP - bh / 2, ZC); add(new T3.BoxGeometry(bt, bh, OD), brass, B.x1 + Tk / 2, TOP - bh / 2, ZC); }
@@ -369,7 +372,7 @@ function buildCase() {
   // 箱盖：浅盒子（顶板 + 四面边），铰链在后沿；本地 y = 箱子前后方向，本地 -z = 盒子深度（合上时朝上）
   const LW = OW, lidH = OD, LD = Math.min(HW * 0.85, 7), PT = Tk * 0.8, lid = new T3.Group();
   lid.position.set(0, TOP, B.z0 - Tk); lid.rotation.x = lidA;
-  const part = (w, h, d, x, y, z, innerFace) => { const mats = Array(6).fill(outM); if (innerFace != null) mats[innerFace] = inM; return add(new T3.BoxGeometry(w, h, d), mats, x, y, z, lid); };
+  const part = (w, h, d, x, y, z, innerFace) => { const mats = Array(6).fill(outM); if (innerFace != null) mats[innerFace] = inM; return add(lb(w, h, d), mats, x, y, z, lid); };
   const lidM = part(LW, lidH, PT, 0, lidH / 2, -LD + PT / 2, 4);   /* 顶板，+z 面朝里 */
   part(LW, Tk, LD - PT, 0, Tk / 2, -(LD - PT) / 2, 2); part(LW, Tk, LD - PT, 0, lidH - Tk / 2, -(LD - PT) / 2, 3);
   part(Tk, lidH - Tk * 2, LD - PT, -LW / 2 + Tk / 2, lidH / 2, -(LD - PT) / 2, 0); part(Tk, lidH - Tk * 2, LD - PT, LW / 2 - Tk / 2, lidH / 2, -(LD - PT) / 2, 1);
@@ -379,6 +382,16 @@ function buildCase() {
     add(rbox(s0, s0, d0, 0.5), brass, x - sx * (s0 / 2 - e), y - sy * (s0 / 2 - e), -LD - e + d0 / 2, lid); add(rivet, darkBrass, x - sx * 1.1, y + sy * e, -LD + 1.0, lid); add(rivet, darkBrass, x + sx * e, y - sy * 1.1, -LD + 1.0, lid); }
   g.add(lid);
   lidM.userData.w = LW; lidM.userData.h = lidH; LID = lid; LIDM = lidM; LID_AT = new T3.Vector3(); LID_TR = new T3.Vector3();   /* 收线转轮、关闭按钮跟着箱盖；箱盖会动，位置每帧算 */
+  /* V2.59.29 旅行贴纸（用户出图，tools/cut_case_stickers.py 切）：前面 4 张、左右各 2 张（避开提手、锁扣、皮带、包角），箱盖顶 4 张（合上时看得到） */
+  { const stick = (n, size, parent, x, y, z, rx, ry, rz) => { const im = IMG['case-st' + n], ar = im.naturalWidth / im.naturalHeight, w = ar >= 1 ? size : size * ar, h = ar >= 1 ? size / ar : size;
+      const t = new T3.Texture(im); t.colorSpace = T3.SRGBColorSpace; t.needsUpdate = true;
+      const m = new T3.Mesh(new T3.PlaneGeometry(w, h), new T3.MeshLambertMaterial({ map: t, transparent: true, alphaTest: 0.4, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+      m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.receiveShadow = true; parent.add(m); };
+    const zf = B.z1 + Tk + 0.04, xl = B.x0 - Tk - 0.04, xr = B.x1 + Tk + 0.04, ym = BOT + HW * 0.45;
+    stick(1, 6, g, -20, ym + 0.4, zf, 0, 0, 0.08); stick(6, 5, g, -9.4, ym - 0.6, zf, 0, 0, -0.06); stick(12, 5, g, 9.4, ym - 0.4, zf, 0, 0, 0.05); stick(5, 6, g, 20, ym + 0.3, zf, 0, 0, -0.07);
+    stick(7, 6, g, xl, ym, -6, 0, -Math.PI / 2, 0.06); stick(9, 5.5, g, xl, ym - 0.3, 6, 0, -Math.PI / 2, -0.05);
+    stick(11, 5.5, g, xr, ym, -6, 0, Math.PI / 2, -0.05); stick(3, 6, g, xr, ym + 0.2, 6, 0, Math.PI / 2, 0.06);
+    for (const [n, sz, x, y, r] of [[2, 7, -15, 10, 0.1], [4, 7, -3, 23, -0.08], [8, 6.5, 9, 9, 0.06], [10, 7, 18, 22, -0.1]]) stick(n, sz, lid, x, y, -LD - 0.04, Math.PI, 0, r); }
   /* V2.59.22 前面配件照参考图重做：
      提手 = 厚实的扁皮条，两端往上弯进黄铜椭圆环，环装在带铆钉的小铜座上，皮条两边一道浅色缝线；
      锁扣 = 竖着的圆角铜板 + 中间凸起的锁芯（钥匙孔）+ 上面一片翻起的铜扣舌；皮带从锁扣下面一直包到箱底，两边缝线，带一个铜扣环 */
