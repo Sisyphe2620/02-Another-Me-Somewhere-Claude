@@ -1,4 +1,4 @@
-# 远方的我 / Another Me Somewhere · 交接说明（2026-12-05，V2.59.23）
+# 远方的我 / Another Me Somewhere · 交接说明（2026-12-05，V2.59.24）
 
 新对话开工前先读：本文件 → AGENTS.md → DEV_PROGRESS.md → TODO.md → CHANGELOG.md 顶部几版。以仓库最新源码为准。
 

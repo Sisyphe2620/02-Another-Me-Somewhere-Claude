@@ -7,7 +7,7 @@ import { makeCard, layeredCard, clusterLayout, platform, imageCard } from 'paper
 import * as EX from 'papercraft/examples/countryside.js';
 import { createLife } from 'papercraft/lib/paper-life.js';
 import { RoundedBoxGeometry } from 'https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { createHarness } from './harness.js?v=02.59.23';
+import { createHarness } from './harness.js?v=02.59.24';
 
 // 这个世界自己的配色：清新的黄绿草地、清透的湖蓝水；箱子是棕色皮革（参考手账封面的质感）
 const C = {
@@ -45,7 +45,7 @@ const popup = (pts, paint, o = {}) => H.popup(pts, paint, { res: RES, ...o });
 const IMG = {};
 await Promise.all(['ground', 'pier', 'leather', 'lining', 'stickers', 'tent', 'fire', 'lantern', 'fisher1', 'fisher2', 'fisher3', 'sign', 'stump', 'mushroom', 'grass', 'flowers1', 'flowers2', 'rock1', 'rock2', 'bushA', 'bushB', 'bushF',
   ...[1, 2, 3, 4].map((i) => 'reed' + i), ...[1, 2, 3, 4, 5, 6, 7, 8].map((i) => 'tree' + i), ...[1, 2, 3, 4].map((i) => 'pine' + i), ...Array.from({ length: 12 }, (_, i) => 'bush' + (i + 1))].map((n) => {
-  const im = new Image(); im.src = new URL('../assets/fishcase/' + n + '.webp?v=02.59.23', import.meta.url).href; IMG[n] = im; return im.decode(); }));
+  const im = new Image(); im.src = new URL('../assets/fishcase/' + n + '.webp?v=02.59.24', import.meta.url).href; IMG[n] = im; return im.decode(); }));
 H.printGround(({ g, X, Z }) => {
   const x0 = Math.min(X(B.x0), X(B.x1)), y0 = Math.min(Z(B.z0), Z(B.z1));
   g.drawImage(IMG.ground, x0, y0, Math.abs(X(B.x1) - X(B.x0)), Math.abs(Z(B.z1) - Z(B.z0)));
@@ -277,7 +277,7 @@ function buildWorld() {
   rnd = P2.rng(77);
   for (const [rx, rz] of [[-12.8, -10], [-14, -6.4], [-13.3, -2.3], [-12.6, 0.1], [7.2, -11.1], [9.5, -4], [9.8, -1.5], [-10.5, 3.5]]) {
     const ang = Math.atan2((rz - POND.z) / POND.rz, (rx - POND.x) / POND.rx), k = 1.02 + rnd() * 0.05, x = POND.x + Math.cos(ang) * POND.rx * k, z = POND.z + Math.sin(ang) * POND.rz * k;
-    for (let j = 0; j < 2; j++) card('reed' + (1 + Math.floor(rnd() * 4)), 2 + rnd() * 0.6, { x: x + (j ? 0.9 : 0) * Math.cos(ang + 1.6), z: z + (j ? 0.9 : 0) * Math.sin(ang + 1.6), yaw: (rnd() - 0.5) * 0.5, sway: 0.7 });
+    for (let j = 0; j < 2; j++) card('reed' + (1 + Math.floor(rnd() * 4)), (2 + rnd() * 0.6) * 1.5 /* V2.59.24 */, { x: x + (j ? 0.9 : 0) * Math.cos(ang + 1.6), z: z + (j ? 0.9 : 0) * Math.sin(ang + 1.6), yaw: (rnd() - 0.5) * 0.5, sway: 0.7 });
     mark(x, z, 1.2); }
   // 树沿着箱子边围一圈；空处放成组的灌木、花、蘑菇、石头
   // 树（V2.59.4：按用户画的红圈位置和大小，比之前大约 1.6 倍）；大灌木按蓝线
@@ -435,20 +435,9 @@ const refl = (() => {
     tex.needsUpdate = true; };
 })();
 H.onStep((t, dt) => { moveClouds(dt); shadowLayer(); placeClose(); });
-/* V2.59.18 云影落在所有东西上（草地、水、树、栈桥、小人……）：给场景里每个材质的着色器补一段，
-   按片元的世界坐标 xz 去采云影图，颜色乘暗一点。三维库的纸材质已有 onBeforeCompile，这里接在它后面 */
-const cloudU = { uCloud: { value: CLOUD_TEX }, uCloudR: { value: new T3.Vector4(B.x0, B.z0, B.x1 - B.x0, B.z1 - B.z0) }, uCloudK: { value: 0.28 } };
-const cloudify = () => H.scene.traverse((o) => { if (!o.isMesh || o.userData.noCloud) return;
-  for (const m of [].concat(o.material)) { if (!m || m.userData.cloud || m.isRawShaderMaterial) continue; m.userData.cloud = 1; const prev = m.onBeforeCompile, ck = m.customProgramCacheKey;
-    m.onBeforeCompile = function (sh, r) { if (prev) prev.call(this, sh, r);
-      const fs = sh.fragmentShader, i = fs.lastIndexOf('}'), mv = /void\s+main\s*\(\s*\)\s*\{/;
-      if (i < 0 || !mv.test(sh.vertexShader) || !(/gl_FragColor|<dithering_fragment>|<opaque_fragment>/.test(fs))) return;
-      Object.assign(sh.uniforms, cloudU);
-      sh.vertexShader = 'varying vec3 vCloudW;\n' + sh.vertexShader.replace(mv, (k) => k + '\n#ifdef USE_INSTANCING\n vCloudW = (modelMatrix * instanceMatrix * vec4(position, 1.0)).xyz;\n#else\n vCloudW = (modelMatrix * vec4(position, 1.0)).xyz;\n#endif\n');
-      sh.fragmentShader = 'varying vec3 vCloudW;\nuniform sampler2D uCloud; uniform vec4 uCloudR; uniform float uCloudK;\n' + fs.slice(0, i)
-        + '\n{ vec2 cuv = (vCloudW.xz - uCloudR.xy) / uCloudR.zw; float cs = (cuv.x > 0.0 && cuv.x < 1.0 && cuv.y > 0.0 && cuv.y < 1.0) ? texture2D(uCloud, vec2(cuv.x, 1.0 - cuv.y)).g : 0.0; gl_FragColor.rgb *= 1.0 - uCloudK * cs; }\n}' + fs.slice(i + 1); };
-    m.customProgramCacheKey = function () { return (ck ? ck.call(this) : '') + '|cloud'; }; m.needsUpdate = true; } });
-cloudify(); H.cue(1, cloudify); H.cue(3, cloudify);
+/* V2.59.24 云影落在所有东西上：V2.59.18 按材质改着色器没起作用，改成在最后一道调色（grade）里按每个像素的世界坐标 xz 采云影图，
+   草地、水、树、栈桥、帐篷、小人一视同仁（补丁在文件末尾 grade 那里） */
+window.__fcCloud = { uCloud: { value: CLOUD_TEX }, uCloudR: { value: new T3.Vector4(B.x0, B.z0, B.x1 - B.x0, B.z1 - B.z0) }, uCloudK: { value: 0.3 } };
 /* V2.59.12：✕ 放在箱盖右上角（每帧按镜头投影，拖视角、缩放都跟着走） */
 const closeBtn = document.querySelector('.fc-close');
 function placeClose() { if (!LID_TR || !closeBtn) return; const v = LID_TR.clone().project(H.camera), r = H.renderer.domElement.getBoundingClientRect();
@@ -524,7 +513,7 @@ H.onStep((t, dt) => {
     if (st.ten >= 1) lose('线断了……鱼带着鱼钩跑了。再试一次');
     else if (st.prog <= 0 && st.t > 3) lose('鱼挣脱了，游回深水里。再试一次');
     else if (st.prog >= 1) { S = 'done'; reelEl.hidden = true; bob.visible = line.visible = false; shadow.material.opacity = 0; line.material.color.set('#f4eee0'); const f = st.fish;
-      cardEl.innerHTML = `${f.img ? `<img src="assets/fish/${f.img}.webp?v=02.59.23" alt="">` : ''}<b>🎣 钓到了：${f.name}${f.rare ? '<em>稀有</em>' : ''}</b>${f.desc ? `<p>${f.desc}</p>` : ''}<p>要放进鱼缸车厢吗？</p><div><button type="button" data-k="keep">放进鱼缸</button><button type="button" data-k="free">放回池塘</button></div>`; cardEl.hidden = false; say(''); cardEl.fish = f; }
+      cardEl.innerHTML = `${f.img ? `<img src="assets/fish/${f.img}.webp?v=02.59.24" alt="">` : ''}<b>🎣 钓到了：${f.name}${f.rare ? '<em>稀有</em>' : ''}</b>${f.desc ? `<p>${f.desc}</p>` : ''}<p>要放进鱼缸车厢吗？</p><div><button type="button" data-k="keep">放进鱼缸</button><button type="button" data-k="free">放回池塘</button></div>`; cardEl.hidden = false; say(''); cardEl.fish = f; }
   }
   if (line.visible) { const a = lineGeo.attributes.position; a.setXYZ(0, tipP.x, tipP.y, tipP.z); a.setXYZ(1, bob.position.x, bob.position.y + 0.25, bob.position.z); a.needsUpdate = true; }
 });
@@ -532,7 +521,10 @@ H.onStep((t, dt) => {
   reset();
 }
 H.start();
-{ const g = window.__papercraft?.post?.grade; if (g) { g.fragmentShader = g.fragmentShader.replace('gl_FragColor = vec4( clamp( col, 0.0, 1.0 ), 1.0 );', 'float fcA = depth >= 0.99999 ? 0.0 : 1.0; gl_FragColor = vec4( clamp( col, 0.0, 1.0 ) * fcA, fcA );'); g.needsUpdate = true; } }
+{ const g = window.__papercraft?.post?.grade; if (g) { g.fragmentShader = g.fragmentShader.replace('gl_FragColor = vec4( clamp( col, 0.0, 1.0 ), 1.0 );', 'float fcA = depth >= 0.99999 ? 0.0 : 1.0; gl_FragColor = vec4( clamp( col, 0.0, 1.0 ) * fcA, fcA );');
+  const CU = window.__fcCloud; if (CU && g.fragmentShader.includes('vec3 wp = worldAt( vUv, depth );')) { Object.assign(g.uniforms, CU);   /* V2.59.24 云影 */
+    g.fragmentShader = g.fragmentShader.replace('vec3 worldAt(', 'uniform sampler2D uCloud; uniform vec4 uCloudR; uniform float uCloudK;\nvec3 worldAt(')
+      .replace('vec3 wp = worldAt( vUv, depth );', 'vec3 wp = worldAt( vUv, depth );\n  if ( depth < 0.99999 ) { vec2 cuv = ( wp.xz - uCloudR.xy ) / uCloudR.zw; if ( cuv.x > 0.0 && cuv.x < 1.0 && cuv.y > 0.0 && cuv.y < 1.0 ) col *= 1.0 - uCloudK * texture2D( uCloud, vec2( cuv.x, 1.0 - cuv.y ) ).g; }'); } g.needsUpdate = true; } }
 // V2.58.1：鼠标滚轮 / 双指缩放箱子（拉远=变小）；远处不加雾，免得箱子拉远后发白
 { const PC = window.__papercraft, v = PC?.view; if (PC?.post?.o && 'hazeAmount' in PC.post.o) PC.post.o.hazeAmount = 0;
   if (v) { const clamp = (d) => Math.max(55, Math.min(240, d));   /* V2.59.19：一打开拉远看全箱子（150），滚轮/双指可以拉近 */
