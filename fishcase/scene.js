@@ -6,7 +6,7 @@ import * as P2 from 'papercraft/lib/paperkit-2d.js';
 import { makeCard, layeredCard, clusterLayout, platform, imageCard } from 'papercraft/lib/paperkit-3d.js';
 import * as EX from 'papercraft/examples/countryside.js';
 import { createLife } from 'papercraft/lib/paper-life.js';
-import { createHarness } from './harness.js?v=02.59.16';
+import { createHarness } from './harness.js?v=02.59.17';
 
 // 这个世界自己的配色：清新的黄绿草地、清透的湖蓝水；箱子是棕色皮革（参考手账封面的质感）
 const C = {
@@ -40,7 +40,7 @@ const popup = (pts, paint, o = {}) => H.popup(pts, paint, { res: RES, ...o });
 const IMG = {};
 await Promise.all(['ground', 'pier', 'leather', 'lining', 'stickers', 'tent', 'fire', 'lantern', 'fisher1', 'fisher2', 'fisher3', 'sign', 'stump', 'mushroom', 'grass', 'flowers1', 'flowers2', 'rock1', 'rock2', 'bushA', 'bushB', 'bushF',
   ...[1, 2, 3, 4].map((i) => 'reed' + i), ...[1, 2, 3, 4, 5, 6, 7, 8].map((i) => 'tree' + i), ...[1, 2, 3, 4].map((i) => 'pine' + i), ...Array.from({ length: 12 }, (_, i) => 'bush' + (i + 1))].map((n) => {
-  const im = new Image(); im.src = new URL('../assets/fishcase/' + n + '.webp?v=02.59.16', import.meta.url).href; IMG[n] = im; return im.decode(); }));
+  const im = new Image(); im.src = new URL('../assets/fishcase/' + n + '.webp?v=02.59.17', import.meta.url).href; IMG[n] = im; return im.decode(); }));
 H.printGround(({ g, X, Z }) => {
   const x0 = Math.min(X(B.x0), X(B.x1)), y0 = Math.min(Z(B.z0), Z(B.z1));
   g.drawImage(IMG.ground, x0, y0, Math.abs(X(B.x1) - X(B.x0)), Math.abs(Z(B.z1) - Z(B.z0)));
@@ -344,8 +344,11 @@ const cloudSprite = (seed, dark) => { const c = document.createElement('canvas')
   const rnd = () => ((r = (r * 9301 + 49297) % 233280) / 233280);
   const puffs = Array.from({ length: 7 }, (_, i) => [40 + i * 29 + rnd() * 10, 78 - Math.sin(i / 6 * Math.PI) * 26 - rnd() * 10, 22 + Math.sin(i / 6 * Math.PI) * 18 + rnd() * 8]);
   if (dark) { x.filter = 'blur(6px)'; x.fillStyle = '#fff'; for (const [px, py, pr] of puffs) { x.beginPath(); x.arc(px, py, pr, 0, 7); x.fill(); } x.fillRect(40, 70, 176, 30); return c; }
-  x.fillStyle = '#d6e6f2'; for (const [px, py, pr] of puffs) { x.beginPath(); x.arc(px, py + 5, pr, 0, 7); x.fill(); } x.fillRect(40, 76, 176, 26);   /* 底下一层淡蓝灰 = 云的暗面 */
-  x.fillStyle = '#ffffff'; for (const [px, py, pr] of puffs) { x.beginPath(); x.arc(px, py, pr * 0.94, 0, 7); x.fill(); } x.fillRect(42, 72, 172, 24);
+  /* V2.59.17：回到原来的柔边团云，但边缘收紧（中间实、外圈才淡出），不像雾也不像剪纸 */
+  const puff = (px, py, pr, col, a0) => { const g = x.createRadialGradient(px, py, 0, px, py, pr); g.addColorStop(0, `rgba(${col},${a0})`); g.addColorStop(0.55, `rgba(${col},${a0 * 0.9})`); g.addColorStop(0.82, `rgba(${col},${a0 * 0.45})`); g.addColorStop(1, `rgba(${col},0)`); x.fillStyle = g; x.beginPath(); x.arc(px, py, pr, 0, 7); x.fill(); };
+  for (const [px, py, pr] of puffs) puff(px, py + 6, pr * 1.1, '200,220,236', 0.5);   /* 底下淡蓝灰的暗面 */
+  for (const [px, py, pr] of puffs) puff(px, py, pr * 1.05, '255,255,255', 0.85);
+  for (const [px, py, pr] of puffs) puff(px - pr * 0.2, py - pr * 0.25, pr * 0.55, '255,255,255', 0.6);   /* 亮的顶 */
   return c; };
 const CLOUDS = Array.from({ length: 6 }, (_, i) => ({ x: B.x0 + (i + Math.random() * 0.6) * (B.x1 - B.x0 + 24) / 6, z: B.z0 + 2 + Math.random() * (B.z1 - B.z0 - 4), w: 12 + Math.random() * 9, lit: cloudSprite(11 + i * 37), sh: cloudSprite(11 + i * 37, true) }));
 const moveClouds = (dt) => { for (const c of CLOUDS) { c.x -= CLOUD_V * dt; if (c.x < B.x0 - 18) c.x += B.x1 - B.x0 + 36; } };
@@ -374,7 +377,7 @@ const refl = (() => {
   const cx0 = wx(x0), cz0 = wz(y0);
   return (t) => { x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, W, Hh);
     const g = x.createLinearGradient(0, 0, 0, Hh); g.addColorStop(0, 'rgba(120,196,240,.62)'); g.addColorStop(1, 'rgba(36,120,200,.6)'); x.fillStyle = g; x.fillRect(0, 0, W, Hh);   /* 清亮的蓝 */
-    x.globalAlpha = 0.72; for (const cl of CLOUDS) { const cw = cl.w * ppu, ch = cw / 2, px = (cl.x - cx0) * ppu, pz = (cl.z - cz0) * ppu + Math.sin(t * 1.3 + cl.x) * 1.5;
+    x.globalAlpha = 0.8; for (const cl of CLOUDS) { const cw = cl.w * ppu, ch = cw / 2, px = (cl.x - cx0) * ppu, pz = (cl.z - cz0) * ppu + Math.sin(t * 1.3 + cl.x) * 1.5;
       x.save(); x.translate(px, pz); x.scale(1, -1); x.drawImage(cl.lit, -cw / 2, -ch / 2, cw, ch); x.restore(); }   /* 倒影上下翻过来 */
     x.globalAlpha = 1; x.globalCompositeOperation = 'destination-in'; x.drawImage(gc, x0, y0, x1 - x0, y1 - y0, 0, 0, W, Hh);
     tex.needsUpdate = true; };
@@ -455,7 +458,7 @@ H.onStep((t, dt) => {
     if (st.ten >= 1) lose('线断了……鱼带着鱼钩跑了。再试一次');
     else if (st.prog <= 0 && st.t > 3) lose('鱼挣脱了，游回深水里。再试一次');
     else if (st.prog >= 1) { S = 'done'; reelEl.hidden = true; bob.visible = line.visible = false; shadow.material.opacity = 0; line.material.color.set('#f4eee0'); const f = st.fish;
-      cardEl.innerHTML = `${f.img ? `<img src="assets/fish/${f.img}.webp?v=02.59.16" alt="">` : ''}<b>🎣 钓到了：${f.name}${f.rare ? '<em>稀有</em>' : ''}</b>${f.desc ? `<p>${f.desc}</p>` : ''}<p>要放进鱼缸车厢吗？</p><div><button type="button" data-k="keep">放进鱼缸</button><button type="button" data-k="free">放回池塘</button></div>`; cardEl.hidden = false; say(''); cardEl.fish = f; }
+      cardEl.innerHTML = `${f.img ? `<img src="assets/fish/${f.img}.webp?v=02.59.17" alt="">` : ''}<b>🎣 钓到了：${f.name}${f.rare ? '<em>稀有</em>' : ''}</b>${f.desc ? `<p>${f.desc}</p>` : ''}<p>要放进鱼缸车厢吗？</p><div><button type="button" data-k="keep">放进鱼缸</button><button type="button" data-k="free">放回池塘</button></div>`; cardEl.hidden = false; say(''); cardEl.fish = f; }
   }
   if (line.visible) { const a = lineGeo.attributes.position; a.setXYZ(0, tipP.x, tipP.y, tipP.z); a.setXYZ(1, bob.position.x, bob.position.y + 0.25, bob.position.z); a.needsUpdate = true; }
 });
