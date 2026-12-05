@@ -36,7 +36,12 @@ function create() {
       frame: false, transparent: true, backgroundColor: '#00000000', hasShadow: false, resizable: false,
       maximizable: false, fullscreenable: false, alwaysOnTop: !!cfg.top });
     win.setIgnoreMouseEvents(true, { forward: true });
-    win.once('ready-to-show', () => win.showInactive());
+    // 0.3.1：先藏着，等网页加载完再显示；页面一开始就强制透明，避免刚打开时黑一阵
+    win.webContents.on('dom-ready', () => { win.webContents.insertCSS('html,body{background:transparent!important}.wallpaper{display:none!important}').catch(() => {}); });
+    let shown = false;
+    const reveal = () => { if (shown || !win) return; shown = true; win.showInactive(); };
+    win.webContents.once('did-finish-load', () => setTimeout(reveal, 400));
+    setTimeout(reveal, 15000);  // 网太慢也不至于一直不出现
   } else {
     win = new BrowserWindow({ ...common, width: 1440, height: 900, minWidth: 800, minHeight: 560,
       backgroundColor: '#edf0df', autoHideMenuBar: true, alwaysOnTop: !!cfg.top });

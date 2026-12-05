@@ -1,7 +1,7 @@
 {
   "name": "another-me-somewhere-desktop",
   "productName": "Another Me Somewhere",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "远方的我 · 桌面版外壳（透明桌面模式 / 窗口模式，加载 GitHub Pages 预览页）",
   "main": "main.js",
   "author": "Sisyphe2620",
