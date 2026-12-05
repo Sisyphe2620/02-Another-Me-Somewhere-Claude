@@ -63,9 +63,11 @@
  // V2.55.0 锁定：鱼一直在屏幕上游，点空白、按 Esc 都不会关；右上角小按钮解锁
  const setLock=on=>{
   // V2.57.0：桌面版透明模式（Windows）锁定时，把鱼缸做成真正的动态壁纸：另开一个窗口放到桌面图标后面，这边的鱼缸关掉
-  const D=window.amsDesktop;if(on&&D?.transparent&&D.fishWall&&!document.documentElement.classList.contains('fishwall')){D.fishWall(true).then(r=>{if(r&&r.ok){closeSea();window.fishWallOn=true}else{sea.classList.add('locked');unlock2.hidden=false}});return}
+  const D=window.amsDesktop;if(on&&D?.transparent&&D.fishWall&&!document.documentElement.classList.contains('fishwall')){D.fishWall(true).then(r=>{if(r&&r.ok){closeSea();window.fishWallOn=true;fwBtn.hidden=false}else{sea.classList.add('locked');unlock2.hidden=false}});return}
   sea.classList.toggle('locked',on);sea.querySelector('.fs-lock').setAttribute('aria-pressed',on);if(!on)card.hidden=true;unlock2.hidden=!on};
  /* V2.59.11：锁定后鱼缸压到 z-index:1（在舞台和右侧抽屉下面），里面的解锁按钮被盖住点不到；另放一个在 body 最上层的解锁按钮 */
+ /* V2.59.16：桌面版鱼缸变成动态壁纸后，主窗口底部正中放一个「关掉鱼缸壁纸」按钮（壁纸窗口在桌面图标后面，点不到它） */
+ const fwBtn=document.createElement('button');fwBtn.type='button';fwBtn.className='fs-unlock2';fwBtn.textContent='🐟 关掉鱼缸壁纸';fwBtn.hidden=true;fwBtn.onclick=()=>{window.amsDesktop?.fishWall?.(false);window.fishWallOn=false;fwBtn.hidden=true;window.sfx?.click?.()};document.body.append(fwBtn);window.fishWallBtn=fwBtn;
  const unlock2=document.createElement('button');unlock2.type='button';unlock2.className='fs-unlock2';unlock2.textContent='🔓 解锁鱼缸';unlock2.hidden=true;unlock2.onclick=()=>{setLock(false);window.sfx?.click?.()};document.body.append(unlock2);
  sea.addEventListener('click',e=>{
   if(e.target.closest('.fs-lock')){setLock(true);window.sfx?.click?.();return}

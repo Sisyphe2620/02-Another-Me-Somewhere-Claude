@@ -65,7 +65,7 @@
  const saveG=()=>{try{localStorage.setItem('ams-guide-v1',JSON.stringify(G))}catch{}};
  const addSet=()=>{const st=document.querySelector('.dk-st');if(!st||st.querySelector('.hp-all'))return;
   const b=document.createElement('div');b.className='hp-set';b.innerHTML=`<button type="button" class="hp-all">${t('hp.all')}</button><button type="button" class="hp-gtog"></button>`+(window.amsDesktop?.fishWall?`<button type="button" class="hp-fw">${t('hp.fwOff')}</button>`:'');st.append(b);
-  b.querySelector('.hp-fw')?.addEventListener('click',()=>{window.amsDesktop.fishWall(false);window.fishWallOn=false});
+  b.querySelector('.hp-fw')?.addEventListener('click',()=>{window.amsDesktop.fishWall(false);window.fishWallOn=false;if(window.fishWallBtn)window.fishWallBtn.hidden=true});
   {const fc=document.createElement('button');fc.type='button';fc.textContent=t('hp.fishcase');fc.onclick=openFishCase;b.append(fc)}
   const tg=b.querySelector('.hp-gtog'),upd=()=>tg.textContent=t('hp.guide')+' · '+(G.off?t('hp.off'):t('hp.on'));upd();
   b.querySelector('.hp-all').onclick=()=>show(ORDER);tg.onclick=()=>{G.off=!G.off;saveG();upd();if(G.off)crane.leave()}};
@@ -74,7 +74,7 @@
  const IDLE=35000;let lastAct=Date.now();['pointerdown','keydown','wheel'].forEach(ev=>addEventListener(ev,()=>{lastAct=Date.now()},{passive:true,capture:true}));
  /* 纸鹤贴纸帧（V2.59.8，tools/cut_crane.py 切）：飞行时 up/mid/down 循环，停下用 rest，离开用 glide */
  const CF=['flap-up','flap-mid','flap-down','glide','rest'],FLAP=['flap-up','flap-mid','flap-down','flap-mid'];
- const SVG=CF.map(n=>`<img class="cf" data-f="${n}" src="assets/crane/${n}.webp?v=02.59.15" alt="" draggable="false" hidden>`).join('');
+ const SVG=CF.map(n=>`<img class="cf" data-f="${n}" src="assets/crane/${n}.webp?v=02.59.16" alt="" draggable="false" hidden>`).join('');
  const el=document.createElement('button');el.type='button';el.className='crane-guide';el.hidden=true;el.innerHTML=SVG;el.setAttribute('aria-label',t('gd.from'));document.body.append(el);
  const RM=matchMedia('(prefers-reduced-motion:reduce)');let fi=0,flapT=0,lastX=null;
  function frame(n){el.querySelectorAll('.cf').forEach(i=>{i.hidden=i.dataset.f!==n})}
