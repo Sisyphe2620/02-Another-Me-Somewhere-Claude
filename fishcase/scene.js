@@ -3,10 +3,10 @@
 // 戴草帽的小人在栈桥上钓鱼；纸片打开时弹起，云影飘过，水面有波纹。现在全是代码画的纸片（占位），之后按这个镜头角度出贴纸素材换进来。
 // 钓鱼：点池塘抛竿 → 等鱼咬钩（浮漂下沉）→ 赶紧点 → 鱼往哪边跑就往反方向压竿（← → / A D / 点画面左右两边）→ 拉满进度条就钓上来。
 import * as P2 from 'papercraft/lib/paperkit-2d.js';
-import { makeCard, layeredCard, clusterLayout, platform } from 'papercraft/lib/paperkit-3d.js';
+import { makeCard, layeredCard, clusterLayout, platform, imageCard } from 'papercraft/lib/paperkit-3d.js';
 import * as EX from 'papercraft/examples/countryside.js';
 import { createLife } from 'papercraft/lib/paper-life.js';
-import { createHarness } from './harness.js?v=02.58.3';
+import { createHarness } from './harness.js?v=02.59.0';
 
 // 这个世界自己的配色：清新的黄绿草地、清透的湖蓝水；箱子是棕色皮革（参考手账封面的质感）
 const C = {
@@ -16,11 +16,11 @@ const C = {
   roof: '#c8513b', leather: '#7a4a2a', leatherD: '#5a341c', brass: '#c9a24a', lining: '#efe2c4', table: '#e6d7ba', tent: '#e8734f', tentB: '#f3e3c4',
 };
 const B = { x0: -24, x1: 24, z0: -17, z1: 13 };          // 箱子里的地面
-const POND = { x: 0, z: -3, rx: 13.2, rz: 7.44 };   // V2.58.2：放大到 1.2 倍
+const POND = { x: -0.5, z: -3.9, rx: 12.3, rz: 10.2 };   // V2.59.0：按贴图 ground.webp 里池塘的位置量出来的
 const inPond = (x, z, k = 1) => ((x - POND.x) / (POND.rx * k)) ** 2 + ((z - POND.z) / (POND.rz * k)) ** 2 < 1;
 const pondPts = (k) => Array.from({ length: 48 }, (_, i) => { const a = i / 48 * Math.PI * 2, w = 1 + 0.06 * Math.sin(a * 3 + 1) + 0.04 * Math.sin(a * 5); return [POND.x + Math.cos(a) * POND.rx * k * w, POND.z + Math.sin(a) * POND.rz * k * w]; });
-const HERO_AT = [5, -0.6];                                // 栈桥尽头（伸进池塘里）
-const H = createHarness({ ground: C.ground, view: { pitch: 52, dist: 105, target: [0, 1, -2] }, bounds: B, play: false, subject: HERO_AT, heroHeight: 3.6, autoOpen: false, transparent: true });
+const HERO_AT = [3, 1.6];                                 // 栈桥尽头（伸进池塘里）
+const H = createHarness({ ground: C.ground, view: { pitch: 52, dist: 105, target: [0, 1, -3] }, bounds: B, play: false, subject: HERO_AT, heroHeight: 3.6, autoOpen: false, transparent: true });
 H.scene.background = new H.THREE.Color(C.leatherD);
 // V2.58.1：箱子以外透明——最后一道调色里，没画到东西（深度=1）的像素输出全透明（预乘 alpha，颜色也清零）
 // （补丁在 H.start() 之后打，见文件末尾）
@@ -31,20 +31,14 @@ const { walk, flags } = H;
 let RES = 1;
 const popup = (pts, paint, o = {}) => H.popup(pts, paint, { res: RES, ...o });
 
-H.printGround(({ g, ppu, X, Z, rnd, washes, torn, drifts }) => {
-  washes([C.wash, C.wash, C.washWarm, C.wash, C.washWarm]);
-  torn(pondPts(1.1), C.rim); torn(pondPts(1.0), C.water, 'rgba(250,250,235,0.35)'); torn(pondPts(0.62), P2.rgba(C.waterDeep, 0.55), 'rgba(0,0,0,0)');
-  for (let k = 0; k < 110; k++) { const a = rnd() * 6.283, r = Math.sqrt(rnd()) * 0.88, x = POND.x + Math.cos(a) * POND.rx * r, z = POND.z + Math.sin(a) * POND.rz * r, l = (0.5 + rnd() * 0.9) * ppu;
-    g.strokeStyle = P2.rgba(C.foam, 0.8); g.lineWidth = 0.1 * ppu; g.beginPath(); g.moveTo(X(x) - l / 2, Z(z)); g.quadraticCurveTo(X(x), Z(z) - 0.1 * ppu, X(x) + l / 2, Z(z)); g.stroke(); }
-  for (let k = 0; k < 12; k++) { const a = rnd() * 6.283, r = 0.6 + rnd() * 0.28, x = POND.x + Math.cos(a) * POND.rx * r, z = POND.z + Math.sin(a) * POND.rz * r, rr = (0.4 + rnd() * 0.25) * ppu;
-    g.fillStyle = '#5f9a4a'; g.beginPath(); g.moveTo(X(x), Z(z)); g.arc(X(x), Z(z), rr, a, a + 5.6); g.closePath(); g.fill();
-    if (k % 3 === 0) { g.fillStyle = '#f6dbe0'; g.beginPath(); g.arc(X(x) + rr * 0.3, Z(z) - rr * 0.2, rr * 0.28, 0, 7); g.fill(); } }
-  // 帐篷前的小空地（踩秃的草）
-  torn(Array.from({ length: 20 }, (_, i) => { const a = i / 20 * 6.283; return [-15 + Math.cos(a) * 4.2, 6 + Math.sin(a) * 2.6]; }), P2.rgba('#d9cf98', 0.85));
-  drifts((x, y) => {
-    if (rnd() < 0.75) { g.strokeStyle = P2.rgba(rnd() < 0.5 ? '#6f9a42' : '#93b552', 0.75); g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (rnd() - 0.5) * 3, y - 5 - rnd() * 5); g.stroke(); }
-    else { g.fillStyle = rnd() < 0.5 ? '#fff4dc' : '#f2b13c'; for (let q = 0; q < 5; q++) { const t = q / 5 * 6.283; g.beginPath(); g.arc(x + Math.cos(t) * 2.2, y + Math.sin(t) * 2.2, 1.6, 0, 7); g.fill(); } }
-  });
+// V2.59.0 素材：用户出的贴纸图（tools/cut_fishcase.py 切好放在 assets/fishcase/）
+const IMG = {};
+await Promise.all(['ground', 'pier', 'leather', 'lining', 'stickers', 'tent', 'fire', 'lantern', 'fisher1', 'fisher2', 'fisher3', 'sign', 'stump', 'mushroom', 'grass', 'flowers1', 'flowers2', 'rock1', 'rock2', 'bushA', 'bushB', 'bushF',
+  ...[1, 2, 3, 4].map((i) => 'reed' + i), ...[1, 2, 3, 4, 5, 6, 7, 8].map((i) => 'tree' + i), ...[1, 2, 3, 4].map((i) => 'pine' + i), ...Array.from({ length: 12 }, (_, i) => 'bush' + (i + 1))].map((n) => {
+  const im = new Image(); im.src = new URL('../assets/fishcase/' + n + '.webp?v=02.59.0', import.meta.url).href; IMG[n] = im; return im.decode(); }));
+H.printGround(({ g, X, Z }) => {
+  const x0 = Math.min(X(B.x0), X(B.x1)), y0 = Math.min(Z(B.z0), Z(B.z1));
+  g.drawImage(IMG.ground, x0, y0, Math.abs(X(B.x1) - X(B.x0)), Math.abs(Z(B.z1) - Z(B.z0)));
 });
 
 // ---- 纸片（沿用 papercraft 示例里的画法做占位）----
@@ -234,90 +228,92 @@ const heroDoll = () => {
   return g;
 };
 
-// ---- 世界：栈桥、小人、帐篷、篝火，然后四周填树和小物 ----
-let HERO = null, ROD_TIP = null;
+// ---- 世界（V2.59.0 换成贴纸图）：栈桥、钓鱼的小人、帐篷篝火、四周的树丛和小物 ----
+let ROD_TIP = null, setPose = () => {};
+const card = (n, height, o = {}) => popup(null, null, { node: imageCard(IMG[n], { height, paper: H.paper, ...(o.card || {}) }), height, ...o });
 function buildWorld() {
-  // 栈桥：从右下的岸边伸进池塘
-  const JW = 2.4, JD = 7.2, JH = 0.55, jx = HERO_AT[0], jz = HERO_AT[1] + JD / 2 - 0.9;   // 从岸边（z≈6）伸到水里（z≈-1.5）
-  const posts = (w, h) => P2.fromDrawing((gg) => { D.rect(gg, -w / 2, h - 0.16, w, 0.16); const n = Math.max(1, Math.round(w / 0.75)); for (let i = 0; i <= n; i++) D.rect(gg, -w / 2 + i * (w - 0.16) / n, 0, 0.16, h); }, { w: w + 0.1, h: h + 0.05, name: 'posts' });
-  const wood = (n, vertical) => EX.paintWood({ wood: C.wood }, { planks: n, vertical });
-  const jetty = platform({ w: JW, d: JD, h: JH, paper: H.paper, seed: 141, facePts: posts(JW, JH), supportPts: posts(JW * 0.9, JH).map(([px, py]) => [px, py - JH]),
-    paints: { face: wood(1, true), deck: wood(Math.round(JD / 0.42), false), support: wood(1, true) }, print: H.cardOpts(jx, jz) });
-  popup(null, null, { node: jetty, height: JH, x: jx, z: jz, level: true });
-  mark(jx, jz, 3); mark(jx, jz + 3, 3);
-  // 小人：站在栈桥尽头，背对镜头朝池塘
-  const doll = heroDoll();
-  HERO = popup(null, null, { node: doll, height: 3.1, x: HERO_AT[0], z: HERO_AT[1] - 0.2, yaw: Math.PI, sway: 0.15, scale: 1.25 });
-  H.setHero(HERO, { stride: doll.userData.stride });
-  // 鱼竿：一根细棍从手里斜着伸出去
-  { const T3 = H.THREE, rod = new T3.Mesh(new T3.CylinderGeometry(0.035, 0.06, 5.2, 6), new T3.MeshLambertMaterial({ color: '#7a4a28' }));
-    rod.position.set(0.55, 2.6, 1.9); rod.rotation.x = 0.95; doll.add(rod);
-    ROD_TIP = new T3.Object3D(); ROD_TIP.position.set(0, 2.6, 0); rod.add(ROD_TIP); }
-  // 帐篷：一张三角形的条纹纸片，前面一张门帘
-  const tentPts = [[-4, 0], [4, 0], [0.4, 4.2], [-0.4, 4.2]];
-  const tentPaint = (P) => { const { box, g } = P; P.fill(C.tent); P.draw(() => { g.fillStyle = C.tentB; for (let i = 0; i < 6; i += 2) g.fillRect(box.x0 + box.w * i / 6, box.y0 - 2, box.w / 6, box.h + 4); }); P.innerShade('#5a2410', { alpha: 0.35, blurPx: 10 }); };
-  popup(tentPts, tentPaint, { x: -15, z: 4.6, yaw: 0.25 });
-  popup([[-1.3, 0], [1.3, 0], [0, 2.6]], (P) => { P.fill('#5a2a18'); P.innerShade('#1e0a04', { alpha: 0.5, blurPx: 6 }); }, { x: -14.7, z: 5.2, yaw: 0.25, order: 1 });
-  mark(-15, 5, 5);
-  // 篝火和灯
-  popup(P2.fromDrawing((gg) => { D.poly(gg, [[-0.5, 0], [0.5, 0], [0.25, 0.8], [0, 1.3], [-0.25, 0.8]]); D.rect(gg, -0.8, 0, 1.6, 0.25); }, { w: 1.8, h: 1.4, name: 'fire' }).map(([x, y]) => [x * 1.4, y * 1.4]),
-    (P) => { const { box, g } = P; P.fill('#f2a43a'); P.draw(() => { g.fillStyle = '#e2552d'; g.fillRect(box.x0, box.y0, box.w, box.h * 0.45); g.fillStyle = '#7a4a28'; g.fillRect(box.x0 - 1, box.y0 + box.h * 0.82, box.w + 2, box.h); }); }, { x: -11, z: 8.2 });
-  H.lamp(-11, 1.2, 8.2, 0.9, 7);
-  popup(...K.lamp(), { x: -9.5, z: 4.2, scale: 1.1 }); mark(-11, 8, 2);
+  const T3 = H.THREE;
+  // 栈桥：一块铺着木板贴图的厚板，从岸边（z≈9）伸进池塘到小人脚下，下面几根桩子
+  const PW = 2.6, PL = 8.4, PY = 0.55, px = HERO_AT[0], pz = HERO_AT[1] + PL / 2 - 0.9;
+  { const deck = new T3.TextureLoader().load(IMG.pier.src); deck.colorSpace = T3.SRGBColorSpace;
+    const side = new T3.MeshLambertMaterial({ color: '#8a5530' }), top = new T3.MeshLambertMaterial({ map: deck });
+    const pier = new T3.Group(), slab = new T3.Mesh(new T3.BoxGeometry(PW, 0.28, PL), [side, side, top, side, side, side]);
+    slab.position.y = PY; slab.castShadow = slab.receiveShadow = true; pier.add(slab);
+    for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 0], [1, 0]]) { const post = new T3.Mesh(new T3.CylinderGeometry(0.13, 0.15, PY + 0.2, 8), side); post.position.set(dx * (PW / 2 - 0.2), (PY - 0.2) / 2, dz * PL / 2 * 0.8 - 0.5 * dz); post.castShadow = true; pier.add(post); }
+    pier.position.set(px, 0, pz); H.scene.add(pier); }
+  mark(px, pz, 2.5); mark(px, pz + 3, 2.5);
+  // 钓鱼的小人：三帧背影（拿竿 / 抛竿 / 收线），同一个脚底位置，只显示当前这一帧
+  { const hero = new T3.Group(), K = 3.3 / IMG.fisher1.naturalHeight, frames = [];       // 每帧按同一个像素比例，保持原图里的大小关系
+    for (const n of ['fisher1', 'fisher2', 'fisher3']) {
+      const im = IMG[n], c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext('2d'); x.drawImage(im, 0, 0);
+      const d = x.getImageData(0, 0, c.width, c.height).data, w = c.width, h = c.height; let fx = 0, fn = 0, tip = [0, 0], best = -1e9;
+      for (let y = 0; y < h; y++) for (let xx = 0; xx < w; xx++) { if (d[(y * w + xx) * 4 + 3] < 200) continue; if (y > h * 0.92) { fx += xx; fn++; } const sc = xx + (h - y) * 0.5; if (sc > best) { best = sc; tip = [xx, y]; } }
+      const H2 = h * K, W2 = w * K, foot = fn ? fx / fn / w : 0.5, node = imageCard(im, { height: H2, paper: H.paper });
+      node.position.x = (0.5 - foot) * W2; node.visible = !frames.length;
+      hero.add(node); frames.push({ node, tip: [(tip[0] / w - foot) * W2, (1 - tip[1] / h) * H2 - 0.35] });   // 竿尖（白边往里收一点）
+    }
+    const inner = new T3.Group(); inner.add(hero); hero.position.y = PY + 0.14;
+    popup(null, null, { node: inner, height: 3.4, x: HERO_AT[0], z: HERO_AT[1] });
+    ROD_TIP = new T3.Object3D(); hero.add(ROD_TIP);
+    let cur = -1; setPose = (k) => { if (k === cur) return; cur = k; frames.forEach((f, i) => (f.node.visible = i === k)); ROD_TIP.position.set(frames[k].tip[0], frames[k].tip[1], 0.1); };
+    setPose(0); }
+  // 露营：左下踩秃的空地上搭帐篷，旁边篝火、提灯
+  card('tent', 4.2, { x: -16, z: 8.4, yaw: 0.2 }); mark(-16, 8.4, 4.5);
+  card('fire', 1.7, { x: -10.6, z: 10.6 }); H.lamp(-10.6, 1.2, 10.6, 0.9, 7); mark(-10.6, 10.6, 1.8);
+  card('lantern', 3, { x: -11.5, z: 6.6 }); H.lamp(-10.9, 2.2, 6.6, 0.6, 6); mark(-11.5, 6.6, 1.4);
+  card('sign', 1.9, { x: px + 2.6, z: pz + 3.4 }); mark(px + 2.6, pz + 3.4, 1.2);
   // 池边的芦苇
-  for (const [a, r] of [[2.4, 1.05], [2.9, 1.08], [3.6, 1.04], [4.2, 1.06], [5.5, 1.05], [0.3, 1.06], [0.9, 1.04]]) popup(...K.reeds(), { x: POND.x + Math.cos(a) * POND.rx * r, z: POND.z + Math.sin(a) * POND.rz * r, yaw: (rnd() - 0.5) * 0.6, sway: 0.7 });
-  // 四周：树林沿箱子边，空处放成组的小东西
+  rnd = P2.rng(77);
+  for (const [a, r] of [[2.3, 1.03], [2.75, 1.05], [3.5, 1.02], [3.95, 1.04], [5.6, 1.03], [0.2, 1.04], [0.75, 1.03], [4.7, 1.05]]) {
+    const x = POND.x + Math.cos(a) * POND.rx * r, z = POND.z + Math.sin(a) * POND.rz * r; if (Math.hypot(x - px, z - pz) < 3) continue;
+    card('reed' + (1 + Math.floor(rnd() * 4)), 1.9 + rnd() * 0.5, { x, z, yaw: (rnd() - 0.5) * 0.5, sway: 0.7 }); mark(x, z, 0.8); }
+  // 树沿着箱子边围一圈；空处放成组的灌木、花、蘑菇、石头
   rnd = P2.rng(202);
   const trees = [];
-  for (let k = 0; k < 220 && trees.length < 22; k++) {
-    const edge = rnd() < 0.7, x = edge ? (rnd() < 0.5 ? B.x0 + 2 + rnd() * 5 : B.x1 - 2 - rnd() * 5) : B.x0 + 2 + rnd() * (B.x1 - B.x0 - 4), z = edge ? B.z0 + 1.5 + rnd() * (B.z1 - B.z0 - 3) : B.z0 + 1.5 + rnd() * 4;
-    if (!free(x, z, 1.5) || trees.some(([tx, tz]) => Math.hypot(x - tx, z - tz) < 4.4)) continue;
-    trees.push([x, z]); mark(x, z, 1.6);
-    if (rnd() < 0.35) popup(...K.pine(), { x, z, cross: true, sway: 0.5 }); else popup(...K.tree(), { x, z, cross: true, sway: 0.8 });
+  for (let k = 0; k < 400 && trees.length < 20; k++) {
+    const edge = rnd() < 0.75, x = edge ? (rnd() < 0.5 ? B.x0 + 2 + rnd() * 5 : B.x1 - 2 - rnd() * 5) : B.x0 + 2 + rnd() * (B.x1 - B.x0 - 4), z = edge ? B.z0 + 1.5 + rnd() * (B.z1 - B.z0 - 3) : B.z0 + 1.5 + rnd() * 2.5;
+    if (!free(x, z, 1.6) || trees.some(([tx, tz]) => Math.hypot(x - tx, z - tz) < 4.2)) continue;
+    trees.push([x, z]); mark(x, z, 1.8);
+    if (rnd() < 0.3) card('pine' + (1 + Math.floor(rnd() * 4)), 5.6 + rnd() * 1.6, { x, z, sway: 0.4 }); else card('tree' + (1 + Math.floor(rnd() * 8)), 5 + rnd() * 1.6, { x, z, sway: 0.6 });
   }
-  const DRESS = ['bush', 'shrub', 'rock', 'tuft', 'flowers', 'flowers', 'mushroom', 'stump'];
-  for (let k = 0; k < 160; k++) {
+  const SMALL = [['bushA', 1.7], ['bushB', 1.7], ['bushF', 1.7], ['flowers1', 1.3], ['flowers2', 1.3], ['grass', 1.2], ['mushroom', 1.2], ['rock1', 1.3], ['rock2', 0.9], ['stump', 1.2],
+    ...Array.from({ length: 12 }, (_, i) => ['bush' + (i + 1), 1.4 + (i % 3) * 0.25])];
+  for (let k = 0; k < 220; k++) {
     const x = B.x0 + 2 + rnd() * (B.x1 - B.x0 - 4), z = B.z0 + 2 + rnd() * (B.z1 - B.z0 - 3);
-    if (!free(x, z, 1.2)) continue;
-    const kinds = []; while (kinds.length < 3 + Math.floor(rnd() * 3)) { const kk = DRESS[Math.floor(rnd() * DRESS.length)]; if (!kinds.includes(kk)) kinds.push(kk); }
-    group(x, z, kinds, 0.8); mark(x, z, 3.2);
+    if (!free(x, z, 1.1)) continue;
+    const n = 1 + Math.floor(rnd() * 3);
+    for (let j = 0; j < n; j++) { const [nm, h] = SMALL[Math.floor(rnd() * SMALL.length)]; const cx = x + (j - (n - 1) / 2) * 1.3, cz = z + (rnd() - 0.5) * 0.8; card(nm, h * (0.85 + rnd() * 0.3), { x: cx, z: cz, yaw: (rnd() - 0.5) * 0.4, sway: 0.3 }); if (nm.startsWith('flowers')) LIFE.flowers.push([cx, cz]); }
+    mark(x, z, 2.6);
   }
 }
 
-// ---- 箱子：棕色皮革的四面箱壁、立在后面的箱盖（内衬）、黄铜包角、贴满旅行贴纸 ----
+// ---- 箱子（V2.59.0 换成贴图）：皮革箱壁、立在后面的箱盖（地图内衬）、黄铜包角、正面一条旅行贴纸 ----
 function buildCase() {
   const T3 = H.THREE, g = new T3.Group();
-  const tex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T3.CanvasTexture(c); t.colorSpace = T3.SRGBColorSpace; return t; };
-  const leather = tex(256, 256, (x, w, h) => { x.fillStyle = C.leather; x.fillRect(0, 0, w, h); for (let i = 0; i < 2600; i++) { x.fillStyle = `rgba(${Math.random() < .5 ? '40,20,8' : '255,220,180'},${Math.random() * .07})`; x.fillRect(Math.random() * w, Math.random() * h, 2, 2); } x.strokeStyle = 'rgba(240,210,160,.35)'; x.setLineDash([6, 5]); x.lineWidth = 2; x.strokeRect(8, 8, w - 16, h - 16); });
-  const mat = new T3.MeshLambertMaterial({ map: leather }), brass = new T3.MeshLambertMaterial({ color: C.brass });
-  const H0 = 4.2, Tk = 1.1, W = B.x1 - B.x0, D2 = B.z1 - B.z0;
-  const wall = (w, d, x, z) => { const m = new T3.Mesh(new T3.BoxGeometry(w, H0, d), mat); m.position.set(x, H0 / 2 - 0.4, z); m.castShadow = m.receiveShadow = true; g.add(m); };
+  const tx = (im, rx = 1, ry = 1) => { const t = new T3.Texture(im); t.colorSpace = T3.SRGBColorSpace; t.wrapS = t.wrapT = T3.RepeatWrapping; t.repeat.set(rx, ry); t.needsUpdate = true; return t; };
+  const H0 = 4.2, Tk = 1.1, W = B.x1 - B.x0, D2 = B.z1 - B.z0, brass = new T3.MeshLambertMaterial({ color: C.brass });
+  // 一面墙的 6 个面各按自己的长宽铺皮革（贴图上下各一条缝线，正好落在墙的上下沿）
+  const leatherBox = (w, h, d) => [[d, h], [d, h], [w / h, d / h], [w / h, d / h], [w, h], [w, h]].map(([a, b], i) => new T3.MeshLambertMaterial({ map: tx(IMG.leather, i < 2 ? a / h : i < 4 ? a : a / h, i < 2 ? 1 : i < 4 ? b : 1) }));
+  const wall = (w, d, x, z) => { const m = new T3.Mesh(new T3.BoxGeometry(w, H0, d), leatherBox(w, H0, d)); m.position.set(x, H0 / 2 - 0.4, z); m.castShadow = m.receiveShadow = true; g.add(m); };
   wall(W + Tk * 2, Tk, 0, B.z0 - Tk / 2); wall(W + Tk * 2, Tk, 0, B.z1 + Tk / 2); wall(Tk, D2, B.x0 - Tk / 2, (B.z0 + B.z1) / 2); wall(Tk, D2, B.x1 + Tk / 2, (B.z0 + B.z1) / 2);
   for (const [x, z] of [[B.x0 - Tk / 2, B.z0 - Tk / 2], [B.x1 + Tk / 2, B.z0 - Tk / 2], [B.x0 - Tk / 2, B.z1 + Tk / 2], [B.x1 + Tk / 2, B.z1 + Tk / 2]]) { const m = new T3.Mesh(new T3.BoxGeometry(Tk * 1.6, H0 * 0.5, Tk * 1.6), brass); m.position.set(x, H0 - 0.9, z); g.add(m); }
-  // 箱盖：铰链在后壁上沿，往后仰 18°；朝里是奶油色地图内衬，朝外贴满贴纸
-  const lidH = D2 * 0.85, lid = new T3.Group(); lid.position.set(0, H0 - 0.4, B.z0 - Tk); lid.rotation.x = -0.32;
-  const lining = tex(512, 320, (x, w, h) => { x.fillStyle = C.lining; x.fillRect(0, 0, w, h); x.strokeStyle = 'rgba(150,120,80,.25)'; x.lineWidth = 2; for (let i = 0; i < 9; i++) { x.beginPath(); x.moveTo(0, Math.random() * h); x.bezierCurveTo(w * .3, Math.random() * h, w * .6, Math.random() * h, w, Math.random() * h); x.stroke(); }
-    const ST = ['#e8734f', '#4f8fb8', '#f2c14a', '#7ab36a', '#c76bb0', '#efe6cf'];   // 内侧也贴几张贴纸和照片
-    for (let i = 0; i < 7; i++) { const sx = 30 + i * 68, sy = 40 + (i % 2) * 70; x.save(); x.translate(sx, sy); x.rotate((Math.random() - .5) * .3); x.fillStyle = '#fff'; x.fillRect(-28, -34, 56, 64); x.fillStyle = ST[i % 6]; x.fillRect(-23, -29, 46, 40); x.restore(); } });
-  const lidM = new T3.Mesh(new T3.BoxGeometry(W + Tk * 2, lidH, Tk * 0.8), [mat, mat, mat, mat, new T3.MeshLambertMaterial({ map: lining }), mat]);
-  lidM.position.set(0, lidH / 2, -Tk * 0.4); lidM.castShadow = true; lid.add(lidM); g.add(lid);
-  // 前壁外侧的旅行贴纸（之后换成正式贴纸图）
-  const stickers = tex(1024, 160, (x, w, h) => { const ST = ['#e8734f', '#4f8fb8', '#f2c14a', '#7ab36a', '#c76bb0', '#3f8f8a', '#d94f4f'];
-    for (let i = 0; i < 12; i++) { const cx = 50 + i * 82 + Math.random() * 20, cy = 80 + (Math.random() - .5) * 40, r = 28 + Math.random() * 14; x.save(); x.translate(cx, cy); x.rotate((Math.random() - .5) * .6);
-      x.fillStyle = '#fff'; if (i % 3 === 0) { x.beginPath(); x.arc(0, 0, r + 5, 0, 7); x.fill(); x.fillStyle = ST[i % 7]; x.beginPath(); x.arc(0, 0, r, 0, 7); x.fill(); x.fillStyle = 'rgba(255,255,255,.7)'; x.beginPath(); x.arc(0, 0, r * .45, 0, 7); x.fill(); }
-      else { x.fillRect(-r - 5, -r * .7 - 5, r * 2 + 10, r * 1.4 + 10); x.fillStyle = ST[i % 7]; x.fillRect(-r, -r * .7, r * 2, r * 1.4); x.fillStyle = 'rgba(255,255,255,.6)'; x.fillRect(-r * .6, -r * .2, r * 1.2, r * .4); } x.restore(); } });
-  const front = new T3.Mesh(new T3.PlaneGeometry(W, H0 * 0.7), new T3.MeshLambertMaterial({ map: stickers, transparent: true }));
-  front.position.set(0, H0 * 0.45, B.z1 + Tk + 0.02); g.add(front);
+  // 箱盖：铰链在后壁上沿，往后仰；朝里那面是内衬贴图（按贴图比例定箱盖高度，不变形）
+  const LW = W + Tk * 2, lidH = LW * IMG.lining.naturalHeight / IMG.lining.naturalWidth, lid = new T3.Group(); lid.position.set(0, H0 - 0.4, B.z0 - Tk); lid.rotation.x = -0.32;
+  const lm = leatherBox(LW, lidH, Tk * 0.8); lm[4] = new T3.MeshLambertMaterial({ map: tx(IMG.lining) });
+  const lidM = new T3.Mesh(new T3.BoxGeometry(LW, lidH, Tk * 0.8), lm); lidM.position.set(0, lidH / 2, -Tk * 0.4); lidM.castShadow = true; lid.add(lidM); g.add(lid);
+  // 正面中间一条旅行贴纸
+  const sh = H0 * 0.92, sw = sh * IMG.stickers.naturalWidth / IMG.stickers.naturalHeight;
+  const front = new T3.Mesh(new T3.PlaneGeometry(sw, sh), new T3.MeshLambertMaterial({ map: tx(IMG.stickers) }));
+  front.position.set(0, H0 / 2 - 0.4, B.z1 + Tk + 0.02); g.add(front);
   H.scene.add(g);
 }
 
-if (flags.TEST) { const doll = heroDoll(); H.setHero(popup(null, null, { node: doll, height: 3.1, x: 2, z: -4, sway: 0.2, scale: 1.25 }), { stride: doll.userData.stride }); }
-else { buildWorld(); buildCase(); }
+buildWorld(); buildCase();
 if (!flags.TEST) {
   const life = createLife({ scene: H.scene, camera: H.camera, heroHeight: H.heroHeight, seed: 41, wind: [0.94, 0.34], box: { w: 44, d: 28, h: 7 } });
   life.flock({ size: 4, height: 6, colors: ['#f6f1e6', '#e9e2d4'] });
   life.flyers({ count: 7, colors: ['#fff6e0', '#f6c64a', '#f2a0b4'], anchors: LIFE.flowers.slice(0, 7), roam: 1.4 });
-  life.puffs({ at: [[-11, 1.4, 8.2]], perEmitter: 3, life: 4, rise: 0.4, size: [0.2, 0.4], colors: ['#f3e8d2', '#ece0c8'] });
+  life.puffs({ at: [[-10.6, 1.6, 10.6]], perEmitter: 3, life: 4, rise: 0.4, size: [0.2, 0.4], colors: ['#f3e8d2', '#ece0c8'] });
   life.cloudShadows({ count: 6, size: [18, 30], alpha: 0.2, speed: 0.45 });   // V2.58.3：云影更大更明显
   life.reset(H.target);
   H.onStep((t, dt) => life.update(dt, H.target));
@@ -375,6 +371,7 @@ H.renderer.domElement.addEventListener('pointerdown', (e) => {
 });
 addEventListener('keydown', (e) => { if (S !== 'fight') return; if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { st.hold = -1; st.holdT = 0.35; } if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { st.hold = 1; st.holdT = 0.35; } });
 H.onStep((t, dt) => {
+  setPose(S === 'cast' ? 1 : S === 'fight' ? 2 : 0);
   refl(t);
   for (const r of ripples) { r.t += dt; const k = r.t / 4; r.m.position.set(r.x, 0.06, r.z); r.m.scale.setScalar(0.3 + k * 2.4); r.m.material.opacity = k < 1 ? 0.45 * (1 - k) : 0; if (k >= 1.3) placeRipple(r); }
   if (!ROD_TIP) return;
