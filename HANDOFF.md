@@ -1,4 +1,4 @@
-# 远方的我 / Another Me Somewhere · 交接说明（2026-12-03 晚，V2.47.4）
+# 远方的我 / Another Me Somewhere · 交接说明（2026-12-05，V2.59.7）
 
 新对话开工前先读：本文件 → AGENTS.md → DEV_PROGRESS.md → TODO.md → CHANGELOG.md 顶部几版。以仓库最新源码为准。
 
@@ -7,6 +7,31 @@
 - 预览（GitHub Pages）：https://sisyphe2620.github.io/02-Another-Me-Somewhere-Claude/sticker-lab-02.html
 - 出图提示词页（artifact）：https://claude.ai/artifact/TfcWMcmF4cQNaaJUwpRSEc （slug `d7f1bff6-1955-485a-94bc-aba7c3434749`，源文件在会话工作区 `/home/claude/prompts/index.html`，新会话里拿不到，要改提示词就重新读 artifact）
 - 开场故事方案文档：https://claude.ai/artifact/Hx3DRFbULtwdkv4EEVzFKL
+
+## 0. 最近进度（2026-12-05，先看这里）
+**用户的工作习惯（必须遵守）**
+- 全部用中文回复，汇报要简短。改完不要截图验证，只检查代码（`node --check`）没写错就直接提交推送，汇报里写明哪些没看过。
+- 用户说改某个局部时，只改那一部分，不要大范围回顾或重做。用户常常一次说完一批要求，等说完再一起改。
+- 版本号用 sed 全局替换 `02.x.y`（排除 vendor/），每版写 CHANGELOG；规则或结构变了再更新 AGENTS.md。
+- 行内插注释一律用 `/* */`，不要用 `//`：已经有好几次 `//` 把同一行后面的代码注释掉（farm.js、train.js、钓鱼场左右箱壁）。提交命令要接在 `node --check` 后面用 `&&` 连起来。
+- 新的界面文字写进 I18N（zh/en）再用 t() 取；已有白边的贴纸不要再加白边；不画玩家的性别和脸（只画背影、手、灵魂）。
+
+**当前在做：旅行箱钓鱼场（试玩）**——设置抽屉「🎣 旅行箱钓鱼（试玩）」用 iframe 全屏打开 `fishing-case.html`（help.js 的 `openFishCase`，✕ 发 postMessage 'fishcase-close'）
+- `fishcase/scene.js`（主场景）+ `fishcase/harness.js`（从 papercraft 模板复制，改过：`transparent` 选项、地面只铺 bounds0、alpha 渲染）；库在 `vendor/papercraft/`（MIT，不要改）。three.js 从 jsdelivr 加载；模块 import 带 `?v=版本号` 防缓存。
+- 素材在 `assets/fishcase/`，用 `tools/cut_fishcase.py` 从用户原图切（贴纸统一重做一圈白边）。地面图 `ground.webp` 里池塘的位置对应 scene.js 的 `POND`。
+- 已做：
+  - 打开时纸片立起来一次，点击不会折倒，只有按 ✕ 关闭时才倒下。
+  - 箱外透明：grade shader 按深度输出 alpha。
+  - 滚轮和双指缩放；水面云影和倒影；钓鱼玩法：点池塘抛竿 → 咬钩点一下 → 往鱼跑的反方向压竿，钓到的鱼进鱼缸车厢。
+  - 小人是三帧背影，跟着状态切换。
+  - 箱子：皮革箱壁（高度按正面贴纸图比例），正面整面是旅行贴纸图，箱盖里面是 2:1 内衬图，四边有深色包边。
+  - 布局按用户在截图上画的标注摆：栈桥在池塘正前方，帐篷在池塘右边、树的前面，提灯在帐篷旁，14 棵大树加 3 棵补的树，3 丛大灌木，池边芦苇。
+- V2.59.7 刚改（用户还没确认）：补上左右箱壁、靠边的树往里收、颜色改成中性（白纸、白光、无暖调）去掉发黄。如果用户嫌太平或太冷，可以往回加一点暖色（createHarness 的 `stock` / `light` / `lens`）。
+- 出图提示词在提示词页第二十六节（FC-R1/R2、FC-01～10）。
+
+**其他待办**：
+- 等用户出图：纸鹤 CR-01/02（替换 help.js 里的 SVG 纸鹤）、撸猫撸狗帧 PET-*。
+- 桌面版 Electron 0.3.3（贴纸白边图标、窗口贴在任务栏上方）还没在 Windows 实测；安装包在 Releases 的 desktop-latest。
 
 ## 1. 游戏概述
 桌面陪伴型放置游戏，最终计划单人用 Godot 做、上 Steam；现在是网页原型。
