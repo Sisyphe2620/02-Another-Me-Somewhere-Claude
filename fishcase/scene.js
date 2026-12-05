@@ -8,7 +8,7 @@ import * as EX from 'papercraft/examples/countryside.js';
 import { createLife } from 'papercraft/lib/paper-life.js';
 import { RoomEnvironment } from 'https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { createHarness } from './harness.js?v=02.59.36';
+import { createHarness } from './harness.js?v=02.59.37';
 
 // 这个世界自己的配色：清新的黄绿草地、清透的湖蓝水；箱子是棕色皮革（参考手账封面的质感）
 const C = {
@@ -71,7 +71,7 @@ function codeGround() {
 const IMG = {};
 await Promise.all(['case-lining', 'case-leather', ...Array.from({ length: 40 }, (_, i) => 'case-st' + (i + 1)), 'ground', 'pier', 'leather', 'lining', 'stickers', 'tent', 'fire', 'lantern', 'fisher1', 'fisher2', 'fisher3', 'sign', 'stump', 'mushroom', 'grass', 'flowers1', 'flowers2', 'rock1', 'rock2', 'bushA', 'bushB', 'bushF',
   ...[1, 2, 3, 4].map((i) => 'reed' + i), ...[1, 2, 3, 4, 5, 6, 7, 8].map((i) => 'tree' + i), ...[1, 2, 3, 4].map((i) => 'pine' + i), ...Array.from({ length: 12 }, (_, i) => 'bush' + (i + 1))].map((n) => {
-  const im = new Image(); im.src = new URL('../assets/fishcase/' + n + '.webp?v=02.59.36', import.meta.url).href; IMG[n] = im; return im.decode(); }));
+  const im = new Image(); im.src = new URL('../assets/fishcase/' + n + '.webp?v=02.59.37', import.meta.url).href; IMG[n] = im; return im.decode(); }));
 if (GROUND_CODE) IMG.ground = codeGround();
 H.printGround(({ g, X, Z }) => {
   const x0 = Math.min(X(B.x0), X(B.x1)), y0 = Math.min(Z(B.z0), Z(B.z1));
@@ -573,7 +573,7 @@ reelEl.addEventListener('pointermove', (e) => { if (!rp || e.pointerId !== rp.id
 const endReel = (e) => { if (rp && e.pointerId === rp.id) rp = null; }; reelEl.addEventListener('pointerup', endReel); reelEl.addEventListener('pointercancel', endReel);
 addEventListener('wheel', (e) => { if (S !== 'fight') return; e.preventDefault(); const k = e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? 400 : 1; spin(Math.sign(e.deltaY || 1) * Math.min(Math.abs(e.deltaY * k), 100) / 100 * 0.9, true); }, { passive: false });
 function lose(msg) { say(msg); S = 'idle'; reelEl.hidden = true; bob.visible = line.visible = false; shadow.material.opacity = 0; line.material.color.set('#f4eee0'); rp = null; }
-function hook(at) { const fish = pickFish(); fish.power = fish.rare ? 1.4 : 0.85 + Math.random() * 0.3;
+function hook(at) { AUD.splash(0.6); const fish = pickFish(); fish.power = fish.rare ? 1.4 : 0.85 + Math.random() * 0.3;
   S = 'fight'; st = { at, prog: 0.12, ten: 0.1, v: 0, t: 0, pull: false, pt: 2.2, started: 0, fish, home: new T3.Vector3() }; rAcc = wAcc = 0;
   reelEl.hidden = false; reelEl.classList.remove('pull', 'hot'); placeReel(); say('咬钩了！快转动转轮收线'); }
 let S = 'idle', st = {}, tmp = new T3.Vector3();
@@ -582,19 +582,54 @@ function groundHit(e) { const r = H.renderer.domElement.getBoundingClientRect();
 cardEl.addEventListener('click', (e) => { const b = e.target.closest('[data-k]'); if (!b || S !== 'done') return; const f = cardEl.fish, keep = b.dataset.k === 'keep';
   if (keep) { try { if (GAME && f.key) GAME.add(f.key); } catch {} } cardEl.hidden = true; reset(); say(keep ? (GAME ? `${f.name}放进鱼缸车厢了` : `${f.name}放进鱼缸了（试玩页不存档）`) : `${f.name}游回池塘里了`); });
 function reset() { S = 'idle'; bob.visible = line.visible = false; shadow.material.opacity = 0; reelEl.hidden = true; line.material.color.set('#f4eee0'); say('点池塘里的任意一处，把鱼线抛过去'); }
-function cast(p) { S = 'cast'; st = { t: 0, to: p.clone(), from: new T3.Vector3() }; ROD_TIP.getWorldPosition(st.from); bob.visible = line.visible = true; say('等一等……看着浮漂'); }
+/* V2.59.37 岸边的白浪：不时有一小段白色水沫沿着岸线从水里推上岸、再淡掉（几段同时、位置随机） */
+const shoreLap = (() => { const ext = 1.25, ww = POND.rx * 2 * ext, dd = POND.rz * 2 * ext, PPU = 14, W = Math.round(ww * PPU), Hh = Math.round(dd * PPU), c = document.createElement('canvas'); c.width = W; c.height = Hh; const x = c.getContext('2d');
+  const tex = new T3.CanvasTexture(c); tex.colorSpace = T3.SRGBColorSpace; const m = new T3.Mesh(new T3.PlaneGeometry(ww, dd), new T3.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
+  m.rotation.x = -Math.PI / 2; m.position.set(POND.x, 0.055, POND.z); H.scene.add(m);
+  const pts = (k) => pondPts(k).map(([a, b]) => [(a - POND.x + ww / 2) * PPU, (b - POND.z + dd / 2) * PPU]); const laps = []; let next = 0.5;
+  return (dt) => { next -= dt; if (next <= 0) { laps.push({ i: Math.floor(Math.random() * 48), n: 4 + Math.floor(Math.random() * 7), t: 0, d: 1.6 + Math.random() * 1.2 }); next = 0.5 + Math.random() * 1.3; }
+    x.clearRect(0, 0, W, Hh); x.lineCap = x.lineJoin = 'round';
+    for (let j = laps.length - 1; j >= 0; j--) { const L = laps[j]; L.t += dt; const k = L.t / L.d; if (k >= 1) { laps.splice(j, 1); continue; }
+      for (const [off, wid, al] of [[0, 3.2, 0.9], [-0.025, 1.6, 0.5]]) { const P = pts(0.955 + 0.06 * k + off); x.beginPath();
+        for (let q = 0; q <= L.n; q++) { const [a, b] = P[(L.i + q) % 48]; q ? x.lineTo(a, b) : x.moveTo(a, b); }
+        x.strokeStyle = `rgba(246,250,240,${al * Math.sin(Math.PI * k)})`; x.lineWidth = wid * (1.3 - 0.6 * k); x.stroke(); } }
+    tex.needsUpdate = true; }; })();
+/* V2.59.37 声音（WebAudio 合成，跟游戏的声音开关 ams-sfx-v1 走：all 有鸟叫环境声，sfx 只有动作声，off 全关）：
+   林间鸟叫、抛竿甩线（风声 + 绕线轮哒哒）、浮漂落水（水花 + 咕咚）、咬钩小水声 */
+const AUD = (() => { let ac = null, out = null;
+  const mode = () => { try { return localStorage.getItem('ams-sfx-v1') || 'all'; } catch { return 'all'; } };
+  const ctx = () => { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); out = ac.createGain(); out.gain.value = 0.55; out.connect(ac.destination); } catch { return null; } } if (ac.state === 'suspended') ac.resume(); return ac; };
+  addEventListener('pointerdown', ctx, { capture: true }); addEventListener('keydown', ctx, { capture: true });
+  const noise = (dur) => { const b = ac.createBuffer(1, Math.ceil(ac.sampleRate * dur), ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const s = ac.createBufferSource(); s.buffer = b; return s; };
+  const env = (g, t, a, peak, dec) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + dec); };
+  const ok = (amb) => { const m = mode(); return m !== 'off' && (!amb || m === 'all') && ctx() && ac.state === 'running' && !window.fcClosing; };
+  function whoosh() { if (!ok()) return; const t = ac.currentTime, s = noise(0.7), f = ac.createBiquadFilter(), g = ac.createGain(); f.type = 'bandpass'; f.Q.value = 1.4;
+    f.frequency.setValueAtTime(500, t); f.frequency.exponentialRampToValueAtTime(3000, t + 0.3); f.frequency.exponentialRampToValueAtTime(900, t + 0.6); env(g, t, 0.12, 0.45, 0.5); s.connect(f).connect(g).connect(out); s.start(t); s.stop(t + 0.7);
+    for (let i = 0; i < 9; i++) { const o = ac.createOscillator(), gg = ac.createGain(), tt = t + 0.04 + i * 0.045 * (1 + i * 0.06); o.type = 'square'; o.frequency.value = 2200 + Math.random() * 300; env(gg, tt, 0.003, 0.04, 0.02); o.connect(gg).connect(out); o.start(tt); o.stop(tt + 0.04); } }
+  function splash(big = 1) { if (!ok()) return; const t = ac.currentTime, s = noise(0.6), f = ac.createBiquadFilter(), g = ac.createGain(); f.type = 'lowpass'; f.frequency.setValueAtTime(2600, t); f.frequency.exponentialRampToValueAtTime(400, t + 0.5);
+    env(g, t, 0.01, 0.5 * big, 0.45); s.connect(f).connect(g).connect(out); s.start(t); s.stop(t + 0.6);
+    const o = ac.createOscillator(), og = ac.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(520, t + 0.02); o.frequency.exponentialRampToValueAtTime(150, t + 0.18); env(og, t + 0.02, 0.01, 0.35 * big, 0.18); o.connect(og).connect(out); o.start(t); o.stop(t + 0.3); }
+  function chirp() { const t0 = ac.currentTime, pan = ac.createStereoPanner ? ac.createStereoPanner() : null, g0 = ac.createGain(); g0.gain.value = 0.05 + Math.random() * 0.05; if (pan) { pan.pan.value = Math.random() * 1.6 - 0.8; g0.connect(pan).connect(out); } else g0.connect(out);
+    const kind = Math.floor(Math.random() * 3), n = kind === 0 ? 2 + Math.floor(Math.random() * 3) : kind === 1 ? 4 + Math.floor(Math.random() * 4) : 2, base = 2400 + Math.random() * 1800;
+    for (let i = 0; i < n; i++) { const t = t0 + i * (kind === 1 ? 0.09 : 0.17), o = ac.createOscillator(), g = ac.createGain(), d = kind === 2 ? 0.28 : 0.08 + Math.random() * 0.06; o.type = 'sine';
+      const f0 = base * (kind === 2 ? 1 : 0.9 + Math.random() * 0.25); o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(kind === 2 ? f0 * 0.7 : f0 * (1.2 + Math.random() * 0.3), t + d);
+      env(g, t, 0.01, 1, d); o.connect(g).connect(g0); o.start(t); o.stop(t + d + 0.05); } }
+  let birdT = 1;
+  function tick(dt) { if (!ac || document.hidden || !ok(true)) return; birdT -= dt; if (birdT <= 0) { chirp(); if (Math.random() < 0.3) setTimeout(() => ok(true) && chirp(), 300 + Math.random() * 500); birdT = 1.8 + Math.random() * 4.5; } }
+  return { whoosh, splash, tick }; })();
+function cast(p) { AUD.whoosh(); S = 'cast'; st = { t: 0, to: p.clone(), from: new T3.Vector3() }; ROD_TIP.getWorldPosition(st.from); bob.visible = line.visible = true; say('等一等……看着浮漂'); }
 H.renderer.domElement.addEventListener('pointerdown', (e) => {
   if (S === 'idle') { const p = groundHit(e); if (p && inPond(p.x, p.z, 0.9)) cast(p); else if (p) say('要抛进池塘里才行'); }
 
 });
 H.onStep((t, dt) => {
-  setPose(S === 'cast' ? 1 : S === 'fight' ? 2 : 0);
+  setPose(S === 'cast' ? 1 : S === 'fight' ? 2 : 0); AUD.tick(dt); shoreLap(dt);
   refl(t);
   for (const r of ripples) { r.t += dt; r.rings.forEach((m, j) => { const k = (r.t - j * 0.5) / 3.2; m.position.set(r.x, 0.06, r.z); if (k <= 0 || k >= 1) { m.material.opacity = 0; return; } const sc = 0.15 + k * (2.6 - j * 0.3); m.scale.set(sc, sc * 0.9, 1); m.material.opacity = (0.5 - j * 0.09) * Math.sin(k * Math.PI) * (1 - k * 0.4); }); if (r.t >= 5.4) placeRipple(r); }
   if (!ROD_TIP) return;
   const tipP = ROD_TIP.getWorldPosition(tmp.set(0, 0, 0)).clone();
   if (S === 'cast') { st.t += dt / 0.7; const k = Math.min(1, st.t); bob.position.lerpVectors(st.from, st.to, k); bob.position.y = (1 - k) * st.from.y + Math.sin(k * Math.PI) * 4 + 0.15 * k;
-    if (k >= 1) { S = 'wait'; st = { at: st.to, wait: 2 + Math.random() * 4, t: 0 }; shadow.position.set(st.at.x + 3, 0.05, st.at.z + 1.5); } }
+    if (k >= 1) { AUD.splash(1); S = 'wait'; st = { at: st.to, wait: 2 + Math.random() * 4, t: 0 }; shadow.position.set(st.at.x + 3, 0.05, st.at.z + 1.5); } }
   else if (S === 'wait') { st.t += dt; bob.position.set(st.at.x, 0.15 + Math.sin(t * 3) * 0.04, st.at.z); const k = Math.min(1, st.t / st.wait); shadow.material.opacity = 0.35 * k; shadow.position.lerp(new T3.Vector3(st.at.x, 0.05, st.at.z), dt * 0.8);
     if (st.t >= st.wait) hook(st.at); }
   else if (S === 'fight') {
@@ -614,7 +649,7 @@ H.onStep((t, dt) => {
     if (st.ten >= 1) lose('线断了……鱼带着鱼钩跑了。再试一次');
     else if (st.prog <= 0 && st.t > 3) lose('鱼挣脱了，游回深水里。再试一次');
     else if (st.prog >= 1) { S = 'done'; reelEl.hidden = true; bob.visible = line.visible = false; shadow.material.opacity = 0; line.material.color.set('#f4eee0'); const f = st.fish;
-      cardEl.innerHTML = `${f.img ? `<img src="assets/fish/${f.img}.webp?v=02.59.36" alt="">` : ''}<b>🎣 钓到了：${f.name}${f.rare ? '<em>稀有</em>' : ''}</b>${f.desc ? `<p>${f.desc}</p>` : ''}<p>要放进鱼缸车厢吗？</p><div><button type="button" data-k="keep">放进鱼缸</button><button type="button" data-k="free">放回池塘</button></div>`; cardEl.hidden = false; say(''); cardEl.fish = f; }
+      cardEl.innerHTML = `${f.img ? `<img src="assets/fish/${f.img}.webp?v=02.59.37" alt="">` : ''}<b>🎣 钓到了：${f.name}${f.rare ? '<em>稀有</em>' : ''}</b>${f.desc ? `<p>${f.desc}</p>` : ''}<p>要放进鱼缸车厢吗？</p><div><button type="button" data-k="keep">放进鱼缸</button><button type="button" data-k="free">放回池塘</button></div>`; cardEl.hidden = false; say(''); cardEl.fish = f; }
   }
   if (line.visible) { const a = lineGeo.attributes.position; a.setXYZ(0, tipP.x, tipP.y, tipP.z); a.setXYZ(1, bob.position.x, bob.position.y + 0.25, bob.position.z); a.needsUpdate = true; }
 });
