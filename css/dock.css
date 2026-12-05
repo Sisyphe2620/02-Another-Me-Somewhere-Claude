@@ -186,3 +186,6 @@ html.desk-clear .wallpaper{display:none!important}
 /* 竖屏等舞台上下有空的时候：弹窗遮罩的上下两条（dock.js 控制） */
 .edge-dim{position:fixed;left:0;right:0;z-index:1;background:#14214a66;pointer-events:none;opacity:0;transition:opacity .3s}
 .edge-dim.on{opacity:1}
+/* V2.57.2 农场规划面板关闭按钮 */
+.fm-palx{position:absolute;top:8px;right:8px;z-index:3;width:30px;height:30px;border:0;border-radius:50%;background:#fbf4e2;color:#5b3c14;font:700 15px system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 0 #8a5c34}
+.fm-palx:hover{background:#ffd24a}
