@@ -6,7 +6,7 @@ import * as P2 from 'papercraft/lib/paperkit-2d.js';
 import { makeCard, layeredCard, clusterLayout, platform } from 'papercraft/lib/paperkit-3d.js';
 import * as EX from 'papercraft/examples/countryside.js';
 import { createLife } from 'papercraft/lib/paper-life.js';
-import { createHarness } from './harness.js';
+import { createHarness } from './harness.js?v=02.58.3';
 
 // 这个世界自己的配色：清新的黄绿草地、清透的湖蓝水；箱子是棕色皮革（参考手账封面的质感）
 const C = {
@@ -318,7 +318,7 @@ if (!flags.TEST) {
   life.flock({ size: 4, height: 6, colors: ['#f6f1e6', '#e9e2d4'] });
   life.flyers({ count: 7, colors: ['#fff6e0', '#f6c64a', '#f2a0b4'], anchors: LIFE.flowers.slice(0, 7), roam: 1.4 });
   life.puffs({ at: [[-11, 1.4, 8.2]], perEmitter: 3, life: 4, rise: 0.4, size: [0.2, 0.4], colors: ['#f3e8d2', '#ece0c8'] });
-  life.cloudShadows({ count: 5 });
+  life.cloudShadows({ count: 6, size: [18, 30], alpha: 0.2, speed: 0.45 });   // V2.58.3：云影更大更明显
   life.reset(H.target);
   H.onStep((t, dt) => life.update(dt, H.target));
   H.onRestart(() => life.reset(H.target));
@@ -329,6 +329,24 @@ const ripples = [];
 for (let i = 0; i < 7; i++) { const m = new T3.Mesh(new T3.RingGeometry(0.85, 1, 40), new T3.MeshBasicMaterial({ color: '#eef8f0', transparent: true, opacity: 0, depthWrite: false })); m.rotation.x = -Math.PI / 2; H.scene.add(m); ripples.push({ m, t: Math.random() * 4, x: 0, z: 0 }); }
 const placeRipple = (r) => { const a = Math.random() * 6.283, k = Math.sqrt(Math.random()) * 0.8; r.x = POND.x + Math.cos(a) * POND.rx * k; r.z = POND.z + Math.sin(a) * POND.rz * k; r.t = 0; };
 ripples.forEach(placeRipple);
+
+// V2.58.3 水面的云朵倒影：池塘形状里一层淡白云，慢慢飘、跟着水波轻轻晃
+const refl = (() => {
+  const TW = 512, TH = 256, tile = document.createElement('canvas'); tile.width = TW; tile.height = TH;
+  { const x = tile.getContext('2d'); for (let i = 0; i < 9; i++) { const cx = Math.random() * TW, cy = 40 + Math.random() * (TH - 80), r = 30 + Math.random() * 50;
+      for (const dx of [-TW, 0, TW]) for (let k = 0; k < 5; k++) { const px = cx + dx + (k - 2) * r * 0.45, py = cy + Math.sin(k * 1.7) * r * 0.18, rr = r * (0.55 + 0.3 * Math.sin(k + i));
+        const g = x.createRadialGradient(px, py, 0, px, py, rr); g.addColorStop(0, 'rgba(255,255,255,.9)'); g.addColorStop(0.6, 'rgba(255,255,255,.5)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.beginPath(); x.arc(px, py, rr, 0, 7); x.fill(); } } }
+  const W = 384, Hh = Math.round(W * POND.rz / POND.rx), c = document.createElement('canvas'); c.width = W; c.height = Hh; const x = c.getContext('2d');
+  const tex = new T3.CanvasTexture(c); tex.colorSpace = T3.SRGBColorSpace;
+  const m = new T3.Mesh(new T3.PlaneGeometry(POND.rx * 2.2, POND.rz * 2.2), new T3.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.42, depthWrite: false }));
+  m.rotation.x = -Math.PI / 2; m.position.set(POND.x, 0.04, POND.z); H.scene.add(m);
+  const pts = pondPts(0.96).map(([px, pz]) => [(px - POND.x) / (POND.rx * 2.2) * W + W / 2, (pz - POND.z) / (POND.rz * 2.2) * Hh + Hh / 2]);
+  return (t) => { x.clearRect(0, 0, W, Hh); x.save(); x.beginPath(); pts.forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b))); x.closePath(); x.clip();
+    const off = (t * 6) % TW, wob = Math.sin(t * 1.3) * 2;
+    for (let yy = 0; yy < Hh; yy += 8) { const sx = (off + Math.sin(t * 2 + yy * 0.09) * 3 + TW) % TW, sy = (yy / Hh) * TH;   // 一条条横带错开一点 = 水波晃动
+      x.drawImage(tile, sx, sy, Math.min(TW - sx, W), TH / Hh * 8, 0, yy + wob * 0, Math.min(TW - sx, W), 8); if (TW - sx < W) x.drawImage(tile, 0, sy, W - (TW - sx), TH / Hh * 8, TW - sx, yy, W - (TW - sx), 8); }
+    x.restore(); tex.needsUpdate = true; };
+})();
 
 // ---- 钓鱼（占位玩法） ----
 const ui = document.createElement('div'); ui.className = 'fc-ui'; document.body.append(ui);
@@ -357,6 +375,7 @@ H.renderer.domElement.addEventListener('pointerdown', (e) => {
 });
 addEventListener('keydown', (e) => { if (S !== 'fight') return; if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { st.hold = -1; st.holdT = 0.35; } if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { st.hold = 1; st.holdT = 0.35; } });
 H.onStep((t, dt) => {
+  refl(t);
   for (const r of ripples) { r.t += dt; const k = r.t / 4; r.m.position.set(r.x, 0.06, r.z); r.m.scale.setScalar(0.3 + k * 2.4); r.m.material.opacity = k < 1 ? 0.45 * (1 - k) : 0; if (k >= 1.3) placeRipple(r); }
   if (!ROD_TIP) return;
   const tipP = ROD_TIP.getWorldPosition(tmp.set(0, 0, 0)).clone();
