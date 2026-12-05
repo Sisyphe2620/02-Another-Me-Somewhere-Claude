@@ -52,7 +52,7 @@ const FORM_ART={"cat":{"stand":[147,300,70],"walk1":[159,297,70],"walk2":[157,29
  // 正式美术（assets/story）：有图就用图，没有就用上面代码画的
  const A='assets/story/',CRANE={stand:'lamp',lamp:'lamp',ticket:'ticket',key:'key',bow:'bow',punch:'punch',watch:'watch',walk1:'walk1',walk2:'walk2'};
  const pre=['crane-front-lamp','crane-front-ticket','crane-front-key','crane-front-talk','crane-front-wink','crane-front-bow','crane-lamp','crane-walk1','crane-walk2','crane-ticket','crane-key','crane-bow','crane-punch','crane-watch','face-calm','face-smile','face-serious','face-wink','face-sad','item-ticket','item-stamp','item-key','item-bean','item-book','twin-rise','twin-rub','orb-s','orb-fly','cg-night2','cg-ticket','cg-farewell2','wardrobe'];
- const IMG={};pre.forEach(n=>{const i=new Image();i.src=A+n+'.webp';IMG[n]=i});
+ const IMG={};const preload=()=>{if(preload.d)return;preload.d=1;pre.forEach(n=>{const i=new Image();i.src=A+n+'.webp';IMG[n]=i})};if(!S.done)preload();   /* V2.59.42：看过开场故事就不预载这批图，重看时再加载 */
  const ok=n=>IMG[n]&&IMG[n].complete&&IMG[n].naturalWidth;
  // 说话时用正面图（面向屏幕，像在跟玩家直接说话）；走路、剪票这些动作仍用侧面图
  const FRONT={wink:'wink',lamp:'lamp',stand:'talk',ticket:'ticket',key:'key',bow:'bow'};
@@ -124,7 +124,7 @@ const FORM_ART={"cat":{"stand":[147,300,70],"walk1":[159,297,70],"walk2":[157,29
   const draw=()=>{modal.innerHTML=`<div class="st-wd${ok('wardrobe')?' art':''}"${ok('wardrobe')?` style="background-image:url(${A}wardrobe.webp)"`:''}><h3>${t('st.wd.title')}</h3><div class="st-wd-row">${STORY_FORMS.map((f,i)=>`<button class="st-f ${i===cur?'on':''}" data-i="${i}">${formHtml(f,86)}<b>${t('f.'+f)}</b></button>`).join('')}</div><p class="st-wd-d">${t('f.'+STORY_FORMS[cur]+'.d')}</p><button class="st-go" data-pick>${t('st.wd.pick')}</button></div>`};
   draw();modal.hidden=false;
   modal.onclick=e=>{const b=e.target.closest('[data-i]');if(b){cur=+b.dataset.i;window.sfx?.click?.();draw();return}if(e.target.closest('[data-pick]')){S.form=STORY_FORMS[cur];save();modal.onclick=null;modal.hidden=true;res(S.form)}}})}
- async function run(){
+ async function run(){preload();
   skipped=false;meShow(false);el.hidden=false;document.body.classList.add('story-on');q('.st-skip').textContent=t('st.skip');
   requestAnimationFrame(()=>el.classList.add('dark'));
   const cap=q('.st-cap');cg('night');cap.textContent=t('st.cap1');cap.classList.add('on');await wait(3800);if(skipped)return;

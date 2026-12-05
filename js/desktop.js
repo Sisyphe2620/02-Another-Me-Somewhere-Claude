@@ -10,7 +10,9 @@
  const KEY='ams-wallpaper-v1';let cur='fuji';try{cur=localStorage.getItem(KEY)||'fuji'}catch{}
  const fileOf=k=>(WALLPAPERS.find(w=>w[0]===k)||WALLPAPERS[0])[1];
  const ok={};// 哪些图已经存在
- WALLPAPERS.forEach(([k,f])=>{const im=new Image();im.onload=()=>{ok[k]=true;if(k===cur)apply()};im.onerror=()=>{ok[k]=false;if(k===cur&&k!=='fuji'){cur='fuji';apply()}};im.src=f});
+ /* V2.59.42：启动时只加载当前用的那张壁纸；其他 5 张（约 2.7MB）等打开望远镜选壁纸时才加载 */
+ const probe=k=>{if(k in ok||probe[k])return;probe[k]=1;const im=new Image();im.onload=()=>{ok[k]=true;if(k===cur)apply();if(!box.hidden)render()};im.onerror=()=>{ok[k]=false;if(k===cur&&k!=='fuji'){cur='fuji';apply()}if(!box.hidden)render()};im.src=fileOf(k)};
+ probe(cur);
  function apply(){const wp=document.querySelector('.wallpaper');if(wp)wp.style.backgroundImage=`url("${fileOf(cur)}")`}
  // ---------- 透明桌面模式 ----------
  if(clear){
@@ -27,7 +29,7 @@
  function render(){box.innerHTML=`<div class="wp-card"><h3>🔭 ${t('wp.title')}</h3><p>${t(clear?'wp.hintDesk':'wp.hint')}</p><div class="wp-scroll"><button type="button" class="wp-arrow" data-dir="-1" aria-label="←">‹</button><div class="wp-list">`+
   WALLPAPERS.map(([k,f])=>`<button type="button" class="wp-it${k===cur?' on':''}" data-k="${k}" ${ok[k]?'':'disabled'}>${ok[k]?`<img src="${f}" alt="">`:`<span class="wp-soon">${t('wp.soon')}</span>`}<b>${t('wp.'+k)}</b>${k===cur?`<em>${t('wp.on')}</em>`:''}</button>`).join('')+
   `</div><button type="button" class="wp-arrow" data-dir="1" aria-label="→">›</button></div><p class="wp-msg" aria-live="polite"></p><button type="button" class="wp-x" data-x>${t('wp.close')}</button></div>`}
- function openPick(){render();box.hidden=false;window.sfx?.open?.();const on=box.querySelector('.wp-it.on');on?.scrollIntoView({block:'nearest',inline:'center'})}
+ function openPick(){WALLPAPERS.forEach(([k])=>probe(k));render();box.hidden=false;window.sfx?.open?.();const on=box.querySelector('.wp-it.on');on?.scrollIntoView({block:'nearest',inline:'center'})}
  function closePick(){box.hidden=true}
  // V2.56.3：横向滚动，左右箭头一次翻一屏；鼠标滚轮上下滚也换成左右滚
  box.addEventListener('wheel',e=>{const l=e.target.closest?.('.wp-list');if(l&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){l.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
