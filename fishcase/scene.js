@@ -7,7 +7,7 @@ import { makeCard, layeredCard, clusterLayout, platform, imageCard } from 'paper
 import * as EX from 'papercraft/examples/countryside.js';
 import { createLife } from 'papercraft/lib/paper-life.js';
 import { RoundedBoxGeometry } from 'https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { createHarness } from './harness.js?v=02.59.25';
+import { createHarness } from './harness.js?v=02.59.26';
 
 // 这个世界自己的配色：清新的黄绿草地、清透的湖蓝水；箱子是棕色皮革（参考手账封面的质感）
 const C = {
@@ -54,10 +54,10 @@ function codeGround() {
   const path = (k) => { x.beginPath(); pondPts(k).forEach(([a, b], i) => (i ? x.lineTo(px(a), pz(b)) : x.moveTo(px(a), pz(b)))); x.closePath(); };
   path(1.12); x.fillStyle = '#d9a866'; x.fill(); x.strokeStyle = '#b8844c'; x.lineWidth = 4; x.stroke();   /* 沙岸 */
   path(1.06); x.fillStyle = '#c99456'; x.fill();   /* 湿沙 */
-  const cx = px(POND.x), cy = pz(POND.z), g = x.createRadialGradient(cx, cy, 10, cx, cy, POND.rx * sx); g.addColorStop(0, '#2c9e94'); g.addColorStop(0.75, '#34b49c'); g.addColorStop(1, '#56c8ae');
+  const cx = px(POND.x), cy = pz(POND.z), g = x.createRadialGradient(cx, cy, 10, cx, cy, POND.rx * sx); g.addColorStop(0, '#2b5a55'); g.addColorStop(0.6, '#376e64'); g.addColorStop(0.9, '#4b8670'); g.addColorStop(1, '#6a9a78');   /* V2.59.26：池塘水色，深处墨绿、近岸带一点黄绿，不再像泳池 */
   path(1.0); x.fillStyle = g; x.fill();
-  path(1.0); x.strokeStyle = 'rgba(240,250,240,.9)'; x.lineWidth = 7; x.stroke(); path(0.965); x.strokeStyle = 'rgba(200,240,230,.45)'; x.lineWidth = 5; x.stroke();   /* 水沫 */
-  x.save(); path(0.93); x.clip(); x.strokeStyle = 'rgba(120,220,200,.55)'; x.lineWidth = 3;
+  path(1.0); x.strokeStyle = 'rgba(236,240,222,.75)'; x.lineWidth = 6; x.stroke(); path(0.965); x.strokeStyle = 'rgba(190,215,195,.35)'; x.lineWidth = 5; x.stroke();   /* 水沫 */
+  x.save(); path(0.93); x.clip(); x.strokeStyle = 'rgba(150,195,170,.4)'; x.lineWidth = 3;
   for (let i = 0; i < 70; i++) { const wx = cx + (rnd() - 0.5) * POND.rx * 2 * sx, wy = cy + (rnd() - 0.5) * POND.rz * 2 * sz, l = 18 + rnd() * 26; x.beginPath(); x.moveTo(wx - l, wy); x.quadraticCurveTo(wx, wy - 6, wx + l, wy); x.stroke(); }   /* 水波纹 */
   x.restore();
   for (const a of [0.5, 2.3, 3.9, 5.3]) { const lx = px(POND.x + Math.cos(a) * POND.rx * 0.8), ly = pz(POND.z + Math.sin(a) * POND.rz * 0.8); x.fillStyle = '#5f9a3a'; x.beginPath(); x.moveTo(lx, ly); x.arc(lx, ly, 16, a + 0.35, a + 0.35 + 5.6); x.closePath(); x.fill(); x.fillStyle = '#7cb648'; x.beginPath(); x.arc(lx - 3, ly - 3, 6, 0, 7); x.fill(); }   /* 荷叶 */
@@ -67,7 +67,7 @@ function codeGround() {
 const IMG = {};
 await Promise.all(['ground', 'pier', 'leather', 'lining', 'stickers', 'tent', 'fire', 'lantern', 'fisher1', 'fisher2', 'fisher3', 'sign', 'stump', 'mushroom', 'grass', 'flowers1', 'flowers2', 'rock1', 'rock2', 'bushA', 'bushB', 'bushF',
   ...[1, 2, 3, 4].map((i) => 'reed' + i), ...[1, 2, 3, 4, 5, 6, 7, 8].map((i) => 'tree' + i), ...[1, 2, 3, 4].map((i) => 'pine' + i), ...Array.from({ length: 12 }, (_, i) => 'bush' + (i + 1))].map((n) => {
-  const im = new Image(); im.src = new URL('../assets/fishcase/' + n + '.webp?v=02.59.25', import.meta.url).href; IMG[n] = im; return im.decode(); }));
+  const im = new Image(); im.src = new URL('../assets/fishcase/' + n + '.webp?v=02.59.26', import.meta.url).href; IMG[n] = im; return im.decode(); }));
 if (GROUND_CODE) IMG.ground = codeGround();
 H.printGround(({ g, X, Z }) => {
   const x0 = Math.min(X(B.x0), X(B.x1)), y0 = Math.min(Z(B.z0), Z(B.z1));
@@ -268,11 +268,18 @@ function buildWorld() {
   const T3 = H.THREE;
   // 栈桥：一块铺着木板贴图的厚板，从岸边（z≈9）伸进池塘到小人脚下，下面几根桩子
   const PW = 2.6, PL = 8.4, PY = 0.55, px = HERO_AT[0], pz = HERO_AT[1] + PL / 2 - 0.9;
-  { const deck = new T3.TextureLoader().load(IMG.pier.src); deck.colorSpace = T3.SRGBColorSpace;
-    const side = new T3.MeshLambertMaterial({ color: '#8a5530' }), top = new T3.MeshLambertMaterial({ map: deck });
+  { /* V2.59.26：栈桥改成代码画的卡通木板（和贴纸树一个画风）：一块块颜色略不同的横木板、深色描边缝、亮边、钉子、外圈奶白描边 */
+    const cw = 256, ch = Math.round(256 * PL / PW), dc = document.createElement('canvas'); dc.width = cw; dc.height = ch; const d2 = dc.getContext('2d'); let pr = 9; const prn = () => ((pr = (pr * 16807) % 2147483647) / 2147483647);
+    d2.fillStyle = '#6b3f22'; d2.fillRect(0, 0, cw, ch); const PN = Math.max(6, Math.round(PL / 0.55)), ph = ch / PN;
+    for (let i = 0; i < PN; i++) { const y = i * ph, jx = (prn() - 0.5) * 10; d2.fillStyle = ['#c98d52', '#d39a5c', '#bf834a', '#cf9456'][i % 4]; d2.beginPath(); d2.roundRect(10 + jx, y + 3, cw - 20, ph - 6, 6); d2.fill();
+      d2.fillStyle = 'rgba(255,236,200,.45)'; d2.fillRect(16 + jx, y + 5, cw - 32, 3); d2.fillStyle = 'rgba(90,50,24,.35)'; d2.fillRect(24 + jx + prn() * 60, y + ph * 0.5, 40 + prn() * 50, 2);
+      d2.fillStyle = '#5a341c'; for (const nx of [26, cw - 26]) { d2.beginPath(); d2.arc(nx + jx, y + ph / 2, 3.5, 0, 7); d2.fill(); } }
+    d2.strokeStyle = '#fff6e6'; d2.lineWidth = 8; d2.strokeRect(4, 4, cw - 8, ch - 8);
+    const deck = new T3.CanvasTexture(dc); deck.colorSpace = T3.SRGBColorSpace;
+    const side = new T3.MeshLambertMaterial({ color: '#9a6236' }), top = new T3.MeshLambertMaterial({ map: deck });
     const pier = new T3.Group(), slab = new T3.Mesh(new T3.BoxGeometry(PW, 0.28, PL), [side, side, top, side, side, side]);
     slab.position.y = PY; slab.castShadow = slab.receiveShadow = true; pier.add(slab);
-    for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 0], [1, 0]]) { const post = new T3.Mesh(new T3.CylinderGeometry(0.13, 0.15, PY + 0.2, 8), side); post.position.set(dx * (PW / 2 - 0.2), (PY - 0.2) / 2, dz * PL / 2 * 0.8 - 0.5 * dz); post.castShadow = true; pier.add(post); }
+    for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 0], [1, 0]]) { const post = new T3.Mesh(new T3.CylinderGeometry(0.24, 0.26, PY + 0.2, 10), new T3.MeshLambertMaterial({ color: '#7a4a28' }));   /* 粗一点的木桩 */ post.position.set(dx * (PW / 2 - 0.2), (PY - 0.2) / 2, dz * PL / 2 * 0.8 - 0.5 * dz); post.castShadow = true; pier.add(post); }
     pier.position.set(px, 0, pz); H.scene.add(pier); }
   mark(px, pz, 2.5); mark(px, pz + 3, 2.5);
   // 钓鱼的小人：三帧背影（拿竿 / 抛竿 / 收线），同一个脚底位置，只显示当前这一帧
@@ -445,6 +452,8 @@ const refl = (() => {
     if (w) { const px = i % gw, py = (i / gw) | 0; if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py; } }
   gx.putImageData(d, 0, 0); x0 = Math.max(0, x0 - 2); y0 = Math.max(0, y0 - 2); x1 = Math.min(gw, x1 + 3); y1 = Math.min(gh, y1 + 3);
   const SC = 3, W = (x1 - x0) * SC, Hh = (y1 - y0) * SC, c = document.createElement('canvas'); c.width = W; c.height = Hh; const x = c.getContext('2d');
+  const tc = document.createElement('canvas'); tc.width = W; tc.height = Hh; const tx2 = tc.getContext('2d');   /* V2.59.26 倒影先画在这里 */
+  let wr = 77; const wrnd = () => ((wr = (wr * 16807) % 2147483647) / 2147483647); const WAVES = Array.from({ length: 46 }, () => ({ x: wrnd() * W, y: wrnd() * Hh, l: 14 + wrnd() * 30, sp: 4 + wrnd() * 6, ph: wrnd() * 6 }));
   const wx = (px) => B.x0 + px / gw * (B.x1 - B.x0), wz = (py) => B.z0 + py / gh * (B.z1 - B.z0), ww = wx(x1) - wx(x0), wd = wz(y1) - wz(y0), ppu = W / ww;
   const tex = new T3.CanvasTexture(c); tex.colorSpace = T3.SRGBColorSpace;
   const m = new T3.Mesh(new T3.PlaneGeometry(ww, wd), new T3.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
@@ -452,8 +461,18 @@ const refl = (() => {
   const cx0 = wx(x0), cz0 = wz(y0);
   return (t) => { x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, W, Hh);
     const g = x.createLinearGradient(0, 0, 0, Hh); if (GROUND_CODE) { g.addColorStop(0, 'rgba(170,240,230,.16)'); g.addColorStop(1, 'rgba(20,120,120,.14)'); } else { g.addColorStop(0, 'rgba(120,196,240,.62)'); g.addColorStop(1, 'rgba(36,120,200,.6)'); } x.fillStyle = g; x.fillRect(0, 0, W, Hh);   /* 清亮的蓝 */
-    x.globalAlpha = 0.8; for (const cl of CLOUDS) { const cw = cl.w * ppu, ch = cw / 2, px = (cl.x - cx0) * ppu, pz = (cl.z - cz0) * ppu + Math.sin(t * 1.3 + cl.x) * 1.5;
-      x.save(); x.translate(px, pz); x.scale(1, -1); x.drawImage(cl.lit, -cw / 2, -ch / 2, cw, ch); x.restore(); }   /* 倒影上下翻过来 */
+    tx2.clearRect(0, 0, W, Hh); tx2.filter = 'blur(2px)';
+    for (const cl of CLOUDS) { const cw = cl.w * ppu, ch = cw / 2 * 1.15, px = (cl.x - cx0) * ppu, pz = (cl.z - cz0) * ppu;
+      tx2.save(); tx2.translate(px, pz); tx2.scale(1, -1); tx2.drawImage(cl.lit, -cw / 2, -ch / 2, cw, ch); tx2.restore(); }   /* 倒影上下翻过来，略拉长 */
+    tx2.filter = 'none';
+    /* V2.59.26：一条条横带按水波左右错开、用 screen 提亮叠上去，云像映在水里而不是浮在水面上 */
+    x.globalCompositeOperation = 'screen'; x.globalAlpha = 0.42;
+    for (let yy = 0; yy < Hh; yy += 3) { const off = Math.sin(t * 1.7 + yy * 0.11) * 2.5 + Math.sin(t * 0.9 + yy * 0.037) * 1.5; x.drawImage(tc, 0, yy, W, 3, off, yy, W, 3); }
+    /* 会动的水纹：亮的细弧 + 下面一道暗影，慢慢往右漂 */
+    x.globalCompositeOperation = 'source-over'; x.lineWidth = 1.6;
+    for (const w of WAVES) { const wx = (w.x + t * w.sp) % (W + 60) - 30, a = 0.18 + 0.14 * Math.sin(t * 1.3 + w.ph);
+      x.globalAlpha = a; x.strokeStyle = '#dff0e4'; x.beginPath(); x.moveTo(wx - w.l, w.y); x.quadraticCurveTo(wx, w.y - 4, wx + w.l, w.y); x.stroke();
+      x.globalAlpha = a * 0.7; x.strokeStyle = '#1f4642'; x.beginPath(); x.moveTo(wx - w.l * 0.8, w.y + 3); x.quadraticCurveTo(wx, w.y + 0.5, wx + w.l * 0.8, w.y + 3); x.stroke(); }
     x.globalAlpha = 1; x.globalCompositeOperation = 'destination-in'; x.drawImage(gc, x0, y0, x1 - x0, y1 - y0, 0, 0, W, Hh);
     tex.needsUpdate = true; };
 })();
@@ -548,7 +567,7 @@ H.onStep((t, dt) => {
     if (st.ten >= 1) lose('线断了……鱼带着鱼钩跑了。再试一次');
     else if (st.prog <= 0 && st.t > 3) lose('鱼挣脱了，游回深水里。再试一次');
     else if (st.prog >= 1) { S = 'done'; reelEl.hidden = true; bob.visible = line.visible = false; shadow.material.opacity = 0; line.material.color.set('#f4eee0'); const f = st.fish;
-      cardEl.innerHTML = `${f.img ? `<img src="assets/fish/${f.img}.webp?v=02.59.25" alt="">` : ''}<b>🎣 钓到了：${f.name}${f.rare ? '<em>稀有</em>' : ''}</b>${f.desc ? `<p>${f.desc}</p>` : ''}<p>要放进鱼缸车厢吗？</p><div><button type="button" data-k="keep">放进鱼缸</button><button type="button" data-k="free">放回池塘</button></div>`; cardEl.hidden = false; say(''); cardEl.fish = f; }
+      cardEl.innerHTML = `${f.img ? `<img src="assets/fish/${f.img}.webp?v=02.59.26" alt="">` : ''}<b>🎣 钓到了：${f.name}${f.rare ? '<em>稀有</em>' : ''}</b>${f.desc ? `<p>${f.desc}</p>` : ''}<p>要放进鱼缸车厢吗？</p><div><button type="button" data-k="keep">放进鱼缸</button><button type="button" data-k="free">放回池塘</button></div>`; cardEl.hidden = false; say(''); cardEl.fish = f; }
   }
   if (line.visible) { const a = lineGeo.attributes.position; a.setXYZ(0, tipP.x, tipP.y, tipP.z); a.setXYZ(1, bob.position.x, bob.position.y + 0.25, bob.position.z); a.needsUpdate = true; }
 });
