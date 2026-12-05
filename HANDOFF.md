@@ -1,4 +1,4 @@
-# 远方的我 / Another Me Somewhere · 交接说明（2026-12-05，V2.59.7）
+# 远方的我 / Another Me Somewhere · 交接说明（2026-12-05，V2.59.8）
 
 新对话开工前先读：本文件 → AGENTS.md → DEV_PROGRESS.md → TODO.md → CHANGELOG.md 顶部几版。以仓库最新源码为准。
 
@@ -30,7 +30,8 @@
 - 出图提示词在提示词页第二十六节（FC-R1/R2、FC-01～10）。
 
 **其他待办**：
-- 等用户出图：纸鹤 CR-01/02（替换 help.js 里的 SVG 纸鹤）、撸猫撸狗帧 PET-*。
+- V2.59.8 纸鹤已换成用户出的绿色折纸贴纸（assets/crane/），用户还没看效果。
+- 等用户出图：撸猫撸狗帧 PET-*。
 - 桌面版 Electron 0.3.3（贴纸白边图标、窗口贴在任务栏上方）还没在 Windows 实测；安装包在 Releases 的 desktop-latest。
 
 ## 1. 游戏概述

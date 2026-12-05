@@ -70,11 +70,14 @@
  addSet();setTimeout(addSet,800);
  // ---------- 纸鹤 ----------
  const IDLE=35000;let lastAct=Date.now();['pointerdown','keydown','wheel'].forEach(ev=>addEventListener(ev,()=>{lastAct=Date.now()},{passive:true,capture:true}));
- const SVG=`<svg viewBox="0 0 80 60" aria-hidden="true"><g stroke="#8a6a3a" stroke-width="1.4" stroke-linejoin="round">
-  <path class="cw-l" d="M40 34 L6 12 L30 36 Z" fill="#fff6e0"/><path class="cw-r" d="M40 34 L74 8 L50 36 Z" fill="#fbecc8"/>
-  <path d="M22 40 L40 30 L58 40 L40 46 Z" fill="#fffaf0"/><path d="M58 40 L70 26 L66 24 L62 26 L56 38 Z" fill="#fff6e0"/><path d="M22 40 L12 30 L18 40 Z" fill="#f4e2bc"/></g>
-  <circle cx="66.5" cy="26.5" r=".9" fill="#5b3c14"/></svg>`;
+ /* 纸鹤贴纸帧（V2.59.8，tools/cut_crane.py 切）：飞行时 up/mid/down 循环，停下用 rest，离开用 glide */
+ const CF=['flap-up','flap-mid','flap-down','glide','rest'],FLAP=['flap-up','flap-mid','flap-down','flap-mid'];
+ const SVG=CF.map(n=>`<img class="cf" data-f="${n}" src="assets/crane/${n}.webp?v=02.59.8" alt="" draggable="false" hidden>`).join('');
  const el=document.createElement('button');el.type='button';el.className='crane-guide';el.hidden=true;el.innerHTML=SVG;el.setAttribute('aria-label',t('gd.from'));document.body.append(el);
+ const RM=matchMedia('(prefers-reduced-motion:reduce)');let fi=0,flapT=0,lastX=null;
+ function frame(n){el.querySelectorAll('.cf').forEach(i=>{i.hidden=i.dataset.f!==n})}
+ function mode(m){el.dataset.s=m;clearInterval(flapT);if(m==='fly'&&!RM.matches){fi=0;frame(FLAP[0]);flapT=setInterval(()=>{fi=(fi+1)%FLAP.length;frame(FLAP[fi])},110)}else frame(m==='leave'?'glide':'rest')}
+ el.addEventListener('transitionend',e=>{if(e.propertyName==='transform'&&shown&&el.dataset.s==='fly')mode('rest')});
  const tip=document.createElement('div');tip.className='crane-tip';tip.hidden=true;document.body.append(tip);
  let target=null,shown=false,snooze=0;
  const visible=e=>{if(!e)return false;const r=e.getBoundingClientRect();return r.width>4&&r.height>4&&r.right>0&&r.bottom>0&&r.left<innerWidth&&r.top<innerHeight&&getComputedStyle(e).visibility!=='hidden'};
@@ -82,9 +85,9 @@
   if(['beans','colony','dig'].includes(s.k)){if(stageEl.classList.contains('farm-open'))sels.unshift('.farm');sels.push('.tcar-greenhouse')}
   for(const sel of sels){const e=[...document.querySelectorAll(sel)].find(visible);if(e)return e}
   return document.querySelector('.dk-goals .dk-tab')}
- function place(){if(!target||!shown)return;const r=target.getBoundingClientRect();const x=Math.min(innerWidth-70,Math.max(6,r.left+r.width/2-30)),y=Math.max(6,r.top-58);el.style.transform=`translate(${x}px,${y}px)`}
- const crane={come(s){target=findTarget(s);if(!target)return;if(!shown){el.hidden=false;el.style.transition='none';el.style.transform='translate(-80px,40px)';void el.offsetWidth;el.style.transition='';shown=true}place()},
-  leave(){if(!shown)return;shown=false;tip.hidden=true;el.style.transform=`translate(${innerWidth+40}px,-80px)`;setTimeout(()=>{if(!shown)el.hidden=true},1600)}};
+ function place(){if(!target||!shown)return;const r=target.getBoundingClientRect();const x=Math.min(innerWidth-70,Math.max(6,r.left+r.width/2-30)),y=Math.max(6,r.top-58);if(lastX!==null&&Math.abs(x-lastX)<2&&el.dataset.s)return;el.classList.toggle('flip',lastX!==null&&x<lastX-4);lastX=x;el.style.transform=`translate(${x}px,${y}px)`;mode(RM.matches?'rest':'fly')}
+ const crane={come(s){target=findTarget(s);if(!target)return;if(!shown){el.hidden=false;el.style.transition='none';el.style.transform='translate(-80px,40px)';lastX=-80;el.dataset.s='';void el.offsetWidth;el.style.transition='';shown=true}place()},
+  leave(){if(!shown)return;shown=false;tip.hidden=true;el.classList.remove('flip');mode('leave');lastX=null;el.style.transform=`translate(${innerWidth+40}px,-80px)`;setTimeout(()=>{if(!shown)el.hidden=true},1600)}};
  el.onclick=()=>{const s=window.tutStep;if(!s)return;tip.innerHTML=`<small>🕊 ${t('gd.from')}</small><b>${s.title}</b><p>${s.hint}</p><div><button type="button" data-g="ok">${t('gd.ok')}</button><button type="button" data-g="stop">${t('gd.stop')}</button></div>`;
   const r=el.getBoundingClientRect();tip.style.left=Math.min(innerWidth-270,Math.max(8,r.left-100))+'px';tip.style.top=Math.min(innerHeight-170,r.bottom+6)+'px';tip.hidden=false;window.sfx?.click?.()};
  tip.addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;if(b.dataset.g==='stop'){G.off=true;saveG();document.querySelector('.hp-gtog')&&(document.querySelector('.hp-gtog').textContent=t('hp.guide')+' · '+t('hp.off'))}else snooze=Date.now()+90000;crane.leave()});

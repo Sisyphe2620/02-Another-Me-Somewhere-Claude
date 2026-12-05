@@ -171,18 +171,16 @@ html.desk-clear .wallpaper{display:none!important}
 .hp-set{display:grid;gap:6px;margin-top:6px}
 .hp-set button{border:0;border-radius:9px;padding:8px 12px;background:#efe8d2;color:#557367;font:600 12px system-ui,"Microsoft YaHei",sans-serif;text-align:left;cursor:pointer}
 .crane-guide{position:fixed;left:0;top:0;z-index:90;width:64px;height:48px;padding:0;border:0;background:none;cursor:pointer;transition:transform 1.5s cubic-bezier(.4,.1,.3,1);filter:drop-shadow(0 4px 6px #0a142c55)}
-.crane-guide svg{width:100%;height:100%;animation:cgBob 1.6s ease-in-out infinite}
-.crane-guide .cw-l{transform-origin:40px 34px;animation:cgFlapL .7s ease-in-out infinite alternate}
-.crane-guide .cw-r{transform-origin:40px 34px;animation:cgFlapR .7s ease-in-out infinite alternate}
-@keyframes cgFlapL{from{transform:rotate(0)}to{transform:rotate(-24deg) scaleY(.7)}}
-@keyframes cgFlapR{from{transform:rotate(0)}to{transform:rotate(22deg) scaleY(.7)}}
+.crane-guide .cf{position:absolute;left:50%;bottom:0;height:52px;width:auto;translate:-50% 0;animation:cgBob 1.6s ease-in-out infinite;pointer-events:none;user-select:none}
+.crane-guide .cf[hidden]{display:none}.crane-guide[data-s=fly] .cf{animation:none}
+.crane-guide.flip .cf{scale:-1 1}
 @keyframes cgBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 .crane-tip{position:fixed;z-index:91;width:250px;background:#fcf8eaf8;border-radius:14px;padding:10px 12px;box-shadow:0 10px 30px #0a142c66;color:#4f6656;font:13px/1.6 system-ui,"Microsoft YaHei",sans-serif}
 .crane-tip small{display:block;color:#9a7a4a;font-size:11px}.crane-tip b{display:block;color:#5b4a2a;font:600 15px Georgia,"Songti SC",serif;margin:2px 0}
 .crane-tip p{margin:0 0 8px}.crane-tip div{display:flex;gap:6px;justify-content:flex-end}
 .crane-tip button{border:0;border-radius:8px;padding:5px 10px;background:#efe8d2;color:#557367;font-weight:600;font-size:12px;cursor:pointer}
 .crane-tip button[data-g=ok]{background:#e8b84a;color:#3a2a10}
-@media (prefers-reduced-motion:reduce){.crane-guide svg,.crane-guide .cw-l,.crane-guide .cw-r{animation:none}.crane-guide{transition:none}}
+@media (prefers-reduced-motion:reduce){.crane-guide .cf{animation:none}.crane-guide{transition:none}}
 /* 竖屏等舞台上下有空的时候：弹窗遮罩的上下两条（dock.js 控制） */
 .edge-dim{position:fixed;left:0;right:0;z-index:1;background:#14214a66;pointer-events:none;opacity:0;transition:opacity .3s}
 .edge-dim.on{opacity:1}
