@@ -74,7 +74,7 @@
  const IDLE=35000;let lastAct=Date.now();['pointerdown','keydown','wheel'].forEach(ev=>addEventListener(ev,()=>{lastAct=Date.now()},{passive:true,capture:true}));
  /* 纸鹤贴纸帧（V2.59.8，tools/cut_crane.py 切）：飞行时 up/mid/down 循环，停下用 rest，离开用 glide */
  const CF=['flap-up','flap-mid','flap-down','glide','rest'],FLAP=['flap-up','flap-mid','flap-down','flap-mid'];
- const SVG=CF.map(n=>`<img class="cf" data-f="${n}" src="assets/crane/${n}.webp?v=02.59.39" alt="" draggable="false" hidden>`).join('');
+ const SVG=CF.map(n=>`<img class="cf" data-f="${n}" src="assets/crane/${n}.webp?v=02.59.40" alt="" draggable="false" hidden>`).join('');
  const el=document.createElement('button');el.type='button';el.className='crane-guide';el.hidden=true;el.innerHTML=SVG;el.setAttribute('aria-label',t('gd.from'));document.body.append(el);
  const RM=matchMedia('(prefers-reduced-motion:reduce)');let fi=0,flapT=0,lastX=null;
  function frame(n){el.querySelectorAll('.cf').forEach(i=>{i.hidden=i.dataset.f!==n})}

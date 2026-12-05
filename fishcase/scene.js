@@ -8,7 +8,7 @@ import * as EX from 'papercraft/examples/countryside.js';
 import { createLife } from 'papercraft/lib/paper-life.js';
 import { RoomEnvironment } from 'https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { createHarness } from './harness.js?v=02.59.39';
+import { createHarness } from './harness.js?v=02.59.40';
 
 // 这个世界自己的配色：清新的黄绿草地、清透的湖蓝水；箱子是棕色皮革（参考手账封面的质感）
 const C = {
@@ -69,9 +69,11 @@ function codeGround() {
 
 // V2.59.0 素材：用户出的贴纸图（tools/cut_fishcase.py 切好放在 assets/fishcase/）
 const IMG = {};
-await Promise.all(['case-lining', 'case-leather', ...Array.from({ length: 40 }, (_, i) => 'case-st' + (i + 1)), 'ground', 'pier', 'leather', 'lining', 'stickers', 'tent', 'fire', 'lantern', 'fisher1', 'fisher2', 'fisher3', 'sign', 'stump', 'mushroom', 'grass', 'flowers1', 'flowers2', 'rock1', 'rock2', 'bushA', 'bushB', 'bushF',
+/* V2.59.40：素材的缓存版本单独记，只有换图时才改 ASSET_V；之前跟着游戏版本号走，每出一版都要把 90 张图全部重新下载 */
+const ASSET_V = 1;
+await Promise.all(['case-lining', 'case-leather', ...Array.from({ length: 40 }, (_, i) => 'case-st' + (i + 1)), ...(GROUND_CODE ? [] : ['ground']), 'tent',   /* V2.59.40：不再加载已经不用的 pier / leather / lining / stickers（和代码画地面时的 ground） */ 'fire', 'lantern', 'fisher1', 'fisher2', 'fisher3', 'sign', 'stump', 'mushroom', 'grass', 'flowers1', 'flowers2', 'rock1', 'rock2', 'bushA', 'bushB', 'bushF',
   ...[1, 2, 3, 4].map((i) => 'reed' + i), ...[1, 2, 3, 4, 5, 6, 7, 8].map((i) => 'tree' + i), ...[1, 2, 3, 4].map((i) => 'pine' + i), ...Array.from({ length: 12 }, (_, i) => 'bush' + (i + 1))].map((n) => {
-  const im = new Image(); im.src = new URL('../assets/fishcase/' + n + '.webp?v=02.59.39', import.meta.url).href; IMG[n] = im; return im.decode(); }));
+  const im = new Image(); im.src = new URL('../assets/fishcase/' + n + '.webp?a=' + ASSET_V, import.meta.url).href; IMG[n] = im; return im.decode(); }));
 if (GROUND_CODE) IMG.ground = codeGround();
 H.printGround(({ g, X, Z }) => {
   const x0 = Math.min(X(B.x0), X(B.x1)), y0 = Math.min(Z(B.z0), Z(B.z1));
@@ -267,7 +269,12 @@ const heroDoll = () => {
 
 // ---- 世界（V2.59.0 换成贴纸图）：栈桥、钓鱼的小人、帐篷篝火、四周的树丛和小物 ----
 let ROD_TIP = null, setPose = () => {};
-const card = (n, height, o = {}) => popup(null, null, { node: imageCard(IMG[n], { height, paper: null /* V2.59.23：去掉纸纹凹凸（法线贴图 + 纤维），贴纸图更干净 */, ...(o.card || {}) }), height, ...o });
+/* V2.59.40：同一张图只做一次纸片（imageCard 要逐像素处理图片，之前每棵树、每丛草都重做一遍，一百多次，是打开慢的主要原因），之后复制并按高度缩放 */
+const CARD_CACHE = {}, CARD_H = 3;
+const card = (n, height, o = {}) => { let node;
+  if (o.card) node = imageCard(IMG[n], { height, paper: null /* V2.59.23：去掉纸纹凹凸 */, ...o.card });
+  else { CARD_CACHE[n] ||= imageCard(IMG[n], { height: CARD_H, paper: null, maxPx: 640 }); node = CARD_CACHE[n].clone(); node.scale.multiplyScalar(height / CARD_H); }
+  return popup(null, null, { node, height, ...o }); };
 function buildWorld() {
   const T3 = H.THREE;
   // 栈桥：一块铺着木板贴图的厚板，从岸边（z≈9）伸进池塘到小人脚下，下面几根桩子
@@ -349,7 +356,7 @@ H.onStep(() => { if (window.__fcCloud) window.__fcCloud.uCloudK.value = 0.3 * Ma
 function buildCase() {
   const T3 = H.THREE, g = new T3.Group();
   const tx = (im, rx = 1, ry = 1) => { const t = new T3.Texture(im); t.colorSpace = T3.SRGBColorSpace; t.wrapS = t.wrapT = T3.RepeatWrapping; t.repeat.set(rx, ry); t.needsUpdate = true; return t; };
-  const H0 = 4.2, Tk = 1.1, HW = 0.8 * (B.x1 - B.x0 + Tk * 2) * IMG.stickers.naturalHeight / IMG.stickers.naturalWidth /* V2.59.20：下半箱高度改成原来的 4/5 */, BOT = H0 - 0.4 - HW;   // V2.59.3：箱壁高度按正面贴图的比例定，贴图不变形   // V2.59.1：箱体加厚到 2.5 倍，往下加（上沿不变，免得挡住箱子里的东西）
+  const H0 = 4.2, Tk = 1.1, HW = 0.8 * (B.x1 - B.x0 + Tk * 2) * (484 / 2172) /* V2.59.20：下半箱高度改成原来的 4/5 */, BOT = H0 - 0.4 - HW;   // V2.59.3：箱壁高度按正面贴图的比例定，贴图不变形   // V2.59.1：箱体加厚到 2.5 倍，往下加（上沿不变，免得挡住箱子里的东西）
   const W = B.x1 - B.x0, D2 = B.z1 - B.z0, brass = metalM('#b8924c', 0.55);   /* V2.59.35：磨砂一点的旧铜 */
   /* V2.59.34 铜件改成真金属材质：MeshStandardMaterial（金属度 0.9）+ 一张"房间"环境反射图（只给铜件用，不影响纸片和皮革），有高光和反光 */
   /* V2.59.19：先去掉箱子的全部贴图，纯色测试开场动画和尺寸；贴图之后再做。
@@ -649,7 +656,7 @@ H.onStep((t, dt) => {
     if (st.ten >= 1) lose('线断了……鱼带着鱼钩跑了。再试一次');
     else if (st.prog <= 0 && st.t > 3) lose('鱼挣脱了，游回深水里。再试一次');
     else if (st.prog >= 1) { S = 'done'; reelEl.hidden = true; bob.visible = line.visible = false; shadow.material.opacity = 0; line.material.color.set('#f4eee0'); const f = st.fish;
-      cardEl.innerHTML = `${f.img ? `<img src="assets/fish/${f.img}.webp?v=02.59.39" alt="">` : ''}<b>🎣 钓到了：${f.name}${f.rare ? '<em>稀有</em>' : ''}</b>${f.desc ? `<p>${f.desc}</p>` : ''}<p>要放进鱼缸车厢吗？</p><div><button type="button" data-k="keep">放进鱼缸</button><button type="button" data-k="free">放回池塘</button></div>`; cardEl.hidden = false; say(''); cardEl.fish = f; }
+      cardEl.innerHTML = `${f.img ? `<img src="assets/fish/${f.img}.webp?v=02.59.40" alt="">` : ''}<b>🎣 钓到了：${f.name}${f.rare ? '<em>稀有</em>' : ''}</b>${f.desc ? `<p>${f.desc}</p>` : ''}<p>要放进鱼缸车厢吗？</p><div><button type="button" data-k="keep">放进鱼缸</button><button type="button" data-k="free">放回池塘</button></div>`; cardEl.hidden = false; say(''); cardEl.fish = f; }
   }
   if (line.visible) { const a = lineGeo.attributes.position; a.setXYZ(0, tipP.x, tipP.y, tipP.z); a.setXYZ(1, bob.position.x, bob.position.y + 0.25, bob.position.z); a.needsUpdate = true; }
 });
