@@ -8,8 +8,8 @@ import * as EX from 'papercraft/examples/countryside.js';
 import { createLife } from 'papercraft/lib/paper-life.js';
 import { RoomEnvironment } from 'https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { createHarness } from './harness.js?v=02.59.48';
-import { ASSET_V, NAMES } from './assets.js?v=02.59.48';
+import { createHarness } from './harness.js?v=02.59.49';
+import { ASSET_V, NAMES } from './assets.js?v=02.59.49';
 
 // 这个世界自己的配色：清新的黄绿草地、清透的湖蓝水；箱子是棕色皮革（参考手账封面的质感）
 const C = {
@@ -61,6 +61,14 @@ function codeGround() {
      改成先铺近岸的颜色，再按池塘自己的形状一圈圈往里叠深色、整体模糊，深浅跟着岸线走 */
   const cx = px(POND.x), cy = pz(POND.z);
   path(1.0); x.fillStyle = '#4f8a72'; x.fill();
+  /* V2.59.49：对岸一带加深蓝（参考图）：先整片铺深蓝，再把池塘形状一层层往镜头这边错开、颜色逐层变回原水色，
+     对岸留下一条中间宽、两头细的月牙形深水，边缘是 28 层的渐变，不靠 ctx.filter（iPad Safari 不一定支持） */
+  { const DEEP = [38, 98, 128], BASE = [79, 138, 114], N = 28, shift = POND.rz * 2 * sz * 0.25;
+    x.save(); path(1.0); x.clip(); x.fillStyle = `rgb(${DEEP})`; x.fillRect(0, 0, W, Hh);
+    for (let i = 1; i <= N; i++) { const t = i / N, e = t * t * (3 - 2 * t), dy = shift * t;
+      x.fillStyle = `rgb(${DEEP.map((d, j) => Math.round(d + (BASE[j] - d) * e))})`;
+      x.beginPath(); pondPts(1.0).forEach(([a, b], k) => (k ? x.lineTo(px(a), pz(b) + dy) : x.moveTo(px(a), pz(b) + dy))); x.closePath(); x.fill(); }
+    x.restore(); }
   /* V2.59.36：用户觉得深色过渡生硬，先去掉，整片同一个水色 */
   path(1.0); x.strokeStyle = 'rgba(236,240,222,.75)'; x.lineWidth = 6; x.stroke(); path(0.965); x.strokeStyle = 'rgba(190,215,195,.35)'; x.lineWidth = 5; x.stroke();   /* 水沫 */
   x.save(); path(0.93); x.clip(); x.strokeStyle = 'rgba(150,195,170,.4)'; x.lineWidth = 3;
@@ -657,7 +665,7 @@ H.onStep((t, dt) => {
     if (st.ten >= 1) lose('线断了……鱼带着鱼钩跑了。再试一次');
     else if (st.prog <= 0 && st.t > 3) lose('鱼挣脱了，游回深水里。再试一次');
     else if (st.prog >= 1) { S = 'done'; reelEl.hidden = true; bob.visible = line.visible = false; shadow.material.opacity = 0; line.material.color.set('#f4eee0'); const f = st.fish;
-      cardEl.innerHTML = `${f.img ? `<img src="assets/fish/${f.img}.webp?v=02.59.48" alt="">` : ''}<b>🎣 钓到了：${f.name}${f.rare ? '<em>稀有</em>' : ''}</b>${f.desc ? `<p>${f.desc}</p>` : ''}<p>要放进鱼缸车厢吗？</p><div><button type="button" data-k="keep">放进鱼缸</button><button type="button" data-k="free">放回池塘</button></div>`; cardEl.hidden = false; say(''); cardEl.fish = f; }
+      cardEl.innerHTML = `${f.img ? `<img src="assets/fish/${f.img}.webp?v=02.59.49" alt="">` : ''}<b>🎣 钓到了：${f.name}${f.rare ? '<em>稀有</em>' : ''}</b>${f.desc ? `<p>${f.desc}</p>` : ''}<p>要放进鱼缸车厢吗？</p><div><button type="button" data-k="keep">放进鱼缸</button><button type="button" data-k="free">放回池塘</button></div>`; cardEl.hidden = false; say(''); cardEl.fish = f; }
   }
   if (line.visible) { const a = lineGeo.attributes.position; a.setXYZ(0, tipP.x, tipP.y, tipP.z); a.setXYZ(1, bob.position.x, bob.position.y + 0.25, bob.position.z); a.needsUpdate = true; }
 });
