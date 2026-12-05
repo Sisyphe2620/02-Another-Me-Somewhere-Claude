@@ -7,7 +7,7 @@ import { makeCard, layeredCard, clusterLayout, platform, imageCard } from 'paper
 import * as EX from 'papercraft/examples/countryside.js';
 import { createLife } from 'papercraft/lib/paper-life.js';
 import { RoundedBoxGeometry } from 'https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { createHarness } from './harness.js?v=02.59.26';
+import { createHarness } from './harness.js?v=02.59.27';
 
 // 这个世界自己的配色：清新的黄绿草地、清透的湖蓝水；箱子是棕色皮革（参考手账封面的质感）
 const C = {
@@ -67,7 +67,7 @@ function codeGround() {
 const IMG = {};
 await Promise.all(['ground', 'pier', 'leather', 'lining', 'stickers', 'tent', 'fire', 'lantern', 'fisher1', 'fisher2', 'fisher3', 'sign', 'stump', 'mushroom', 'grass', 'flowers1', 'flowers2', 'rock1', 'rock2', 'bushA', 'bushB', 'bushF',
   ...[1, 2, 3, 4].map((i) => 'reed' + i), ...[1, 2, 3, 4, 5, 6, 7, 8].map((i) => 'tree' + i), ...[1, 2, 3, 4].map((i) => 'pine' + i), ...Array.from({ length: 12 }, (_, i) => 'bush' + (i + 1))].map((n) => {
-  const im = new Image(); im.src = new URL('../assets/fishcase/' + n + '.webp?v=02.59.26', import.meta.url).href; IMG[n] = im; return im.decode(); }));
+  const im = new Image(); im.src = new URL('../assets/fishcase/' + n + '.webp?v=02.59.27', import.meta.url).href; IMG[n] = im; return im.decode(); }));
 if (GROUND_CODE) IMG.ground = codeGround();
 H.printGround(({ g, X, Z }) => {
   const x0 = Math.min(X(B.x0), X(B.x1)), y0 = Math.min(Z(B.z0), Z(B.z1));
@@ -298,10 +298,10 @@ function buildWorld() {
     let cur = -1; setPose = (k) => { if (k === cur) return; cur = k; frames.forEach((f, i) => (f.node.visible = i === k)); ROD_TIP.position.set(frames[k].tip[0], frames[k].tip[1], 0.1); };
     setPose(0); }
   // 露营：左下踩秃的空地上搭帐篷，旁边篝火、提灯
-  const TENT = [15.3, -1.0];   // V2.59.5：再往前挪到那棵树前面（蓝框），看得见   // V2.59.4：挪到池塘右边（用户标注的黄框）
+  const TENT = [18.6, -1.2];   /* V2.59.27：沙岸变宽后帐篷左边压到沙地，往右挪 */   // V2.59.5：再往前挪到那棵树前面（蓝框），看得见   // V2.59.4：挪到池塘右边（用户标注的黄框）
   card('tent', 4.2, { x: TENT[0], z: TENT[1], yaw: 0.2 }); mark(TENT[0], TENT[1], 4.5);
   card('fire', 1.7, { x: -10.6, z: 10.6 }); H.lamp(-10.6, 1.2, 10.6, 0.9, 7); mark(-10.6, 10.6, 1.8);
-  card('lantern', 3, { x: TENT[0] + 3.4, z: TENT[1] + 1.8 }); H.lamp(TENT[0] + 4, 2.2, TENT[1] + 1.8, 0.6, 6); mark(TENT[0] + 3.4, TENT[1] + 1.8, 1.4);   // 提灯挂在帐篷旁边
+  card('lantern', 3, { x: TENT[0] - 3.6, z: TENT[1] + 3.0 }); H.lamp(TENT[0] - 3, 2.2, TENT[1] + 3.0, 0.6, 6); mark(TENT[0] - 3.6, TENT[1] + 3.0, 1.4);   /* V2.59.27：提灯挪到帐篷左前方，避开前面那棵树 */   // 提灯挂在帐篷旁边
   card('sign', 1.9, { x: px + 2.6, z: pz + 3.4 }); mark(px + 2.6, pz + 3.4, 1.2);
   // 池边的芦苇（V2.59.4：按用户标注的位置，投到池塘边上）
   rnd = P2.rng(77);
@@ -312,11 +312,14 @@ function buildWorld() {
   // 树沿着箱子边围一圈；空处放成组的灌木、花、蘑菇、石头
   // 树（V2.59.4：按用户画的红圈位置和大小，比之前大约 1.6 倍）；大灌木按蓝线
   rnd = P2.rng(202);
+  /* V2.59.27：沙岸画到 1.12 倍池塘，树根离池塘中心不到 1.3 倍就沿径向往外推 */
+  const offShore = (x, z, need = 1.3) => { const a = Math.atan2((z - POND.z) / POND.rz, (x - POND.x) / POND.rx), w = 1 + 0.06 * Math.sin(a * 3 + 1) + 0.04 * Math.sin(a * 5), k = Math.hypot((x - POND.x) / POND.rx, (z - POND.z) / POND.rz) / w;
+    if (k >= need) return [x, z]; const f = need / k; return [POND.x + (x - POND.x) * f, Math.max(B.z0 + 0.9, POND.z + (z - POND.z) * f)]; };
   const TREES = [[-19.6, -13.4], [-14.4, -13.2], [-7.3, -14.0], [5.3, -12.0], [10.1, -13.8], [15.7, -11.0], [12.9, -8.4], [16.8, -8.2], [21.2, -2.6], [20.1, 6.3], [15.2, 10.6], [-21.8, -9.2], [-16.3, -7.1], [-20.5, 5.5]];
   // V2.59.5：白圈处补三棵（黄 / 浅绿 / 深绿）；木平台左边加一丛大灌木
   for (const [x, z, n] of [[-18.6, -2.4, 'tree4'], [-15.9, 7.6, 'tree6'], [18.6, -14.8, 'tree3']]) { card(n, 7.8 + rnd() * 1.2, { x, z, sway: 0.5 }); mark(x, z, 2.6); }
   card('bush3', 2.6, { x: -8.8, z: 7.4, sway: 0.3 }); mark(-8.8, 7.4, 2.4);
-  TREES.forEach(([x0, z], i) => { const x = Math.max(-18.8, Math.min(18.8, x0)); /* V2.59.7：树冠约 8 宽，离左右箱壁留够距离 */ mark(x, z, 2.6); if (i % 4 === 2) card('pine' + (1 + Math.floor(rnd() * 4)), 8.4 + rnd() * 1.2, { x, z, sway: 0.4 }); else card('tree' + (1 + Math.floor(rnd() * 8)), 7.8 + rnd() * 1.4, { x, z, sway: 0.5 }); });
+  TREES.forEach(([x1, z1], i) => { const [x0, z] = offShore(x1, z1), x = Math.max(-18.8, Math.min(18.8, x0)); /* V2.59.7：树冠约 8 宽，离左右箱壁留够距离 */ mark(x, z, 2.6); if (i % 4 === 2) card('pine' + (1 + Math.floor(rnd() * 4)), 8.4 + rnd() * 1.2, { x, z, sway: 0.4 }); else card('tree' + (1 + Math.floor(rnd() * 8)), 7.8 + rnd() * 1.4, { x, z, sway: 0.5 }); });
   for (const [x, z, n] of [[-10.8, -12.6, 'bush3'], [-6.2, -15, 'bush9'], [11.6, -10, 'bush1']]) { card(n, 2.8, { x, z, sway: 0.3 }); mark(x, z, 2.4); }
   const SMALL = [['bushA', 1.7], ['bushB', 1.7], ['bushF', 1.7], ['flowers1', 1.3], ['flowers2', 1.3], ['grass', 1.2], ['mushroom', 1.2], ['rock1', 1.3], ['rock2', 0.9], ['stump', 1.2],
     ...Array.from({ length: 12 }, (_, i) => ['bush' + (i + 1), 1.4 + (i % 3) * 0.25])];
@@ -567,7 +570,7 @@ H.onStep((t, dt) => {
     if (st.ten >= 1) lose('线断了……鱼带着鱼钩跑了。再试一次');
     else if (st.prog <= 0 && st.t > 3) lose('鱼挣脱了，游回深水里。再试一次');
     else if (st.prog >= 1) { S = 'done'; reelEl.hidden = true; bob.visible = line.visible = false; shadow.material.opacity = 0; line.material.color.set('#f4eee0'); const f = st.fish;
-      cardEl.innerHTML = `${f.img ? `<img src="assets/fish/${f.img}.webp?v=02.59.26" alt="">` : ''}<b>🎣 钓到了：${f.name}${f.rare ? '<em>稀有</em>' : ''}</b>${f.desc ? `<p>${f.desc}</p>` : ''}<p>要放进鱼缸车厢吗？</p><div><button type="button" data-k="keep">放进鱼缸</button><button type="button" data-k="free">放回池塘</button></div>`; cardEl.hidden = false; say(''); cardEl.fish = f; }
+      cardEl.innerHTML = `${f.img ? `<img src="assets/fish/${f.img}.webp?v=02.59.27" alt="">` : ''}<b>🎣 钓到了：${f.name}${f.rare ? '<em>稀有</em>' : ''}</b>${f.desc ? `<p>${f.desc}</p>` : ''}<p>要放进鱼缸车厢吗？</p><div><button type="button" data-k="keep">放进鱼缸</button><button type="button" data-k="free">放回池塘</button></div>`; cardEl.hidden = false; say(''); cardEl.fish = f; }
   }
   if (line.visible) { const a = lineGeo.attributes.position; a.setXYZ(0, tipP.x, tipP.y, tipP.z); a.setXYZ(1, bob.position.x, bob.position.y + 0.25, bob.position.z); a.needsUpdate = true; }
 });

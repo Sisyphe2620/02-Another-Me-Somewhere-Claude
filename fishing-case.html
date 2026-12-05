@@ -40,7 +40,7 @@
 <div class="fc-load" id="load">正在打开旅行箱……</div>
 <button class="fc-close" type="button" aria-label="关闭" title="关闭" onclick="window.fcClose?window.fcClose():(window.parent!==window?parent.postMessage('fishcase-close','*'):history.back())">✕</button>
 <script type="module">
-  import('./fishcase/scene.js?v=02.59.26').then(() => document.getElementById('load')?.remove()).catch((e) => { const l = document.getElementById('load'); if (l) l.textContent = '打开失败：' + e.message; console.error(e); });
+  import('./fishcase/scene.js?v=02.59.27').then(() => document.getElementById('load')?.remove()).catch((e) => { const l = document.getElementById('load'); if (l) l.textContent = '打开失败：' + e.message; console.error(e); });
 </script>
 </body>
 </html>
