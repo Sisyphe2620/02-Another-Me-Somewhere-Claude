@@ -6,7 +6,7 @@ import * as P2 from 'papercraft/lib/paperkit-2d.js';
 import { makeCard, layeredCard, clusterLayout, platform, imageCard } from 'papercraft/lib/paperkit-3d.js';
 import * as EX from 'papercraft/examples/countryside.js';
 import { createLife } from 'papercraft/lib/paper-life.js';
-import { createHarness } from './harness.js?v=02.59.18';
+import { createHarness } from './harness.js?v=02.59.19';
 
 // 这个世界自己的配色：清新的黄绿草地、清透的湖蓝水；箱子是棕色皮革（参考手账封面的质感）
 const C = {
@@ -20,7 +20,7 @@ const POND = { x: -0.5, z: -3.9, rx: 12.3, rz: 10.2 };   // V2.59.0：按贴图 
 const inPond = (x, z, k = 1) => ((x - POND.x) / (POND.rx * k)) ** 2 + ((z - POND.z) / (POND.rz * k)) ** 2 < 1;
 const pondPts = (k) => Array.from({ length: 48 }, (_, i) => { const a = i / 48 * Math.PI * 2, w = 1 + 0.06 * Math.sin(a * 3 + 1) + 0.04 * Math.sin(a * 5); return [POND.x + Math.cos(a) * POND.rx * k * w, POND.z + Math.sin(a) * POND.rz * k * w]; });
 const HERO_AT = [-0.8, 1.4];   // V2.59.4：按用户标注的白框挪到池塘正前方                                 // 栈桥尽头（伸进池塘里）
-const H = createHarness({ ground: C.ground, view: { pitch: 52, dist: 105, target: [0, 1, -3] }, bounds: B, play: false, subject: HERO_AT, heroHeight: 3.6, autoOpen: false, transparent: true,
+const H = createHarness({ ground: C.ground, view: { pitch: 52, dist: 150, target: [0, 1, -3] }, bounds: B, play: false, subject: HERO_AT, heroHeight: 3.6, autoOpen: false, transparent: true,
   // V2.59.7：颜色还原成素材原色——纸张底色、灯光、调色都改成中性（原来是奶油纸色相乘 + 暖光 + 暖调，整体发黄）
   stock: '#ffffff', light: { key: '#ffffff', fill: '#f4f5f7', sky: '#ffffff', ground: '#d6d6d0', leak: '#5a4a44' },
   lens: { tint: [1, 1, 1], saturation: 1.0, greenDesat: 0, exposure: 0.95, contrast: 1.05, hazeAmount: 0, falloffTint: 0, shadowTint: '#2e2a30', vignette: 0 } });
@@ -28,9 +28,13 @@ H.scene.background = new H.THREE.Color(C.leatherD);
 // V2.58.1：箱子以外透明——最后一道调色里，没画到东西（深度=1）的像素输出全透明（预乘 alpha，颜色也清零）
 // （补丁在 H.start() 之后打，见文件末尾）
 // V2.58.1：点鼠标不再折倒世界（autoOpen:false）；打开时立起来一次，只有关闭时才倒下
-H.cue(0.3, () => H.setOpen(true));
+/* V2.59.19 开场：合着的箱子从透明淡入 → 箱盖打开 → 里面的纸片立起来 */
+{ const cv = H.renderer.domElement; cv.style.opacity = '0'; cv.style.transition = 'opacity .9s ease';
+  H.cue(0.15, () => { cv.style.opacity = '1'; }); H.cue(1.2, () => lidTo(LID_OPEN, 1.4)); H.cue(2.3, () => H.setOpen(true)); }
 /* V2.59.9 关闭：倒下动画 0.9 秒后退出；单独打开（不在游戏里）时回到游戏页，不再靠 history.back()（新标签页里退不出去）；Esc 也能关 */
-window.fcClose = () => { if (window.fcClosing) return; window.fcClosing = 1; document.querySelector('.fc-ui')?.remove(); try { H.setOpen(false); } catch {} setTimeout(() => { if (window.parent !== window) parent.postMessage('fishcase-close', '*'); else location.href = 'sticker-lab-02.html'; }, 900); };
+window.fcClose = () => { if (window.fcClosing) return; window.fcClosing = 1; document.querySelector('.fc-ui')?.remove(); try { H.setOpen(false); } catch {}
+  setTimeout(() => lidTo(Math.PI / 2, 0.8), 450); setTimeout(() => { H.renderer.domElement.style.opacity = '0'; }, 1300);   /* V2.59.19：纸片倒下 → 合上箱盖 → 淡出 */
+  setTimeout(() => { if (window.parent !== window) parent.postMessage('fishcase-close', '*'); else location.href = 'sticker-lab-02.html'; }, 2000); };
 addEventListener('keydown', (e) => { if (e.key === 'Escape') window.fcClose(); });
 const { walk, flags } = H;
 let RES = 1;
@@ -40,7 +44,7 @@ const popup = (pts, paint, o = {}) => H.popup(pts, paint, { res: RES, ...o });
 const IMG = {};
 await Promise.all(['ground', 'pier', 'leather', 'lining', 'stickers', 'tent', 'fire', 'lantern', 'fisher1', 'fisher2', 'fisher3', 'sign', 'stump', 'mushroom', 'grass', 'flowers1', 'flowers2', 'rock1', 'rock2', 'bushA', 'bushB', 'bushF',
   ...[1, 2, 3, 4].map((i) => 'reed' + i), ...[1, 2, 3, 4, 5, 6, 7, 8].map((i) => 'tree' + i), ...[1, 2, 3, 4].map((i) => 'pine' + i), ...Array.from({ length: 12 }, (_, i) => 'bush' + (i + 1))].map((n) => {
-  const im = new Image(); im.src = new URL('../assets/fishcase/' + n + '.webp?v=02.59.18', import.meta.url).href; IMG[n] = im; return im.decode(); }));
+  const im = new Image(); im.src = new URL('../assets/fishcase/' + n + '.webp?v=02.59.19', import.meta.url).href; IMG[n] = im; return im.decode(); }));
 H.printGround(({ g, X, Z }) => {
   const x0 = Math.min(X(B.x0), X(B.x1)), y0 = Math.min(Z(B.z0), Z(B.z1));
   g.drawImage(IMG.ground, x0, y0, Math.abs(X(B.x1) - X(B.x0)), Math.abs(Z(B.z1) - Z(B.z0)));
@@ -295,28 +299,34 @@ function buildWorld() {
 }
 
 // ---- 箱子（V2.59.0 换成贴图）：皮革箱壁、立在后面的箱盖（地图内衬）、黄铜包角、正面一条旅行贴纸 ----
-let LID_AT = null, LID_TR = null;   /* LID_TR：箱盖右上角，关闭按钮跟着它 */
+let LID_AT = null, LID_TR = null, LID = null, LIDM = null, lidA = Math.PI / 2, lidAnim = null;   /* lidA：箱盖角度，π/2 = 合上，LID_OPEN = 打开 */
+const LID_OPEN = -0.75;
+function lidTo(to, dur) { lidAnim = { from: lidA, to, t0: performance.now(), dur: dur * 1000 }; }
+H.onStep(() => { if (lidAnim) { const k = Math.min(1, (performance.now() - lidAnim.t0) / lidAnim.dur), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; lidA = lidAnim.from + (lidAnim.to - lidAnim.from) * e; if (k >= 1) lidAnim = null; }
+  if (LID) { LID.rotation.x = lidA; LID.updateMatrixWorld(true); LIDM.getWorldPosition(LID_AT); LID_TR.set(LIDM.userData.w / 2, LIDM.userData.h / 2, 0); LIDM.localToWorld(LID_TR); } });   /* LID_TR：箱盖右上角，关闭按钮跟着它 */
 function buildCase() {
   const T3 = H.THREE, g = new T3.Group();
   const tx = (im, rx = 1, ry = 1) => { const t = new T3.Texture(im); t.colorSpace = T3.SRGBColorSpace; t.wrapS = t.wrapT = T3.RepeatWrapping; t.repeat.set(rx, ry); t.needsUpdate = true; return t; };
   const H0 = 4.2, Tk = 1.1, HW = (B.x1 - B.x0 + Tk * 2) * IMG.stickers.naturalHeight / IMG.stickers.naturalWidth, BOT = H0 - 0.4 - HW;   // V2.59.3：箱壁高度按正面贴图的比例定，贴图不变形   // V2.59.1：箱体加厚到 2.5 倍，往下加（上沿不变，免得挡住箱子里的东西）
   const W = B.x1 - B.x0, D2 = B.z1 - B.z0, brass = new T3.MeshLambertMaterial({ color: C.brass });
   // 一面墙的 6 个面各按自己的长宽铺皮革（贴图上下各一条缝线，正好落在墙的上下沿）
-  const leatherBox = (w, h, d) => [[d, h], [d, h], [w / h, d / h], [w / h, d / h], [w, h], [w, h]].map(([a, b], i) => new T3.MeshLambertMaterial({ map: tx(IMG.leather, i < 2 ? a / h : i < 4 ? a : a / h, i < 2 ? 1 : i < 4 ? b : 1) }));
+  /* V2.59.19：先去掉箱子的全部贴图（皮革、正面贴纸、内衬），纯色测试开场动画和尺寸；贴图之后再做 */
+  const CASE = '#c9a27a', CASE_RIM = '#a8805a', CASE_IN = '#efe2c6';
+  const leatherBox = () => Array(6).fill(0).map(() => new T3.MeshLambertMaterial({ color: CASE }));
   const wall = (w, d, x, z, face) => { const mats = leatherBox(w, HW, d); if (face) mats[4] = face; const m = new T3.Mesh(new T3.BoxGeometry(w, HW, d), mats); m.position.set(x, BOT + HW / 2, z); m.castShadow = m.receiveShadow = true; g.add(m); };
-  wall(W + Tk * 2, Tk, 0, B.z0 - Tk / 2); wall(W + Tk * 2, Tk, 0, B.z1 + Tk / 2, new T3.MeshLambertMaterial({ map: tx(IMG.stickers) }));   // V2.59.2：正面整面就是那张贴纸皮面（图本身带包角和缝线，和箱壁比例几乎一样）
+  wall(W + Tk * 2, Tk, 0, B.z0 - Tk / 2); wall(W + Tk * 2, Tk, 0, B.z1 + Tk / 2);   // V2.59.2：正面整面就是那张贴纸皮面（图本身带包角和缝线，和箱壁比例几乎一样）
   /* V2.59.7：左右两面箱壁之前被上一行的 // 注释吃掉了，所以侧面是空的 */ wall(Tk, D2, B.x0 - Tk / 2, (B.z0 + B.z1) / 2); wall(Tk, D2, B.x1 + Tk / 2, (B.z0 + B.z1) / 2);
   // V2.59.5：四边箱沿：一圈深色皮包边压在箱壁顶上（左右两边之前从正面几乎看不出边）
-  { const rimM = leatherBox(1, 0.7, 1).map((m) => { m.color = new T3.Color('#dcc0a0'); return m; }), RT = Tk + 0.7, RH = 0.7;
+  { const rimM = leatherBox(1, 0.7, 1).map((m) => { m.color = new T3.Color(CASE_RIM); return m; }), RT = Tk + 0.7, RH = 0.7;
     for (const [w, d, x, z] of [[W + Tk * 2 + 0.7, RT, 0, B.z0 - Tk / 2], [W + Tk * 2 + 0.7, RT, 0, B.z1 + Tk / 2], [RT, D2 + Tk * 2, B.x0 - Tk / 2, (B.z0 + B.z1) / 2], [RT, D2 + Tk * 2, B.x1 + Tk / 2, (B.z0 + B.z1) / 2]]) {
       const m = new T3.Mesh(new T3.BoxGeometry(w, RH, d), rimM); m.position.set(x, H0 - 0.4 + RH / 2 - 0.05, z); m.castShadow = true; g.add(m); } }
   for (const [x, z] of [[B.x0 - Tk / 2, B.z0 - Tk / 2], [B.x1 + Tk / 2, B.z0 - Tk / 2], [B.x0 - Tk / 2, B.z1 + Tk / 2], [B.x1 + Tk / 2, B.z1 + Tk / 2]]) { const m = new T3.Mesh(new T3.BoxGeometry(Tk * 1.6, H0 * 0.5, Tk * 1.6), brass); m.position.set(x, H0 - 0.9, z); g.add(m); const m2 = m.clone(); m2.position.y = BOT + 0.9; g.add(m2); }
   { const floor = new T3.Mesh(new T3.BoxGeometry(W + Tk * 2, Tk, D2 + Tk * 2), leatherBox(W + Tk * 2, Tk, D2 + Tk * 2)); floor.position.set(0, BOT + Tk / 2, (B.z0 + B.z1) / 2); g.add(floor); }
   // 箱盖：铰链在后壁上沿，往后仰；朝里那面是内衬贴图（按贴图比例定箱盖高度，不变形）
-  const LW = W + Tk * 2, lidH = LW * IMG.lining.naturalHeight / IMG.lining.naturalWidth, lid = new T3.Group(); lid.position.set(0, H0 - 0.4, B.z0 - Tk); lid.rotation.x = -0.32;
-  const lm = leatherBox(LW, lidH, Tk * 0.8); lm[4] = new T3.MeshLambertMaterial({ map: tx(IMG.lining) });
+  const LW = W + Tk * 2, lidH = D2 + Tk * 2 + 0.7, lid = new T3.Group(); lid.position.set(0, H0 + 0.25, B.z0 - Tk); lid.rotation.x = lidA;   /* 箱盖和箱子一样深，合上正好盖住；铰链抬到箱沿上面 */
+  const lm = leatherBox(LW, lidH, Tk * 0.8); lm[4] = new T3.MeshLambertMaterial({ color: CASE_IN });
   const lidM = new T3.Mesh(new T3.BoxGeometry(LW, lidH, Tk * 0.8), lm); lidM.position.set(0, lidH / 2, -Tk * 0.4); lidM.castShadow = true; lid.add(lidM); g.add(lid);
-  g.updateMatrixWorld(true); LID_AT = lidM.getWorldPosition(new T3.Vector3()); LID_TR = lidM.localToWorld(new T3.Vector3(LW / 2, lidH / 2, 0));   /* V2.59.9：收线转轮浮在箱盖上 */
+  lidM.userData.w = LW; lidM.userData.h = lidH; LID = lid; LIDM = lidM; LID_AT = new T3.Vector3(); LID_TR = new T3.Vector3();   /* V2.59.9：收线转轮浮在箱盖上；箱盖会动，位置每帧算 */
 
   H.scene.add(g);
 }
@@ -472,7 +482,7 @@ H.onStep((t, dt) => {
     if (st.ten >= 1) lose('线断了……鱼带着鱼钩跑了。再试一次');
     else if (st.prog <= 0 && st.t > 3) lose('鱼挣脱了，游回深水里。再试一次');
     else if (st.prog >= 1) { S = 'done'; reelEl.hidden = true; bob.visible = line.visible = false; shadow.material.opacity = 0; line.material.color.set('#f4eee0'); const f = st.fish;
-      cardEl.innerHTML = `${f.img ? `<img src="assets/fish/${f.img}.webp?v=02.59.18" alt="">` : ''}<b>🎣 钓到了：${f.name}${f.rare ? '<em>稀有</em>' : ''}</b>${f.desc ? `<p>${f.desc}</p>` : ''}<p>要放进鱼缸车厢吗？</p><div><button type="button" data-k="keep">放进鱼缸</button><button type="button" data-k="free">放回池塘</button></div>`; cardEl.hidden = false; say(''); cardEl.fish = f; }
+      cardEl.innerHTML = `${f.img ? `<img src="assets/fish/${f.img}.webp?v=02.59.19" alt="">` : ''}<b>🎣 钓到了：${f.name}${f.rare ? '<em>稀有</em>' : ''}</b>${f.desc ? `<p>${f.desc}</p>` : ''}<p>要放进鱼缸车厢吗？</p><div><button type="button" data-k="keep">放进鱼缸</button><button type="button" data-k="free">放回池塘</button></div>`; cardEl.hidden = false; say(''); cardEl.fish = f; }
   }
   if (line.visible) { const a = lineGeo.attributes.position; a.setXYZ(0, tipP.x, tipP.y, tipP.z); a.setXYZ(1, bob.position.x, bob.position.y + 0.25, bob.position.z); a.needsUpdate = true; }
 });
@@ -483,7 +493,7 @@ H.start();
 { const g = window.__papercraft?.post?.grade; if (g) { g.fragmentShader = g.fragmentShader.replace('gl_FragColor = vec4( clamp( col, 0.0, 1.0 ), 1.0 );', 'float fcA = depth >= 0.99999 ? 0.0 : 1.0; gl_FragColor = vec4( clamp( col, 0.0, 1.0 ) * fcA, fcA );'); g.needsUpdate = true; } }
 // V2.58.1：鼠标滚轮 / 双指缩放箱子（拉远=变小）；远处不加雾，免得箱子拉远后发白
 { const PC = window.__papercraft, v = PC?.view; if (PC?.post?.o && 'hazeAmount' in PC.post.o) PC.post.o.hazeAmount = 0;
-  if (v) { const clamp = (d) => Math.max(55, Math.min(200, d));
+  if (v) { const clamp = (d) => Math.max(55, Math.min(240, d));   /* V2.59.19：一打开拉远看全箱子（150），滚轮/双指可以拉近 */
     addEventListener('wheel', (e) => { e.preventDefault(); if (document.querySelector('.fc-reel:not([hidden])')) return; v.dist = clamp(v.dist * Math.exp(e.deltaY * 0.0012)); }, { passive: false });
     let pinch = 0; const tp = new Map();
     addEventListener('pointerdown', (e) => { tp.set(e.pointerId, [e.clientX, e.clientY]); });
