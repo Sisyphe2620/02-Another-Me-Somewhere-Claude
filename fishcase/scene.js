@@ -8,8 +8,8 @@ import * as EX from 'papercraft/examples/countryside.js';
 import { createLife } from 'papercraft/lib/paper-life.js';
 import { RoomEnvironment } from 'https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { createHarness } from './harness.js?v=02.59.44';
-import { ASSET_V, NAMES } from './assets.js?v=02.59.44';
+import { createHarness } from './harness.js?v=02.59.45';
+import { ASSET_V, NAMES } from './assets.js?v=02.59.45';
 
 // 这个世界自己的配色：清新的黄绿草地、清透的湖蓝水；箱子是棕色皮革（参考手账封面的质感）
 const C = {
@@ -46,6 +46,7 @@ const popup = (pts, paint, o = {}) => H.popup(pts, paint, { res: RES, ...o });
 /* V2.59.25 办法二：地面用代码画（照农场的配色：橄榄绿草地、沙色岸、白水沫、青绿水、荷叶），GROUND_CODE=false 时回到 ground.webp。
    画成一张和 ground.webp 一样大小的画布塞进 IMG.ground，后面铺地面、认水面（倒影遮罩）的代码都不用改 */
 const GROUND_CODE = true;
+const LITE = /[?&]lite=1/.test(location.search) || (!/[?&]lite=0/.test(location.search) && (navigator.maxTouchPoints || 0) > 1);   /* V2.59.45：触屏设备（iPad 等）轻量模式 */
 function codeGround() {
   const W = 1586, Hh = 992, c = document.createElement('canvas'); c.width = W; c.height = Hh; c.naturalWidth = W; c.naturalHeight = Hh; const x = c.getContext('2d');
   const sx = W / (B.x1 - B.x0), sz = Hh / (B.z1 - B.z0), px = (a) => (a - B.x0) * sx, pz = (b) => (b - B.z0) * sz; let r = 12345; const rnd = () => ((r = (r * 16807) % 2147483647) / 2147483647);
@@ -515,13 +516,13 @@ const refl = (() => {
   const cx0 = wx(x0), cz0 = wz(y0);
   return (t) => { x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, W, Hh);
     const g = x.createLinearGradient(0, 0, 0, Hh); if (GROUND_CODE) { g.addColorStop(0, 'rgba(170,240,230,.16)'); g.addColorStop(1, 'rgba(20,120,120,.14)'); } else { g.addColorStop(0, 'rgba(120,196,240,.62)'); g.addColorStop(1, 'rgba(36,120,200,.6)'); } x.fillStyle = g; x.fillRect(0, 0, W, Hh);   /* 清亮的蓝 */
-    tx2.clearRect(0, 0, W, Hh); tx2.filter = 'blur(2px)';
+    tx2.clearRect(0, 0, W, Hh);
     for (const cl of CLOUDS) { const cw = cl.w * ppu, ch = cw / 2 * 1.15, px = (cl.x - cx0) * ppu, pz = (cl.z - cz0) * ppu;
-      tx2.save(); tx2.translate(px, pz); tx2.scale(1, -1); tx2.drawImage(cl.lit, -cw / 2, -ch / 2, cw, ch); tx2.restore(); }   /* 倒影上下翻过来，略拉长 */
-    tx2.filter = 'none';
+      if (!cl.litB) { const b = document.createElement('canvas'); b.width = cl.lit.width; b.height = cl.lit.height; const bx = b.getContext('2d'); bx.filter = 'blur(3px)'; bx.drawImage(cl.lit, 0, 0); cl.litB = b; }   /* V2.59.45：模糊版只做一次 */
+      tx2.save(); tx2.translate(px, pz); tx2.scale(1, -1); tx2.drawImage(cl.litB, -cw / 2, -ch / 2, cw, ch); tx2.restore(); }   /* 倒影上下翻过来，略拉长 */
     /* V2.59.26：一条条横带按水波左右错开、用 screen 提亮叠上去，云像映在水里而不是浮在水面上 */
     x.globalCompositeOperation = 'screen'; x.globalAlpha = 0.42;
-    for (let yy = 0; yy < Hh; yy += 3) { const off = Math.sin(t * 1.7 + yy * 0.11) * 2.5 + Math.sin(t * 0.9 + yy * 0.037) * 1.5; x.drawImage(tc, 0, yy, W, 3, off, yy, W, 3); }
+    for (let yy = 0; yy < Hh; yy += 5) { const off = Math.sin(t * 1.7 + yy * 0.11) * 2.5 + Math.sin(t * 0.9 + yy * 0.037) * 1.5; x.drawImage(tc, 0, yy, W, 5, off, yy, W, 5); }
     /* 会动的水纹：亮的细弧 + 下面一道暗影，慢慢往右漂 */
     x.globalCompositeOperation = 'source-over'; x.lineWidth = 1.6;
     for (const w of WAVES) { const wx = (w.x + t * w.sp) % (W + 60) - 30, a = 0.18 + 0.14 * Math.sin(t * 1.3 + w.ph);
@@ -530,7 +531,8 @@ const refl = (() => {
     x.globalAlpha = 1; x.globalCompositeOperation = 'destination-in'; x.drawImage(gc, x0, y0, x1 - x0, y1 - y0, 0, 0, W, Hh);
     tex.needsUpdate = true; };
 })();
-H.onStep((t, dt) => { moveClouds(dt); shadowLayer(); placeClose(); sendClip(); });
+let layerN = 0;
+H.onStep((t, dt) => { moveClouds(dt); layerN++; if (!LITE || (layerN & 1)) shadowLayer(); placeClose(); sendClip(); });   /* V2.59.45：触屏上画布层隔一帧更新 */
 /* V2.59.25 箱子打开时火车和农场点不到：iframe 盖满整个屏幕。每 0.15 秒把箱子（含树、打开的箱盖）投到屏幕上的外框，
    加上提示条、转轮、鱼卡片、关闭按钮的位置，发给外面做 iframe 的 clip-path；剪掉的部分点击会穿到下面 */
 let clipT = 0, clipLast = '';
@@ -630,8 +632,7 @@ H.renderer.domElement.addEventListener('pointerdown', (e) => {
 
 });
 H.onStep((t, dt) => {
-  setPose(S === 'cast' ? 1 : S === 'fight' ? 2 : 0); AUD.tick(dt); shoreLap(dt);
-  refl(t);
+  setPose(S === 'cast' ? 1 : S === 'fight' ? 2 : 0); AUD.tick(dt); if (!LITE || !(layerN & 1)) { shoreLap(LITE ? dt * 2 : dt); refl(t); }
   for (const r of ripples) { r.t += dt; r.rings.forEach((m, j) => { const k = (r.t - j * 0.5) / 3.2; m.position.set(r.x, 0.06, r.z); if (k <= 0 || k >= 1) { m.material.opacity = 0; return; } const sc = 0.15 + k * (2.6 - j * 0.3); m.scale.set(sc, sc * 0.9, 1); m.material.opacity = (0.5 - j * 0.09) * Math.sin(k * Math.PI) * (1 - k * 0.4); }); if (r.t >= 5.4) placeRipple(r); }
   if (!ROD_TIP) return;
   const tipP = ROD_TIP.getWorldPosition(tmp.set(0, 0, 0)).clone();
@@ -656,7 +657,7 @@ H.onStep((t, dt) => {
     if (st.ten >= 1) lose('线断了……鱼带着鱼钩跑了。再试一次');
     else if (st.prog <= 0 && st.t > 3) lose('鱼挣脱了，游回深水里。再试一次');
     else if (st.prog >= 1) { S = 'done'; reelEl.hidden = true; bob.visible = line.visible = false; shadow.material.opacity = 0; line.material.color.set('#f4eee0'); const f = st.fish;
-      cardEl.innerHTML = `${f.img ? `<img src="assets/fish/${f.img}.webp?v=02.59.44" alt="">` : ''}<b>🎣 钓到了：${f.name}${f.rare ? '<em>稀有</em>' : ''}</b>${f.desc ? `<p>${f.desc}</p>` : ''}<p>要放进鱼缸车厢吗？</p><div><button type="button" data-k="keep">放进鱼缸</button><button type="button" data-k="free">放回池塘</button></div>`; cardEl.hidden = false; say(''); cardEl.fish = f; }
+      cardEl.innerHTML = `${f.img ? `<img src="assets/fish/${f.img}.webp?v=02.59.45" alt="">` : ''}<b>🎣 钓到了：${f.name}${f.rare ? '<em>稀有</em>' : ''}</b>${f.desc ? `<p>${f.desc}</p>` : ''}<p>要放进鱼缸车厢吗？</p><div><button type="button" data-k="keep">放进鱼缸</button><button type="button" data-k="free">放回池塘</button></div>`; cardEl.hidden = false; say(''); cardEl.fish = f; }
   }
   if (line.visible) { const a = lineGeo.attributes.position; a.setXYZ(0, tipP.x, tipP.y, tipP.z); a.setXYZ(1, bob.position.x, bob.position.y + 0.25, bob.position.z); a.needsUpdate = true; }
 });
@@ -670,6 +671,7 @@ H.start();
       .replace('vec3 wp = worldAt( vUv, depth );', 'vec3 wp = worldAt( vUv, depth );\n  if ( depth < 0.99999 && wp.y < 16.0 ) { vec2 cuv = ( wp.xz - uCloudR.xy ) / uCloudR.zw; if ( cuv.x > 0.0 && cuv.x < 1.0 && cuv.y > 0.0 && cuv.y < 1.0 ) col *= 1.0 - uCloudK * texture2D( uCloud, vec2( cuv.x, 1.0 - cuv.y ) ).g; }'); } g.needsUpdate = true; } }
 // V2.58.1：鼠标滚轮 / 双指缩放箱子（拉远=变小）；远处不加雾，免得箱子拉远后发白
 { const PC = window.__papercraft, v = PC?.view; if (PC?.post?.o && 'hazeAmount' in PC.post.o) PC.post.o.hazeAmount = 0;
+  if (LITE && PC?.post?.o) { PC.post.o.ao = 0; PC.post.o.taps = 14; dispatchEvent(new Event('resize')); }   /* V2.59.45：触屏关掉接触阴影、景深少采样 */
   if (v) { const clamp = (d) => Math.max(55, Math.min(240, d));   /* V2.59.19：一打开拉远看全箱子（150），滚轮/双指可以拉近 */
     addEventListener('wheel', (e) => { e.preventDefault(); if (document.querySelector('.fc-reel:not([hidden])')) return; v.dist = clamp(v.dist * Math.exp(e.deltaY * 0.0012)); }, { passive: false });
     let pinch = 0; const tp = new Map();
