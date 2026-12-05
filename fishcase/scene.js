@@ -16,7 +16,7 @@ const C = {
   roof: '#c8513b', leather: '#7a4a2a', leatherD: '#5a341c', brass: '#c9a24a', lining: '#efe2c4', table: '#e6d7ba', tent: '#e8734f', tentB: '#f3e3c4',
 };
 const B = { x0: -24, x1: 24, z0: -17, z1: 13 };          // 箱子里的地面
-const POND = { x: 0, z: -3, rx: 11, rz: 6.2 };
+const POND = { x: 0, z: -3, rx: 13.2, rz: 7.44 };   // V2.58.2：放大到 1.2 倍
 const inPond = (x, z, k = 1) => ((x - POND.x) / (POND.rx * k)) ** 2 + ((z - POND.z) / (POND.rz * k)) ** 2 < 1;
 const pondPts = (k) => Array.from({ length: 48 }, (_, i) => { const a = i / 48 * Math.PI * 2, w = 1 + 0.06 * Math.sin(a * 3 + 1) + 0.04 * Math.sin(a * 5); return [POND.x + Math.cos(a) * POND.rx * k * w, POND.z + Math.sin(a) * POND.rz * k * w]; });
 const HERO_AT = [5, -0.6];                                // 栈桥尽头（伸进池塘里）
