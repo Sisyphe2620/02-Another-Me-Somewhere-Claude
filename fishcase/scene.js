@@ -6,7 +6,7 @@ import * as P2 from 'papercraft/lib/paperkit-2d.js';
 import { makeCard, layeredCard, clusterLayout, platform, imageCard } from 'papercraft/lib/paperkit-3d.js';
 import * as EX from 'papercraft/examples/countryside.js';
 import { createLife } from 'papercraft/lib/paper-life.js';
-import { createHarness } from './harness.js?v=02.59.2';
+import { createHarness } from './harness.js?v=02.59.3';
 
 // 这个世界自己的配色：清新的黄绿草地、清透的湖蓝水；箱子是棕色皮革（参考手账封面的质感）
 const C = {
@@ -35,7 +35,7 @@ const popup = (pts, paint, o = {}) => H.popup(pts, paint, { res: RES, ...o });
 const IMG = {};
 await Promise.all(['ground', 'pier', 'leather', 'lining', 'stickers', 'tent', 'fire', 'lantern', 'fisher1', 'fisher2', 'fisher3', 'sign', 'stump', 'mushroom', 'grass', 'flowers1', 'flowers2', 'rock1', 'rock2', 'bushA', 'bushB', 'bushF',
   ...[1, 2, 3, 4].map((i) => 'reed' + i), ...[1, 2, 3, 4, 5, 6, 7, 8].map((i) => 'tree' + i), ...[1, 2, 3, 4].map((i) => 'pine' + i), ...Array.from({ length: 12 }, (_, i) => 'bush' + (i + 1))].map((n) => {
-  const im = new Image(); im.src = new URL('../assets/fishcase/' + n + '.webp?v=02.59.2', import.meta.url).href; IMG[n] = im; return im.decode(); }));
+  const im = new Image(); im.src = new URL('../assets/fishcase/' + n + '.webp?v=02.59.3', import.meta.url).href; IMG[n] = im; return im.decode(); }));
 H.printGround(({ g, X, Z }) => {
   const x0 = Math.min(X(B.x0), X(B.x1)), y0 = Math.min(Z(B.z0), Z(B.z1));
   g.drawImage(IMG.ground, x0, y0, Math.abs(X(B.x1) - X(B.x0)), Math.abs(Z(B.z1) - Z(B.z0)));
@@ -292,7 +292,7 @@ function buildWorld() {
 function buildCase() {
   const T3 = H.THREE, g = new T3.Group();
   const tx = (im, rx = 1, ry = 1) => { const t = new T3.Texture(im); t.colorSpace = T3.SRGBColorSpace; t.wrapS = t.wrapT = T3.RepeatWrapping; t.repeat.set(rx, ry); t.needsUpdate = true; return t; };
-  const H0 = 4.2, HW = 10.5, BOT = H0 - 0.4 - HW, Tk = 1.1;   // V2.59.1：箱体加厚到 2.5 倍，往下加（上沿不变，免得挡住箱子里的东西）
+  const H0 = 4.2, Tk = 1.1, HW = (B.x1 - B.x0 + Tk * 2) * IMG.stickers.naturalHeight / IMG.stickers.naturalWidth, BOT = H0 - 0.4 - HW;   // V2.59.3：箱壁高度按正面贴图的比例定，贴图不变形   // V2.59.1：箱体加厚到 2.5 倍，往下加（上沿不变，免得挡住箱子里的东西）
   const W = B.x1 - B.x0, D2 = B.z1 - B.z0, brass = new T3.MeshLambertMaterial({ color: C.brass });
   // 一面墙的 6 个面各按自己的长宽铺皮革（贴图上下各一条缝线，正好落在墙的上下沿）
   const leatherBox = (w, h, d) => [[d, h], [d, h], [w / h, d / h], [w / h, d / h], [w, h], [w, h]].map(([a, b], i) => new T3.MeshLambertMaterial({ map: tx(IMG.leather, i < 2 ? a / h : i < 4 ? a : a / h, i < 2 ? 1 : i < 4 ? b : 1) }));
