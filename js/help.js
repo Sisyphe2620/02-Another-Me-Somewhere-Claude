@@ -48,7 +48,9 @@
  window.gameHelp={show,all:()=>show(ORDER)};
  // V2.58.0 旅行箱钓鱼场（占位版，fishing-case.html，papercraft 立体书做法）：全屏 iframe 打开，页面里的 ✕ 发 fishcase-close 关掉
  function openFishCase(){if(document.querySelector('.fc-frame'))return;const f=document.createElement('iframe');f.className='fc-frame';f.src='fishing-case.html?v='+Date.now();f.title='旅行箱钓鱼';document.body.append(f);document.body.classList.add('fishcase-on')}
- addEventListener('message',e=>{if(e.data==='fishcase-close'){document.querySelector('.fc-frame')?.remove();document.body.classList.remove('fishcase-on')}});
+ const closeFC=()=>{document.querySelector('.fc-frame')?.remove();document.body.classList.remove('fishcase-on')};
+ addEventListener('message',e=>{if(e.data==='fishcase-close')closeFC()});
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.fc-frame'))closeFC()});   /* 兜底：iframe 没反应时在外面按 Esc 也能关 */
  window.openFishCase=openFishCase;
  // ---------- 右上角"？"：有面板开着时出现，讲当前这个 ----------
  const q=document.createElement('button');q.type='button';q.className='hp-q';q.textContent='?';q.title=t('hp.q');q.setAttribute('aria-label',t('hp.q'));q.hidden=true;document.body.append(q);

@@ -30,7 +30,7 @@
   .fc-card em { font-style: normal; font-size: 12px; margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: #f6c64a; color: #5b3c14; vertical-align: middle; }
   .fc-card p { margin: 0 0 8px; } .fc-card div { display: flex; gap: 8px; justify-content: center; }
   .fc-card button { border: 0; border-radius: 10px; padding: 7px 14px; font: 600 14px system-ui, "Microsoft YaHei", sans-serif; background: #efe8d2; color: #557367; cursor: pointer; } .fc-card button[data-k=keep] { background: #e8b84a; color: #3a2a10; }
-  .fc-close { position: fixed; right: 14px; top: 14px; z-index: 5; width: 36px; height: 36px; border: 0; border-radius: 50%; background: #fcf8eaf2; color: #5b3c14; font: 700 16px system-ui, sans-serif; cursor: pointer; box-shadow: 0 0 0 2px #fff, 0 4px 12px #5a3a2050; }
+  .fc-close { position: fixed; right: max(14px, env(safe-area-inset-right)); top: max(14px, env(safe-area-inset-top)); z-index: 50; width: 44px; height: 44px; pointer-events: auto; border: 0; border-radius: 50%; background: #fcf8eaf2; color: #5b3c14; font: 700 16px system-ui, sans-serif; cursor: pointer; box-shadow: 0 0 0 2px #fff, 0 4px 12px #5a3a2050; }
   .fc-close:hover { background: #ffe3a0; }
   .fc-load { position: fixed; inset: 0; display: grid; place-items: center; font: italic 15px Georgia, "Songti SC", serif; color: #6a4a2a; pointer-events: none; }
 </style>

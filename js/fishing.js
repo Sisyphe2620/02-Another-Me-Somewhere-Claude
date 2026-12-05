@@ -128,7 +128,7 @@
   rod.hidden=!(resting&&!usedThisRest);
  }
  setInterval(syncRod,1000);syncRod();
- rod.onclick=openPond;
+ rod.onclick=()=>{if(usedThisRest)return;if(window.openFishCase)window.openFishCase();else openPond()};   /* V2.59.9：番茄钟休息钓鱼改用旅行箱钓鱼场 */
 
  // ---------- animation loop ----------
  let last=0;
@@ -144,5 +144,7 @@
  window.openAquarium=openSea;window.openFishing=openPond;
  // 鱼缸动态壁纸窗口（桌面版另开的那个窗口，地址带 ?fishwall=1）：只显示鱼缸
  if(/[?&]fishwall=1/.test(location.search)){document.documentElement.classList.add('fishwall');const go=()=>{openSea();sea.classList.add('locked')};if(document.readyState==='complete')setTimeout(go,300);else addEventListener('load',()=>setTimeout(go,300))}
- window.amsFish={caught:()=>caught,info:INFO,add(type){caught.push({type,at:Date.now(),station:'测试'});save();fillTank()}};
+ window.amsFish={caught:()=>caught,info:INFO,
+  pick(){return Math.random()<.08?RARE[Math.floor(Math.random()*RARE.length)][0]:FISH[hourIndex()][0]},   /* 和原来站台钓鱼一样：本站的鱼，8% 稀有 */
+  add(type){caught.push({type,at:Date.now(),station:currentStationName()});save();fillTank();setTimeout(()=>window.cupCollect?.onFish(),1200);const st=window.pomodoro?.state?.();if(st&&st.mode==='rest'&&st.running){usedThisRest=true;rod.hidden=true}}};
 })();

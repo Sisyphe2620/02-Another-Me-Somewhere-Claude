@@ -29,7 +29,9 @@ H.scene.background = new H.THREE.Color(C.leatherD);
 // （补丁在 H.start() 之后打，见文件末尾）
 // V2.58.1：点鼠标不再折倒世界（autoOpen:false）；打开时立起来一次，只有关闭时才倒下
 H.cue(0.3, () => H.setOpen(true));
-window.fcClose = () => { if (window.fcClosing) return; window.fcClosing = 1; try { H.setOpen(false); } catch {} setTimeout(() => (window.parent !== window ? parent.postMessage('fishcase-close', '*') : history.back()), 1600); };
+/* V2.59.9 关闭：倒下动画 0.9 秒后退出；单独打开（不在游戏里）时回到游戏页，不再靠 history.back()（新标签页里退不出去）；Esc 也能关 */
+window.fcClose = () => { if (window.fcClosing) return; window.fcClosing = 1; document.querySelector('.fc-ui')?.remove(); try { H.setOpen(false); } catch {} setTimeout(() => { if (window.parent !== window) parent.postMessage('fishcase-close', '*'); else location.href = 'sticker-lab-02.html'; }, 900); };
+addEventListener('keydown', (e) => { if (e.key === 'Escape') window.fcClose(); });
 const { walk, flags } = H;
 let RES = 1;
 const popup = (pts, paint, o = {}) => H.popup(pts, paint, { res: RES, ...o });
@@ -392,7 +394,7 @@ const FISH_IMG = { 小鲫鱼: 'striped-perch', 金鳟: 'arctic-char', 花斑鲤:
 const FISH = [['小鲫鱼', '池塘里最常见的小鱼，银灰色，一受惊就钻进水草。'], ['金鳟', '鳞片在阳光下闪着金色，喜欢清凉的深水。'], ['花斑鲤', '身上有橘红色的花斑，慢悠悠地游，力气却很大。'], ['咖啡鲶', '颜色像一颗烘好的咖啡豆，总在栈桥下打盹。'], ['星光鱼', '只在晴天的池塘里出没，背上有一粒小小的光点。']];
 // 在游戏里打开时，用游戏的鱼表（钓到的鱼会放进鱼缸车厢）
 const GAME = (() => { try { return window.parent !== window && window.parent.amsFish ? window.parent.amsFish : null; } catch { return null; } })();
-const pickFish = () => { if (GAME) { const ks = Object.keys(GAME.info).filter((k) => !GAME.info[k].rare || Math.random() < 0.15), k = ks[Math.floor(Math.random() * ks.length)]; return { key: k, img: k, rare: !!GAME.info[k].rare, name: GAME.info[k].name, desc: GAME.info[k].rare ? '稀有！池塘里难得一见。' : '' }; }
+const pickFish = () => { if (GAME) { const ks = Object.keys(GAME.info).filter((k) => !GAME.info[k].rare || Math.random() < 0.15), k = GAME.pick ? GAME.pick() : ks[Math.floor(Math.random() * ks.length)]; return { key: k, img: k, rare: !!GAME.info[k].rare, name: GAME.info[k].name, desc: GAME.info[k].rare ? '稀有！池塘里难得一见。' : '' }; }
   const f = FISH[Math.floor(Math.random() * FISH.length)]; return { key: null, img: FISH_IMG[f[0]], rare: f[0] === '星光鱼', name: f[0], desc: f[1] }; };
 /* V2.59.9：转轮（外圈收线、内圈张力）浮在箱盖上，看进度的时候也看得到钓鱼的动作 */
 const placeReel = () => { if (!LID_AT) return; const v = LID_AT.clone().project(H.camera), r = H.renderer.domElement.getBoundingClientRect();
