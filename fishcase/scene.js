@@ -7,7 +7,7 @@ import { makeCard, layeredCard, clusterLayout, platform, imageCard } from 'paper
 import * as EX from 'papercraft/examples/countryside.js';
 import { createLife } from 'papercraft/lib/paper-life.js';
 import { RoundedBoxGeometry } from 'https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { createHarness } from './harness.js?v=02.59.22';
+import { createHarness } from './harness.js?v=02.59.23';
 
 // 这个世界自己的配色：清新的黄绿草地、清透的湖蓝水；箱子是棕色皮革（参考手账封面的质感）
 const C = {
@@ -45,7 +45,7 @@ const popup = (pts, paint, o = {}) => H.popup(pts, paint, { res: RES, ...o });
 const IMG = {};
 await Promise.all(['ground', 'pier', 'leather', 'lining', 'stickers', 'tent', 'fire', 'lantern', 'fisher1', 'fisher2', 'fisher3', 'sign', 'stump', 'mushroom', 'grass', 'flowers1', 'flowers2', 'rock1', 'rock2', 'bushA', 'bushB', 'bushF',
   ...[1, 2, 3, 4].map((i) => 'reed' + i), ...[1, 2, 3, 4, 5, 6, 7, 8].map((i) => 'tree' + i), ...[1, 2, 3, 4].map((i) => 'pine' + i), ...Array.from({ length: 12 }, (_, i) => 'bush' + (i + 1))].map((n) => {
-  const im = new Image(); im.src = new URL('../assets/fishcase/' + n + '.webp?v=02.59.22', import.meta.url).href; IMG[n] = im; return im.decode(); }));
+  const im = new Image(); im.src = new URL('../assets/fishcase/' + n + '.webp?v=02.59.23', import.meta.url).href; IMG[n] = im; return im.decode(); }));
 H.printGround(({ g, X, Z }) => {
   const x0 = Math.min(X(B.x0), X(B.x1)), y0 = Math.min(Z(B.z0), Z(B.z1));
   g.drawImage(IMG.ground, x0, y0, Math.abs(X(B.x1) - X(B.x0)), Math.abs(Z(B.z1) - Z(B.z0)));
@@ -240,7 +240,7 @@ const heroDoll = () => {
 
 // ---- 世界（V2.59.0 换成贴纸图）：栈桥、钓鱼的小人、帐篷篝火、四周的树丛和小物 ----
 let ROD_TIP = null, setPose = () => {};
-const card = (n, height, o = {}) => popup(null, null, { node: imageCard(IMG[n], { height, paper: H.paper, ...(o.card || {}) }), height, ...o });
+const card = (n, height, o = {}) => popup(null, null, { node: imageCard(IMG[n], { height, paper: null /* V2.59.23：去掉纸纹凹凸（法线贴图 + 纤维），贴纸图更干净 */, ...(o.card || {}) }), height, ...o });
 function buildWorld() {
   const T3 = H.THREE;
   // 栈桥：一块铺着木板贴图的厚板，从岸边（z≈9）伸进池塘到小人脚下，下面几根桩子
@@ -258,7 +258,7 @@ function buildWorld() {
       const im = IMG[n], c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext('2d'); x.drawImage(im, 0, 0);
       const d = x.getImageData(0, 0, c.width, c.height).data, w = c.width, h = c.height; let fx = 0, fn = 0, tip = [0, 0], best = -1e9;
       for (let y = 0; y < h; y++) for (let xx = 0; xx < w; xx++) { if (d[(y * w + xx) * 4 + 3] < 200) continue; if (y > h * 0.92) { fx += xx; fn++; } const sc = xx + (h - y) * 0.5; if (sc > best) { best = sc; tip = [xx, y]; } }
-      const H2 = h * K, W2 = w * K, foot = fn ? fx / fn / w : 0.5, node = imageCard(im, { height: H2, paper: H.paper });
+      const H2 = h * K, W2 = w * K, foot = fn ? fx / fn / w : 0.5, node = imageCard(im, { height: H2, paper: null });
       node.position.x = (0.5 - foot) * W2; node.visible = !frames.length;
       hero.add(node); frames.push({ node, tip: [(tip[0] / w - foot) * W2, (1 - tip[1] / h) * H2 - 0.35] });   // 竿尖（白边往里收一点）
     }
@@ -350,19 +350,19 @@ function buildCase() {
      提手 = 厚实的扁皮条，两端往上弯进黄铜椭圆环，环装在带铆钉的小铜座上，皮条两边一道浅色缝线；
      锁扣 = 竖着的圆角铜板 + 中间凸起的锁芯（钥匙孔）+ 上面一片翻起的铜扣舌；皮带从锁扣下面一直包到箱底，两边缝线，带一个铜扣环 */
   { const zf = B.z1 + Tk, LX = W * 0.32, stitchM = new T3.MeshLambertMaterial({ color: '#e8d2b0' }), keyM = new T3.MeshLambertMaterial({ color: '#3a2a14' });
-    const yH = TOP - 2.4, HL = 3.6;
+    const yH = TOP - 2.7, HL = 4.8;   /* V2.59.23：提手放大 */
     const pts = [[-HL, 0.55, 0], [-HL + 0.5, -0.35, 0.45], [-1.6, -0.95, 0.75], [0, -1.05, 0.8], [1.6, -0.95, 0.75], [HL - 0.5, -0.35, 0.45], [HL, 0.55, 0]].map(([x, y, z]) => new T3.Vector3(x, y, z));
     const curve = new T3.CatmullRomCurve3(pts);
-    const hm = add(new T3.TubeGeometry(curve, 48, 0.5, 12), strapM, 0, yH, zf + 0.35); hm.scale.set(1, 1.15, 0.75);   /* 扁一点的厚皮条 */
-    const st = add(new T3.TubeGeometry(curve, 48, 0.07, 4), stitchM, 0, yH + 0.02, zf + 0.35 + 0.36); st.scale.set(0.97, 1.15, 0.75);   /* 正面一道缝线 */
+    const hm = add(new T3.TubeGeometry(curve, 48, 0.68, 12), strapM, 0, yH, zf + 0.45); hm.scale.set(1, 1.3, 0.75);   /* 扁一点的厚皮条 */
+    const st = add(new T3.TubeGeometry(curve, 48, 0.08, 4), stitchM, 0, yH + 0.02, zf + 0.45 + 0.5); st.scale.set(0.97, 1.3, 0.75);   /* 正面一道缝线 */
     for (const sx of [-1, 1]) { const x = sx * (HL + 0.1);
-      add(rbox(1.5, 1.7, 0.4, 0.25), brass, x, yH + 0.8, zf + 0.2); add(rivet, darkBrass, x - 0.45, yH + 1.3, zf + 0.42); add(rivet, darkBrass, x + 0.45, yH + 1.3, zf + 0.42);
-      const ring = add(new T3.TorusGeometry(0.55, 0.18, 10, 20), brass, x, yH + 0.6, zf + 0.45); ring.rotation.y = Math.PI / 2; ring.scale.set(1, 1.25, 1); }
+      add(rbox(1.9, 2.1, 0.45, 0.3), brass, x, yH + 0.95, zf + 0.22); add(rivet, darkBrass, x - 0.55, yH + 1.6, zf + 0.46); add(rivet, darkBrass, x + 0.55, yH + 1.6, zf + 0.46);
+      const ring = add(new T3.TorusGeometry(0.72, 0.22, 10, 20), brass, x, yH + 0.7, zf + 0.55); ring.rotation.y = Math.PI / 2; ring.scale.set(1, 1.25, 1); }
     for (const sx of [-LX, LX]) {
       const top = TOP - 3.0, sh = top - BOT + 0.3; add(rbox(1.7, sh, 0.24, 0.1), strapM, sx, top - sh / 2, zf + 0.12);   /* 皮带：锁扣下面到箱底再往里包一点 */
       for (const dx of [-0.65, 0.65]) add(new T3.BoxGeometry(0.06, sh - 0.4, 0.04), stitchM, sx + dx, top - sh / 2, zf + 0.26);
       add(rbox(1.7, 0.4, 1.4, 0.1), strapM, sx, BOT + 0.2, zf - 0.5);
-      const bk = add(new T3.TorusGeometry(0.55, 0.13, 6, 4), brass, sx, top - 1.6, zf + 0.3); bk.rotation.z = Math.PI / 4; bk.scale.set(1.5, 1, 1);   /* 方形铜扣环 */
+      { const by = top - 1.6, bw = 2.1, bh2 = 1.0, t = 0.2; add(new T3.BoxGeometry(bw, t, t), brass, sx, by + bh2 / 2, zf + 0.33); add(new T3.BoxGeometry(bw, t, t), brass, sx, by - bh2 / 2, zf + 0.33); add(new T3.BoxGeometry(t, bh2 + t, t), brass, sx - bw / 2, by, zf + 0.33); add(new T3.BoxGeometry(t, bh2 + t, t), brass, sx + bw / 2, by, zf + 0.33); add(new T3.BoxGeometry(t * 0.8, bh2, t), brass, sx, by, zf + 0.36); }   /* 方形铜扣环（四条边 + 中间扣针），V2.59.23 修成正的方形 */
       add(rbox(2.3, 3.0, 0.4, 0.3), brass, sx, TOP - 1.7, zf + 0.2);   /* 锁扣底板 */
       add(rbox(1.3, 1.1, 0.35, 0.2), brass, sx, TOP - 2.1, zf + 0.5); add(new T3.BoxGeometry(0.18, 0.45, 0.1), keyM, sx, TOP - 2.1, zf + 0.7);   /* 锁芯 + 钥匙孔 */
       add(rbox(1.5, 1.3, 0.3, 0.25), brass, sx, TOP - 0.55, zf + 0.45); add(rivet, darkBrass, sx, TOP - 0.45, zf + 0.62);   /* 翻起的扣舌 */
@@ -524,7 +524,7 @@ H.onStep((t, dt) => {
     if (st.ten >= 1) lose('线断了……鱼带着鱼钩跑了。再试一次');
     else if (st.prog <= 0 && st.t > 3) lose('鱼挣脱了，游回深水里。再试一次');
     else if (st.prog >= 1) { S = 'done'; reelEl.hidden = true; bob.visible = line.visible = false; shadow.material.opacity = 0; line.material.color.set('#f4eee0'); const f = st.fish;
-      cardEl.innerHTML = `${f.img ? `<img src="assets/fish/${f.img}.webp?v=02.59.22" alt="">` : ''}<b>🎣 钓到了：${f.name}${f.rare ? '<em>稀有</em>' : ''}</b>${f.desc ? `<p>${f.desc}</p>` : ''}<p>要放进鱼缸车厢吗？</p><div><button type="button" data-k="keep">放进鱼缸</button><button type="button" data-k="free">放回池塘</button></div>`; cardEl.hidden = false; say(''); cardEl.fish = f; }
+      cardEl.innerHTML = `${f.img ? `<img src="assets/fish/${f.img}.webp?v=02.59.23" alt="">` : ''}<b>🎣 钓到了：${f.name}${f.rare ? '<em>稀有</em>' : ''}</b>${f.desc ? `<p>${f.desc}</p>` : ''}<p>要放进鱼缸车厢吗？</p><div><button type="button" data-k="keep">放进鱼缸</button><button type="button" data-k="free">放回池塘</button></div>`; cardEl.hidden = false; say(''); cardEl.fish = f; }
   }
   if (line.visible) { const a = lineGeo.attributes.position; a.setXYZ(0, tipP.x, tipP.y, tipP.z); a.setXYZ(1, bob.position.x, bob.position.y + 0.25, bob.position.z); a.needsUpdate = true; }
 });
