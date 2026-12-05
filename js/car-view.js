@@ -6,11 +6,11 @@
   '<div class="carview-body"><div class="carview-car"></div></div>'+
   '<div class="cv-tools" hidden><span class="cv-sel">点选或拖动家具</span><button type="button" data-tool="flip">翻转</button><button type="button" data-tool="front">放到最前</button><button type="button" data-tool="back">放到最后</button><button type="button" data-tool="remove">收起</button><span class="cv-sp"></span><button type="button" data-tool="reset">恢复默认</button></div>'+
   '<div class="cv-tray" hidden><div class="cv-tabs" role="tablist"></div><div class="cv-items"></div></div>'+
-  '<div class="carview-walls" hidden><span class="wl-label">背景墙</span><div class="wl-list" role="radiogroup" aria-label="背景墙"></div></div><p class="carview-tip" aria-live="polite"></p></div>';
+  '<div class="carview-walls" hidden><span class="wl-label">背景墙</span><div class="wl-list" role="radiogroup" aria-label="背景墙"></div></div><div class="carview-walls carview-liv" hidden><span class="wl-label"></span><div class="wl-list lv-list" role="radiogroup"></div></div><p class="carview-tip" aria-live="polite"></p></div>';
  stage.append(overlay);
  const q=s=>overlay.querySelector(s);
  const title=q('h2'),body=q('.carview-car'),tip=q('.carview-tip'),closeBtn=q('.carview-close'),editBtn=q('.cv-edit'),tools=q('.cv-tools'),tray=q('.cv-tray'),tabs=q('.cv-tabs'),trayItems=q('.cv-items'),selLabel=q('.cv-sel');
- const SOON={'library-shelf':'书柜','tv-cart':'游戏机',arcade:'街机',telescope:'望远镜'},OPENERS={telescope:()=>window.openWallpapers?.(),'library-shelf':()=>window.openLibrary?.(),'tv-cart':()=>window.openArcade?.(),arcade:()=>window.openArcade?.(),chalkboard:()=>window.openCafe?.(),counter:()=>window.openCafe?.()};
+ const SOON={'sorting-cabinet':'家书','stamp-board':'家书','library-shelf':'书柜','tv-cart':'游戏机',arcade:'街机',telescope:'望远镜'},OPENERS={telescope:()=>window.openWallpapers?.(),'library-shelf':()=>window.openLibrary?.(),'tv-cart':()=>window.openArcade?.(),arcade:()=>window.openArcade?.(),chalkboard:()=>window.openCafe?.(),'sorting-cabinet':()=>window.openHomeLetters?.(),'stamp-board':()=>window.openHomeLetters?.(),counter:()=>window.openCafe?.()};
  const TIPS={entertainment:'点大书架打开书柜，点电视游戏机或街机打开游戏机。',locomotive:'火车头：锅炉烧得正旺，驾驶室里有仪表、操纵杆和司机座椅。',living:'把鼠标放在小猫小狗身上轻轻来回移动，就能撸它们。',flatbed:'平板货车载着辉光管时钟，点它就是番茄钟。'};
  const ROOM_NAMES={bedroom:'卧室',living:'起居室',postal:'邮政',observation:'观景',cafe:'咖啡',greenhouse:'温室',lab:'实验室',entertainment:'娱乐室'};
  let pets=[],lastFocus=null,curKey=null,curRoom=null,fit=1,editing=false,layout=[],sel=-1,trayTab=null;
@@ -20,9 +20,9 @@
  function renderWallPicker(key){
   const cfg=TRAIN_CARS[key];wallsBar.hidden=!cfg.wallRect;if(!cfg.wallRect)return;
   const cur=trainWalls.get(key);
-  wallList.innerHTML=TRAIN_WALLS.map(w=>'<button type="button" role="radio" class="wl-item" data-wall="'+w.id+'" aria-checked="'+(w.id===cur)+'"><i'+(w.id?' style="background-image:url(assets/walls/'+w.id+'.webp)"':' class="wl-none"')+'></i><span>'+w.name+'</span></button>').join('');
+  const E=window.amsEco;wallList.innerHTML=TRAIN_WALLS.map(w=>{const own=!E||E.wallOwned(key,w.id);return '<button type="button" role="radio" class="wl-item'+(own?'':' wl-lock')+'" data-wall="'+w.id+'" aria-checked="'+(w.id===cur)+'"><i'+(w.id?' style="background-image:url(assets/walls/'+w.id+'.webp)"':' class="wl-none"')+'></i><span>'+w.name+(own?'':' · '+E.WALL_PRICE+'💰')+'</span></button>'}).join('');   /* V2.59.54：没买过的墙标价，点一下买下 */
  }
- wallList.addEventListener('click',e=>{const b=e.target.closest('[data-wall]');if(!b||!curKey)return;trainWalls.set(curKey,b.dataset.wall);if(curRoom)trainWalls.render(curRoom,curKey);renderWallPicker(curKey)});
+ wallList.addEventListener('click',e=>{const b=e.target.closest('[data-wall]');if(!b||!curKey)return;if(window.amsEco&&!window.amsEco.wallOwned(curKey,b.dataset.wall)&&!window.amsEco.buyWall(b.dataset.wall))return;trainWalls.set(curKey,b.dataset.wall);if(curRoom)trainWalls.render(curRoom,curKey);renderWallPicker(curKey)});
 
  // ---------- build ----------
  function build(key){
@@ -73,9 +73,12 @@
  const saveLayout=()=>{trainLayout.set(curKey,layout);drawFurniture()};
 
  // ---------- edit mode ----------
+ const livBar=q('.carview-liv'),livList=q('.lv-list');
+ function renderLiv(){const E=window.amsEco;if(!E)return;livBar.querySelector('.wl-label').textContent=t('eco.livery');livList.innerHTML=E.LIVERIES.map(l=>{const own=E.livOwned(l.id);return '<button type="button" role="radio" class="wl-item'+(own?'':' wl-lock')+'" data-liv="'+l.id+'" aria-checked="'+(E.livery()===l.id)+'"><i style="background:#5f7f7c;filter:'+(l.f||'none')+'"></i><span>'+(l[LANG]||l.en)+(own?'':' · '+E.LIV_PRICE+'💰')+'</span></button>'}).join('')}
+ livList.addEventListener('click',e=>{const b=e.target.closest('[data-liv]');if(b&&window.amsEco?.setLivery(b.dataset.liv))renderLiv()});
  function setEditing(on){
   editing=on;sel=-1;editBtn.setAttribute('aria-pressed',String(on));editBtn.textContent=on?'完成摆放':'摆放家具';
-  overlay.classList.toggle('cv-editing',on);tools.hidden=!on;tray.hidden=!on;
+  overlay.classList.toggle('cv-editing',on);tools.hidden=!on;tray.hidden=!on;livBar.hidden=!on||!window.amsEco;if(on)renderLiv();
   if(curRoom){drawFurniture();if(on)stopPets();else pets.forEach(schedulePetWalk)}
   if(on){trayTab=trayTab&&FURNITURE_CATALOG[trayTab]?trayTab:(FURNITURE_CATALOG[curKey]?curKey:'bedroom');renderTray();updateTools()}
  }
@@ -84,13 +87,16 @@
   const o=layout[sel];selLabel.textContent=o?'已选中：'+(FURNITURE_NAMES[o.src.split('/')[1]]||o.src):'点选或拖动家具';
   tools.querySelectorAll('[data-tool]').forEach(b=>{if(b.dataset.tool!=='reset')b.disabled=!o});
  }
+ /* V2.59.54：从家具盒加家具要花金币（默认摆好的不收钱） */
+ const BIG_FURN=['bed','sofa','counter','arcade','library-shelf','sorting-cabinet','workbench','plant-stand','claw-machine','cake-display','cat-tree','wall-shelves'],furnPrice=n=>BIG_FURN.includes(n)?90:40;
  function renderTray(){
   tabs.innerHTML=Object.keys(FURNITURE_CATALOG).map(k=>'<button type="button" role="tab" data-tab="'+k+'" aria-selected="'+(k===trayTab)+'">'+ROOM_NAMES[k]+'</button>').join('');
-  trayItems.innerHTML=FURNITURE_CATALOG[trayTab].map(n=>'<button type="button" class="cv-piece" data-src="'+trayTab+'/'+n+'" title="添加'+(FURNITURE_NAMES[n]||n)+'"><img src="assets/furniture/'+trayTab+'/'+n+'.webp" alt=""><span>'+(FURNITURE_NAMES[n]||n)+'</span></button>').join('');
+  trayItems.innerHTML=FURNITURE_CATALOG[trayTab].map(n=>'<button type="button" class="cv-piece" data-src="'+trayTab+'/'+n+'" title="添加'+(FURNITURE_NAMES[n]||n)+'"><img src="assets/furniture/'+trayTab+'/'+n+'.webp" alt=""><span>'+(FURNITURE_NAMES[n]||n)+'</span><em class="cv-price">'+furnPrice(n)+'💰</em></button>').join('');
  }
  tabs.addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){trayTab=b.dataset.tab;renderTray()}});
  trayItems.addEventListener('click',e=>{
   const b=e.target.closest('[data-src]');if(!b||!curRoom)return;
+  {const pr=furnPrice(b.dataset.src.split('/')[1]),cs=window.cafe?.state();if(cs){if(cs.coins<pr){tip.textContent='金币不够，还差 '+(pr-cs.coins);return}cs.coins-=pr;window.cafe.save();window.sfx?.buy?.()}}
   const [x0,,x1,y1]=TRAIN_CARS[curKey].opening,img=b.querySelector('img'),w=img.naturalWidth||120;
   layout.push({src:b.dataset.src,x:Math.round((x0+x1)/2-w/2),b:y1-12,flip:false});sel=layout.length-1;saveLayout();updateTools();
   tip.textContent='已添加，拖动它放到想要的位置。';

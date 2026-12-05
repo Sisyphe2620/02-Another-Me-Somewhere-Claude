@@ -4,6 +4,9 @@
 ## 本仓库说明
 `Sisyphe2620/02-Another-Me-Somewhere-Claude` 是从 `Another-Me-Somewhere` 导入的独立副本，由 Claude 接手开发，与 ChatGPT/Codex 仓库并行、互不合并，用于对比效果。下方 V2.9.2 及以前的记录是导入时的历史。
 
+## V2.59.54 · 金币豆子出口（已提交 main）
+- economy.js + 各玩法钩子。测试：仅语法检查，未在浏览器运行。下一步：用户试玩；出 ST-R / T-14 图后做车厢升级。
+
 ## V2.59.49 · 钓鱼场池塘对岸深蓝（已提交 main）
 - 测试：仅语法检查，未看画面。
 

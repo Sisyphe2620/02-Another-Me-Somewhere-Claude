@@ -140,7 +140,7 @@ const trainMotion=(()=>{
  let stationDist=null,pendingBrake=false,stationName='',stationKind='';
  // 两种车站：small 番茄钟途经的小站（station.webp）；big 整点大站（station-big.webp 或 assets/stations/station-NN.webp）
  const SMALL_SIGNS={main:[46.4,44.6,20,7.6],next:[84.2,42.5,10.9,5.3]},BIG_SIGNS={main:[8.89,53.22,44,7],next:[64.44,69.05,13.78,4.2]};
- function setupStation(opt){
+ function setupStation(opt){if(opt.kind==='big'&&opt.img)opt.img=window.amsEco?.stationImg?.(opt.name,opt.img)||opt.img;   /* V2.59.54：修缮完成的车站换新图 */
   const im=stationEl.querySelector('.st-img'),m=stationEl.querySelector('.st-main'),nx=stationEl.querySelector('.st-next');
   const place=u=>[[m,u.main],[nx,u.next]].forEach(([el,r])=>{if(!r){el.style.display='none';return}el.style.display='';Object.assign(el.style,{left:r[0]+'%',top:r[1]+'%',width:r[2]+'%',height:r[3]+'%'})});
   stationKind=opt.kind==='big'?'big':'small';stationEl.classList.toggle('small',stationKind==='small');

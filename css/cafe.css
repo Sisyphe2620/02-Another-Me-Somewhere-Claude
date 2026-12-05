@@ -147,3 +147,19 @@
 .ws-bubble.pop{animation:wsPop .45s cubic-bezier(.3,1.6,.5,1) both}
 @keyframes wsPop{from{opacity:0;scale:.4}to{opacity:1;scale:1}}
 @media(prefers-reduced-motion:reduce){.ws-bubble.pop{animation:none}}
+/* V2.59.54 金币与豆子出口：家书弹窗、明信片、车站修缮进度条、各处价格 */
+.eco-pop{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;background:#1d2f2e99}
+.eco-pop[hidden]{display:none}
+.eco-pop .cf-paper{max-height:80vh;width:min(520px,92vw)}
+.eco-post{display:flex;gap:16px;align-items:center}
+.eco-card{flex:none;width:150px;padding:8px 8px 6px;background:#fffdf6;border-radius:4px;box-shadow:0 0 0 1px #d9c9a6,0 4px 10px #0002;rotate:-3deg;text-align:center;font:600 13px "Songti SC",Georgia,serif;color:#6b4a2a}
+.eco-card img{display:block;width:100%;height:96px;object-fit:contain;background:#e8f1ea;border-radius:2px;margin-bottom:4px}
+.eco-bar{height:10px;border-radius:5px;background:#eadfc6;overflow:hidden;margin:6px 0}
+.eco-bar i{display:block;height:100%;background:linear-gradient(90deg,#e2a54a,#c9753a);border-radius:5px}
+.eco-roast p{margin:4px 0 8px}
+.fm-coin::before,.cv-price::before{content:'💰';font-size:.85em;margin-right:1px}
+.fm-coin::before{content:''}
+.cv-price{display:block;font-style:normal;font-size:11px;color:#8a6a2a}
+.cv-price::before{content:''}
+.wl-item.wl-lock i{opacity:.55}
+.wl-item.wl-lock span{color:#8a6a2a}

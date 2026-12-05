@@ -38,20 +38,21 @@
  stall.render=()=>{
   coins(stall);const id=stallItem(),s=st();if(!id){stall.body.innerHTML='<p class="cf-empty">列车已经出发了。</p>';return}
   const g=ING[id];if(s.stall.key!==stallKey())s.stall={key:stallKey(),n:0};
-  const left=STALL_MAX-s.stall.n,uses=LAB.filter(r=>r[0]===id||r[1]===id).length;
+  const MAXN=STALL_MAX+(window.amsEco?.stallBonus?.(g.from)||0),left=MAXN-s.stall.n,uses=LAB.filter(r=>r[0]===id||r[1]===id).length;
   stall.el.querySelector('.pb-sub').textContent=HOUR_STATIONS[g.from]+' · 本地特产';
   stall.body.innerHTML=`<div class="pb-card ws-stallcard">${ingSvg(id,120)}<div><h3>${g.name}</h3><p>${g.desc}</p><p class="ws-meta">每份 ${g.price} 金币 · 这一站还能买 ${left} 份 · 实验室里能用在 ${uses} 种配方</p><p class="ws-meta">你有 ${s.inv[id]||0} 份</p><button class="fp-btn" data-buy ${left?'':'disabled'}>${left?'买一份':'今天这站买完了'}</button></div></div>`;
   const cup=window.cupCollect?.stallCup(g.from,stallKey());
   if(cup)stall.body.insertAdjacentHTML('beforeend',`<div class="pb-card ws-stallcard ws-cupdeal">${window.cupCollect.cupImg(cup.id,96)}<div><h3>今天摊上有一只古董杯：${cup.name}</h3><p>${cup.desc}</p><p class="ws-meta">${cup.price} 金币 · 效果：${window.cupCollect.PERKS[cup.perk]} · 错过要等下次碰运气</p><button class="fp-btn" data-buycup="${cup.id}">买下这只杯子</button></div></div>`),stall.body.querySelector('[data-buycup]').onclick=e=>{if(window.cupCollect.buyCup(e.target.dataset.buycup))stall.render()};
   beanTrade(g.from);
-  stall.body.querySelector('[data-buy]').onclick=()=>{const s=st();if(s.coins<g.price){toast('金币不够，还差 '+(g.price-s.coins));return}if(s.stall.n>=STALL_MAX)return;window.sfx?.buy();s.coins-=g.price;s.stall.n++;add(id);save();stall.render();toast('买到一份'+g.name)};
+  if(window.amsEco){window.amsEco._stall=stall;window.amsEco.stallExtra(stall.body,g.from)}   /* V2.59.54：明信片、车站修缮 */
+  stall.body.querySelector('[data-buy]').onclick=()=>{const s=st();if(s.coins<g.price){toast('金币不够，还差 '+(g.price-s.coins));return}if(s.stall.n>=STALL_MAX+(window.amsEco?.stallBonus?.(g.from)||0))return;window.sfx?.buy();s.coins-=g.price;s.stall.n++;add(id);save();stall.render();toast('买到一份'+g.name)};
  };
  // ---------- 站台收豆：每座站高价收一种豆，其他按普通价；也可以用豆子换这一站的特产 ----------
  const BEAN_PRICE={arabica:1.5,robusta:1,cacao:2,geisha:4};
  const STATION_WANT=['arabica','robusta','geisha','cacao','geisha','arabica','robusta','cacao','arabica','geisha','cacao','robusta'];
  const SWAP_COST=10;
  // 每一站收豆有上限：40 颗，地下每间储藏室多收 5 颗（让卖豆成为每小时到站的小仪式，而不是一次清仓）
- const buyCap=()=>40+5*Object.values(window.farm?.state()?.col?.rooms||{}).filter(t=>t==='store').length;
+ const buyCap=()=>40+(window.amsEco?.capBonus?.(stationIdx())||0)+5*Object.values(window.farm?.state()?.col?.rooms||{}).filter(t=>t==='store').length;
  function beanTrade(i){
   const F=window.farm;if(!F)return;const fs=F.state(),want=STATION_WANT[i],V=F.VARIETY,s=st();
   s.stall.swap=s.stall.swap||0;s.stall.sold=s.stall.sold||0;const left=Math.max(0,buyCap()-s.stall.sold);
