@@ -6,7 +6,7 @@ import * as P2 from 'papercraft/lib/paperkit-2d.js';
 import { makeCard, layeredCard, clusterLayout, platform, imageCard } from 'papercraft/lib/paperkit-3d.js';
 import * as EX from 'papercraft/examples/countryside.js';
 import { createLife } from 'papercraft/lib/paper-life.js';
-import { createHarness } from './harness.js?v=02.59.8';
+import { createHarness } from './harness.js?v=02.59.9';
 
 // 这个世界自己的配色：清新的黄绿草地、清透的湖蓝水；箱子是棕色皮革（参考手账封面的质感）
 const C = {
@@ -38,7 +38,7 @@ const popup = (pts, paint, o = {}) => H.popup(pts, paint, { res: RES, ...o });
 const IMG = {};
 await Promise.all(['ground', 'pier', 'leather', 'lining', 'stickers', 'tent', 'fire', 'lantern', 'fisher1', 'fisher2', 'fisher3', 'sign', 'stump', 'mushroom', 'grass', 'flowers1', 'flowers2', 'rock1', 'rock2', 'bushA', 'bushB', 'bushF',
   ...[1, 2, 3, 4].map((i) => 'reed' + i), ...[1, 2, 3, 4, 5, 6, 7, 8].map((i) => 'tree' + i), ...[1, 2, 3, 4].map((i) => 'pine' + i), ...Array.from({ length: 12 }, (_, i) => 'bush' + (i + 1))].map((n) => {
-  const im = new Image(); im.src = new URL('../assets/fishcase/' + n + '.webp?v=02.59.8', import.meta.url).href; IMG[n] = im; return im.decode(); }));
+  const im = new Image(); im.src = new URL('../assets/fishcase/' + n + '.webp?v=02.59.9', import.meta.url).href; IMG[n] = im; return im.decode(); }));
 H.printGround(({ g, X, Z }) => {
   const x0 = Math.min(X(B.x0), X(B.x1)), y0 = Math.min(Z(B.z0), Z(B.z1));
   g.drawImage(IMG.ground, x0, y0, Math.abs(X(B.x1) - X(B.x0)), Math.abs(Z(B.z1) - Z(B.z0)));
@@ -293,6 +293,7 @@ function buildWorld() {
 }
 
 // ---- 箱子（V2.59.0 换成贴图）：皮革箱壁、立在后面的箱盖（地图内衬）、黄铜包角、正面一条旅行贴纸 ----
+let LID_AT = null;
 function buildCase() {
   const T3 = H.THREE, g = new T3.Group();
   const tx = (im, rx = 1, ry = 1) => { const t = new T3.Texture(im); t.colorSpace = T3.SRGBColorSpace; t.wrapS = t.wrapT = T3.RepeatWrapping; t.repeat.set(rx, ry); t.needsUpdate = true; return t; };
@@ -304,7 +305,7 @@ function buildCase() {
   wall(W + Tk * 2, Tk, 0, B.z0 - Tk / 2); wall(W + Tk * 2, Tk, 0, B.z1 + Tk / 2, new T3.MeshLambertMaterial({ map: tx(IMG.stickers) }));   // V2.59.2：正面整面就是那张贴纸皮面（图本身带包角和缝线，和箱壁比例几乎一样）
   /* V2.59.7：左右两面箱壁之前被上一行的 // 注释吃掉了，所以侧面是空的 */ wall(Tk, D2, B.x0 - Tk / 2, (B.z0 + B.z1) / 2); wall(Tk, D2, B.x1 + Tk / 2, (B.z0 + B.z1) / 2);
   // V2.59.5：四边箱沿：一圈深色皮包边压在箱壁顶上（左右两边之前从正面几乎看不出边）
-  { const rimM = leatherBox(1, 0.7, 1).map((m) => { m.color = new T3.Color('#a0623a'); return m; }), RT = Tk + 0.7, RH = 0.7;
+  { const rimM = leatherBox(1, 0.7, 1).map((m) => { m.color = new T3.Color('#dcc0a0'); return m; }), RT = Tk + 0.7, RH = 0.7;
     for (const [w, d, x, z] of [[W + Tk * 2 + 0.7, RT, 0, B.z0 - Tk / 2], [W + Tk * 2 + 0.7, RT, 0, B.z1 + Tk / 2], [RT, D2 + Tk * 2, B.x0 - Tk / 2, (B.z0 + B.z1) / 2], [RT, D2 + Tk * 2, B.x1 + Tk / 2, (B.z0 + B.z1) / 2]]) {
       const m = new T3.Mesh(new T3.BoxGeometry(w, RH, d), rimM); m.position.set(x, H0 - 0.4 + RH / 2 - 0.05, z); m.castShadow = true; g.add(m); } }
   for (const [x, z] of [[B.x0 - Tk / 2, B.z0 - Tk / 2], [B.x1 + Tk / 2, B.z0 - Tk / 2], [B.x0 - Tk / 2, B.z1 + Tk / 2], [B.x1 + Tk / 2, B.z1 + Tk / 2]]) { const m = new T3.Mesh(new T3.BoxGeometry(Tk * 1.6, H0 * 0.5, Tk * 1.6), brass); m.position.set(x, H0 - 0.9, z); g.add(m); const m2 = m.clone(); m2.position.y = BOT + 0.9; g.add(m2); }
@@ -313,6 +314,7 @@ function buildCase() {
   const LW = W + Tk * 2, lidH = LW * IMG.lining.naturalHeight / IMG.lining.naturalWidth, lid = new T3.Group(); lid.position.set(0, H0 - 0.4, B.z0 - Tk); lid.rotation.x = -0.32;
   const lm = leatherBox(LW, lidH, Tk * 0.8); lm[4] = new T3.MeshLambertMaterial({ map: tx(IMG.lining) });
   const lidM = new T3.Mesh(new T3.BoxGeometry(LW, lidH, Tk * 0.8), lm); lidM.position.set(0, lidH / 2, -Tk * 0.4); lidM.castShadow = true; lid.add(lidM); g.add(lid);
+  g.updateMatrixWorld(true); LID_AT = lidM.getWorldPosition(new T3.Vector3());   /* V2.59.9：收线转轮浮在箱盖上 */
 
   H.scene.add(g);
 }
@@ -323,7 +325,6 @@ if (!flags.TEST) {
   life.flock({ size: 4, height: 6, colors: ['#f6f1e6', '#e9e2d4'] });
   life.flyers({ count: 7, colors: ['#fff6e0', '#f6c64a', '#f2a0b4'], anchors: LIFE.flowers.slice(0, 7), roam: 1.4 });
   life.puffs({ at: [[-10.6, 1.6, 10.6]], perEmitter: 3, life: 4, rise: 0.4, size: [0.2, 0.4], colors: ['#f3e8d2', '#ece0c8'] });
-  life.cloudShadows({ count: 6, size: [18, 30], alpha: 0.2, speed: 0.45 });   // V2.58.3：云影更大更明显
   life.reset(H.target);
   H.onStep((t, dt) => life.update(dt, H.target));
   H.onRestart(() => life.reset(H.target));
@@ -335,38 +336,67 @@ for (let i = 0; i < 7; i++) { const m = new T3.Mesh(new T3.RingGeometry(0.85, 1,
 const placeRipple = (r) => { const a = Math.random() * 6.283, k = Math.sqrt(Math.random()) * 0.8; r.x = POND.x + Math.cos(a) * POND.rx * k; r.z = POND.z + Math.sin(a) * POND.rz * k; r.t = 0; };
 ripples.forEach(placeRipple);
 
-// V2.58.3 水面的云朵倒影：池塘形状里一层淡白云，慢慢飘、跟着水波轻轻晃
-const refl = (() => {
-  const TW = 512, TH = 256, tile = document.createElement('canvas'); tile.width = TW; tile.height = TH;
-  { const x = tile.getContext('2d'); for (let i = 0; i < 9; i++) { const cx = Math.random() * TW, cy = 40 + Math.random() * (TH - 80), r = 30 + Math.random() * 50;
-      for (const dx of [-TW, 0, TW]) for (let k = 0; k < 5; k++) { const px = cx + dx + (k - 2) * r * 0.45, py = cy + Math.sin(k * 1.7) * r * 0.18, rr = r * (0.55 + 0.3 * Math.sin(k + i));
-        const g = x.createRadialGradient(px, py, 0, px, py, rr); g.addColorStop(0, 'rgba(255,255,255,.9)'); g.addColorStop(0.6, 'rgba(255,255,255,.5)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.beginPath(); x.arc(px, py, rr, 0, 7); x.fill(); } } }
-  const W = 384, Hh = Math.round(W * POND.rz / POND.rx), c = document.createElement('canvas'); c.width = W; c.height = Hh; const x = c.getContext('2d');
-  const tex = new T3.CanvasTexture(c); tex.colorSpace = T3.SRGBColorSpace;
-  const m = new T3.Mesh(new T3.PlaneGeometry(POND.rx * 2.2, POND.rz * 2.2), new T3.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.42, depthWrite: false }));
-  m.rotation.x = -Math.PI / 2; m.position.set(POND.x, 0.04, POND.z); H.scene.add(m);
-  const pts = pondPts(0.96).map(([px, pz]) => [(px - POND.x) / (POND.rx * 2.2) * W + W / 2, (pz - POND.z) / (POND.rz * 2.2) * Hh + Hh / 2]);
-  return (t) => { x.clearRect(0, 0, W, Hh); x.save(); x.beginPath(); pts.forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b))); x.closePath(); x.clip();
-    const off = (t * 6) % TW, wob = Math.sin(t * 1.3) * 2;
-    for (let yy = 0; yy < Hh; yy += 8) { const sx = (off + Math.sin(t * 2 + yy * 0.09) * 3 + TW) % TW, sy = (yy / Hh) * TH;   // 一条条横带错开一点 = 水波晃动
-      x.drawImage(tile, sx, sy, Math.min(TW - sx, W), TH / Hh * 8, 0, yy + wob * 0, Math.min(TW - sx, W), 8); if (TW - sx < W) x.drawImage(tile, 0, sy, W - (TW - sx), TH / Hh * 8, TW - sx, yy, W - (TW - sx), 8); }
-    x.restore(); tex.needsUpdate = true; };
+// V2.59.9 天上的云：同一组云形贴图，一份画在水面当倒影（蓝色水面），一份画成整片地面上的云影，两边一起往左飘
+const CLOUD_V = 0.45;   /* 云每秒往左飘多少（世界单位） */
+const cloudSprite = (seed, dark) => { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const x = c.getContext('2d'); let r = seed;
+  const rnd = () => ((r = (r * 9301 + 49297) % 233280) / 233280);
+  const puffs = Array.from({ length: 7 }, (_, i) => [40 + i * 29 + rnd() * 10, 78 - Math.sin(i / 6 * Math.PI) * 26 - rnd() * 10, 22 + Math.sin(i / 6 * Math.PI) * 18 + rnd() * 8]);
+  if (dark) { x.filter = 'blur(6px)'; x.fillStyle = '#fff'; for (const [px, py, pr] of puffs) { x.beginPath(); x.arc(px, py, pr, 0, 7); x.fill(); } x.fillRect(40, 70, 176, 30); return c; }
+  x.fillStyle = '#d6e6f2'; for (const [px, py, pr] of puffs) { x.beginPath(); x.arc(px, py + 5, pr, 0, 7); x.fill(); } x.fillRect(40, 76, 176, 26);   /* 底下一层淡蓝灰 = 云的暗面 */
+  x.fillStyle = '#ffffff'; for (const [px, py, pr] of puffs) { x.beginPath(); x.arc(px, py, pr * 0.94, 0, 7); x.fill(); } x.fillRect(42, 72, 172, 24);
+  return c; };
+const CLOUDS = Array.from({ length: 6 }, (_, i) => ({ x: B.x0 + (i + Math.random() * 0.6) * (B.x1 - B.x0 + 24) / 6, z: B.z0 + 2 + Math.random() * (B.z1 - B.z0 - 4), w: 12 + Math.random() * 9, lit: cloudSprite(11 + i * 37), sh: cloudSprite(11 + i * 37, true) }));
+const moveClouds = (dt) => { for (const c of CLOUDS) { c.x -= CLOUD_V * dt; if (c.x < B.x0 - 18) c.x += B.x1 - B.x0 + 36; } };
+// 地面上的云影：一张盖满箱内地面的画布，水面、草地都会被扫过
+const shadowLayer = (() => {
+  const PPU = 10, W = (B.x1 - B.x0) * PPU, Hh = (B.z1 - B.z0) * PPU, c = document.createElement('canvas'); c.width = W; c.height = Hh; const x = c.getContext('2d');
+  const tex = new T3.CanvasTexture(c), m = new T3.Mesh(new T3.PlaneGeometry(B.x1 - B.x0, B.z1 - B.z0), new T3.MeshBasicMaterial({ color: '#0f1e2e', alphaMap: tex, transparent: true, opacity: 0.26, depthWrite: false }));
+  m.rotation.x = -Math.PI / 2; m.position.set((B.x0 + B.x1) / 2, 0.08, (B.z0 + B.z1) / 2); m.renderOrder = 2; H.scene.add(m);
+  return () => { x.fillStyle = '#000'; x.fillRect(0, 0, W, Hh); x.globalCompositeOperation = 'lighter';
+    for (const c of CLOUDS) { const cw = c.w * PPU, ch = cw / 2; x.drawImage(c.sh, (c.x + 6 - B.x0) * PPU - cw / 2, (c.z + 3 - B.z0) * PPU - ch / 2, cw, ch); }
+    x.globalCompositeOperation = 'source-over';   /* alphaMap：黑 = 不遮，白 = 影子 */
+    tex.needsUpdate = true; };
 })();
+// 水面：遮罩直接从地面贴图里认出水的像素（蓝绿色），所以倒影正好铺满整片水，左边不会被切掉
+const refl = (() => {
+  const im = IMG.ground, gw = 400, gh = Math.round(gw * im.naturalHeight / im.naturalWidth), gc = document.createElement('canvas'); gc.width = gw; gc.height = gh; const gx = gc.getContext('2d', { willReadFrequently: true }); gx.drawImage(im, 0, 0, gw, gh);
+  const d = gx.getImageData(0, 0, gw, gh); let x0 = gw, x1 = 0, y0 = gh, y1 = 0;
+  for (let i = 0; i < gw * gh; i++) { const r = d.data[i * 4], gg = d.data[i * 4 + 1], b = d.data[i * 4 + 2], w = b - r > 30 && b > 90; d.data[i * 4] = d.data[i * 4 + 1] = d.data[i * 4 + 2] = 255; d.data[i * 4 + 3] = w ? 255 : 0;
+    if (w) { const px = i % gw, py = (i / gw) | 0; if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py; } }
+  gx.putImageData(d, 0, 0); x0 = Math.max(0, x0 - 2); y0 = Math.max(0, y0 - 2); x1 = Math.min(gw, x1 + 3); y1 = Math.min(gh, y1 + 3);
+  const SC = 3, W = (x1 - x0) * SC, Hh = (y1 - y0) * SC, c = document.createElement('canvas'); c.width = W; c.height = Hh; const x = c.getContext('2d');
+  const wx = (px) => B.x0 + px / gw * (B.x1 - B.x0), wz = (py) => B.z0 + py / gh * (B.z1 - B.z0), ww = wx(x1) - wx(x0), wd = wz(y1) - wz(y0), ppu = W / ww;
+  const tex = new T3.CanvasTexture(c); tex.colorSpace = T3.SRGBColorSpace;
+  const m = new T3.Mesh(new T3.PlaneGeometry(ww, wd), new T3.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
+  m.rotation.x = -Math.PI / 2; m.position.set((wx(x0) + wx(x1)) / 2, 0.04, (wz(y0) + wz(y1)) / 2); H.scene.add(m);
+  const cx0 = wx(x0), cz0 = wz(y0);
+  return (t) => { x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, W, Hh);
+    const g = x.createLinearGradient(0, 0, 0, Hh); g.addColorStop(0, 'rgba(120,196,240,.62)'); g.addColorStop(1, 'rgba(36,120,200,.6)'); x.fillStyle = g; x.fillRect(0, 0, W, Hh);   /* 清亮的蓝 */
+    x.globalAlpha = 0.72; for (const cl of CLOUDS) { const cw = cl.w * ppu, ch = cw / 2, px = (cl.x - cx0) * ppu, pz = (cl.z - cz0) * ppu + Math.sin(t * 1.3 + cl.x) * 1.5;
+      x.save(); x.translate(px, pz); x.scale(1, -1); x.drawImage(cl.lit, -cw / 2, -ch / 2, cw, ch); x.restore(); }   /* 倒影上下翻过来 */
+    x.globalAlpha = 1; x.globalCompositeOperation = 'destination-in'; x.drawImage(gc, x0, y0, x1 - x0, y1 - y0, 0, 0, W, Hh);
+    tex.needsUpdate = true; };
+})();
+H.onStep((t, dt) => { moveClouds(dt); shadowLayer(); });
 
 // ---- 钓鱼（占位玩法） ----
 const ui = document.createElement('div'); ui.className = 'fc-ui'; document.body.append(ui);
-ui.innerHTML = `<div class="fc-tip"></div><div class="fc-meter" hidden><div class="fc-lab">收线</div><div class="fc-prog"><i></i></div><div class="fc-lab">鱼线张力</div><div class="fc-ten"><i></i></div></div><div class="fc-reel" hidden><div class="fc-spool"><i class="fc-knob"></i></div><small>转动转轮收线</small></div><div class="fc-card" hidden></div>`;
-const tipEl = ui.querySelector('.fc-tip'), meter = ui.querySelector('.fc-meter'), prog = ui.querySelector('.fc-prog i'), ten = ui.querySelector('.fc-ten i'), reelEl = ui.querySelector('.fc-reel'), spool = ui.querySelector('.fc-spool'), cardEl = ui.querySelector('.fc-card');
+ui.innerHTML = `<div class="fc-tip"></div><div class="fc-reel" hidden><svg viewBox="0 0 200 200"><circle class="fc-rb" cx="100" cy="100" r="92"/><circle class="fc-rp" cx="100" cy="100" r="92" pathLength="100"/><circle class="fc-rb" cx="100" cy="100" r="80"/><circle class="fc-rt" cx="100" cy="100" r="80" pathLength="100"/></svg><div class="fc-spool"><i class="fc-knob"></i></div><small>外圈收线 · 内圈张力</small></div><div class="fc-card" hidden></div>`;
+const tipEl = ui.querySelector('.fc-tip'), prog = ui.querySelector('.fc-rp'), ten = ui.querySelector('.fc-rt'), reelEl = ui.querySelector('.fc-reel'), spool = ui.querySelector('.fc-spool'), cardEl = ui.querySelector('.fc-card');
 const say = (s) => { tipEl.textContent = s; };
 const bob = new T3.Group(); { const a = new T3.Mesh(new T3.SphereGeometry(0.28, 12, 10, 0, 6.283, 0, 1.6), new T3.MeshLambertMaterial({ color: '#e24a3a' })), b = new T3.Mesh(new T3.SphereGeometry(0.28, 12, 10, 0, 6.283, 1.6, 1.6), new T3.MeshLambertMaterial({ color: '#fbf4e2' })); bob.add(a, b); }
 bob.visible = false; H.scene.add(bob);
 const lineGeo = new T3.BufferGeometry().setFromPoints([new T3.Vector3(), new T3.Vector3()]), line = new T3.Line(lineGeo, new T3.LineBasicMaterial({ color: '#f4eee0' })); line.visible = false; H.scene.add(line);
 const shadow = new T3.Mesh(new T3.CircleGeometry(1, 24), new T3.MeshBasicMaterial({ color: '#1d4f55', transparent: true, opacity: 0, depthWrite: false })); shadow.rotation.x = -Math.PI / 2; shadow.scale.set(1.3, 0.55, 1); H.scene.add(shadow);
+const FISH_IMG = { 小鲫鱼: 'striped-perch', 金鳟: 'arctic-char', 花斑鲤: 'koi', 咖啡鲶: 'mushroom-catfish', 星光鱼: 'star-fish' };
 const FISH = [['小鲫鱼', '池塘里最常见的小鱼，银灰色，一受惊就钻进水草。'], ['金鳟', '鳞片在阳光下闪着金色，喜欢清凉的深水。'], ['花斑鲤', '身上有橘红色的花斑，慢悠悠地游，力气却很大。'], ['咖啡鲶', '颜色像一颗烘好的咖啡豆，总在栈桥下打盹。'], ['星光鱼', '只在晴天的池塘里出没，背上有一粒小小的光点。']];
 // 在游戏里打开时，用游戏的鱼表（钓到的鱼会放进鱼缸车厢）
 const GAME = (() => { try { return window.parent !== window && window.parent.amsFish ? window.parent.amsFish : null; } catch { return null; } })();
-const pickFish = () => { if (GAME) { const ks = Object.keys(GAME.info).filter((k) => !GAME.info[k].rare || Math.random() < 0.15), k = ks[Math.floor(Math.random() * ks.length)]; return { key: k, rare: !!GAME.info[k].rare, name: GAME.info[k].name, desc: GAME.info[k].rare ? '稀有！池塘里难得一见。' : '已经放进鱼缸车厢了。' }; }
-  const f = FISH[Math.floor(Math.random() * FISH.length)]; return { key: null, rare: f[0] === '星光鱼', name: f[0], desc: f[1] }; };
+const pickFish = () => { if (GAME) { const ks = Object.keys(GAME.info).filter((k) => !GAME.info[k].rare || Math.random() < 0.15), k = ks[Math.floor(Math.random() * ks.length)]; return { key: k, img: k, rare: !!GAME.info[k].rare, name: GAME.info[k].name, desc: GAME.info[k].rare ? '稀有！池塘里难得一见。' : '' }; }
+  const f = FISH[Math.floor(Math.random() * FISH.length)]; return { key: null, img: FISH_IMG[f[0]], rare: f[0] === '星光鱼', name: f[0], desc: f[1] }; };
+/* V2.59.9：转轮（外圈收线、内圈张力）浮在箱盖上，看进度的时候也看得到钓鱼的动作 */
+const placeReel = () => { if (!LID_AT) return; const v = LID_AT.clone().project(H.camera), r = H.renderer.domElement.getBoundingClientRect();
+  const x = r.left + (v.x + 1) / 2 * r.width, y = r.top + (1 - v.y) / 2 * r.height; reelEl.style.left = Math.min(innerWidth - 95, Math.max(95, x)) + 'px'; reelEl.style.top = Math.min(innerHeight - 110, Math.max(95, y)) + 'px'; };
 /* V2.59.8 转轮收线：手指/鼠标绕转轮中心转（两个方向都算），或滚鼠标滚轮；转得越快收得越快。
    鱼会交替"挣扎/累了"：挣扎时还猛转，张力涨满就断线；咬钩自动钓住，1.6 秒内不开始转鱼就跑 */
 let rAng = 0, rAcc = 0, wAcc = 0, rp = null;
@@ -376,18 +406,20 @@ reelEl.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropag
 reelEl.addEventListener('pointermove', (e) => { if (!rp || e.pointerId !== rp.id) return; const a = reelAng(e); if (a === null) { rp.a = null; return; } if (rp.a !== null) { const d = ((a - rp.a + 3 * Math.PI) % (2 * Math.PI)) - Math.PI; spin(d); } rp.a = a; });
 const endReel = (e) => { if (rp && e.pointerId === rp.id) rp = null; }; reelEl.addEventListener('pointerup', endReel); reelEl.addEventListener('pointercancel', endReel);
 addEventListener('wheel', (e) => { if (S !== 'fight') return; e.preventDefault(); const k = e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? 400 : 1; spin(Math.sign(e.deltaY || 1) * Math.min(Math.abs(e.deltaY * k), 100) / 100 * 0.9, true); }, { passive: false });
-function lose(msg) { say(msg); S = 'idle'; meter.hidden = reelEl.hidden = true; bob.visible = line.visible = false; shadow.material.opacity = 0; line.material.color.set('#f4eee0'); rp = null; }
+function lose(msg) { say(msg); S = 'idle'; reelEl.hidden = true; bob.visible = line.visible = false; shadow.material.opacity = 0; line.material.color.set('#f4eee0'); rp = null; }
 function hook(at) { const fish = pickFish(); fish.power = fish.rare ? 1.4 : 0.85 + Math.random() * 0.3;
   S = 'fight'; st = { at, prog: 0.12, ten: 0.1, v: 0, t: 0, pull: false, pt: 2.2, started: 0, fish, home: new T3.Vector3() }; rAcc = wAcc = 0;
-  meter.hidden = reelEl.hidden = false; meter.classList.remove('pull'); say('咬钩了！快转动转轮收线'); }
+  reelEl.hidden = false; reelEl.classList.remove('pull', 'hot'); placeReel(); say('咬钩了！快转动转轮收线'); }
 let S = 'idle', st = {}, tmp = new T3.Vector3();
 const raycaster = new T3.Raycaster(), plane = new T3.Plane(new T3.Vector3(0, 1, 0), -0.05);
 function groundHit(e) { const r = H.renderer.domElement.getBoundingClientRect(); raycaster.setFromCamera(new T3.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), H.camera); const p = new T3.Vector3(); return raycaster.ray.intersectPlane(plane, p) ? p : null; }
-function reset() { S = 'idle'; bob.visible = line.visible = false; shadow.material.opacity = 0; meter.hidden = reelEl.hidden = true; line.material.color.set('#f4eee0'); say('点池塘里的任意一处，把鱼线抛过去'); }
+cardEl.addEventListener('click', (e) => { const b = e.target.closest('[data-k]'); if (!b || S !== 'done') return; const f = cardEl.fish, keep = b.dataset.k === 'keep';
+  if (keep) { try { if (GAME && f.key) GAME.add(f.key); } catch {} } cardEl.hidden = true; reset(); say(keep ? (GAME ? `${f.name}放进鱼缸车厢了` : `${f.name}放进鱼缸了（试玩页不存档）`) : `${f.name}游回池塘里了`); });
+function reset() { S = 'idle'; bob.visible = line.visible = false; shadow.material.opacity = 0; reelEl.hidden = true; line.material.color.set('#f4eee0'); say('点池塘里的任意一处，把鱼线抛过去'); }
 function cast(p) { S = 'cast'; st = { t: 0, to: p.clone(), from: new T3.Vector3() }; ROD_TIP.getWorldPosition(st.from); bob.visible = line.visible = true; say('等一等……看着浮漂'); }
 H.renderer.domElement.addEventListener('pointerdown', (e) => {
   if (S === 'idle') { const p = groundHit(e); if (p && inPond(p.x, p.z, 0.9)) cast(p); else if (p) say('要抛进池塘里才行'); }
-  else if (S === 'done') { cardEl.hidden = true; reset(); }
+
 });
 H.onStep((t, dt) => {
   setPose(S === 'cast' ? 1 : S === 'fight' ? 2 : 0);
@@ -408,16 +440,15 @@ H.onStep((t, dt) => {
     if (st.pull) { st.ten += ((0.12 * P + st.v * 0.32) - (st.v < 0.3 ? 0.45 : 0)) * dt; st.prog -= 0.04 * P * dt; }
     else { st.ten += (st.v > 3 ? 0.12 : -0.3) * dt; st.prog += (st.v * 0.085 / P - (st.started && st.v < 0.2 ? 0.03 : 0)) * dt; }
     st.ten = Math.max(0, st.ten); st.prog = Math.min(1, st.prog);
-    prog.style.width = Math.max(0, st.prog) * 100 + '%'; ten.style.width = Math.min(100, st.ten * 100) + '%';
-    meter.classList.toggle('pull', st.pull); reelEl.classList.toggle('hot', st.ten > 0.7);
+    prog.style.strokeDasharray = `${Math.max(0, st.prog) * 100} 100`; ten.style.strokeDasharray = `${Math.min(1, st.ten) * 100} 100`; ten.style.stroke = `hsl(${Math.round(110 * (1 - Math.min(1, st.ten)))} 70% 48%)`;
+    reelEl.classList.toggle('pull', st.pull); reelEl.classList.toggle('hot', st.ten > 0.7); placeReel();
     line.material.color.setRGB(0.96, 0.93 - st.ten * 0.6, 0.88 - st.ten * 0.65);
     st.home.set(tipP.x, 0, tipP.z); const to = st.at.clone().lerp(st.home, Math.max(0, st.prog) * 0.75); if (st.pull) to.x += Math.sin(t * 9) * 0.35;
     if (inPond(to.x, to.z, 0.9)) bob.position.set(to.x, 0, to.z); bob.position.y = (st.pull ? -0.1 : 0.05) + Math.sin(t * 14) * 0.06; shadow.position.set(bob.position.x, 0.05, bob.position.z);
     if (st.ten >= 1) lose('线断了……鱼带着鱼钩跑了。再试一次');
     else if (st.prog <= 0 && st.t > 3) lose('鱼挣脱了，游回深水里。再试一次');
-    else if (st.prog >= 1) { S = 'done'; meter.hidden = reelEl.hidden = true; bob.visible = line.visible = false; shadow.material.opacity = 0; line.material.color.set('#f4eee0'); const f = st.fish;
-      cardEl.innerHTML = `<b>🎣 钓到了：${f.name}</b><p>${f.desc}</p><small>点一下继续</small>`; cardEl.hidden = false; say('');
-      try { if (GAME && f.key) GAME.add(f.key); } catch {} }
+    else if (st.prog >= 1) { S = 'done'; reelEl.hidden = true; bob.visible = line.visible = false; shadow.material.opacity = 0; line.material.color.set('#f4eee0'); const f = st.fish;
+      cardEl.innerHTML = `${f.img ? `<img src="assets/fish/${f.img}.webp?v=02.59.9" alt="">` : ''}<b>🎣 钓到了：${f.name}${f.rare ? '<em>稀有</em>' : ''}</b>${f.desc ? `<p>${f.desc}</p>` : ''}<p>要放进鱼缸车厢吗？</p><div><button type="button" data-k="keep">放进鱼缸</button><button type="button" data-k="free">放回池塘</button></div>`; cardEl.hidden = false; say(''); cardEl.fish = f; }
   }
   if (line.visible) { const a = lineGeo.attributes.position; a.setXYZ(0, tipP.x, tipP.y, tipP.z); a.setXYZ(1, bob.position.x, bob.position.y + 0.25, bob.position.z); a.needsUpdate = true; }
 });

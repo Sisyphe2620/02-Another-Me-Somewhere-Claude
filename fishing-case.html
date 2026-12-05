@@ -14,23 +14,22 @@
   .fc-ui { position: fixed; inset: 0; pointer-events: none; font: 14px/1.5 system-ui, "Microsoft YaHei", sans-serif; color: #4f3a22; }
   .fc-tip { position: absolute; left: 50%; top: 18px; transform: translateX(-50%); background: #fcf8eaf0; padding: 8px 18px; border-radius: 999px; box-shadow: 0 4px 14px #5a3a2040; font-weight: 600; white-space: nowrap; }
   .fc-tip:empty { display: none; }
-  .fc-meter { position: absolute; left: 14px; bottom: 22px; width: min(52vw, 300px); background: #fcf8eaf2; border-radius: 14px; padding: 8px 12px; box-shadow: 0 6px 20px #5a3a2040; }
-  .fc-meter[hidden], .fc-card[hidden], .fc-reel[hidden] { display: none; }
-  .fc-lab { font-size: 12px; font-weight: 600; } .fc-meter.pull .fc-ten i { background: #c62f22; }
-  .fc-reel { position: absolute; right: 16px; bottom: 16px; width: 150px; pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; text-align: center; }
-  .fc-spool { position: relative; width: 150px; height: 150px; border-radius: 50%; cursor: grab; background: radial-gradient(circle, #fcf8ea 0 16%, #b5824a 17% 21%, #e9d3a6 22% 60%, #b5824a 61% 67%, #fcf8ea 68%); box-shadow: 0 0 0 4px #fff, 0 8px 20px #5a3a2050; transition: box-shadow .2s; }
+  .fc-card[hidden], .fc-reel[hidden] { display: none; }
+  .fc-reel { position: absolute; left: 50%; top: 30%; width: 180px; transform: translate(-50%, -50%); pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; text-align: center; }
+  .fc-reel svg { position: absolute; left: 0; top: 0; width: 180px; height: 180px; transform: rotate(-90deg); pointer-events: none; }
+  .fc-rb, .fc-rp, .fc-rt { fill: none; stroke-width: 9; stroke-linecap: round; } .fc-rb { stroke: #fcf8eadd; stroke-width: 12; } .fc-rp { stroke: #5aa86a; stroke-dasharray: 0 100; } .fc-rt { stroke-dasharray: 0 100; }
+  .fc-reel.pull .fc-rt { animation: fcPulse .35s ease-in-out infinite alternate; } @keyframes fcPulse { to { stroke-width: 13; } }
+  .fc-spool { position: relative; margin: 30px auto 0; width: 120px; height: 120px; border-radius: 50%; cursor: grab; background: radial-gradient(circle, #fcf8ea 0 16%, #b5824a 17% 21%, #e9d3a6 22% 60%, #b5824a 61% 67%, #fcf8ea 68%); box-shadow: 0 0 0 4px #fff, 0 8px 20px #5a3a2050; transition: box-shadow .2s; }
   .fc-spool::before { content: ''; position: absolute; left: 50%; top: 12%; height: 38%; width: 8px; margin-left: -4px; border-radius: 4px; background: #b5824a; }
-  .fc-knob { position: absolute; left: 50%; top: 5%; width: 32px; height: 32px; margin-left: -16px; border-radius: 50%; background: #e24a3a; box-shadow: 0 0 0 3px #fff, 0 2px 6px #0004; }
+  .fc-knob { position: absolute; left: 50%; top: 5%; width: 28px; height: 28px; margin-left: -14px; border-radius: 50%; background: #e24a3a; box-shadow: 0 0 0 3px #fff, 0 2px 6px #0004; }
   .fc-reel.hot .fc-spool { box-shadow: 0 0 0 5px #e0634f, 0 8px 24px #c62f2280; }
-  .fc-reel small { display: inline-block; margin-top: 6px; padding: 2px 10px; border-radius: 999px; background: #fcf8eaf0; font-weight: 600; font-size: 12px; }
-  .fc-prog, .fc-ten { height: 10px; border-radius: 6px; background: #e6dcc4; overflow: hidden; margin: 4px 0; }
-  .fc-prog i, .fc-ten i { display: block; height: 100%; width: 0; border-radius: 6px; }
-  .fc-prog i { background: #5aa86a; } .fc-ten i { background: #e0634f; }
-  .fc-prog::before { content: '收线'; } .fc-ten::before { content: '鱼线紧绷'; }
-  .fc-prog::before, .fc-ten::before { position: absolute; margin-top: -2px; font-size: 0; }
+  .fc-reel small { display: inline-block; margin-top: 18px; padding: 2px 10px; border-radius: 999px; background: #fcf8eaf0; font-weight: 600; font-size: 12px; }
   .fc-card { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(80vw, 320px); background: #fcf8eaf8; border-radius: 16px; padding: 16px 20px; box-shadow: 0 0 0 4px #fff, 0 14px 40px #3a241240; text-align: center; }
   .fc-card b { display: block; font: 600 18px Georgia, "Songti SC", serif; margin-bottom: 6px; }
-  .fc-card p { margin: 0 0 8px; } .fc-card small { color: #9a7a4a; }
+  .fc-card { pointer-events: auto; } .fc-card img { display: block; width: 70%; max-height: 140px; object-fit: contain; margin: 0 auto 8px; filter: drop-shadow(0 4px 6px #3a241240); }
+  .fc-card em { font-style: normal; font-size: 12px; margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: #f6c64a; color: #5b3c14; vertical-align: middle; }
+  .fc-card p { margin: 0 0 8px; } .fc-card div { display: flex; gap: 8px; justify-content: center; }
+  .fc-card button { border: 0; border-radius: 10px; padding: 7px 14px; font: 600 14px system-ui, "Microsoft YaHei", sans-serif; background: #efe8d2; color: #557367; cursor: pointer; } .fc-card button[data-k=keep] { background: #e8b84a; color: #3a2a10; }
   .fc-close { position: fixed; right: 14px; top: 14px; z-index: 5; width: 36px; height: 36px; border: 0; border-radius: 50%; background: #fcf8eaf2; color: #5b3c14; font: 700 16px system-ui, sans-serif; cursor: pointer; box-shadow: 0 0 0 2px #fff, 0 4px 12px #5a3a2050; }
   .fc-close:hover { background: #ffe3a0; }
   .fc-load { position: fixed; inset: 0; display: grid; place-items: center; font: italic 15px Georgia, "Songti SC", serif; color: #6a4a2a; pointer-events: none; }
@@ -41,7 +40,7 @@
 <div class="fc-load" id="load">正在打开旅行箱……</div>
 <button class="fc-close" type="button" aria-label="关闭" title="关闭" onclick="window.fcClose?window.fcClose():(window.parent!==window?parent.postMessage('fishcase-close','*'):history.back())">✕</button>
 <script type="module">
-  import('./fishcase/scene.js?v=02.59.8').then(() => document.getElementById('load')?.remove()).catch((e) => { const l = document.getElementById('load'); if (l) l.textContent = '打开失败：' + e.message; console.error(e); });
+  import('./fishcase/scene.js?v=02.59.9').then(() => document.getElementById('load')?.remove()).catch((e) => { const l = document.getElementById('load'); if (l) l.textContent = '打开失败：' + e.message; console.error(e); });
 </script>
 </body>
 </html>
