@@ -67,6 +67,8 @@
 .fs-unlock:hover,.fs-unlock:focus-visible{opacity:1;transform:scale(1.06)}
 .fishsea.locked .fs-bar{display:none}
 .fishsea.locked .fs-unlock{display:block}
+.fs-unlock2{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:95;border:0;border-radius:999px;padding:7px 16px;background:#fbf4e2;color:#3f5a4c;font:700 13px system-ui,"Microsoft YaHei",sans-serif;cursor:pointer;box-shadow:0 0 0 3px #fff,0 4px 14px #0a142c66;opacity:.8}
+.fs-unlock2:hover,.fs-unlock2:focus-visible{opacity:1}.fs-unlock2[hidden],html.fishwall .fs-unlock2{display:none}
 /* V2.55.3 锁定后变成背景：沉到列车、手账等后面，鼠标点穿下去，车厢、桌面图标都能点；只有解锁按钮能点 */
 .fishsea.locked{z-index:1;pointer-events:none}
 .fishsea.locked .fs-unlock{pointer-events:auto;z-index:3}
