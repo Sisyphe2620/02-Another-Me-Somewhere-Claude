@@ -38,6 +38,13 @@ const TRAIN_CARS={
   items:[['marquee-sign',515,232],['arcade',150,424],['tv-cart',265,424],['claw-machine',375,424],['library-shelf',480,424],['cushion-pile',300,438]]}
 };
 
+/* V2.59.56 车厢升级（大额花销）：观景车厢 → 双层观景车。economy.js 购买后写 ams-eco-v1 的 up 并刷新页面；
+   这里在搭列车之前换掉外壳尺寸、图、开口和默认家具（tools/cut_observation2.py 切图，挂钩按原图的量法） */
+const CAR_UPGRADES={observation:{name:'双层观景车',price:3000,img:'assets/train/observation-2.webp',
+ shell:{w:944,h:626,bottom:595.4,woodTop:535.9,hookL:[16,536.2],hookR:[930.7,536.2]},opening:[167,150,765,514],
+ items:[['sofa',185,308],['tea-table',420,310],['plant',525,308],['floor-lamp',175,507],['telescope',300,507],['cushion-round',430,509],['cushion-square',510,509]]}};
+try{const up=JSON.parse(localStorage.getItem('ams-eco-v1')||'{}').up||{};for(const k in up){const U=CAR_UPGRADES[k];if(!U||!TRAIN_CARS[k])continue;TRAIN_SHELLS[k]=U.shell;Object.assign(TRAIN_CARS[k],{img:U.img,opening:U.opening,items:U.items,name:U.name})}}catch(e){}
+
 // 背景墙目录与玩家选择（保存在本机浏览器）。
 const TRAIN_WALLS=[{id:'',name:'原墙'},{id:'cup-display',name:'咖啡杯展示墙'},{id:'cafe-shelves',name:'咖啡置物墙'},{id:'postal-letters',name:'邮局信件墙'},{id:'brick',name:'红砖墙'},{id:'floral',name:'花朵墙纸'},{id:'starry-books',name:'星空书墙'}];
 const trainWalls=(()=>{

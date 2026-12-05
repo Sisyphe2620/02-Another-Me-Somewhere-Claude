@@ -32,7 +32,7 @@
   body.innerHTML='';body.style.width=shell.w*fit+'px';body.style.height=(H+extra)*fit+'px';
   const car=document.createElement('div');car.className='cv-car';car.style.width=shell.w+'px';car.style.height=H+'px';car.style.transform='scale('+fit+')';
   car.style.top=extra*fit+'px';
-  const img=document.createElement('img');img.src='assets/train/'+key+'.webp';img.alt='';img.style.width=shell.w+'px';car.append(img);
+  const img=document.createElement('img');img.src=cfg.img||'assets/train/'+key+'.webp';img.alt='';img.style.width=shell.w+'px';car.append(img);
   stopPets();
   if(cfg.opening){
    const [x0,y0,x1,y1]=cfg.opening,room=document.createElement('div');room.className='troom';

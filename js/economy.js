@@ -128,6 +128,16 @@
  function setLivery(id){if(!E.liv.includes(id)){if(!coins(LIV_PRICE))return false;window.sfx?.buy();E.liv.push(id)}E.livery=id;save();applyLivery();return true}
  setTimeout(applyLivery,300);
 
+ // ---------- 车厢升级（CAR_UPGRADES 在 train-data.js）：在对应车厢里放一个升级按钮，买下后刷新页面重搭列车 ----------
+ E.up=E.up||{};
+ Object.assign(I18N.zh,{'eco.upBtn':'升级成{name}（{p} 金币）','eco.upDone':'{name}改装好了，列车重新编组…'});
+ Object.assign(I18N.en,{'eco.upBtn':'Upgrade to {name} ({p} coins)','eco.upDone':'{name} is ready. Re-coupling the train…'});
+ setInterval(()=>{const key=window.carViewKey,ov=document.querySelector('.carview');if(!ov)return;let b=ov.querySelector('.eco-up');
+  const U=typeof CAR_UPGRADES!=='undefined'&&CAR_UPGRADES[key],show=U&&!E.up[key]&&!ov.hidden;
+  if(!show){b?.remove();return}if(b&&b.dataset.k===key)return;b?.remove();
+  b=document.createElement('button');b.type='button';b.className='fp-btn eco-up';b.dataset.k=key;b.textContent=t('eco.upBtn',{name:U.name,p:U.price});
+  b.onclick=()=>{if(!coins(U.price))return;window.sfx?.sparkle?.();E.up[key]=1;save();try{trainLayout.reset(key)}catch(e){}toast(t('eco.upDone',{name:U.name}));setTimeout(()=>location.reload(),1600)};
+  (ov.querySelector('.carview-tip')||ov).before(b)},600);
  window.amsEco={onSettle,stallExtra,capBonus,stallBonus,stationImg,openLetters,wallOwned,buyWall,WALL_PRICE,LIVERIES,LIV_PRICE,livOwned:id=>E.liv.includes(id),livery:()=>E.livery,setLivery,applyLivery,state:()=>E,_stall:null};
  window.openHomeLetters=openLetters;
 })();

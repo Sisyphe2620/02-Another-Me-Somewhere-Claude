@@ -12,7 +12,7 @@ const trainMotion=(()=>{
   const el=document.createElement('div');el.className='tcar tcar-'+key;el.dataset.car=key;
   el.style.width=shell.w+'px';el.style.height=H+'px';
   el.setAttribute('role','button');el.tabIndex=0;el.setAttribute('aria-label',key==='flatbed'?'辉光管番茄钟，点击打开':key==='aquarium'?'鱼缸车厢，点击全屏看鱼':cfg.name+'，点击进入');
-  const img=document.createElement('img');img.className='tshell';img.src='assets/train/'+key+'.webp';img.alt='';img.draggable=false;
+  const img=document.createElement('img');img.className='tshell';img.src=cfg.img||'assets/train/'+key+'.webp';img.alt='';img.draggable=false;
   img.style.width=shell.w+'px';img.style.height=shell.h+'px';el.append(img);
   if(cfg.opening){
    const [x0,y0,x1,y1]=cfg.opening,room=document.createElement('div');room.className='troom';
