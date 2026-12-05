@@ -1,4 +1,4 @@
-# 远方的我 / Another Me Somewhere · 交接说明（2026-12-05，V2.59.50）
+# 远方的我 / Another Me Somewhere · 交接说明（2026-12-05，V2.59.51）
 
 新对话开工：只读本文件第 0 节 + AGENTS.md（省 token）。DEV_PROGRESS / TODO / GAME_DESIGN 按任务需要再读；CHANGELOG 很长（12 万字节），只在查某一版细节时用 grep 看，不要整篇读。源码也只读要改的那一段（grep 定位），不要整文件读（scene.js 8 万字节）。以仓库最新源码为准。
 
@@ -31,7 +31,7 @@
 
 **其他待办**：
 - V2.59.8 纸鹤已换成用户出的绿色折纸贴纸（assets/crane/），用户还没看效果。
-- 等用户出图：撸猫撸狗帧 PET-*。
+- 撸猫撸狗：PET-C1、PET-D2 已接入（V2.59.51）；还等 PET-C2、PET-D1。
 - 桌面版 Electron 0.3.3（贴纸白边图标、窗口贴在任务栏上方）还没在 Windows 实测；安装包在 Releases 的 desktop-latest。
 
 ## 1. 游戏概述

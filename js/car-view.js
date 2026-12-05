@@ -135,7 +135,7 @@
  function setPose(p,pose){const src='assets/pets/'+p.kind+'-'+pose+'.webp';if(!p.el.src.endsWith(src))p.el.src=src;
   // V2.55.0：只有在自己窝上睡/趴着时才垫高到垫子的高度，走路、被摸、在别处休息都踩在地板上
   if(p.bedB!=null){const onBed=pose===p.idle&&p.state!=='walking'&&Math.abs(p.x-p.home)<24;p.el.style.bottom=(onBed?p.bedB:p.floorB)+'px'}}
- function stopPets(){pets.forEach(p=>{clearTimeout(p.timer);clearTimeout(p.walkT);freezeWalk(p)})}
+ function stopPets(){pets.forEach(p=>{clearTimeout(p.timer);clearTimeout(p.walkT);clearInterval(p.anim);freezeWalk(p)})}
  function freezeWalk(p){
   if(p.state!=='walking')return;
   const cur=parseFloat(getComputedStyle(p.el).left)||p.x;p.el.style.transition='none';p.x=Math.round(cur);applyPetTransform(p);p.state='idle';setPose(p,p.idle);
@@ -157,11 +157,20 @@
   const r=p.room.getBoundingClientRect(),k=r.width/p.room.offsetWidth;
   h.style.left=((e.clientX-r.left)/k)+'px';h.style.top=((e.clientY-r.top)/k-20)+'px';p.room.append(h);setTimeout(()=>h.remove(),1100);
  }
+ /* V2.59.51 撸猫撸狗动画帧：猫被摸时循环 PET-C1 六帧（cat-pet1..6）；狗先用 petted 跟手歪头，连续摸 2.2 秒以上翻肚皮（dog-belly1..6：1-3 翻过去，4/5 来回蹬腿，停手放 6 坐起来） */
+ const CAT_SEQ=[1,2,3,2,4,5,6,5],PRE={},RM=matchMedia('(prefers-reduced-motion: reduce)');
+ function preloadPet(kind){if(PRE[kind])return;PRE[kind]=1;const n=kind==='cat'?'cat-pet':'dog-belly';for(let i=1;i<=6;i++){const im=new Image();im.src='assets/pets/'+n+i+'.webp'}}
+ function endPet(p){clearInterval(p.anim);p.anim=0;p.el.classList.remove('purr');p.el.style.rotate='';
+  const done=()=>{p.state='happy';setPose(p,'happy');p.timer=setTimeout(()=>{p.state='idle';setPose(p,p.idle);schedulePetWalk(p)},1600)};
+  if(p.belly){p.belly=false;setPose(p,'belly6');p.timer=setTimeout(done,700)}else done()}
  function pet(p,e){
-  clearTimeout(p.walkT);freezeWalk(p);clearTimeout(p.timer);p.state='petted';setPose(p,'petted');p.el.classList.add('purr');heart(p,e);
-  // V2.55.1：跟着手的位置歪头、往手那边蹭（正式的撸猫撸狗动画等出图后再换）
-  {const r=p.el.getBoundingClientRect(),rel=Math.max(-.5,Math.min(.5,(e.clientX-r.left)/r.width-.5))*(p.flip?-1:1);p.el.style.rotate=(-rel*9).toFixed(1)+'deg'}
-  p.timer=setTimeout(()=>{p.state='happy';setPose(p,'happy');p.el.classList.remove('purr');p.el.style.rotate='';p.timer=setTimeout(()=>{p.state='idle';setPose(p,p.idle);schedulePetWalk(p)},1600)},700);
+  clearTimeout(p.walkT);freezeWalk(p);clearTimeout(p.timer);heart(p,e);const now=performance.now();
+  if(p.state!=='petted'){p.state='petted';p.petSince=now;p.fi=0;p.belly=false;preloadPet(p.kind);p.el.classList.add('purr');
+   if(p.kind==='cat'){setPose(p,'pet1');if(!RM.matches)p.anim=setInterval(()=>{p.fi=(p.fi+1)%CAT_SEQ.length;setPose(p,'pet'+CAT_SEQ[p.fi])},220)}else setPose(p,'petted')}
+  if(p.kind!=='cat'&&!p.belly){
+   if(now-p.petSince>2200&&!RM.matches){p.belly=true;p.el.style.rotate='';p.fi=0;setPose(p,'belly1');p.anim=setInterval(()=>{p.fi++;setPose(p,'belly'+(p.fi<3?p.fi+1:4+(p.fi-3)%2))},260)}
+   else{const r=p.el.getBoundingClientRect(),rel=Math.max(-.5,Math.min(.5,(e.clientX-r.left)/r.width-.5))*(p.flip?-1:1);p.el.style.rotate=(-rel*9).toFixed(1)+'deg'}}   /* 跟着手的位置歪头 */
+  p.timer=setTimeout(()=>endPet(p),700);
  }
 
  // ---------- clicks, open/close ----------
