@@ -135,3 +135,15 @@
 .ws-bean b{width:72px;color:#4b3b28}.ws-bean span{flex:1}.ws-bean.want{background:#fff6e3;border-radius:8px;padding:6px 8px}
 .ws-bean .fm-bean{display:inline-block;width:12px;height:9px;border-radius:50%}
 .cf-mini:disabled{opacity:.45;cursor:default}
+
+/* V2.59.52：站台小摊改成车站冒出的对话气泡（workshop.js 按车站位置定 left/bottom） */
+.ws-bubble{position:absolute;z-index:9;pointer-events:auto;transform:translateX(-30%);max-width:230px;padding:10px 14px 9px;border:0;border-radius:16px;background:#fffaf0;color:#5b3c14;box-shadow:0 0 0 2.5px #6b4a2a,0 6px 14px #0003;font:14px/1.45 "Songti SC",Georgia,serif;text-align:left;cursor:pointer;transform-origin:30% 100%}
+.ws-bubble::after{content:'';position:absolute;left:30%;bottom:-11px;width:16px;height:16px;background:#fffaf0;border-right:2.5px solid #6b4a2a;border-bottom:2.5px solid #6b4a2a;transform:translateX(-50%) rotate(45deg) skew(8deg,8deg)}
+.ws-bubble[hidden]{display:none}
+.ws-bubble b{color:#b5532f}
+.ws-btxt{display:block}
+.ws-bgo{display:block;margin-top:4px;text-align:right;font:700 12px system-ui,sans-serif;color:#2f7f6a}
+.ws-bubble:hover .ws-bgo{text-decoration:underline}
+.ws-bubble.pop{animation:wsPop .45s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes wsPop{from{opacity:0;scale:.4}to{opacity:1;scale:1}}
+@media(prefers-reduced-motion:reduce){.ws-bubble.pop{animation:none}}

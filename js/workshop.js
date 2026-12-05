@@ -26,8 +26,10 @@
  }
 
  // ---------- 车站小摊：整点大站停靠时出现 ----------
- const stallBtn=document.createElement('button');stallBtn.className='ws-stallbtn';stallBtn.hidden=true;stallBtn.setAttribute('aria-label','站台小摊');
- stallBtn.innerHTML='<span class="ws-awning"></span><span class="ws-stalltext">站台小摊</span>';
+ /* V2.59.52：去掉"站台小摊"招牌，改成停稳后从车站冒出一个对话气泡，点气泡打开小摊 */
+ Object.assign(I18N.zh,{'ws.b0':'{st}到了～<br>站台上有<b>{ing}</b>，下车逛逛？','ws.b1':'<b>{ing}</b>只有{st}买得到，<br>趁停车去看看吧！','ws.b2':'停靠{st}。<br>今天高价收<b>{bean}</b>，顺便带份{ing}？','ws.bcup':'{st}到了！<br>摊上今天有只<b>古董杯</b>，快去看看～','ws.bgo':'去看看 ›'});
+ Object.assign(I18N.en,{'ws.b0':'Now at {st}~<br>They sell <b>{ing}</b> here. Hop off?','ws.b1':'<b>{ing}</b> is only sold at {st}.<br>Take a look while we stop!','ws.b2':'Stopping at {st}.<br>Good prices for <b>{bean}</b> today, and some {ing}?','ws.bcup':'Now at {st}!<br>There\'s an <b>antique cup</b> at the stall today~','ws.bgo':'Take a look ›'});
+ const stallBtn=document.createElement('button');stallBtn.className='ws-bubble';stallBtn.type='button';stallBtn.hidden=true;let bubbleAt='';
  document.querySelector('.railscene').append(stallBtn);
  const stall=overlay('ws-stall','站台小摊','');stall.el.querySelector('[data-decor]').remove();
  const stationIdx=()=>{const n=trainMotion?.stationName?.()||'';return HOUR_STATIONS.indexOf(n)};
@@ -62,7 +64,14 @@
   const sb=stall.body.querySelector('[data-swap]');sb.onclick=()=>{if(st().stall.swap>=2)return;let k=SWAP_COST;for(const v of ['robusta','arabica','cacao','geisha']){const d=Math.min(k,fs.bag[v]);if(d)F.sell(v,d);k-=d;if(!k)break}if(k)return;st().stall.swap++;add(id);window.sfx?.buy();save();stall.render();toast('换到一份'+ING[id].name)};
  }
  stallBtn.onclick=()=>stall.open();
- setInterval(()=>{const show=trainMotion?.stationKind?.()==='big'&&stationIdx()>=0&&trainMotion.getState().phase==='stopped';stallBtn.hidden=!show;if(!show&&!stall.el.hidden)stall.close()},1000);
+ function fillBubble(){const i=stationIdx(),id=stallItem();if(!id)return;const stn=HOUR_STATIONS[i],ing=ING[id].name,bean=window.farm?.VARIETY?.[STATION_WANT[i]]?.name||'',cup=window.cupCollect?.stallCup?.(i,stallKey());
+  const k=cup&&!window.cupCollect.has(cup.id)?'ws.bcup':'ws.b'+(bean?i%3:i%2);
+  stallBtn.innerHTML='<span class="ws-btxt">'+t(k,{st:stn,ing,bean})+'</span><span class="ws-bgo">'+t('ws.bgo')+'</span>';stallBtn.setAttribute('aria-label',stallBtn.textContent);
+  const sc=document.querySelector('.railscene'),se=document.querySelector('.tstation');if(!sc||!se)return;const R=sc.getBoundingClientRect(),S=se.getBoundingClientRect(),k2=R.width/sc.offsetWidth||1;
+  stallBtn.style.left=Math.round((S.left-R.left+S.width*.55)/k2)+'px';stallBtn.style.bottom=Math.round((R.bottom-S.top)/k2-24)+'px'}
+ setInterval(()=>{const show=trainMotion?.stationKind?.()==='big'&&stationIdx()>=0&&trainMotion.getState().phase==='stopped',key=show?stallKey():'';
+  if(show&&key!==bubbleAt){bubbleAt=key;fillBubble();stallBtn.hidden=false;stallBtn.classList.remove('pop');void stallBtn.offsetWidth;stallBtn.classList.add('pop')}
+  if(!show){bubbleAt='';stallBtn.hidden=true}if(!show&&!stall.el.hidden)stall.close()},1000);
 
  // ---------- 温室 ----------
  const CROPS=Object.keys(ING).filter(k=>ING[k].crop);

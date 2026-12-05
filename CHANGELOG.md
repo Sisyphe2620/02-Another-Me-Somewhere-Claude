@@ -1,5 +1,11 @@
 # 版本记录
 下列历史根据 GitHub 提交记录整理；未独立验证全部视觉与交互。
+## V2.59.53 — 站台小摊改成车站对话气泡
+- 用户觉得"站台小摊"招牌不好看：去掉招牌，大站停稳后从车站建筑右上冒出一个对话气泡（弹出动画），点气泡打开小摊。每到一站换一次文案。
+- 文案（I18N ws.b0/b1/b2/bcup/bgo）：按站轮换三种——"X到了～站台上有某特产，下车逛逛？" / "某特产只有X买得到，趁停车去看看吧！" / "停靠X。今天高价收某豆，顺便带份某特产？"；摊上有还没收集的古董杯时改说古董杯。
+- 位置按 .tstation 的实际位置算（railscene 缩放也换算了）。旧 .ws-stallbtn 样式留着没删。
+- 验证：node --check；没看过画面。
+
 ## V2.59.52 — 载入时不闪出手账和旧卡片
 - 原因：手账靠 dock.js 加 book-away 才藏起来，FOCUS NOTES / SLOW JOURNEY 两张卡片也要等 dock.js 移进右侧抽屉；脚本跑完之前的那一下会先画出来。
 - 改法：sticker-lab-02.html 里 #stage 一开始就带 book-away；dock.css 末尾让 .work/.side/.goals 在抽屉外先 visibility:hidden，进了 .dk-body 才显示。
