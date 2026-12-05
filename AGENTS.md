@@ -18,7 +18,7 @@
 - `js/train-data.js`：车厢顺序、开口、轮子、默认家具与宠物摆放；`js/train.js` 读取它搭建列车；`js/car-view.js`：点击车厢后的内部视图；`css/train.css`：列车与内部视图样式。`trainLayout`（train-data.js）管理家具摆放，存储键 `ams-layout-v1`；`FURNITURE_CATALOG` 是全部家具目录。
 - `js/pomodoro.js` + `css/pomodoro.css`：辉光管番茄钟与今日小事（弹窗、平板车实时数字、桌面两张卡片、列车停站联动），本机存储键 `ams-pomo-v1`（时长按秒 focusSec/restSec）、`ams-today-v1`（含当日贴纸 stickers）、`ams-pomo-log-v1`。V2.12.0 起为"专注台"大面板（左辉光管、右上小事卡片、右下专注记录）。
 - `js/library.js` + `css/library.css`：娱乐室书柜和游戏机，存储键 `ams-library-v1`，PDF 存 IndexedDB `ams-files`。
-- `js/fishing.js` + `css/fishing.css`：休息时钓鱼、鱼缸车厢、全屏看鱼，存储键 `ams-fish-v1`，鱼图在 `assets/fish/`。
+- `js/fishing.js` + `css/fishing.css`：休息时钓鱼、鱼缸车厢、全屏看鱼，存储键 `ams-fish-v1`，鱼图在 `assets/fish/`。V2.59.9 起休息时的鱼竿打开旅行箱钓鱼场（`window.openFishCase`），钓鱼场通过 `amsFish.pick()/add()` 选鱼、入缸；旧站台钓鱼面板只作备用。
 - `js/cafe.js` + `css/cafe.css`：咖啡车厢经营（菜单、整点结账、熟客、拉花），存储键 `ams-cafe-v1`，图在 `assets/cafe/`；`window.cafe.onFocusDone` 由 pomodoro.js 在专注结束时调用。
 - `js/workshop.js`：站台小摊、温室车厢、实验室车厢，数据存在 `ams-cafe-v1`（inv/cars/plots/stall），食材与配方表在 cafe.js（`INGREDIENTS`、`LAB`）。
 - `js/cups.js`：奇异咖啡杯收藏（`window.cupCollect`、`window.cupPerk`），数据在 `ams-cafe-v1`（cups/cup/focusCount）；咖啡杯展示墙 id `cup-display` 由 `window.cupWall` 用代码画隔板和杯子。
