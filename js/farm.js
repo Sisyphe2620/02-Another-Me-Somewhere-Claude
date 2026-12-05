@@ -433,6 +433,7 @@ Object.entries(DECO).forEach(([k,d])=>{COST[k]=d[2];NAMES[k]=d[0]});
   const XL=-EX*T,XW=LW+2*EX*T;// 加宽后的左边界和总宽
   g.save();g.beginPath();g.rect(XL,-HEAD,XW,LH+HEAD);g.clip();
   const tt=(performance.now()-t0)/1000,si=seasonAt(Date.now()),S=SEASONS[si];
+  if(fadeSi!==null&&fadeSi!==si&&cv.width&&cv.height){const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;c.getContext('2d').drawImage(cv,0,0);fadeFrom=c;fadeT=performance.now()}fadeSi=si;/* V2.59.13：换季时先存下旧季节最后一帧，画完新季节再盖上去慢慢淡出 */
   const NEWG=ok('gn-'+SZ[si]);
   for(let r=0;r<ROWS;r++)for(let c=-EX;c<COLS+EX;c++)grassTile(c,r,S,!inside(c,r));
   if(NEWG){const TL=toneLayer(si);g.drawImage(TL,0,0,LW,LH);if(EX){g.save();g.scale(-1,1);g.drawImage(TL,0,0,LW,LH);g.drawImage(TL,-2*LW,0,LW,LH);g.restore()}// 两边用镜像接上，交界处连续
@@ -485,7 +486,9 @@ Object.entries(DECO).forEach(([k,d])=>{COST[k]=d[2];NAMES[k]=d[0]});
   if(mode==='build'){g.fillStyle='#ffffff30';for(let c=st.lo;c<=st.hi;c++)g.fillRect(c*T,0,1,LH);for(let r=1;r<ROWS;r++)g.fillRect(st.lo*T,r*T,(st.hi-st.lo)*T,1);
    if(hover&&inside(hover.c,hover.r)){g.strokeStyle=canPlace(tool,hover.c,hover.r)?'#fff':'#ff6b5a';g.lineWidth=1;g.strokeRect(hover.c*T+.5,hover.r*T+.5,T-1,T-1)}}
   g.restore();
+  if(fadeFrom){const k=(performance.now()-fadeT)/FADE_MS;if(k>=1||reduceFade)fadeFrom=null;else{g.setTransform(1,0,0,1,0,0);g.globalAlpha=(1-k)*(1-k)*(3-2*(1-k));g.drawImage(fadeFrom,0,0);g.globalAlpha=1}}
  }
+ let fadeSi=null,fadeFrom=null,fadeT=0;const FADE_MS=2200,reduceFade=matchMedia('(prefers-reduced-motion:reduce)').matches;
  // ---------- HUD ----------
  function hud(){
   const si=seasonAt(Date.now()),S=SEASONS[si],now=new Date(),left=15*60-((now.getMinutes()%15)*60+now.getSeconds());
