@@ -887,8 +887,10 @@ export function createHarness({ bounds = { x0: -64, x1: 64, z0: -62, z1: 38 }, g
       H.cameraController(0, 0, camCtx);
       camera.updateMatrixWorld();
     }
-    let last = performance.now(), auto = true;
-    renderer.setAnimationLoop((now) => { if (!auto) return; step(Math.min(0.05, Math.max(0, (now - last) / 1000))); last = now; render(); }); // dt clamped to [0, 50 ms]
+    let last = performance.now(), auto = true, act = last;
+    for (const ev of ['pointerdown', 'pointermove', 'wheel', 'keydown', 'touchstart']) addEventListener(ev, () => { act = performance.now(); }, { passive: true, capture: true });
+    /* V2.59.47 省电：90 秒没操作降到约 12 帧，一动就恢复；按真实时间分段 step，动画速度不变 */
+    renderer.setAnimationLoop((now) => { if (!auto) return; const dt = (now - last) / 1000; if (now - act > 90000 && dt < 1 / 12) return; let r = Math.min(0.25, Math.max(0, dt)); do { const d = Math.min(0.05, r); step(d); r -= d; } while (r > 1e-6); last = now; render(); });
     function restart() { // a full reset: hinges flat, the hero back at his start, the camera on its first view
       time = 0; flapEvents.length = 0; for (const h of hinges) h.reset(0);
       for (const c of H.cues) c.done = false;

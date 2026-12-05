@@ -4,6 +4,9 @@
 ## 本仓库说明
 `Sisyphe2620/02-Another-Me-Somewhere-Claude` 是从 `Another-Me-Somewhere` 导入的独立副本，由 Claude 接手开发，与 ChatGPT/Codex 仓库并行、互不合并，用于对比效果。下方 V2.9.2 及以前的记录是导入时的历史。
 
+## V2.59.47 · 常驻省电（已提交 main）
+- 小摊、鱼的循环空闲时降频；钓鱼场 90 秒无操作降到约 12 帧。测试：仅语法检查，未测耗电。下一步：桌面版里看 CPU/GPU 占用，主要还剩列车每帧动画。
+
 ## V2.58.0 · 旅行箱钓鱼场占位试玩版（已提交 main）
 - fishing-case.html / fishcase/scene.js，设置抽屉入口。未实际运行。下一步：按这个镜头角度写贴纸素材提示词，再用 imageCard 换图。
 

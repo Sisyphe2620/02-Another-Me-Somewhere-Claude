@@ -193,7 +193,7 @@
   const line=walkers.filter(w=>w.state==='wait'||w.state==='in').sort((a,b)=>a.x-b.x);line.forEach((w,i)=>{w.tx=QX+i*54});
   if(moved&&three)three.pose(q);
   if(now-barT>500){barT=now;renderBar()}
-  requestAnimationFrame(frame)}
+  if(open||walkers.some(w=>w.state!=='off'))requestAnimationFrame(frame);else setTimeout(()=>requestAnimationFrame(frame),500)}   /* V2.59.47 省电：小摊没开、没人走动时每 0.5 秒看一眼 */
  // 列车整点停站时，小摊开着就让列车多等一会儿（pomodoro.js 读 window.stall.holding）
  window.stall={state:()=>S,holding:()=>open&&Date.now()-openedAt<HOLD,open:startShop,close:closeShop,_dev:{spawn,serve,walkers,refresh}};
  refresh();requestAnimationFrame(frame);

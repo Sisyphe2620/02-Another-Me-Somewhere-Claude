@@ -148,7 +148,8 @@
   const dt=last?Math.min(.05,(t-last)/1000):0;last=t;
   if(!reduce){if(tankFish.length)stepSwimmers(tankFish,dt);if(seaList.length)stepSwimmers(seaList,dt,pointer)}
   if(fstate==='waiting'||fstate==='bite'){const dy=fstate==='bite'?14+Math.sin(t/60)*4:Math.sin(t/420)*3;bob.style.transform='translate(-50%,'+dy.toFixed(1)+'px)';setLine(dy)}
-  requestAnimationFrame(frame);
+  const busy=(!reduce&&((tankFish.length&&tank&&tank.isConnected&&tank.getClientRects().length)||seaList.length))||fstate==='waiting'||fstate==='bite';
+  if(busy)requestAnimationFrame(frame);else setTimeout(()=>requestAnimationFrame(frame),300);   /* V2.59.47 省电：没鱼要动时每 0.3 秒看一眼，不再每帧跑 */
  }
  requestAnimationFrame(frame);
  fillTank();
