@@ -1,0 +1,11 @@
+/* V2.59.57 原点站结局：全屏，背景用开场故事的插画，鹤婆婆正面立绘，下方对话框 */
+.og{position:fixed;inset:0;z-index:9500;opacity:0;transition:opacity .6s;cursor:pointer;background:#0b1430}
+.og.on{opacity:1}.og[hidden]{display:none}
+.og-bg{position:absolute;inset:0;background:center/cover no-repeat;filter:brightness(.82)}
+.og-crane{position:absolute;left:50%;bottom:24vh;height:42vh;transform:translateX(-50%);filter:drop-shadow(0 0 18px #ffe7a066);animation:ogIn .6s ease-out}
+.og-box{position:absolute;left:50%;bottom:5vh;transform:translateX(-50%);width:min(720px,92vw);padding:18px 24px 14px;border-radius:16px;background:#fbf4e2f2;color:#4a3a22;box-shadow:0 12px 40px #0008;font:18px/1.7 Georgia,"Songti SC",serif;text-align:center}
+.og-box p{margin:0 0 8px}.og-box small{color:#9a7a4a;font-size:12px}
+.og-ch{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.og-end{font-size:22px;letter-spacing:2px}
+@keyframes ogIn{from{opacity:0;translate:0 12px}}
+@media(prefers-reduced-motion:reduce){.og,.og-crane{transition:none;animation:none}}

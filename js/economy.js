@@ -15,7 +15,7 @@
   'eco.roast':'深烘批次','eco.roastDesc':'用 {b} 颗咖啡豆慢慢深烘 {h} 小时，烘出 {n} 杯深烘特调。烘好后每到一站，会有一位熟客专门来喝一杯（{p} 金币）。',
   'eco.roastGo':'开始深烘（{b} 颗豆）','eco.roasting':'正在深烘…还要 {m} 分钟','eco.roastLeft':'深烘特调还剩 {n} 杯，每站来一位熟客','eco.roastCome':'有位熟客专程来喝深烘特调 +{p}',
   'eco.post':'明信片','eco.postDesc':'买一张{st}的明信片寄回家，"家里的你"会回信。','eco.postBuy':'买下寄回家（{p} 金币）','eco.postSent':'这一站的明信片已经寄过了','eco.postAll':'已寄出 {n} / 12 张',
-  'eco.letterNew':'收到一封家书','eco.letters':'读家书','eco.lettersTitle':'家里的你寄来的信','eco.noLetter':'还没有家书。在车站买明信片寄回家吧。',
+  'eco.letterNew':'收到一封家书','eco.cycle':'第 {n} 段旅程','eco.letters':'读家书','eco.lettersTitle':'家里的你寄来的信','eco.noLetter':'还没有家书。在车站买明信片寄回家吧。',
   'eco.reno':'车站修缮','eco.renoStage':'第 {s} / 2 阶段 · {name}','eco.renoNeed':'还需 {c} 金币、{b} 颗豆','eco.renoGiveC':'投 {n} 金币','eco.renoGiveB':'投 {n} 颗豆',
   'eco.renoDone':'{st}修缮完成！','eco.renoAll':'这座车站已经修好了，谢谢你。','eco.renoR1':'奖励：车站翻修一新，这站多收 20 颗豆、特产多买 2 份','eco.renoR2':'奖励：车站加盖成两层，还多卖一种特产',
   'eco.second':'修缮谢礼 · 另一种特产','eco.buyOne':'买一份（{p} 金币）',
@@ -24,7 +24,7 @@
   'eco.roast':'Dark roast batch','eco.roastDesc':'Slow-roast {b} beans for {h} hours to make {n} cups of dark roast. Once ready, a regular comes by at every station just for a cup ({p} coins).',
   'eco.roastGo':'Start roasting ({b} beans)','eco.roasting':'Roasting… {m} min left','eco.roastLeft':'{n} cups of dark roast left, one regular per station','eco.roastCome':'A regular came for the dark roast +{p}',
   'eco.post':'Postcard','eco.postDesc':'Buy a postcard of {st} and send it home. The you back home will write back.','eco.postBuy':'Buy and send home ({p} coins)','eco.postSent':'Already sent a postcard from this station','eco.postAll':'{n} / 12 sent',
-  'eco.letterNew':'A letter from home','eco.letters':'Letters from home','eco.lettersTitle':'From the you back home','eco.noLetter':'No letters yet. Send a postcard home from a station.',
+  'eco.letterNew':'A letter from home','eco.cycle':'Journey {n}','eco.letters':'Letters from home','eco.lettersTitle':'From the you back home','eco.noLetter':'No letters yet. Send a postcard home from a station.',
   'eco.reno':'Station restoration','eco.renoStage':'Stage {s} / 2 · {name}','eco.renoNeed':'Still needs {c} coins and {b} beans','eco.renoGiveC':'Give {n} coins','eco.renoGiveB':'Give {n} beans',
   'eco.renoDone':'{st} restoration done!','eco.renoAll':'This station is fully restored. Thank you.','eco.renoR1':'Reward: a restored station, 20 more beans bought here, 2 more specialties each stop','eco.renoR2':'Reward: a second floor and a second specialty',
   'eco.second':'Thank-you gift · another specialty','eco.buyOne':'Buy one ({p} coins)',
@@ -71,11 +71,38 @@
   'Saw a train cross the bridge today and waved. I wonder if you were on it.',
   'I tidied your room, aired the quilt in the sun, and the plant on the sill grew taller. Come back anytime.',
   'They say the last stop is called Origin. There you can choose to come home or keep going. Whichever you choose, I\'ll be here.']};
- const letters=()=>HOME[LANG]||(String(LANG).startsWith('zh')?HOME.zh:HOME.en);
+ /* V2.59.57 二周目（新的旅程）用第二组家书：回过家、又出发之后，两个你之间的信 */
+ const HOME2={zh:[
+  '你又出发了。这次我没在书桌前醒来，而是在站台上目送你。原来送别的人是这种心情。',
+  '我把你上一趟寄回来的明信片收进了一个铁盒子。新的明信片，我想贴在门后面。',
+  '今天我第一次自己去看了海。不是替你，是我自己想去。你不会生气吧？',
+  '我开始在你的本子上写自己的事了。用的是另一种颜色的笔，这样我们分得清。',
+  '楼下的猫认得我了。它大概分不清我们两个。我觉得这样也挺好。',
+  '你那边的咖啡还是那么香吗？我学会用手冲壶了，手还是会抖，但冲出来的味道越来越像你。',
+  '雨季过去了。阳台上那盆植物开了一朵小花，我拍了照片，夹在这封信里。',
+  '有时候我想，也许我们本来就是同一个人，只是一个负责出发，一个负责等。',
+  '昨晚梦见了远方号。车窗里有灯光，我站在铁轨边，听见你在车上笑。',
+  '我把你的房间又打扫了一遍。被子是新晒的，枕头边放着你喜欢的那本书。',
+  '鹤婆婆来信了，说你最近过得很好。她的字好漂亮，像一排小小的脚印。',
+  '原点站的灯又亮了。这次不管你回不回来，我都不会再担心了。因为我知道，你一直在路上，也一直在家里。'],
+ en:[
+  'You set off again. This time I didn\'t wake at the desk, I saw you off from the platform. So this is what it feels like to be the one waving.',
+  'I put the postcards from your last trip in a tin box. The new ones will go on the back of the door.',
+  'I went to see the sea today. Not for you, for me. You won\'t mind, will you?',
+  'I started writing my own days in your notebook, in a different colored pen so we can tell them apart.',
+  'The cat downstairs knows me now. It probably can\'t tell us apart. I think that\'s fine.',
+  'Is the coffee still good out there? I learned the pour-over kettle. My hand still shakes, but it tastes more like yours.',
+  'The rainy season is over. The plant on the balcony opened a little flower. I took a photo and slipped it in this letter.',
+  'Sometimes I think we were always one person: one who leaves, and one who waits.',
+  'Last night I dreamed of the train. Lights in the windows, me by the tracks, and you laughing inside.',
+  'I cleaned your room again. Fresh-aired quilt, and the book you like beside the pillow.',
+  'Granny Crane wrote to me. She says you\'re doing well. Her handwriting is lovely, like a row of tiny footprints.',
+  'The lights at Origin are on again. Whether you come home or not, I won\'t worry anymore. You\'re always on the road, and always home.']};
+ const letters=()=>{const H=(E.cycle||1)>1?HOME2:HOME;return H[LANG]||(String(LANG).startsWith('zh')?H.zh:H.en)};
  function openLetters(){
   let o=document.querySelector('.eco-pop');if(!o){o=document.createElement('div');o.className='eco-pop';document.body.append(o);o.addEventListener('click',e=>{if(e.target===o||e.target.closest('.carview-close'))o.hidden=true})}
   const L=letters().slice(0,E.cards.length);E.read=E.cards.length;save();
-  o.innerHTML=`<div class="cf-paper"><button class="carview-close" aria-label="✕">✕</button><h3>${t('eco.lettersTitle')}</h3>${L.length?L.map((s,i)=>`<p><b>${i+1}.</b> ${s}</p>`).join(''):`<p>${t('eco.noLetter')}</p>`}</div>`;o.hidden=false}
+  o.innerHTML=`<div class="cf-paper"><button class="carview-close" aria-label="✕">✕</button><h3>${t('eco.lettersTitle')}${(E.cycle||1)>1?' · '+t('eco.cycle',{n:E.cycle}):''}</h3>${L.length?L.map((s,i)=>`<p><b>${i+1}.</b> ${s}</p>`).join(''):`<p>${t('eco.noLetter')}</p>`}</div>`;o.hidden=false}
  addEventListener('keydown',e=>{const o=document.querySelector('.eco-pop');if(e.key==='Escape'&&o&&!o.hidden)o.hidden=true});
  function sendCard(i){if(E.cards.includes(i)||!coins(CARD_PRICE))return false;window.sfx?.buy();E.cards.push(i);save();setTimeout(()=>{window.sfx?.sparkle?.();toast(t('eco.letterNew'))},1500);return true}
 
@@ -138,6 +165,8 @@
   b=document.createElement('button');b.type='button';b.className='fp-btn eco-up';b.dataset.k=key;b.textContent=t('eco.upBtn',{name:U.name,p:U.price});
   b.onclick=()=>{if(!coins(U.price))return;window.sfx?.sparkle?.();E.up[key]=1;save();try{trainLayout.reset(key)}catch(e){}toast(t('eco.upDone',{name:U.name}));setTimeout(()=>location.reload(),1600)};
   (ov.querySelector('.carview-tip')||ov).before(b)},600);
- window.amsEco={onSettle,stallExtra,capBonus,stallBonus,stationImg,openLetters,wallOwned,buyWall,WALL_PRICE,LIVERIES,LIV_PRICE,livOwned:id=>E.liv.includes(id),livery:()=>E.livery,setLivery,applyLivery,state:()=>E,_stall:null};
+ /* 新的旅程（二周目）：明信片和家书重来一轮、换第二组家书；金币、豆子、收藏、车站和列车都保留 */
+ function newJourney(){E.cycle=(E.cycle||1)+1;E.cards=[];E.read=0;E.originDone=false;save()}
+ window.amsEco={save,newJourney,onSettle,stallExtra,capBonus,stallBonus,stationImg,openLetters,wallOwned,buyWall,WALL_PRICE,LIVERIES,LIV_PRICE,livOwned:id=>E.liv.includes(id),livery:()=>E.livery,setLivery,applyLivery,state:()=>E,_stall:null};
  window.openHomeLetters=openLetters;
 })();

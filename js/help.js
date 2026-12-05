@@ -14,6 +14,7 @@
    en:['Café car','Every time the train reaches a station on the hour, passengers pay their bill. Change drinks on the menu; each cup uses the matching beans from the farm. Regulars start writing letters, and the latte-art game makes a cup sell better.']},
   greenhouse:{zh:['温室车厢','中间的玻璃沙盘就是咖啡农场，点它打开。旁边的花盆可以种香草和水果，给实验室当材料。'],
    en:['Greenhouse','The glass terrarium in the middle is the coffee farm. Tap it to open. The pots around it grow herbs and fruit for the lab.']},
+  journey:{zh:['明信片、家书与原点站','每到整点大站，可以在站台小摊买一张这站的明信片寄回家，"家里的你"会回一封家书（在小摊或邮政车厢的分拣柜里读）。也可以投金币和豆子修缮车站：简陋的小站会翻修一新，最后加盖成两层。寄满 12 张、读完 12 封家书后，列车会停进原点站：可以回家和另一个你重聚，也可以继续往前走，开始新的旅程（明信片和家书重来，其余都保留）。'],en:['Postcards, letters and Origin','At each hourly station you can buy its postcard at the stall and send it home; the you back home writes back (read letters at the stall or the postal car\'s sorting cabinet). You can also give coins and beans to restore stations, from a humble hut to a two-storey station. After 12 postcards and 12 letters, the train stops at Origin: go home to the other you, or keep going on a new journey (postcards and letters start over, everything else stays).']},
   farm:{zh:['咖啡农场','咖啡豆精灵会自己种豆、浇水、收豆。你来规划：在规划里开垦耕地、选品种、摆装饰。收到的豆子供咖啡车厢用，也能在站台小摊卖掉。点小树桩屋（精灵之家）打开地下，挖房间给精灵住。四季会轮换，冬天会下雪。'],
    en:['Coffee farm','Bean sprites plant, water and harvest on their own. You plan: dig plots, pick varieties and place decorations. Beans feed the café or sell at the station stall. Tap the stump house to go underground and dig rooms for the sprites. Seasons turn, and it snows in winter.']},
   colony:{zh:['精灵之家地下','这里是精灵们住的地方。点空的泥土格挖新房间：卧室多住精灵，工作间加快干活，游戏室让它们开心，仓库多放豆子。精灵之家升级后能挖得更深。'],
@@ -34,7 +35,7 @@
   goals:{zh:['旅程目标','右边"目标"标签里：新手旅程一步步教你上手，今日小目标每天换，里程碑记下长期成就。完成都有金币或豆子奖励。'],
    en:['Journey goals','In the Goals tab: the starter journey walks you through the basics, daily goals change every day, and milestones track long-term progress. Each gives coins or beans.']},
  };
- const ORDER=['intro','locomotive','cafe','greenhouse','farm','colony','lab','aquarium','entertainment','observation','postal','bedroom','living','flatbed','journal','goals'];
+ const ORDER=['intro','locomotive','cafe','greenhouse','farm','colony','lab','aquarium','entertainment','observation','postal','journey','bedroom','living','flatbed','journal','goals'];
  Object.assign(I18N.zh,{'hp.q':'这里怎么玩','hp.all':'📖 游戏说明','hp.close':'关闭','hp.guide':'🕊 纸鹤指路','hp.on':'开','hp.off':'关',
   'hp.fwOff':'🐟 关掉鱼缸动态壁纸','hp.fishcase':'🎣 旅行箱钓鱼（试玩）','gd.ok':'知道了','gd.stop':'不用指路了','gd.from':'纸鹤带来鹤婆婆的字条'});
  Object.assign(I18N.en,{'hp.q':'How this works','hp.all':'📖 How to play','hp.close':'Close','hp.guide':'🕊 Paper crane hints','hp.on':'On','hp.off':'Off',
@@ -53,7 +54,7 @@
  addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.fc-frame'))closeFC()});   /* 兜底：iframe 没反应时在外面按 Esc 也能关 */
  window.openFishCase=openFishCase;
  /* V2.59.44 番茄钟第一次开始（专注或休息）时，在后台空闲时预载旅行箱钓鱼场：图片、场景代码、three.js；之后打开钓鱼场直接用缓存 */
- window.prefetchFishCase=()=>{if(window.__fcPre)return;window.__fcPre=1;const V='02.59.56',U=p=>new URL(p,location.href).href;
+ window.prefetchFishCase=()=>{if(window.__fcPre)return;window.__fcPre=1;const V='02.59.57',U=p=>new URL(p,location.href).href;
   (window.requestIdleCallback||(f=>setTimeout(f,1500)))(async()=>{try{
    const m=await import(U('fishcase/assets.js?v='+V));for(const n of m.NAMES){const i=new Image();i.src=U('assets/fishcase/'+n+'.webp?a='+m.ASSET_V)}
    const T='https://cdn.jsdelivr.net/npm/three@0.187.0/';
@@ -82,7 +83,7 @@
  const IDLE=35000;let lastAct=Date.now();['pointerdown','keydown','wheel'].forEach(ev=>addEventListener(ev,()=>{lastAct=Date.now()},{passive:true,capture:true}));
  /* 纸鹤贴纸帧（V2.59.8，tools/cut_crane.py 切）：飞行时 up/mid/down 循环，停下用 rest，离开用 glide */
  const CF=['flap-up','flap-mid','flap-down','glide','rest'],FLAP=['flap-up','flap-mid','flap-down','flap-mid'];
- const SVG=CF.map(n=>`<img class="cf" data-f="${n}" src="assets/crane/${n}.webp?v=02.59.56" alt="" draggable="false" hidden>`).join('');
+ const SVG=CF.map(n=>`<img class="cf" data-f="${n}" src="assets/crane/${n}.webp?v=02.59.57" alt="" draggable="false" hidden>`).join('');
  const el=document.createElement('button');el.type='button';el.className='crane-guide';el.hidden=true;el.innerHTML=SVG;el.setAttribute('aria-label',t('gd.from'));document.body.append(el);
  const RM=matchMedia('(prefers-reduced-motion:reduce)');let fi=0,flapT=0,lastX=null;
  function frame(n){el.querySelectorAll('.cf').forEach(i=>{i.hidden=i.dataset.f!==n})}
