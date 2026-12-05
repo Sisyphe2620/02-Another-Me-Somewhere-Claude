@@ -6,7 +6,7 @@ import * as P2 from 'papercraft/lib/paperkit-2d.js';
 import { makeCard, layeredCard, clusterLayout, platform, imageCard } from 'papercraft/lib/paperkit-3d.js';
 import * as EX from 'papercraft/examples/countryside.js';
 import { createLife } from 'papercraft/lib/paper-life.js';
-import { createHarness } from './harness.js?v=02.59.11';
+import { createHarness } from './harness.js?v=02.59.12';
 
 // 这个世界自己的配色：清新的黄绿草地、清透的湖蓝水；箱子是棕色皮革（参考手账封面的质感）
 const C = {
@@ -40,7 +40,7 @@ const popup = (pts, paint, o = {}) => H.popup(pts, paint, { res: RES, ...o });
 const IMG = {};
 await Promise.all(['ground', 'pier', 'leather', 'lining', 'stickers', 'tent', 'fire', 'lantern', 'fisher1', 'fisher2', 'fisher3', 'sign', 'stump', 'mushroom', 'grass', 'flowers1', 'flowers2', 'rock1', 'rock2', 'bushA', 'bushB', 'bushF',
   ...[1, 2, 3, 4].map((i) => 'reed' + i), ...[1, 2, 3, 4, 5, 6, 7, 8].map((i) => 'tree' + i), ...[1, 2, 3, 4].map((i) => 'pine' + i), ...Array.from({ length: 12 }, (_, i) => 'bush' + (i + 1))].map((n) => {
-  const im = new Image(); im.src = new URL('../assets/fishcase/' + n + '.webp?v=02.59.11', import.meta.url).href; IMG[n] = im; return im.decode(); }));
+  const im = new Image(); im.src = new URL('../assets/fishcase/' + n + '.webp?v=02.59.12', import.meta.url).href; IMG[n] = im; return im.decode(); }));
 H.printGround(({ g, X, Z }) => {
   const x0 = Math.min(X(B.x0), X(B.x1)), y0 = Math.min(Z(B.z0), Z(B.z1));
   g.drawImage(IMG.ground, x0, y0, Math.abs(X(B.x1) - X(B.x0)), Math.abs(Z(B.z1) - Z(B.z0)));
@@ -295,7 +295,7 @@ function buildWorld() {
 }
 
 // ---- 箱子（V2.59.0 换成贴图）：皮革箱壁、立在后面的箱盖（地图内衬）、黄铜包角、正面一条旅行贴纸 ----
-let LID_AT = null;
+let LID_AT = null, LID_TR = null;   /* LID_TR：箱盖右上角，关闭按钮跟着它 */
 function buildCase() {
   const T3 = H.THREE, g = new T3.Group();
   const tx = (im, rx = 1, ry = 1) => { const t = new T3.Texture(im); t.colorSpace = T3.SRGBColorSpace; t.wrapS = t.wrapT = T3.RepeatWrapping; t.repeat.set(rx, ry); t.needsUpdate = true; return t; };
@@ -316,7 +316,7 @@ function buildCase() {
   const LW = W + Tk * 2, lidH = LW * IMG.lining.naturalHeight / IMG.lining.naturalWidth, lid = new T3.Group(); lid.position.set(0, H0 - 0.4, B.z0 - Tk); lid.rotation.x = -0.32;
   const lm = leatherBox(LW, lidH, Tk * 0.8); lm[4] = new T3.MeshLambertMaterial({ map: tx(IMG.lining) });
   const lidM = new T3.Mesh(new T3.BoxGeometry(LW, lidH, Tk * 0.8), lm); lidM.position.set(0, lidH / 2, -Tk * 0.4); lidM.castShadow = true; lid.add(lidM); g.add(lid);
-  g.updateMatrixWorld(true); LID_AT = lidM.getWorldPosition(new T3.Vector3());   /* V2.59.9：收线转轮浮在箱盖上 */
+  g.updateMatrixWorld(true); LID_AT = lidM.getWorldPosition(new T3.Vector3()); LID_TR = lidM.localToWorld(new T3.Vector3(LW / 2, lidH / 2, 0));   /* V2.59.9：收线转轮浮在箱盖上 */
 
   H.scene.add(g);
 }
@@ -379,7 +379,12 @@ const refl = (() => {
     x.globalAlpha = 1; x.globalCompositeOperation = 'destination-in'; x.drawImage(gc, x0, y0, x1 - x0, y1 - y0, 0, 0, W, Hh);
     tex.needsUpdate = true; };
 })();
-H.onStep((t, dt) => { moveClouds(dt); shadowLayer(); });
+H.onStep((t, dt) => { moveClouds(dt); shadowLayer(); placeClose(); });
+/* V2.59.12：✕ 放在箱盖右上角（每帧按镜头投影，拖视角、缩放都跟着走） */
+const closeBtn = document.querySelector('.fc-close');
+function placeClose() { if (!LID_TR || !closeBtn) return; const v = LID_TR.clone().project(H.camera), r = H.renderer.domElement.getBoundingClientRect();
+  const x = r.left + (v.x + 1) / 2 * r.width, y = r.top + (1 - v.y) / 2 * r.height;
+  closeBtn.style.right = 'auto'; closeBtn.style.left = Math.min(innerWidth - 50, Math.max(6, x - 22)) + 'px'; closeBtn.style.top = Math.min(innerHeight - 50, Math.max(6, y - 22)) + 'px'; }
 
 // ---- 钓鱼（占位玩法） ----
 const ui = document.createElement('div'); ui.className = 'fc-ui'; document.body.append(ui);
@@ -450,7 +455,7 @@ H.onStep((t, dt) => {
     if (st.ten >= 1) lose('线断了……鱼带着鱼钩跑了。再试一次');
     else if (st.prog <= 0 && st.t > 3) lose('鱼挣脱了，游回深水里。再试一次');
     else if (st.prog >= 1) { S = 'done'; reelEl.hidden = true; bob.visible = line.visible = false; shadow.material.opacity = 0; line.material.color.set('#f4eee0'); const f = st.fish;
-      cardEl.innerHTML = `${f.img ? `<img src="assets/fish/${f.img}.webp?v=02.59.11" alt="">` : ''}<b>🎣 钓到了：${f.name}${f.rare ? '<em>稀有</em>' : ''}</b>${f.desc ? `<p>${f.desc}</p>` : ''}<p>要放进鱼缸车厢吗？</p><div><button type="button" data-k="keep">放进鱼缸</button><button type="button" data-k="free">放回池塘</button></div>`; cardEl.hidden = false; say(''); cardEl.fish = f; }
+      cardEl.innerHTML = `${f.img ? `<img src="assets/fish/${f.img}.webp?v=02.59.12" alt="">` : ''}<b>🎣 钓到了：${f.name}${f.rare ? '<em>稀有</em>' : ''}</b>${f.desc ? `<p>${f.desc}</p>` : ''}<p>要放进鱼缸车厢吗？</p><div><button type="button" data-k="keep">放进鱼缸</button><button type="button" data-k="free">放回池塘</button></div>`; cardEl.hidden = false; say(''); cardEl.fish = f; }
   }
   if (line.visible) { const a = lineGeo.attributes.position; a.setXYZ(0, tipP.x, tipP.y, tipP.z); a.setXYZ(1, bob.position.x, bob.position.y + 0.25, bob.position.z); a.needsUpdate = true; }
 });
