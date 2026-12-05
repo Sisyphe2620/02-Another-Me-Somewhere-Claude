@@ -7,7 +7,7 @@ import { makeCard, layeredCard, clusterLayout, platform, imageCard } from 'paper
 import * as EX from 'papercraft/examples/countryside.js';
 import { createLife } from 'papercraft/lib/paper-life.js';
 import { RoundedBoxGeometry } from 'https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { createHarness } from './harness.js?v=02.59.21';
+import { createHarness } from './harness.js?v=02.59.22';
 
 // 这个世界自己的配色：清新的黄绿草地、清透的湖蓝水；箱子是棕色皮革（参考手账封面的质感）
 const C = {
@@ -45,7 +45,7 @@ const popup = (pts, paint, o = {}) => H.popup(pts, paint, { res: RES, ...o });
 const IMG = {};
 await Promise.all(['ground', 'pier', 'leather', 'lining', 'stickers', 'tent', 'fire', 'lantern', 'fisher1', 'fisher2', 'fisher3', 'sign', 'stump', 'mushroom', 'grass', 'flowers1', 'flowers2', 'rock1', 'rock2', 'bushA', 'bushB', 'bushF',
   ...[1, 2, 3, 4].map((i) => 'reed' + i), ...[1, 2, 3, 4, 5, 6, 7, 8].map((i) => 'tree' + i), ...[1, 2, 3, 4].map((i) => 'pine' + i), ...Array.from({ length: 12 }, (_, i) => 'bush' + (i + 1))].map((n) => {
-  const im = new Image(); im.src = new URL('../assets/fishcase/' + n + '.webp?v=02.59.21', import.meta.url).href; IMG[n] = im; return im.decode(); }));
+  const im = new Image(); im.src = new URL('../assets/fishcase/' + n + '.webp?v=02.59.22', import.meta.url).href; IMG[n] = im; return im.decode(); }));
 H.printGround(({ g, X, Z }) => {
   const x0 = Math.min(X(B.x0), X(B.x1)), y0 = Math.min(Z(B.z0), Z(B.z1));
   g.drawImage(IMG.ground, x0, y0, Math.abs(X(B.x1) - X(B.x0)), Math.abs(Z(B.z1) - Z(B.z0)));
@@ -327,8 +327,12 @@ function buildCase() {
   { const bh = 0.38, bt = Tk + 0.2; add(new T3.BoxGeometry(OW + 0.2, bh, bt), brass, 0, TOP - bh / 2, B.z0 - Tk / 2); add(new T3.BoxGeometry(OW + 0.2, bh, bt), brass, 0, TOP - bh / 2, B.z1 + Tk / 2);
     add(new T3.BoxGeometry(bt, bh, OD), brass, B.x0 - Tk / 2, TOP - bh / 2, ZC); add(new T3.BoxGeometry(bt, bh, OD), brass, B.x1 + Tk / 2, TOP - bh / 2, ZC); }
   // 八个黄铜圆角包角（下半箱上下各四个）
-  const cap = (x, y, z, parent = g) => add(rbox(Tk * 2.4, 1.9, Tk * 2.4, 0.55), brass, x, y, z, parent);
-  for (const x of [B.x0 - Tk / 2, B.x1 + Tk / 2]) for (const z of [B.z0 - Tk / 2, B.z1 + Tk / 2]) { cap(x, TOP - 0.95, z); cap(x, BOT + 0.95, z); }
+  /* V2.59.22 包角：贴着外角的薄铜壳（只凸出箱面一点），三个外露面各有铆钉 */
+  const rivet = new T3.SphereGeometry(0.16, 8, 6);
+  const corner = (ox, oy, oz, sx, sy, sz, parent = g) => { const s0 = 2.5, h0 = 2.1, e = 0.14;   /* ox/oy/oz：外角点；sx/sy/sz：朝外的方向（±1） */
+    add(rbox(s0, h0, s0, 0.5), brass, ox - sx * (s0 / 2 - e), oy - sy * (h0 / 2 - e), oz - sz * (s0 / 2 - e), parent);
+    add(rivet, darkBrass, ox - sx * 1.1, oy - sy * 1.0, oz + sz * e, parent); add(rivet, darkBrass, ox + sx * e, oy - sy * 1.0, oz - sz * 1.1, parent); };
+  for (const [ox, sx] of [[B.x0 - Tk, -1], [B.x1 + Tk, 1]]) for (const [oz, sz] of [[B.z0 - Tk, -1], [B.z1 + Tk, 1]]) { corner(ox, TOP, oz, sx, 1, sz); corner(ox, BOT, oz, sx, -1, sz); }
   // 箱盖：浅盒子（顶板 + 四面边），铰链在后沿；本地 y = 箱子前后方向，本地 -z = 盒子深度（合上时朝上）
   const LW = OW, lidH = OD, LD = Math.min(HW * 0.85, 7), PT = Tk * 0.8, lid = new T3.Group();
   lid.position.set(0, TOP, B.z0 - Tk); lid.rotation.x = lidA;
@@ -338,19 +342,32 @@ function buildCase() {
   part(Tk, lidH - Tk * 2, LD - PT, -LW / 2 + Tk / 2, lidH / 2, -(LD - PT) / 2, 0); part(Tk, lidH - Tk * 2, LD - PT, LW / 2 - Tk / 2, lidH / 2, -(LD - PT) / 2, 1);
   { const bh = 0.38, bt = Tk + 0.2; add(new T3.BoxGeometry(LW + 0.2, bt, bh), brass, 0, Tk / 2, -bh / 2, lid); add(new T3.BoxGeometry(LW + 0.2, bt, bh), brass, 0, lidH - Tk / 2, -bh / 2, lid);
     add(new T3.BoxGeometry(bt, lidH, bh), brass, -LW / 2 + Tk / 2, lidH / 2, -bh / 2, lid); add(new T3.BoxGeometry(bt, lidH, bh), brass, LW / 2 - Tk / 2, lidH / 2, -bh / 2, lid); }
-  for (const x of [-LW / 2 + Tk / 2, LW / 2 - Tk / 2]) for (const y of [Tk / 2, lidH - Tk / 2]) { add(rbox(Tk * 2.4, Tk * 2.4, 1.9, 0.55), brass, x, y, -LD + 0.95, lid); add(rbox(Tk * 2.4, Tk * 2.4, 1.9, 0.55), brass, x, y, -0.95, lid); }
+  for (const [x, sx] of [[-LW / 2, -1], [LW / 2, 1]]) for (const [y, sy] of [[0, -1], [lidH, 1]]) { const s0 = 2.5, d0 = 2.1, e = 0.14;   /* 箱盖顶板四角的包角（本地 -z 是顶面） */
+    add(rbox(s0, s0, d0, 0.5), brass, x - sx * (s0 / 2 - e), y - sy * (s0 / 2 - e), -LD - e + d0 / 2, lid); add(rivet, darkBrass, x - sx * 1.1, y + sy * e, -LD + 1.0, lid); add(rivet, darkBrass, x + sx * e, y - sy * 1.1, -LD + 1.0, lid); }
   g.add(lid);
   lidM.userData.w = LW; lidM.userData.h = lidH; LID = lid; LIDM = lidM; LID_AT = new T3.Vector3(); LID_TR = new T3.Vector3();   /* 收线转轮、关闭按钮跟着箱盖；箱盖会动，位置每帧算 */
-  // 前面：皮提手 + 黄铜座，两个锁扣 + 往下的皮带，箱盖前沿的锁扣座；后面：铰链
-  { const zf = B.z1 + Tk, yH = TOP - 1.9, LX = W * 0.3;
-    const curve = new T3.CatmullRomCurve3([[-3.2, 0, 0], [-2.7, -0.6, 0.9], [0, -0.95, 1.25], [2.7, -0.6, 0.9], [3.2, 0, 0]].map(([x, y, z]) => new T3.Vector3(x, y, z)));
-    const hm = add(new T3.TubeGeometry(curve, 40, 0.42, 10), strapM, 0, yH, zf + 0.15); hm.scale.set(1, 1.35, 1);
-    for (const sx of [-3.4, 3.4]) { add(rbox(1.3, 1.5, 0.55, 0.25), brass, sx, yH, zf + 0.25); add(new T3.TorusGeometry(0.42, 0.16, 8, 16), brass, sx * 0.93, yH - 0.1, zf + 0.55); }
+  /* V2.59.22 前面配件照参考图重做：
+     提手 = 厚实的扁皮条，两端往上弯进黄铜椭圆环，环装在带铆钉的小铜座上，皮条两边一道浅色缝线；
+     锁扣 = 竖着的圆角铜板 + 中间凸起的锁芯（钥匙孔）+ 上面一片翻起的铜扣舌；皮带从锁扣下面一直包到箱底，两边缝线，带一个铜扣环 */
+  { const zf = B.z1 + Tk, LX = W * 0.32, stitchM = new T3.MeshLambertMaterial({ color: '#e8d2b0' }), keyM = new T3.MeshLambertMaterial({ color: '#3a2a14' });
+    const yH = TOP - 2.4, HL = 3.6;
+    const pts = [[-HL, 0.55, 0], [-HL + 0.5, -0.35, 0.45], [-1.6, -0.95, 0.75], [0, -1.05, 0.8], [1.6, -0.95, 0.75], [HL - 0.5, -0.35, 0.45], [HL, 0.55, 0]].map(([x, y, z]) => new T3.Vector3(x, y, z));
+    const curve = new T3.CatmullRomCurve3(pts);
+    const hm = add(new T3.TubeGeometry(curve, 48, 0.5, 12), strapM, 0, yH, zf + 0.35); hm.scale.set(1, 1.15, 0.75);   /* 扁一点的厚皮条 */
+    const st = add(new T3.TubeGeometry(curve, 48, 0.07, 4), stitchM, 0, yH + 0.02, zf + 0.35 + 0.36); st.scale.set(0.97, 1.15, 0.75);   /* 正面一道缝线 */
+    for (const sx of [-1, 1]) { const x = sx * (HL + 0.1);
+      add(rbox(1.5, 1.7, 0.4, 0.25), brass, x, yH + 0.8, zf + 0.2); add(rivet, darkBrass, x - 0.45, yH + 1.3, zf + 0.42); add(rivet, darkBrass, x + 0.45, yH + 1.3, zf + 0.42);
+      const ring = add(new T3.TorusGeometry(0.55, 0.18, 10, 20), brass, x, yH + 0.6, zf + 0.45); ring.rotation.y = Math.PI / 2; ring.scale.set(1, 1.25, 1); }
     for (const sx of [-LX, LX]) {
-      const sh = TOP - 2.3 - (BOT + 0.2); add(rbox(1.5, sh, 0.22, 0.1), strapM, sx, BOT + 0.2 + sh / 2, zf + 0.11);   /* 皮带 */
-      add(rbox(2.4, 2.1, 0.45, 0.22), brass, sx, TOP - 1.35, zf + 0.22); add(rbox(0.9, 0.8, 0.3, 0.12), darkBrass, sx, TOP - 1.45, zf + 0.5);   /* 锁扣 */
-      add(rbox(1.3, 0.9, 0.35, 0.15), brass, sx, TOP - 2.45, zf + 0.25);   /* 皮带上的扣环 */
-      add(rbox(2.0, 0.5, 1.4, 0.18), brass, sx, lidH + 0.22, -0.8, lid);   /* 箱盖前沿的锁扣座 */ }
+      const top = TOP - 3.0, sh = top - BOT + 0.3; add(rbox(1.7, sh, 0.24, 0.1), strapM, sx, top - sh / 2, zf + 0.12);   /* 皮带：锁扣下面到箱底再往里包一点 */
+      for (const dx of [-0.65, 0.65]) add(new T3.BoxGeometry(0.06, sh - 0.4, 0.04), stitchM, sx + dx, top - sh / 2, zf + 0.26);
+      add(rbox(1.7, 0.4, 1.4, 0.1), strapM, sx, BOT + 0.2, zf - 0.5);
+      const bk = add(new T3.TorusGeometry(0.55, 0.13, 6, 4), brass, sx, top - 1.6, zf + 0.3); bk.rotation.z = Math.PI / 4; bk.scale.set(1.5, 1, 1);   /* 方形铜扣环 */
+      add(rbox(2.3, 3.0, 0.4, 0.3), brass, sx, TOP - 1.7, zf + 0.2);   /* 锁扣底板 */
+      add(rbox(1.3, 1.1, 0.35, 0.2), brass, sx, TOP - 2.1, zf + 0.5); add(new T3.BoxGeometry(0.18, 0.45, 0.1), keyM, sx, TOP - 2.1, zf + 0.7);   /* 锁芯 + 钥匙孔 */
+      add(rbox(1.5, 1.3, 0.3, 0.25), brass, sx, TOP - 0.55, zf + 0.45); add(rivet, darkBrass, sx, TOP - 0.45, zf + 0.62);   /* 翻起的扣舌 */
+      for (const dx of [-0.8, 0.8]) for (const dy of [-0.4, -2.9]) add(rivet, darkBrass, sx + dx, TOP + dy, zf + 0.42);
+      add(rbox(2.0, 0.5, 1.6, 0.2), brass, sx, lidH + 0.22, -0.9, lid); add(rivet, darkBrass, sx, lidH + 0.47, -0.9, lid);   /* 箱盖前沿的锁扣座 */ }
     for (const sx of [-LX, LX]) { const m = add(new T3.CylinderGeometry(0.45, 0.45, 3, 12), brass, sx, TOP, B.z0 - Tk); m.rotation.z = Math.PI / 2; } }
 
   H.scene.add(g);
@@ -507,7 +524,7 @@ H.onStep((t, dt) => {
     if (st.ten >= 1) lose('线断了……鱼带着鱼钩跑了。再试一次');
     else if (st.prog <= 0 && st.t > 3) lose('鱼挣脱了，游回深水里。再试一次');
     else if (st.prog >= 1) { S = 'done'; reelEl.hidden = true; bob.visible = line.visible = false; shadow.material.opacity = 0; line.material.color.set('#f4eee0'); const f = st.fish;
-      cardEl.innerHTML = `${f.img ? `<img src="assets/fish/${f.img}.webp?v=02.59.21" alt="">` : ''}<b>🎣 钓到了：${f.name}${f.rare ? '<em>稀有</em>' : ''}</b>${f.desc ? `<p>${f.desc}</p>` : ''}<p>要放进鱼缸车厢吗？</p><div><button type="button" data-k="keep">放进鱼缸</button><button type="button" data-k="free">放回池塘</button></div>`; cardEl.hidden = false; say(''); cardEl.fish = f; }
+      cardEl.innerHTML = `${f.img ? `<img src="assets/fish/${f.img}.webp?v=02.59.22" alt="">` : ''}<b>🎣 钓到了：${f.name}${f.rare ? '<em>稀有</em>' : ''}</b>${f.desc ? `<p>${f.desc}</p>` : ''}<p>要放进鱼缸车厢吗？</p><div><button type="button" data-k="keep">放进鱼缸</button><button type="button" data-k="free">放回池塘</button></div>`; cardEl.hidden = false; say(''); cardEl.fish = f; }
   }
   if (line.visible) { const a = lineGeo.attributes.position; a.setXYZ(0, tipP.x, tipP.y, tipP.z); a.setXYZ(1, bob.position.x, bob.position.y + 0.25, bob.position.z); a.needsUpdate = true; }
 });
