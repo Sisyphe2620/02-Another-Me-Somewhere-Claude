@@ -145,7 +145,7 @@ const trainMotion=(()=>{
   const place=u=>[[m,u.main],[nx,u.next]].forEach(([el,r])=>{if(!r){el.style.display='none';return}el.style.display='';Object.assign(el.style,{left:r[0]+'%',top:r[1]+'%',width:r[2]+'%',height:r[3]+'%'})});
   stationKind=opt.kind==='big'?'big':'small';stationEl.classList.toggle('small',stationKind==='small');
   if(stationKind==='small'){stationW=230;im.onerror=null;im.src='assets/train/station.webp';place(SMALL_SIGNS)}
-  else{stationW=280;const SG=window.STATION_SIGNS||{},sg=opt.signKey?SG[opt.signKey]:SG[opt.id],use=sg&&opt.img?sg:BIG_SIGNS;
+  else{const SG=window.STATION_SIGNS||{},sg=opt.signKey?SG[opt.signKey]:SG[opt.id],use=sg&&opt.img?sg:BIG_SIGNS;stationW=Math.round(280*(sg&&opt.img&&sg.w||1));   /* V2.59.62：翻修扩建版更宽，按站名牌同大换算宽度 */
    im.onerror=()=>{im.onerror=null;im.src='assets/train/station-big.webp';place(BIG_SIGNS)};im.src=sg&&opt.img?opt.img:'assets/train/station-big.webp';place(use)}
   stationEl.style.width=stationW+'px';
   m.textContent=opt.name||'';nx.textContent=opt.next?'→ '+opt.next:'';stationName=opt.name||'';

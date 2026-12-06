@@ -1,27 +1,42 @@
-# 车站 1 级（-a 简陋）/ 2 级（-b 翻新）切图（V2.59.59）：白底 → 透明（从四边灌水，碰到贴纸外圈灰边就停），
-# 裁到外框、缩到宽 900（和原来的 station-NN.webp 一样宽）。招牌位置用原图像素量好后换算成百分比，登记到 STATION_SIGNS 'NNa'/'NNb'。
-import sys, numpy as np
+# 车站 1 级（-a 简陋）/ 2 级（-b 翻新扩建）切图（V2.59.62）：白底 → 透明（从四边灌水，碰到贴纸外圈灰边就停），
+# 裁到外框、缩到宽 900（和原来的 station-NN.webp 一样宽）。站名牌自动找：奶油色的最大一块横牌 = main；另有小挂牌 = next。
+# 结果打印成 STATION_SIGNS 的 JSON 片段（键 'NNa' / 'NNb'），贴进 train-data.js。
+import json, numpy as np
 from PIL import Image, ImageFilter
 from scipy import ndimage as nd
-def cut(src, out, signs):
-    a = np.asarray(Image.open(src).convert('RGB')).astype(int)
-    near = (a.min(2) >= 236) & (a.max(2) - a.min(2) < 14)
-    lab, n = nd.label(near)
-    edge = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
-    bg = np.isin(lab, list(edge))
-    al = Image.fromarray(((~bg) * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(.7))
-    im = Image.fromarray(a.astype('uint8')).convert('RGBA'); im.putalpha(al)
-    x0, y0, x1, y1 = Image.fromarray(((~bg) * 255).astype('uint8')).getbbox()
-    im = im.crop((x0, y0, x1, y1)); k = 900 / im.width
-    im = im.resize((900, round(im.height * k)), Image.LANCZOS); im.save(out, quality=90)
-    W, H = x1 - x0, y1 - y0
-    res = {kk: [round((bx - x0) / W * 100, 2), round((by - y0) / H * 100, 2), round(bw / W * 100, 2), round(bh / H * 100, 2)] for kk, (bx, by, bw, bh) in signs.items()}
-    print(out, im.size, res); return res
 U = '/mnt/user-data/uploads/'
-# 招牌在原图里的矩形 [x, y, 宽, 高]（量的是奶油色牌面内部）
-S1 = {'main': (520, 470, 370, 95)}
-S2 = {'main': (512, 495, 370, 70), 'next': (1262, 712, 90, 48)}
-cut(U + '3ede02ea-image.png', 'assets/stations/station-01-a.webp', S1)
-cut(U + '90a44bcc-image.png', 'assets/stations/station-01-b.webp', S1)
-cut(U + '4143e57b-image.png', 'assets/stations/station-02-a.webp', S2)
-cut(U + 'de0a6d51-image.png', 'assets/stations/station-02-b.webp', S2)
+JOBS = [('01a','39570a29'),('02a','803f1429'),('03a','46a74b1d'),('04a','a9e98567'),('05a','95a9f39d'),('06a','c310b082'),('12a','494bc6a8'),
+        ('03b','29ccd309'),('01b','e5952122'),('02b','0dcf4c57'),('04b','3b9a3e13'),('05b','7d7c99bb'),('06b','159899d6'),('12b','08403e83'),
+        ('07a','6a099b33'),('08a','ca03189f'),('09a','616870fc'),('10a','bb9fd0d4'),('11a','845ed43a'),('07b','47ab0bc7'),('10b','92d02af5'),('09b','869184bb'),('11b','3246917b'),('08b','84f854b7')]
+NEXT_OK = {'02a','07a','07b','08a','11a','11b'}   # 这些站有小挂牌，自动找；02b 的挂牌手量
+MANUAL_NEXT = {'02b': (1648, 492, 78, 68)}
+def cut(key, src):
+    a = np.asarray(Image.open(U + src + '-image.png').convert('RGB')).astype(int)
+    near = (a.min(2) >= 236) & (a.max(2) - a.min(2) < 14)
+    lab, n = nd.label(near); edge = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
+    bg = np.isin(lab, list(edge)); fg = ~bg
+    x0, y0, x1, y1 = Image.fromarray((fg * 255).astype('uint8')).getbbox(); W, H = x1 - x0, y1 - y0
+    al = Image.fromarray((fg * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(.7))
+    im = Image.fromarray(a.astype('uint8')).convert('RGBA'); im.putalpha(al); im = im.crop((x0, y0, x1, y1))
+    im = im.resize((900, round(im.height * 900 / im.width)), Image.LANCZOS); im.save('assets/stations/station-%s-%s.webp' % (key[:2], key[2]), quality=90)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    cream = fg & (r > 222) & (g > 195) & (b > 145) & (r - b > 15) & (r - b < 95) & (r - g < 45)
+    cream = nd.binary_fill_holes(nd.binary_closing(cream, iterations=3)); cream = nd.binary_opening(cream, iterations=3); lab, n = nd.label(cream); objs = nd.find_objects(lab)
+    cands = []
+    for k, sl in enumerate(objs):
+        h, w = sl[0].stop - sl[0].start, sl[1].stop - sl[1].start; area = (lab[sl] == k + 1).sum()
+        fill = area / (w * h)
+        if fill > .45 and area > .002 * W * H: cands.append((area, w, h, sl))
+    cands.sort(key=lambda c: -c[0])
+    pct = lambda sl: [round((sl[1].start - x0) / W * 100, 2), round((sl[0].start - y0) / H * 100, 2), round((sl[1].stop - sl[1].start) / W * 100, 2), round((sl[0].stop - sl[0].start) / H * 100, 2)]
+    main = next((c for c in cands if c[1] > .15 * W and c[1] / c[2] > 1.6), None) or next(c for c in cands if c[1] / c[2] > 1.4)
+    res = {'main': pct(main[3])}
+    if key in MANUAL_NEXT:
+        bx, by, bw, bh = MANUAL_NEXT[key]; res['next'] = [round((bx - x0) / W * 100, 2), round((by - y0) / H * 100, 2), round(bw / W * 100, 2), round(bh / H * 100, 2)]
+    for c in cands if key in NEXT_OK else []:
+        if c is main: continue
+        if .04 * W < c[1] < .13 * W and 1.1 < c[1] / c[2] < 2.8 and c[0] > .0015 * W * H: res['next'] = pct(c[3]); break
+    return res
+out = {}
+for k, s in JOBS: out[k] = cut(k, s); print(k, out[k])
+json.dump(out, open('/tmp/signs.json', 'w'))
