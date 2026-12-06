@@ -19,3 +19,13 @@
 .sl-half{overflow:hidden}.sl-half img{max-width:none;height:100%;filter:none}
 .sl-bar{background:#fffaf0a6;backdrop-filter:blur(12px) saturate(1.2);-webkit-backdrop-filter:blur(12px) saturate(1.2);border:1px solid #ffffff99;box-shadow:0 10px 30px #1a2a4a30}
 .sl-info{margin:0;font-size:12px;line-height:1.6;color:#5a4a30}
+/* V2.59.61 手账「习惯」页旁边的打卡卡片（借用 .sl-bar 外框） */
+.hb-row{display:flex;align-items:center;gap:6px}
+.hb-n{flex:1;display:flex;flex-direction:column;min-width:0}
+.hb-n b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hb-n small{color:#8a7350;font-size:11px}
+.hb-row .fp-btn{padding:4px 10px;font-size:12px}
+.hb-ok{font-style:normal;color:#4f8a5a;font-size:12px;white-space:nowrap}
+.hb-x{padding:2px 7px}
+.hb-add{display:flex;gap:6px}
+.hb-add input{flex:1;min-width:0;border:1px solid #d9c49a;border-radius:8px;padding:5px 8px;font:inherit;background:#fffdf6}

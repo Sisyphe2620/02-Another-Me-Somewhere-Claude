@@ -123,7 +123,7 @@
  function settle(stationName){
   if(!st.riders.length)return 0;
   let total=0;for(const r of st.riders){const b=window.farm?.useBean(r.order);total+=riderPay(r)+(b?Math.round(RECIPES[r.order].price*b.bonus):0);if(r.regular)bumpAff(r.regular,1+(r.favHit?1:0)+(r.art?2:0)+(window.cupPerk?.()==='aff'?1:0))}
-  total+=window.amsEco?.onSettle?.()||0;   /* V2.59.54：深烘特调的熟客 */
+  total+=(window.amsEco?.onSettle?.()||0)+(window.habits?.tip?.()||0);   /* V2.59.54 深烘特调的熟客；V2.59.61 当天习惯全浇水的小费 */
   st.coins+=total;st.ledger.unshift({at:Date.now(),station:stationName,n:st.riders.length,total});st.ledger.length=Math.min(st.ledger.length,12);
   st.riders=[];return total;
  }
