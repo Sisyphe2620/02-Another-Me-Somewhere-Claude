@@ -26,11 +26,10 @@ const chapters=[
 // The focus chapter remains registered at index 0 for its later migration.
 const chapterBookmarks=[
  {chapter:1,color:'#914e44',edge:'#55302b',thread:'#e1ae75',length:1.04},
- {chapter:2,color:'#c2a078',edge:'#79583d',thread:'#976344',length:.96},
  {chapter:3,color:'#647762',edge:'#3a4c3c',thread:'#d1b084',length:1.10},
  {chapter:4,color:'#657a82',edge:'#394d54',thread:'#cbb393',length:1.00},
  {chapter:5,color:'#a47a49',edge:'#5b412d',thread:'#e3bf8b',length:1.13}
- /* V2.59.60 用户要求去掉「设置」章节书签（设置都在右侧设置抽屉里）；chapters[6] 留着保持序号不变 */
+ /* V2.59.60 去掉「设置」、V2.59.65 去掉「心情」章节书签；chapters 数组留着保持序号不变 */
 ];
 let section=chapterBookmarks[0].chapter,fold=1,turning=false,turnAngle=0,turnVisible=false,turnRaf=0;
 

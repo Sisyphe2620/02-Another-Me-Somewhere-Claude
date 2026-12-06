@@ -33,6 +33,7 @@
 - `js/economy.js`（help.js 之后，V2.59.54）：金币和豆子出口——深烘批次、明信片与家书、车站修缮、背景墙/列车涂装购买，存储键 `ams-eco-v1`，`window.amsEco`；其他玩法只通过钩子调用（cafe 结账 onSettle、小摊 stallExtra/capBonus/stallBonus、setupStation 的 stationImg）。
 - `js/origin.js` + `css/origin.css`（economy.js 之后，V2.59.57）：原点站结局与新的旅程（二周目），状态在 `ams-eco-v1`（originDone/ending/cycle），`window.originStation.play()` 重看。
 - `js/habits.js`（origin.js 之后，V2.59.61）：手账「习惯」章节的小习惯花园，存储键 `ams-habit-v1`，`window.habits`；盆栽图 `assets/habits/<植物>-0~4.webp`。
+- `js/album.js`（habits.js 之后，V2.59.65）：手账「相册」章节的旅途相册，大站停稳自动拍拍立得，存储键 `ams-album-v1`，`window.album`。
 - `js/help.js`（desktop.js 之后，V2.57.0）：游戏说明 `H` 表与 `window.gameHelp`、面板右上角"？"、设置抽屉总说明；纸鹤指路读 goals.js 写的 `window.tutStep`（存 ams-guide-v1）。新玩法要在 `H`/`ORDER` 里补一节说明。
 - `fishing-case.html` + `fishcase/`（V2.58.0）：旅行箱钓鱼场，ES module + three.js，用 `vendor/papercraft`（MIT，不要改动）的立体书工具；从 help.js 的 `openFishCase` 以 iframe 打开，关闭靠 postMessage 'fishcase-close'。素材在 `assets/fishcase/`（`tools/cut_fishcase.py` 从原图切），地面贴图里池塘的位置对应 scene.js 的 `POND`。
 - `js/i18n.js`（在 sfx.js 之前加载）：多语言，全局 `LANGS`、`LANG`、`I18N`、`t(key,vars)`，右下角语言按钮，存储键 `ams-lang-v1`。新文字写成 `I18N.zh` / `I18N.en` 的条目再用 `t()` 取，不要再直接写死中文。目前已抽出：开场故事、旅程目标卡；其余界面待抽。
@@ -44,7 +45,7 @@
 - 旧入口 `index.html`、`book-v06/07.js`、`wallpaper-v106.js` 与两个实验页保持原样。
 
 ## 回归检查
-- 五条底部书签（V2.59.60 去掉设置章）、开合、翻页、旋转后点击；书签、书页与书内贴纸不穿模。
+- 四条底部书签（V2.59.60 去掉设置章、V2.59.65 去掉心情章）、开合、翻页、旋转后点击；书签、书页与书内贴纸不穿模。
 - 指南针随封面翻转，封底布纹正常，封面及封底薄侧边沿圆角连续。
 - 手账阴影不得投到桌面壁纸上，保留书内自阴影与立体层次。
 - 列车渐进减速、启动、白边蒸汽、轮子和视差相位连续。
