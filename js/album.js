@@ -14,7 +14,7 @@
  let lastKey='';
  setInterval(()=>{if(typeof trainMotion==='undefined'||trainMotion.stationKind?.()!=='big'||trainMotion.getState().phase!=='stopped')return;
   const i=HOUR_STATIONS.indexOf(trainMotion.stationName?.()||'');if(i<0)return;const key=(window.cafe?.hourKey?.()||'')+'#'+i;if(key===lastKey||S.last===key)return;lastKey=key;S.last=key;
-  S.list.unshift({i,ts:Date.now(),lv:window.amsEco?.lv?.(i)??3,h:new Date(journeyNow()).getHours()});if(S.list.length>MAX)S.list.length=MAX;page=0;save();
+  S.list.unshift({i,ts:Date.now(),lv:window.amsEco?.lv?.(i)??3,h:new Date(journeyNow()).getHours(),feat:!!window.amsFeature?.isToday?.(i)});if(S.list.length>MAX)S.list.length=MAX;page=0;save();
   window.sfx?.pop?.();setTimeout(()=>window.cafe?.toast?.(t('al.snap',{st:HOUR_STATIONS[i]})),2500);draw();render()},2000);
 
  // ---------- 手账里两页平铺的剪贴本 ----------
@@ -28,7 +28,7 @@
   if(!imgs[src]){const im=new Image();im.onload=()=>draw();im.onerror=()=>{if(v){const o=new Image();o.onload=()=>draw();o.src='assets/stations/station-'+NN(p.i)+'.webp';imgs[src]=o}};im.src=src;imgs[src]=im}return imgs[src]}
  const SKY=h=>h>=5&&h<8?['#f7c6b0','#fbe6c4']:h>=8&&h<17?['#8cc4ec','#d8eefa']:h>=17&&h<20?['#e98b5d','#f6c98a']:['#1d2a52','#3f4f86'];
  function polaroid(g,p,x,y,rot,seed){const W=360,H=330,ph=260;g.save();g.translate(x,y);g.rotate(rot);
-  g.shadowColor='rgba(60,40,20,.3)';g.shadowBlur=10;g.shadowOffsetY=4;g.fillStyle='#fffdf7';g.fillRect(-W/2,-H/2,W,H);g.shadowColor='transparent';
+  g.shadowColor='rgba(60,40,20,.3)';g.shadowBlur=10;g.shadowOffsetY=4;g.fillStyle=p.feat?'#f3d27a':'#fffdf7';g.fillRect(-W/2,-H/2,W,H);g.shadowColor='transparent';if(p.feat){g.strokeStyle='#b8862a';g.lineWidth=4;g.strokeRect(-W/2+5,-H/2+5,W-10,H-10);g.fillStyle='#b8862a';g.font='28px serif';g.textAlign='center';g.textBaseline='middle';g.fillText('★',W/2-24,-H/2+24)}   /* V2.59.66 今日特色站的照片带金边 */
   const px=-W/2+16,py=-H/2+16,pw=W-32,phh=ph-24;const [a,b]=SKY(p.h);const gr=g.createLinearGradient(0,py,0,py+phh);gr.addColorStop(0,a);gr.addColorStop(1,b);g.fillStyle=gr;g.fillRect(px,py,pw,phh);
   if(p.h<5||p.h>=20){g.fillStyle='rgba(255,255,230,.9)';for(let k=0;k<14;k++){const r=(seed*31+k*97)%1000;g.fillRect(px+(r*7)%pw,py+(r*3)%(phh*.5),2,2)}}
   g.fillStyle='#8fb37a';g.fillRect(px,py+phh-26,pw,26);

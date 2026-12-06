@@ -40,12 +40,13 @@
   const g=ING[id];if(s.stall.key!==stallKey())s.stall={key:stallKey(),n:0};
   const MAXN=STALL_MAX+(window.amsEco?.stallBonus?.(g.from)||0),left=MAXN-s.stall.n,uses=LAB.filter(r=>r[0]===id||r[1]===id).length;
   stall.el.querySelector('.pb-sub').textContent=HOUR_STATIONS[g.from]+' · 本地特产';
-  stall.body.innerHTML=`<div class="pb-card ws-stallcard">${ingSvg(id,120)}<div><h3>${g.name}</h3><p>${g.desc}</p><p class="ws-meta">每份 ${g.price} 金币 · 这一站还能买 ${left} 份 · 实验室里能用在 ${uses} 种配方</p><p class="ws-meta">你有 ${s.inv[id]||0} 份</p><button class="fp-btn" data-buy ${left?'':'disabled'}>${left?'买一份':'今天这站买完了'}</button></div></div>`;
+  const gp=Math.round(g.price*(window.amsFeature?.isToday?.(g.from)?.7:1));   /* V2.59.66 今日特色站特产七折 */
+  stall.body.innerHTML=`<div class="pb-card ws-stallcard">${ingSvg(id,120)}<div><h3>${g.name}</h3><p>${g.desc}</p><p class="ws-meta">每份 ${gp} 金币${gp<g.price?'（'+(window.amsFeature?.label?.()||'')+' 七折）':''} · 这一站还能买 ${left} 份 · 实验室里能用在 ${uses} 种配方</p><p class="ws-meta">你有 ${s.inv[id]||0} 份</p><button class="fp-btn" data-buy ${left?'':'disabled'}>${left?'买一份':'今天这站买完了'}</button></div></div>`;
   const cup=window.cupCollect?.stallCup(g.from,stallKey());
   if(cup)stall.body.insertAdjacentHTML('beforeend',`<div class="pb-card ws-stallcard ws-cupdeal">${window.cupCollect.cupImg(cup.id,96)}<div><h3>今天摊上有一只古董杯：${cup.name}</h3><p>${cup.desc}</p><p class="ws-meta">${cup.price} 金币 · 效果：${window.cupCollect.PERKS[cup.perk]} · 错过要等下次碰运气</p><button class="fp-btn" data-buycup="${cup.id}">买下这只杯子</button></div></div>`),stall.body.querySelector('[data-buycup]').onclick=e=>{if(window.cupCollect.buyCup(e.target.dataset.buycup))stall.render()};
   beanTrade(g.from);
   if(window.amsEco){window.amsEco._stall=stall;window.amsEco.stallExtra(stall.body,g.from)}   /* V2.59.54：明信片、车站修缮 */
-  stall.body.querySelector('[data-buy]').onclick=()=>{const s=st();if(s.coins<g.price){toast('金币不够，还差 '+(g.price-s.coins));return}if(s.stall.n>=STALL_MAX+(window.amsEco?.stallBonus?.(g.from)||0))return;window.sfx?.buy();s.coins-=g.price;s.stall.n++;add(id);save();stall.render();toast('买到一份'+g.name)};
+  stall.body.querySelector('[data-buy]').onclick=()=>{const s=st();if(s.coins<gp){toast('金币不够，还差 '+(gp-s.coins));return}if(s.stall.n>=STALL_MAX+(window.amsEco?.stallBonus?.(g.from)||0))return;window.sfx?.buy();s.coins-=gp;s.stall.n++;add(id);save();stall.render();toast('买到一份'+g.name)};
  };
  // ---------- 站台收豆：每座站高价收一种豆，其他按普通价；也可以用豆子换这一站的特产 ----------
  const BEAN_PRICE={arabica:1.5,robusta:1,cacao:2,geisha:4};
@@ -67,7 +68,7 @@
  stallBtn.onclick=()=>stall.open();
  function fillBubble(){const i=stationIdx(),id=stallItem();if(!id)return;const stn=HOUR_STATIONS[i],ing=ING[id].name,bean=window.farm?.VARIETY?.[STATION_WANT[i]]?.name||'',cup=window.cupCollect?.stallCup?.(i,stallKey());
   const k=cup&&!window.cupCollect.has(cup.id)?'ws.bcup':'ws.b'+(bean?i%3:i%2);
-  stallBtn.innerHTML='<span class="ws-btxt">'+t(k,{st:stn,ing,bean})+'</span><span class="ws-bgo">'+t('ws.bgo')+'</span>';stallBtn.setAttribute('aria-label',stallBtn.textContent);
+  stallBtn.innerHTML='<span class="ws-btxt">'+(window.amsFeature?.isToday?.(i)?'<b>'+window.amsFeature.label()+'</b><br>':'')+t(k,{st:stn,ing,bean})+'</span><span class="ws-bgo">'+t('ws.bgo')+'</span>';stallBtn.setAttribute('aria-label',stallBtn.textContent);
   const sc=document.querySelector('.railscene'),se=document.querySelector('.tstation');if(!sc||!se)return;const R=sc.getBoundingClientRect(),S=se.getBoundingClientRect(),k2=R.width/sc.offsetWidth||1;
   stallBtn.style.left=Math.round((S.left-R.left+S.width*.55)/k2)+'px';stallBtn.style.bottom=Math.round((R.bottom-S.top)/k2-24)+'px'}
  setInterval(()=>{const show=trainMotion?.stationKind?.()==='big'&&stationIdx()>=0&&trainMotion.getState().phase==='stopped',key=show?stallKey():'';

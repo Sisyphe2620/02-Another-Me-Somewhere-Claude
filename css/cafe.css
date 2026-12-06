@@ -172,3 +172,5 @@
 .eco-stars{color:#d79a2e;letter-spacing:2px}
 .eco-upbox{text-align:center}
 @media(prefers-reduced-motion:reduce){.eco-tok,.eco-tok.pop{animation:none}}
+/* V2.59.66 夜里静音：深夜无人操作时不弹提示条 */
+body.ams-quiet .pomo-toast{display:none}
