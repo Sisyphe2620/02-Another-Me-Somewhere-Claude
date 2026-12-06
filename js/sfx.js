@@ -31,6 +31,8 @@
   buy(){tone(988,.08,{type:'triangle',gain:.1});tone(1318,.25,{type:'triangle',gain:.1,at:.07})},
   bell(){[1568,2093].forEach((f,i)=>tone(f,1.2,{gain:.08,at:i*.12}));tone(3136,.6,{gain:.03,at:.12})},
   sparkle(){[1047,1319,1568,2093,2637].forEach((f,i)=>tone(f,.35,{gain:.07,at:i*.06}))},
+  /* V2.59.68 咖啡豆小精灵欢呼：一串错开的、往上滑的小"啾啾"声，最后一声高高的"哇～" */
+  cheer(){[0,.08,.17,.23,.33,.41,.52,.6].forEach((at,i)=>{const f=1250+((i*373)%650);tone(f,.08,{type:'triangle',gain:.045,at,to:f*1.7,attack:.004});tone(f*2,.05,{type:'sine',gain:.012,at:at+.01})});tone(1900,.32,{type:'sine',gain:.035,at:.72,to:2700})},
   poof(){noise(.6,{freq:2400,to:180,type:'lowpass',gain:.22,attack:.02});tone(160,.3,{gain:.06,to:70})},
   pop(){tone(420,.12,{gain:.16,to:950});noise(.05,{freq:2500,gain:.05})},
   soil(){noise(.22,{freq:380,type:'lowpass',gain:.25,attack:.01});tone(110,.15,{gain:.08,to:70})},

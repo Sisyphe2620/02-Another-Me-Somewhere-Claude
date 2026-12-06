@@ -390,12 +390,15 @@ Object.entries(DECO).forEach(([k,d])=>{COST[k]=d[2];NAMES[k]=d[0]});
  // 咖啡小精灵：圆滚滚、半透明的咖啡色软糖小团子，头顶一道咖啡豆的缝，走路一弹一弹。
  // 播种精灵头顶冒嫩芽，浇水精灵顶着水珠，搬运精灵举着咖啡豆。
  const ROLE_TINT={plant:['#8a5a34','#b07a48','#d9a978'],water:['#7a5a48','#a07c66','#d4b9a6'],haul:['#6e4228','#955a36','#c98a58']};
+ /* V2.59.68 打开农场时小精灵欢呼：2.4 秒内醒着、原地错开蹦跳，蹦到高处头上冒小爱心 */
+ let cheerT=0;const cheering=()=>performance.now()<cheerT,cheerHop=(a,tt)=>Math.abs(Math.sin(tt*10+a.x*.9+a.y*.5))*4.5;
+ function cheerHeart(a,top,tt){if(Math.sin(tt*10+a.x*.9+a.y*.5)>.85){px(a.x-2,top-6,'#f08aa6',2,1);px(a.x+1,top-6,'#f08aa6',2,1);px(a.x-2,top-5,'#f08aa6',5,1);px(a.x-1,top-4,'#f08aa6',3,1);px(a.x,top-3,'#f08aa6',1,1)}}
  function ant(a,tt){
-  {const moving=a.path&&a.step<a.path.length-1&&a.wait<=0,ph=tt*7+a.x*.7,f=a.sleep||(!moving&&a.job&&a.job.kind==='rest')?'z':moving?(Math.sin(ph)>0?'b':'a'):'a',n='sp-'+a.role+'-'+f;
-   if(ok(n)){const hop=moving?Math.abs(Math.sin(ph))*1.6:0;g.fillStyle='#00000030';g.beginPath();g.ellipse(a.x,a.y+3,5,1.2,0,0,7);g.fill();spr(n,a.x,a.y+3.5-hop,a.dir===2);
+  {const ch=cheering(),moving=a.path&&a.step<a.path.length-1&&a.wait<=0,ph=tt*7+a.x*.7,f=ch?(Math.sin(tt*10+a.x*.9+a.y*.5)>0?'b':'a'):a.sleep||(!moving&&a.job&&a.job.kind==='rest')?'z':moving?(Math.sin(ph)>0?'b':'a'):'a',n='sp-'+a.role+'-'+f;
+   if(ok(n)){const hop=ch?cheerHop(a,tt):moving?Math.abs(Math.sin(ph))*1.6:0;if(ch)cheerHeart(a,a.y-8-hop,tt);g.fillStyle='#00000030';g.beginPath();g.ellipse(a.x,a.y+3,5,1.2,0,0,7);g.fill();spr(n,a.x,a.y+3.5-hop,a.dir===2);
     if(a.carry==='water'&&a.role!=='water'){px(a.x-1,a.y-8,'#5fb6e8',2,2)}else if(a.carry&&a.carry.beans){const by=a.y-10-hop;px(a.x-2,by,a.carry.gold?'#f2c230':'#7a2e1e',4,3);px(a.x-1,by,a.carry.gold?'#fff2b0':'#a94a2e')}return}}
   const moving=a.path&&a.step<a.path.length-1&&a.wait<=0,ph=tt*7+a.x*.7;
-  const hop=moving?Math.abs(Math.sin(ph))*2.2:Math.abs(Math.sin(tt*2+a.x))*.6,squash=moving&&Math.sin(ph)<.15?1:0;
+  const ch=cheering(),hop=ch?cheerHop(a,tt):moving?Math.abs(Math.sin(ph))*2.2:Math.abs(Math.sin(tt*2+a.x))*.6,squash=!ch&&moving&&Math.sin(ph)<.15?1:0;if(ch)cheerHeart(a,a.y-10-hop,tt);
   const [D,M,L]=ROLE_TINT[a.role]||ROLE_TINT.plant,x=Math.round(a.x),y=Math.round(a.y-hop),face=a.dir===2?-1:1;
   g.fillStyle='#00000030';g.fillRect(x-3,Math.round(a.y)+2,7,1);
   const w=7+squash,h=5-squash,x0=x-Math.floor(w/2),y0=y-h+2;
@@ -591,7 +594,7 @@ Object.entries(DECO).forEach(([k,d])=>{COST[k]=d[2];NAMES[k]=d[0]});
  }
  // ---------- 打开 / 收起 ----------
  let open=false,drawTimer=null;
- function openFarm(){if(open)return;open=true;wrap.hidden=false;stage.classList.add('farm-open');requestAnimationFrame(()=>wrap.classList.add('on'));hud();
+ function openFarm(){if(open)return;open=true;cheerT=performance.now()+2400;setTimeout(()=>window.sfx?.cheer?.(),350);wrap.hidden=false;stage.classList.add('farm-open');requestAnimationFrame(()=>wrap.classList.add('on'));hud();
   drawTimer=setInterval(()=>{draw();hud()},66);window.sfx?.open()}
  function closeFarm(){if(!open)return;open=false;closeJar();wrap.classList.remove('on');stage.classList.remove('farm-open');mode=null;pal.hidden=true;pop.hidden=true;q('[data-mode]').classList.remove('on');clearInterval(drawTimer);setTimeout(()=>{if(!open)wrap.hidden=true},350)}
  q('[data-close]').onclick=closeFarm;
