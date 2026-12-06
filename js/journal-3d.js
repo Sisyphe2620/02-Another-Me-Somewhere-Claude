@@ -111,7 +111,7 @@ async function mount(){
   const face=new T.MeshStandardMaterial({map:texture,bumpMap:grainMap,bumpScale:.014,roughness:.88});
   const mesh=new T.Mesh(bookmarkGeometry(bookmark.length,index%2?.025:-.018),[face,mat(bookmark.edge,.94)]);
   mesh.name='Chapter bookmark '+bookmark.chapter;
-  mesh.position.set(.76+index*.61,bookmarkSeam,pageFoot);
+  mesh.position.set(.76+(6-chapterBookmarks.length)*.305+index*.61,bookmarkSeam,pageFoot);   /* V2.59.60：书签少于 6 条时整排居中 */
   mesh.userData.chapter=bookmark.chapter;
   mesh.castShadow=mesh.receiveShadow=true;
   base.add(mesh);
