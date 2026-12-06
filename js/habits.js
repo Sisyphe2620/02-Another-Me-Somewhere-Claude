@@ -9,8 +9,9 @@
  let S={list:[]};try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
  const DAY=(ts=Date.now())=>Math.floor((ts-new Date(ts).getTimezoneOffset()*60000)/864e5);
- const PLANTS=[{id:'sunflower',zh:'向日葵',en:'Sunflower',c:'#f2c230',d:'#b9781e'},{id:'lavender',zh:'薰衣草',en:'Lavender',c:'#9a7fd0',d:'#6a52a0'},{id:'daisy',zh:'雏菊',en:'Daisy',c:'#fbf7ea',d:'#e8b93a'},
-  {id:'tulip',zh:'郁金香',en:'Tulip',c:'#e0574a',d:'#a8352d'},{id:'rose',zh:'玫瑰',en:'Rose',c:'#f08aa6',d:'#c25478'},{id:'coffee',zh:'咖啡树',en:'Coffee',c:'#fdf6e8',d:'#c8402e'}];
+ /* V2.59.63 用户要求植物更奇异：六种幻想植物；长到开花时花盆也换成华丽的（正式图里画，占位图画成金边彩釉盆） */
+ const PLANTS=[{id:'starlamp',zh:'星灯草',en:'Star Lantern',c:'#ffd76a',d:'#c9902a',pot:'#2f3f72'},{id:'teacup',zh:'茶杯百合',en:'Teacup Lily',c:'#f7f4ee',d:'#5d86c4',pot:'#e9f0fb'},{id:'cloud',zh:'云朵棉',en:'Cloud Cotton',c:'#ffffff',d:'#9cc0e6',pot:'#bcd8f2'},
+  {id:'moonbell',zh:'月铃兰',en:'Moon Bell',c:'#eef3ff',d:'#9aa8d8',pot:'#f3eee4'},{id:'gear',zh:'发条花',en:'Clockwork Bloom',c:'#e0b04a',d:'#8a5a1e',pot:'#c99a3c'},{id:'crane',zh:'纸鹤树',en:'Paper Crane Tree',c:'#f6b7b2',d:'#c76b6b',pot:'#a83a32'}];
  const STAGE_DAYS=[0,1,3,7,14],stageOf=h=>STAGE_DAYS.reduce((s,d,i)=>h.days>=d?i:s,0),MAX=6;
  Object.assign(I18N.zh,{'hb.title':'小习惯花园','hb.hint':'每天做到了，就在旁边的卡片里给它浇水。浇得越多长得越大，断几天也不会枯。','hb.add':'添加习惯','hb.ph':'比如：喝 8 杯水','hb.water':'浇水','hb.done':'今天浇过了','hb.days':'累计 {n} 天','hb.del':'删除',
   'hb.empty':'还没有习惯。写一件想每天坚持的小事吧。','hb.all':'今天的习惯都完成了！咖啡车厢的熟客心情很好，会多给小费。','hb.full':'最多 6 盆','hb.stage0':'种子','hb.stage1':'发芽','hb.stage2':'小苗','hb.stage3':'花苞','hb.stage4':'开花','hb.tip':'习惯小费 +{n}','hb.bloom':'{name}开花了！'});
@@ -39,12 +40,12 @@
   if(!h){g.globalAlpha=.45;pot(g,W,H);g.globalAlpha=1;g.fillStyle='#8a6a40';g.font='600 60px Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.fillText('+',W/2,H-110);return}
   const st=stageOf(h),P=PLANTS[h.plant]||PLANTS[0],im=img(h.plant,st);
   if(im){const s=Math.min(W/im.naturalWidth,(H-40)/im.naturalHeight),w=im.naturalWidth*s,hh=im.naturalHeight*s;g.drawImage(im,(W-w)/2,H-40-hh,w,hh)}
-  else{pot(g,W,H);plant(g,W,H,st,P)}
+  else{pot(g,W,H,st===4?P:null);plant(g,W,H,st,P)}
   g.fillStyle='#fffaf0';g.strokeStyle='#8a6a40';g.lineWidth=2;g.beginPath();g.roundRect(10,H-36,W-20,32,10);g.fill();g.stroke();
   g.fillStyle='#5a4630';g.font='600 20px "Songti SC",Georgia,serif';g.textAlign='center';g.textBaseline='middle';let n=h.name;while(g.measureText(n).width>W-30&&n.length>1)n=n.slice(0,-1);g.fillText(n===h.name?n:n+'…',W/2,H-20);
   if(h.last===DAY()){g.font='26px serif';g.fillText('💧',W-26,26)}}
- function pot(g,W,H){const top=H-150;g.fillStyle='#c9774a';g.strokeStyle='#6b3f22';g.lineWidth=4;g.beginPath();g.moveTo(W*.22,top);g.lineTo(W*.78,top);g.lineTo(W*.7,H-44);g.lineTo(W*.3,H-44);g.closePath();g.fill();g.stroke();
-  g.fillStyle='#d98a5c';g.beginPath();g.roundRect(W*.18,top-18,W*.64,26,8);g.fill();g.stroke();g.fillStyle='#5b3d26';g.beginPath();g.ellipse(W/2,top-14,W*.28,8,0,0,7);g.fill()}
+ function pot(g,W,H,fancy){const top=H-150;g.fillStyle=fancy?fancy.pot:'#c9774a';g.strokeStyle='#6b3f22';g.lineWidth=4;g.beginPath();g.moveTo(W*.22,top);g.lineTo(W*.78,top);g.lineTo(W*.7,H-44);g.lineTo(W*.3,H-44);g.closePath();g.fill();g.stroke();
+  g.fillStyle=fancy?'#e2b84a':'#d98a5c';g.beginPath();g.roundRect(W*.18,top-18,W*.64,26,8);g.fill();g.stroke();if(fancy){g.strokeStyle='#e2b84a';g.lineWidth=5;g.beginPath();g.moveTo(W*.25,top+40);g.lineTo(W*.75,top+40);g.stroke();g.fillStyle='#ffe9a0';for(const x of [.36,.5,.64]){g.beginPath();g.arc(W*x,top+70,6,0,7);g.fill()}}g.fillStyle='#5b3d26';g.beginPath();g.ellipse(W/2,top-14,W*.28,8,0,0,7);g.fill()}
  function plant(g,W,H,st,P){const base=H-168,cx=W/2;g.lineCap='round';g.strokeStyle='#4f7d3a';g.fillStyle='#6fa64c';
   if(st===0){g.fillStyle='#7a5434';g.beginPath();g.ellipse(cx,base+2,10,7,0,0,7);g.fill();return}
   const hgt=[0,30,80,130,150][st];g.lineWidth=6;g.beginPath();g.moveTo(cx,base);g.lineTo(cx,base-hgt);g.stroke();
