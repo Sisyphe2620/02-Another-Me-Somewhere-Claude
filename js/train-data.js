@@ -110,14 +110,20 @@ const HOUR_STATIONS=['樱花坡','枫叶镇','雾湖','蘑菇谷','星星岬','�
 const SMALL_STATIONS=['野菊','松果','小溪','苹果','竹林','石桥','萤草','蒲公英','木屋','风铃','栗子','云杉'];
 // V2.55.0 旅途时间：平时等于现实时间；火车头"加速"15 分钟内按 2 倍走，旅途时间往前拨 15 分钟并一直累积。
 // 到站、咖啡结账、站台小摊都按旅途时间算。存 ams-journey-v1 {off 已累积毫秒, bs 最近一次加速开始时刻}
-const BOOST_MS=15*60e3,BOOST_CD=15*60e3;
+const BOOST_MS=15*60e3,BOOST_CD=15*60e3,TEST_SPEED=20;
 const journey=(()=>{let j={off:0,bs:0};try{Object.assign(j,JSON.parse(localStorage.getItem('ams-journey-v1'))||{})}catch{}
  const save=()=>{try{localStorage.setItem('ams-journey-v1',JSON.stringify(j))}catch{}};
  const offset=(t=Date.now())=>j.off+(j.bs?Math.max(0,Math.min(t-j.bs,BOOST_MS)):0);
  const boostLeft=(t=Date.now())=>j.bs?Math.max(0,j.bs+BOOST_MS-t):0;
  const readyIn=(t=Date.now())=>j.bs?Math.max(0,j.bs+BOOST_MS+BOOST_CD-t):0;
- return {now:()=>Date.now()+offset(),offset,boostLeft,readyIn,boosting:t=>boostLeft(t)>0,
+ /* V2.59.67 测试模式（设置抽屉开关）：旅途时间 20 倍速，3 分钟到一站；j.test={r:开启时的现实时刻,j:开启时的旅途时刻}。
+    关掉时把当时的旅途时刻折算进 off，时间接着走不倒退 */
+ const now=()=>j.test?j.test.j+(Date.now()-j.test.r)*TEST_SPEED:Date.now()+offset();
+ const setTest=on=>{if(!!j.test===!!on)return;if(on){j.test={r:Date.now(),j:now()}}else{const n=now();j.test=null;j.off=n-Date.now();j.bs=0}save()};
+ return {now,testing:()=>!!j.test,setTest,offset,boostLeft,readyIn,boosting:t=>boostLeft(t)>0,
   start(t=Date.now()){if(readyIn(t)>0)return false;j.off=offset(t);j.bs=t;save();return true}};
 })();
 const journeyNow=()=>journey.now();
+// "一天"：正常按本地日历；测试模式下列车跑完一圈 12 站（12 个旅途小时，约 36 分钟）就算一天。家书、习惯、今日特色站都用它
+const amsDay=(ts=journeyNow())=>journey.testing()?Math.floor(ts/(12*36e5)):Math.floor((ts-new Date(ts).getTimezoneOffset()*60000)/864e5);
 const hourIndex=(d=new Date(journeyNow()))=>(d.getHours()+11)%12;

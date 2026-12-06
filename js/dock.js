@@ -4,10 +4,10 @@
 // V2.51.0：手账一开始不在桌面上，在「手账」抽屉里点"取出手账"才从画面中央魔法般出现；抽屉里放开合、展开程度、左右/上下旋转杆、复位视角。
 //          语言和声音按钮收进「设置」抽屉；去掉"暂停列车"按钮，改成点火车头暂停/继续。
 (()=>{
- Object.assign(I18N.zh,{'dk.notes':'笔记','dk.goals':'目标','dk.pomo':'番茄钟','dk.book':'手账','dk.set':'设置','dk.aria':'侧边抽屉',
+ Object.assign(I18N.zh,{'dk.notes':'笔记','dk.goals':'目标','dk.pomo':'番茄钟','dk.book':'手账','dk.set':'设置','dk.test':'测试模式','dk.testOn':'测试模式：开（3 分钟一站）','dk.testOff':'测试模式：关（每小时一站）','dk.testd':'开着时旅途时间 20 倍速：3 分钟到一站，跑完一圈 12 站算一天（家书、习惯、特色站都按这个算）。','dk.aria':'侧边抽屉',
   'dk.summon':'✨ 取出手账','dk.dismiss':'收起手账','dk.yaw':'左右旋转','dk.pitch':'上下旋转','dk.lang':'语言','dk.sound':'声音',
   'dk.stop':'列车停一会儿','dk.go':'继续出发','dk.replay':'重看开场'});
- Object.assign(I18N.en,{'dk.notes':'Notes','dk.goals':'Goals','dk.pomo':'Focus','dk.book':'Journal','dk.set':'Settings','dk.aria':'Side drawers',
+ Object.assign(I18N.en,{'dk.notes':'Notes','dk.goals':'Goals','dk.pomo':'Focus','dk.book':'Journal','dk.set':'Settings','dk.test':'Test mode','dk.testOn':'Test mode: ON (a stop every 3 min)','dk.testOff':'Test mode: OFF (a stop every hour)','dk.testd':'Journey time runs 20× faster: a station every 3 minutes, and one loop of 12 stations counts as a day (letters, habits, featured stop).','dk.aria':'Side drawers',
   'dk.summon':'✨ Bring out the journal','dk.dismiss':'Put it away','dk.yaw':'Turn left / right','dk.pitch':'Tilt up / down','dk.lang':'Language','dk.sound':'Sound',
   'dk.stop':'Taking a short stop','dk.go':'Off we go','dk.replay':'Replay intro'});
  const stageEl=document.getElementById('stage'),$id=id=>document.getElementById(id);
@@ -68,7 +68,9 @@
  // ---------- 设置抽屉：语言、声音 ----------
  const setBody=dock.querySelector('.dk-set .dk-body');
  if(setBody){
-  setBody.innerHTML=`<div class="dk-st"><p>${t('dk.lang')}</p><div class="dk-lang"></div><p>${t('dk.sound')}</p><div class="dk-snd"></div></div>`;
+  setBody.innerHTML=`<div class="dk-st"><p>${t('dk.lang')}</p><div class="dk-lang"></div><p>${t('dk.sound')}</p><div class="dk-snd"></div><p>${t('dk.test')}</p><button type="button" class="dk-test" aria-pressed="false"></button><small class="dk-testd">${t('dk.testd')}</small></div>`;
+  /* V2.59.67 测试模式开关：旅途时间 20 倍速，3 分钟一站，一圈 12 站算一天 */
+  {const b=setBody.querySelector('.dk-test'),sync=()=>{const on=journey.testing();b.textContent=on?t('dk.testOn'):t('dk.testOff');b.setAttribute('aria-pressed',on);b.classList.toggle('on',on)};sync();b.addEventListener('click',()=>{journey.setTest(!journey.testing());sync();window.cafe?.toast?.(journey.testing()?t('dk.testOn'):t('dk.testOff'))})}
   const grab=()=>{const lb=document.querySelector('.lang-btn'),lm=document.querySelector('.lang-menu'),sb=document.querySelector('.sfx-btn');
    if(lb&&lb.parentNode!==setBody.querySelector('.dk-lang'))setBody.querySelector('.dk-lang').append(lb,...(lm?[lm]:[]));
    if(sb&&sb.parentNode!==setBody.querySelector('.dk-snd'))setBody.querySelector('.dk-snd').append(sb);

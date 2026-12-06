@@ -195,3 +195,7 @@ html.desk-clear .wallpaper{display:none!important}
 /* V2.59.52：载入瞬间不闪出手账和左右两张旧卡片——stage 一开始就带 book-away（HTML），卡片在被 dock.js 移进抽屉之前先隐藏 */
 .work,.side,.goals{visibility:hidden}
 .dk-body .work,.dk-body .side,.dk-body .goals{visibility:visible}
+/* V2.59.67 设置抽屉：测试模式开关 */
+.dk-test{display:block;width:100%;padding:8px 10px;border:1px solid #d9c49a;border-radius:10px;background:#fffaf0;color:#5a4630;font:600 13px system-ui,sans-serif;cursor:pointer;text-align:left}
+.dk-test.on{background:#e7f3df;border-color:#8fbf7a;color:#2f6a3a}
+.dk-testd{display:block;margin-top:4px;color:#8a7350;font-size:11px;line-height:1.4}

@@ -112,15 +112,15 @@
   'eco.postLock':'Postcards are sold once this station is restored.','eco.renoStars':'Station level','eco.renoHint0':'Tap the map piece on the station when stopped to collect it; then you can restore it.','eco.renoHint':'Tap "Upgrade station" on the station when stopped, one level per stop.','eco.renoMax':'This station is fully restored. Thank you.',
   'eco.wait':'A letter is on its way, arriving tomorrow','mp.title':'Travel Map','mp.hint':'At each hourly station, tap the map piece on the station while stopped. Collect all 12 to see the whole route.','mp.got':'{n} / 12 collected','mp.stars':'More ★ means a better station: 1 collected, 2 restored, 3 two floors'});
  E.sentAt=E.sentAt||{};E.cards.forEach(i=>{if(!E.sentAt[i])E.sentAt[i]=Date.now()});
- const DAY=ts=>Math.floor((ts-new Date(ts).getTimezoneOffset()*60000)/864e5);
- function availCount(){let prev=-1e9,n=0;const today=DAY(Date.now());for(const i of E.cards){const d=Math.max(DAY(E.sentAt[i]||0)+1,prev+1);if(d>today)break;prev=d;n++}return n}
+ const DAY=ts=>amsDay(ts);
+ function availCount(){let prev=-1e9,n=0;const today=DAY(journeyNow());for(const i of E.cards){const d=Math.max(DAY(E.sentAt[i]||0)+1,prev+1);if(d>today)break;prev=d;n++}return n}
  setInterval(()=>{const n=availCount();if(n>(E.noti||0)){E.noti=n;save();window.sfx?.sparkle?.();toast(t('eco.letterNew'))}},5000);
  function openLetters(){
   let o=document.querySelector('.eco-pop');if(!o){o=document.createElement('div');o.className='eco-pop';document.body.append(o);o.addEventListener('click',e=>{if(e.target===o||e.target.closest('.carview-close'))o.hidden=true})}
   const n=availCount(),L=letters().slice(0,n);E.read=n;E.noti=Math.max(E.noti||0,n);save();
   o.innerHTML=`<div class="cf-paper"><button class="carview-close" aria-label="✕">✕</button><h3>${t('eco.lettersTitle')}${(E.cycle||1)>1?' · '+t('eco.cycle',{n:E.cycle}):''}</h3>${L.length?L.map((s,i)=>`<p><b>${i+1}.</b> ${s}</p>`).join(''):`<p>${t('eco.noLetter')}</p>`}${E.cards.length>n?`<p class="ws-meta">✉ ${t('eco.wait')}</p>`:''}</div>`;o.hidden=false}
  addEventListener('keydown',e=>{const o=document.querySelector('.eco-pop');if(e.key==='Escape'&&o&&!o.hidden)o.hidden=true});
- function sendCard(i){if(E.cards.includes(i)||lv(i)<2||!coins(CARD_PRICE))return false;window.sfx?.buy();E.cards.push(i);E.sentAt[i]=Date.now();save();toast(t('eco.wait'));return true}
+ function sendCard(i){if(E.cards.includes(i)||lv(i)<2||!coins(CARD_PRICE))return false;window.sfx?.buy();E.cards.push(i);E.sentAt[i]=journeyNow();save();toast(t('eco.wait'));return true}
 
  // ---------- 车站等级：地图碎片 + 修缮 ----------
  const UPS=[null,null,{c:600,b:150},{c:2000,b:500}];   /* 升到 2 级、3 级的花费 */

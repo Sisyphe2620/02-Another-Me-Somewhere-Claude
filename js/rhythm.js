@@ -3,7 +3,7 @@
 // 每天第一次打开游戏时用提示条说一次今天的特色站。
 // 2) 夜里静音：本地时间 23 点到早上 7 点、而且 2 分钟没碰鼠标键盘时，停站的提示条不弹、音效不响（玩家在操作时照常出声）。
 (()=>{
- const DAY=(ts=Date.now())=>Math.floor((ts-new Date(ts).getTimezoneOffset()*60000)/864e5);
+ const DAY=(ts=journeyNow())=>amsDay(ts);
  const today=()=>((DAY()*7+3)%12+12)%12;
  Object.assign(I18N.zh,{'rh.feat':'⭐ 今日特色站','rh.featTip':'今天的特色站是{st}（{h} 点），特产七折，照片带金边。'});
  Object.assign(I18N.en,{'rh.feat':'⭐ Today\'s featured stop','rh.featTip':'Today\'s featured stop is {st} ({h}:00): specialties 30% off, golden photo frame.'});

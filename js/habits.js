@@ -8,7 +8,7 @@
  const KEY='ams-habit-v1',CH=chapters.findIndex(c=>c.label==='习惯');if(CH<0)return;
  let S={list:[]};try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
- const DAY=(ts=Date.now())=>Math.floor((ts-new Date(ts).getTimezoneOffset()*60000)/864e5);
+ const DAY=(ts=journeyNow())=>amsDay(ts);
  /* V2.59.63 用户要求植物更奇异：六种幻想植物；长到开花时花盆也换成华丽的（正式图里画，占位图画成金边彩釉盆） */
  const PLANTS=[{id:'starlamp',zh:'星灯草',en:'Star Lantern',c:'#ffd76a',d:'#c9902a',pot:'#2f3f72'},{id:'teacup',zh:'茶杯百合',en:'Teacup Lily',c:'#f7f4ee',d:'#5d86c4',pot:'#e9f0fb'},{id:'cloud',zh:'云朵棉',en:'Cloud Cotton',c:'#ffffff',d:'#9cc0e6',pot:'#bcd8f2'},
   {id:'moonbell',zh:'月铃兰',en:'Moon Bell',c:'#eef3ff',d:'#9aa8d8',pot:'#f3eee4'},{id:'gear',zh:'发条花',en:'Clockwork Bloom',c:'#e0b04a',d:'#8a5a1e',pot:'#c99a3c'},{id:'crane',zh:'纸鹤树',en:'Paper Crane Tree',c:'#f6b7b2',d:'#c76b6b',pot:'#a83a32'}];
