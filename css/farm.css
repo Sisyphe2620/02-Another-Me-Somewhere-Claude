@@ -74,3 +74,18 @@
 .fm-palette .fm-dlist button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 4px 4px;font-size:11px;line-height:1.2}
 .fm-dlist img{height:34px;image-rendering:pixelated;object-fit:contain}
 .fm-dlist button em{margin:0}
+/* V2.59.69 咖啡精灵引导气泡 */
+.fm-guide{position:absolute;left:12px;bottom:34px;z-index:6;display:flex;align-items:center;gap:10px;max-width:min(560px,70%);padding:10px 14px;border-radius:16px;background:#fff9ee;color:#5a4630;box-shadow:0 0 0 2.5px #6b4a2a,0 8px 18px #0004;font:14px/1.5 "Songti SC",Georgia,serif}
+.fm-guide[hidden]{display:none}
+.fm-guide img{width:56px;height:56px;object-fit:contain;image-rendering:pixelated;flex:none;animation:wsbob 1.6s ease-in-out infinite}
+.fm-guide p{margin:0;flex:1}
+.fm-guide .fp-btn{flex:none}
+.fm-tools button.on{outline:2px solid #ffe28a}
+/* V2.59.69 光之瓶小游戏改成浅咖啡色，右边加竖向进度条 */
+.fm-jar{width:326px;background:#ecdcc3f7;color:#4a3422;box-shadow:0 0 0 2px #8a6a44,0 10px 30px #0005}
+.fm-jarhead b{color:#8a5a1e}
+.fm-jarhead button{background:#fff8ea;color:#5b3c14}
+.fm-jrow{display:flex;gap:8px;align-items:stretch}
+.fm-jbar{position:relative;width:14px;border-radius:8px;background:#d2bc98;box-shadow:inset 0 0 0 1.5px #8a6a44;overflow:hidden}
+.fm-jbar i{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(#ffe68a,#f3b53a);transition:height .2s}
+.fm-jar p{opacity:1;color:#5a4630}

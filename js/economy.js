@@ -105,22 +105,22 @@
     · 车站翻修（lv≥2）后才卖明信片；寄出的明信片隔天才有回信，一天最多来一封家书。 */
  Object.assign(I18N.zh,{'eco.frag':'地图碎片','eco.fragGot':'收集到{st}的地图碎片！在手账「地图」页能看到','eco.upTok':'升级车站','eco.upTitle':'升级{st}',
   'eco.upCost':'需要 {c} 金币、{b} 颗咖啡豆','eco.upGo':'升级','eco.upLater':'下次再说','eco.upNext':'下次停靠就能看到新样子',
-  'eco.postLock':'这座车站翻修一新之后，才有明信片卖。','eco.renoStars':'车站等级','eco.renoHint0':'停靠时点车站上的「地图碎片」收集它，之后才能修缮。','eco.renoHint':'停靠时点车站上的「升级车站」，每次停靠最多升一级。','eco.renoMax':'这座车站已经修到最好了，谢谢你。',
+  'eco.postLock':'这座车站翻修一新之后，才有明信片卖。','eco.postCar':'要先有邮政车厢，才能寄明信片、收远方的来信。点火车头打开车厢商店购买。','eco.renoStars':'车站等级','eco.renoHint0':'停靠时点车站上的「地图碎片」收集它，之后才能修缮。','eco.renoHint':'停靠时点车站上的「升级车站」，每次停靠最多升一级。','eco.renoMax':'这座车站已经修到最好了，谢谢你。',
   'eco.wait':'家书在路上，明天才到','mp.title':'旅行地图','mp.hint':'到每座整点大站，停稳时点车站上的地图碎片收集它。集齐 12 片，就是远方号的整条路线。','mp.got':'已收集 {n} / 12','mp.stars':'★ 越多，车站修得越好：一星收集、二星翻修、三星加盖两层'});
  Object.assign(I18N.en,{'eco.frag':'Map piece','eco.fragGot':'Got the map piece of {st}! See the Map page in your journal','eco.upTok':'Upgrade station','eco.upTitle':'Upgrade {st}',
   'eco.upCost':'Needs {c} coins and {b} beans','eco.upGo':'Upgrade','eco.upLater':'Later','eco.upNext':'You\'ll see the new look next stop',
-  'eco.postLock':'Postcards are sold once this station is restored.','eco.renoStars':'Station level','eco.renoHint0':'Tap the map piece on the station when stopped to collect it; then you can restore it.','eco.renoHint':'Tap "Upgrade station" on the station when stopped, one level per stop.','eco.renoMax':'This station is fully restored. Thank you.',
+  'eco.postLock':'Postcards are sold once this station is restored.','eco.postCar':'You need a postal car to send postcards and receive letters. Tap the locomotive to open the car shop.','eco.renoStars':'Station level','eco.renoHint0':'Tap the map piece on the station when stopped to collect it; then you can restore it.','eco.renoHint':'Tap "Upgrade station" on the station when stopped, one level per stop.','eco.renoMax':'This station is fully restored. Thank you.',
   'eco.wait':'A letter is on its way, arriving tomorrow','mp.title':'Travel Map','mp.hint':'At each hourly station, tap the map piece on the station while stopped. Collect all 12 to see the whole route.','mp.got':'{n} / 12 collected','mp.stars':'More ★ means a better station: 1 collected, 2 restored, 3 two floors'});
  E.sentAt=E.sentAt||{};E.cards.forEach(i=>{if(!E.sentAt[i])E.sentAt[i]=Date.now()});
  const DAY=ts=>amsDay(ts);
  function availCount(){let prev=-1e9,n=0;const today=DAY(journeyNow());for(const i of E.cards){const d=Math.max(DAY(E.sentAt[i]||0)+1,prev+1);if(d>today)break;prev=d;n++}return n}
- setInterval(()=>{const n=availCount();if(n>(E.noti||0)){E.noti=n;save();window.sfx?.sparkle?.();toast(t('eco.letterNew'))}},5000);
+ setInterval(()=>{if(!OWNED_CARS.includes('postal'))return;const n=availCount();if(n>(E.noti||0)){E.noti=n;save();window.sfx?.sparkle?.();toast(t('eco.letterNew'))}},5000);
  function openLetters(){
   let o=document.querySelector('.eco-pop');if(!o){o=document.createElement('div');o.className='eco-pop';document.body.append(o);o.addEventListener('click',e=>{if(e.target===o||e.target.closest('.carview-close'))o.hidden=true})}
   const n=availCount(),L=letters().slice(0,n);E.read=n;E.noti=Math.max(E.noti||0,n);save();
   o.innerHTML=`<div class="cf-paper"><button class="carview-close" aria-label="✕">✕</button><h3>${t('eco.lettersTitle')}${(E.cycle||1)>1?' · '+t('eco.cycle',{n:E.cycle}):''}</h3>${L.length?L.map((s,i)=>`<p><b>${i+1}.</b> ${s}</p>`).join(''):`<p>${t('eco.noLetter')}</p>`}${E.cards.length>n?`<p class="ws-meta">✉ ${t('eco.wait')}</p>`:''}</div>`;o.hidden=false}
  addEventListener('keydown',e=>{const o=document.querySelector('.eco-pop');if(e.key==='Escape'&&o&&!o.hidden)o.hidden=true});
- function sendCard(i){if(E.cards.includes(i)||lv(i)<2||!coins(CARD_PRICE))return false;window.sfx?.buy();E.cards.push(i);E.sentAt[i]=journeyNow();save();toast(t('eco.wait'));return true}
+ function sendCard(i){if(!OWNED_CARS.includes('postal')||E.cards.includes(i)||lv(i)<2||!coins(CARD_PRICE))return false;window.sfx?.buy();E.cards.push(i);E.sentAt[i]=journeyNow();save();toast(t('eco.wait'));return true}
 
  // ---------- 车站等级：地图碎片 + 修缮 ----------
  const UPS=[null,null,{c:600,b:150},{c:2000,b:500}];   /* 升到 2 级、3 级的花费 */
@@ -189,7 +189,7 @@
   let h='';
   if(L>=3){const id=Object.keys(ING).find(k=>ING[k].from===(i+6)%12);if(id){const g=ING[id];h+=`<div class="pb-card ws-stallcard">${window.cafe.ingSvg(id,90)}<div><h3>${t('eco.second')}：${g.name}</h3><p>${g.desc}</p><button class="fp-btn" data-eco2="${id}">${t('eco.buyOne',{p:g.price})}</button></div></div>`}}
   h+=`<div class="pb-card eco-post"><div class="eco-card"><img src="${imgOf(i)}" alt=""><span>${stn}</span></div><div><h3>✉ ${t('eco.post')} <small>${t('eco.postAll',{n:E.cards.length})}</small></h3>`+
-   (L<2?`<p>${t('eco.postLock')}</p>`:`<p>${t('eco.postDesc',{st:stn})}</p>${E.cards.includes(i)?`<p class="ws-meta">${t('eco.postSent')}</p>`:`<button class="fp-btn" data-ecocard>${t('eco.postBuy',{p:CARD_PRICE})}</button>`}`)+` <button class="cf-mini" data-ecoletters>${t('eco.letters')}</button></div></div>`;
+   (!OWNED_CARS.includes('postal')?`<p>${t('eco.postCar')}</p>`:L<2?`<p>${t('eco.postLock')}</p>`:`<p>${t('eco.postDesc',{st:stn})}</p>${E.cards.includes(i)?`<p class="ws-meta">${t('eco.postSent')}</p>`:`<button class="fp-btn" data-ecocard>${t('eco.postBuy',{p:CARD_PRICE})}</button>`}`)+` <button class="cf-mini" data-ecoletters>${t('eco.letters')}</button></div></div>`;
   h+=`<div class="pb-card eco-reno"><h3>🛠 ${t('eco.renoStars')} <span class="eco-stars">${stars(L)}</span></h3><p class="ws-meta">${L===0?t('eco.renoHint0'):L<3?t('eco.renoHint')+' '+t('eco.upCost',{c:UPS[L+1]?.c||0,b:UPS[L+1]?.b||0}):t('eco.renoMax')}</p></div>`;
   body.insertAdjacentHTML('beforeend',h);
   const rerender=()=>window.amsEco._stall?.render?.();

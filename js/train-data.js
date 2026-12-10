@@ -11,7 +11,12 @@ const TRAIN_SHELLS={"locomotive":{"w":798,"h":471,"bottom":455.7,"hookL":[13.1,3
 const TRAIN_ALL=['locomotive','bedroom','living','postal','observation','cafe','greenhouse','lab','entertainment','aquarium','flatbed'];
 // V2.55.0：玩家可以在火车头菜单里调整车厢顺序、卸下车厢，存在 ams-train-order-v1，刷新后按新顺序编组；火车头固定在最前
 const TRAIN_ORDER_KEY='ams-train-order-v1';
-const TRAIN_ORDER=(()=>{try{const o=JSON.parse(localStorage.getItem(TRAIN_ORDER_KEY));if(Array.isArray(o)&&o[0]==='locomotive'&&o.every(k=>TRAIN_ALL.includes(k))&&new Set(o).size===o.length)return o}catch{}return [...TRAIN_ALL]})();
+/* V2.59.69 车厢要买：一开始只有火车头、咖啡车厢、番茄钟平板车，其余在车厢商店（点火车头）用金币买，越往后越贵（js/cars.js）。
+   拥有的车厢存 ams-cars-v1；老存档里已经付钱升级过的观景车厢算已拥有 */
+const CARS_KEY='ams-cars-v1',CAR_START=['locomotive','cafe','flatbed'];
+const OWNED_CARS=(()=>{try{const o=JSON.parse(localStorage.getItem(CARS_KEY));if(Array.isArray(o))return [...new Set([...CAR_START,...o.filter(k=>TRAIN_ALL.includes(k))])]}catch{}
+ const own=[...CAR_START];try{if(JSON.parse(localStorage.getItem('ams-eco-v1')||'{}').up?.observation)own.push('observation')}catch{}try{localStorage.setItem(CARS_KEY,JSON.stringify(own))}catch{}return own})();
+const TRAIN_ORDER=(()=>{const own=k=>OWNED_CARS.includes(k);try{const o=JSON.parse(localStorage.getItem(TRAIN_ORDER_KEY));if(Array.isArray(o)&&o[0]==='locomotive'&&o.every(k=>TRAIN_ALL.includes(k)&&own(k))&&new Set(o).size===o.length)return o}catch{}return TRAIN_ALL.filter(own)})();
 
 const TRAIN_CARS={
  locomotive:{name:'火车头',unlock:'start',

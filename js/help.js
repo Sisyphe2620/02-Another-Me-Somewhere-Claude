@@ -8,8 +8,8 @@
  const H={
   intro:{zh:['远方的我','列车会一直往前开，每到整点驶进一座大站。你在车上经营咖啡、种豆、钓鱼、收集杯子，也可以开番茄钟专注做自己的事。没有输赢，也不用一直盯着，偶尔回来看看就好。'],
    en:['Another Me Somewhere','The train keeps rolling and pulls into a big station every hour. Run the café, grow beans, fish and collect cups, or start a focus timer for your own work. No winning or losing, and no need to watch it all the time. Just drop by now and then.']},
-  locomotive:{zh:['火车头','点火车头弹出三个按钮：停车/出发；加速（花当前金币的一成，15 分钟内两倍速，下一站会提前到，之后要等 15 分钟才能再加速）；调整车厢（拖动换顺序，点 ✕ 卸下，卸下的在车厢库里可以再装上）。'],
-   en:['Locomotive','Tap the locomotive for three buttons: Stop/Go; Speed up (costs a tenth of your coins, double speed for 15 minutes so the next stop comes sooner, then a 15-minute wait); Arrange cars (drag to reorder, tap ✕ to uncouple, couple them back from the depot).']},
+  locomotive:{zh:['火车头','点火车头会翻开手账的地图章节，同时弹出几个按钮：停车/出发；加速（花当前金币的一成，15 分钟内两倍速，之后要等 15 分钟才能再加速）；调整车厢（拖动换顺序，点 ✕ 卸下）；车厢商店（用金币买新车厢，每买一节下一节更贵）。开局只有火车头、咖啡车厢和番茄钟平板车。'],
+   en:['Locomotive','Tap the locomotive to open the journal\'s map chapter and a few buttons: Stop/Go; Speed up (costs a tenth of your coins, double speed for 15 minutes, then a 15-minute wait); Arrange cars (drag to reorder, tap ✕ to uncouple); Car shop (buy new cars with coins, each one costs more). You start with only the locomotive, café car and pomodoro flatbed.']},
   cafe:{zh:['咖啡车厢','整点到站时，车上的客人会结一次账，赚到的金币在这里看。菜单可以换饮品，每杯会用掉农场里对应的咖啡豆。熟客来多了会给你写信，拉花小游戏能让一杯咖啡卖得更好。'],
    en:['Café car','Every time the train reaches a station on the hour, passengers pay their bill. Change drinks on the menu; each cup uses the matching beans from the farm. Regulars start writing letters, and the latte-art game makes a cup sell better.']},
   greenhouse:{zh:['温室车厢','中间的玻璃沙盘就是咖啡农场，点它打开。旁边的花盆可以种香草和水果，给实验室当材料。'],
@@ -55,7 +55,7 @@
  addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.fc-frame'))closeFC()});   /* 兜底：iframe 没反应时在外面按 Esc 也能关 */
  window.openFishCase=openFishCase;
  /* V2.59.44 番茄钟第一次开始（专注或休息）时，在后台空闲时预载旅行箱钓鱼场：图片、场景代码、three.js；之后打开钓鱼场直接用缓存 */
- window.prefetchFishCase=()=>{if(window.__fcPre)return;window.__fcPre=1;const V='02.59.68',U=p=>new URL(p,location.href).href;
+ window.prefetchFishCase=()=>{if(window.__fcPre)return;window.__fcPre=1;const V='02.59.69',U=p=>new URL(p,location.href).href;
   (window.requestIdleCallback||(f=>setTimeout(f,1500)))(async()=>{try{
    const m=await import(U('fishcase/assets.js?v='+V));for(const n of m.NAMES){const i=new Image();i.src=U('assets/fishcase/'+n+'.webp?a='+m.ASSET_V)}
    const T='https://cdn.jsdelivr.net/npm/three@0.187.0/';
@@ -84,7 +84,7 @@
  const IDLE=35000;let lastAct=Date.now();['pointerdown','keydown','wheel'].forEach(ev=>addEventListener(ev,()=>{lastAct=Date.now()},{passive:true,capture:true}));
  /* 纸鹤贴纸帧（V2.59.8，tools/cut_crane.py 切）：飞行时 up/mid/down 循环，停下用 rest，离开用 glide */
  const CF=['flap-up','flap-mid','flap-down','glide','rest'],FLAP=['flap-up','flap-mid','flap-down','flap-mid'];
- const SVG=CF.map(n=>`<img class="cf" data-f="${n}" src="assets/crane/${n}.webp?v=02.59.68" alt="" draggable="false" hidden>`).join('');
+ const SVG=CF.map(n=>`<img class="cf" data-f="${n}" src="assets/crane/${n}.webp?v=02.59.69" alt="" draggable="false" hidden>`).join('');
  const el=document.createElement('button');el.type='button';el.className='crane-guide';el.hidden=true;el.innerHTML=SVG;el.setAttribute('aria-label',t('gd.from'));document.body.append(el);
  const RM=matchMedia('(prefers-reduced-motion:reduce)');let fi=0,flapT=0,lastX=null;
  function frame(n){el.querySelectorAll('.cf').forEach(i=>{i.hidden=i.dataset.f!==n})}

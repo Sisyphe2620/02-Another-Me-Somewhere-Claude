@@ -38,7 +38,7 @@
    const [x0,y0,x1,y1]=cfg.opening,room=document.createElement('div');room.className='troom';
    Object.assign(room.style,{left:x0+'px',top:y0+'px',width:(x1-x0)+'px',height:(y1-y0)+'px'});
    trainWalls.render(room,key);
-   pets=(cfg.pets||[]).map(([kind,pose,x,b,sc])=>{
+   pets=(cfg.pets||[]).filter(([kind])=>(window.petAdopt?.adopted?.()||[]).includes(kind)).map(([kind,pose,x,b,sc])=>{   /* V2.59.69 只显示收养了的猫狗 */
     const p=document.createElement('img');p.src='assets/pets/'+kind+'-'+pose+'.webp';p.alt=kind==='cat'?'小奶猫':'小奶狗';p.draggable=false;p.className='tfurn tpet cv-pet';
     p.style.left=(x-x0)+'px';p.style.bottom=(y1-b)+'px';room.append(p);
     const pt={el:p,kind,idle:pose,state:'idle',timer:0,walkT:0,lastHeart:0,room,sc,x:x-x0,flip:false,home:x-x0,bedB:y1-b,floorB:y1-Math.max(b,411)};applyPetTransform(pt);return pt;
@@ -46,6 +46,8 @@
    curRoom=room;curKey=key;layout=trainLayout.get(key);drawFurniture();
    car.append(room);
    // 温室：车厢正中央放一只玻璃沙盘贴纸，点一下打开沙盘农场；右下一个小按钮打开花盆
+   /* V2.59.69 开局没有温室车厢：咖啡农场的入口先放在咖啡车厢里（鹤婆婆的神奇咖啡豆种在这里），买了温室车厢后搬过去 */
+   if(key==='cafe'&&typeof OWNED_CARS!=='undefined'&&!OWNED_CARS.includes('greenhouse')){const fb=document.createElement('button');fb.className='gh-pots-btn cafe-farm-btn';fb.type='button';fb.textContent='🌱 咖啡农场';fb.onclick=()=>{close();setTimeout(()=>window.farm?.open?.(),220)};room.append(fb)}
    if(key==='greenhouse'){const [gx0,gy0,gx1,gy1]=cfg.opening,W=gx1-gx0,sb=document.createElement('button');sb.className='gh-sandbox-big';sb.type='button';sb.setAttribute('aria-label','打开玻璃沙盘农场');
     const im=new Image();im.alt='';im.draggable=false;im.onerror=()=>{im.remove();sb.innerHTML=document.querySelector('.gh-sandbox')?.innerHTML||'☕'};im.src='assets/greenhouse/sandbox.webp';sb.append(im);
     sb.style.left=(W/2-170)+'px';sb.style.bottom='4px';sb.onclick=()=>{close();setTimeout(()=>window.farm?.open?.(),220)};room.append(sb);

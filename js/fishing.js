@@ -158,7 +158,11 @@
  window.openAquarium=openSea;window.openFishing=openPond;
  // 鱼缸动态壁纸窗口（桌面版另开的那个窗口，地址带 ?fishwall=1）：只显示鱼缸
  if(/[?&]fishwall=1/.test(location.search)){document.documentElement.classList.add('fishwall');const go=()=>{openSea();sea.classList.add('locked')};if(document.readyState==='complete')setTimeout(go,300);else addEventListener('load',()=>setTimeout(go,300))}
- window.amsFish={caught:()=>caught,info:INFO,
+ /* V2.59.69 没有鱼缸车厢时，钓到的鱼只能放进水桶：最多 3 条，满了只能换掉其中一条（ams-bucket-v1）。买了鱼缸车厢就照常放进鱼缸 */
+ let bucket=[];try{bucket=JSON.parse(localStorage.getItem('ams-bucket-v1')||'[]')||[]}catch{}
+ const hasTank=()=>typeof OWNED_CARS==='undefined'||OWNED_CARS.includes('aquarium');
+ window.amsFish={caught:()=>caught,info:INFO,hasTank,bucket:()=>bucket.slice(),BUCKET:3,
   pick(){return Math.random()<.08?RARE[Math.floor(Math.random()*RARE.length)][0]:FISH[hourIndex()][0]},   /* 和原来站台钓鱼一样：本站的鱼，8% 稀有 */
-  add(type){caught.push({type,at:Date.now(),station:currentStationName()});save();fillTank();setTimeout(()=>window.cupCollect?.onFish(),1200);const st=window.pomodoro?.state?.();if(st&&st.mode==='rest'&&st.running){usedThisRest=true;rod.hidden=true}}};
+  add(type,replace){if(!hasTank()){if(bucket.length<3)bucket.push(type);else if(replace>=0&&replace<3)bucket[replace]=type;else return;try{localStorage.setItem('ams-bucket-v1',JSON.stringify(bucket))}catch{}}
+   caught.push({type,at:Date.now(),station:currentStationName()});save();fillTank();setTimeout(()=>window.cupCollect?.onFish(),1200);const st=window.pomodoro?.state?.();if(st&&st.mode==='rest'&&st.running){usedThisRest=true;rod.hidden=true}}};
 })();

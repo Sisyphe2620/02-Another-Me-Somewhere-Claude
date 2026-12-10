@@ -8,8 +8,8 @@ import * as EX from 'papercraft/examples/countryside.js';
 import { createLife } from 'papercraft/lib/paper-life.js';
 import { RoomEnvironment } from 'https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { createHarness } from './harness.js?v=02.59.68';
-import { ASSET_V, NAMES } from './assets.js?v=02.59.68';
+import { createHarness } from './harness.js?v=02.59.69';
+import { ASSET_V, NAMES } from './assets.js?v=02.59.69';
 
 // 这个世界自己的配色：清新的黄绿草地、清透的湖蓝水；箱子是棕色皮革（参考手账封面的质感）
 const C = {
@@ -596,8 +596,10 @@ function hook(at) { AUD.splash(0.6); const fish = pickFish(); fish.power = fish.
 let S = 'idle', st = {}, tmp = new T3.Vector3();
 const raycaster = new T3.Raycaster(), plane = new T3.Plane(new T3.Vector3(0, 1, 0), -0.05);
 function groundHit(e) { const r = H.renderer.domElement.getBoundingClientRect(); raycaster.setFromCamera(new T3.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), H.camera); const p = new T3.Vector3(); return raycaster.ray.intersectPlane(plane, p) ? p : null; }
-cardEl.addEventListener('click', (e) => { const b = e.target.closest('[data-k]'); if (!b || S !== 'done') return; const f = cardEl.fish, keep = b.dataset.k === 'keep';
-  if (keep) { try { if (GAME && f.key) GAME.add(f.key); } catch {} } cardEl.hidden = true; reset(); say(keep ? (GAME ? `${f.name}放进鱼缸车厢了` : `${f.name}放进鱼缸了（试玩页不存档）`) : `${f.name}游回池塘里了`); });
+cardEl.addEventListener('click', (e) => { const b = e.target.closest('[data-k],[data-r]'); if (!b || S !== 'done') return; const f = cardEl.fish, keep = b.dataset.k === 'keep';
+  const bucket = !!(GAME && GAME.hasTank && !GAME.hasTank()), rep = b.dataset.r != null ? +b.dataset.r : -1;   /* V2.59.69 没有鱼缸车厢：放水桶，满 3 条只能换 */
+  if (keep || rep >= 0) { try { if (GAME && f.key) GAME.add(f.key, rep); } catch {} } cardEl.hidden = true; reset();
+  say(rep >= 0 ? `${f.name}换进了水桶，原来那条游回池塘了` : keep ? (GAME ? (bucket ? `${f.name}放进水桶了` : `${f.name}放进鱼缸车厢了`) : `${f.name}放进鱼缸了（试玩页不存档）`) : `${f.name}游回池塘里了`); });
 function reset() { S = 'idle'; bob.visible = line.visible = false; shadow.material.opacity = 0; reelEl.hidden = true; line.material.color.set('#f4eee0'); say('点池塘里的任意一处，把鱼线抛过去'); }
 /* V2.59.37 岸边的白浪：不时有一小段白色水沫沿着岸线从水里推上岸、再淡掉（几段同时、位置随机） */
 const shoreLap = (() => { const ext = 1.25, ww = POND.rx * 2 * ext, dd = POND.rz * 2 * ext, PPU = 14, W = Math.round(ww * PPU), Hh = Math.round(dd * PPU), c = document.createElement('canvas'); c.width = W; c.height = Hh; const x = c.getContext('2d');
@@ -665,7 +667,9 @@ H.onStep((t, dt) => {
     if (st.ten >= 1) lose('线断了……鱼带着鱼钩跑了。再试一次');
     else if (st.prog <= 0 && st.t > 3) lose('鱼挣脱了，游回深水里。再试一次');
     else if (st.prog >= 1) { S = 'done'; reelEl.hidden = true; bob.visible = line.visible = false; shadow.material.opacity = 0; line.material.color.set('#f4eee0'); const f = st.fish;
-      cardEl.innerHTML = `${f.img ? `<img src="assets/fish/${f.img}.webp?v=02.59.68" alt="">` : ''}<b>🎣 钓到了：${f.name}${f.rare ? '<em>稀有</em>' : ''}</b>${f.desc ? `<p>${f.desc}</p>` : ''}<p>要放进鱼缸车厢吗？</p><div><button type="button" data-k="keep">放进鱼缸</button><button type="button" data-k="free">放回池塘</button></div>`; cardEl.hidden = false; say(''); cardEl.fish = f; }
+      cardEl.innerHTML = `${f.img ? `<img src="assets/fish/${f.img}.webp?v=02.59.69" alt="">` : ''}<b>🎣 钓到了：${f.name}${f.rare ? '<em>稀有</em>' : ''}</b>${f.desc ? `<p>${f.desc}</p>` : ''}${(() => { const noTank = GAME && GAME.hasTank && !GAME.hasTank(); if (!noTank) return '<p>要放进鱼缸车厢吗？</p><div><button type="button" data-k="keep">放进鱼缸</button><button type="button" data-k="free">放回池塘</button></div>';
+        const bk = GAME.bucket(); if (bk.length < 3) return `<p>还没有鱼缸车厢，只能先放进小水桶（${bk.length} / 3）。</p><div><button type="button" data-k="keep">放进水桶</button><button type="button" data-k="free">放回池塘</button></div>`;
+        return `<p>水桶满了（3 / 3）。要换掉哪一条？买了鱼缸车厢就不用挤了。</p><div class="fc-bucket">${bk.map((k, i) => `<button type="button" data-r="${i}"><img src="assets/fish/${k}.webp?v=02.59.69" alt="">换掉${(GAME.info[k] && GAME.info[k].name) || k}</button>`).join('')}</div><div><button type="button" data-k="free">放回池塘</button></div>`; })()}`; cardEl.hidden = false; say(''); cardEl.fish = f; }
   }
   if (line.visible) { const a = lineGeo.attributes.position; a.setXYZ(0, tipP.x, tipP.y, tipP.z); a.setXYZ(1, bob.position.x, bob.position.y + 0.25, bob.position.z); a.needsUpdate = true; }
 });

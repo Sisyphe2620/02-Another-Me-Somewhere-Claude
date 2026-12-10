@@ -40,6 +40,7 @@
 - `js/i18n.js`（在 sfx.js 之前加载）：多语言，全局 `LANGS`、`LANG`、`I18N`、`t(key,vars)`，右下角语言按钮，存储键 `ams-lang-v1`。新文字写成 `I18N.zh` / `I18N.en` 的条目再用 `t()` 取，不要再直接写死中文。目前已抽出：开场故事、旅程目标卡；其余界面待抽。
 - `js/story.js` + `css/story.css`：开场故事（鹤婆婆、车票写名、纸片分身、旅人衣柜六个形象、三件礼物），存储键 `ams-story-v1`（name/form/done），`window.story.replay()` 重看；形象正式图放 `assets/me/<形象>/<动作>.webp` 后把形象名加进 `FORM_ART`，me.js 自动换图。
 - `js/stall.js` + `css/stall.css`：手账「咖啡」章节的站外小摊（场景贴纸推进 journal.js 的 `assets`，带 `stall:true`；`rise` 被包了一层控制前后排立起；journal-3d.js 的 `api.retex` 换图、`api.pose` 每次同步小摊贴纸位置）。存储键 `ams-stall-v1`；`window.stall.holding()` 让 pomodoro.js 整点停站时多等；正式图放 `assets/stall/`。
+- `js/cars.js`（rhythm.js 之后，V2.59.69）：车厢商店 `window.carShop`、收养猫狗 `window.petAdopt`。拥有的车厢 `OWNED_CARS`（train-data.js，存 ams-cars-v1，开局只有 locomotive/cafe/flatbed）；功能按车厢解锁：邮政车厢→明信片家书，鱼缸→不用水桶，起居室→收养，观景车厢→发现壁纸，温室→农场入口搬过去（之前在咖啡车厢）。`js/guide2.js`（stall.js 之后）：第一次玩的鹤婆婆对话气泡，存 ams-guide2-v1。
 - 测试模式（V2.59.67）：设置抽屉开关，`journey.setTest(on)`/`journey.testing()`，旅途时间 20 倍速；按"天"算的玩法一律用 `amsDay(ts)`（测试模式下一圈 12 站算一天），不要再直接用本地日历。
 - 旅途时间（V2.55.0）：`journey` / `journeyNow()` 在 train-data.js，到站、咖啡结账、小摊都按它算，不要再直接用 `new Date().getHours()` 判断车站。车厢顺序 `TRAIN_ORDER` 可能被玩家改过（ams-train-order-v1），全部车厢在 `TRAIN_ALL`；任何车厢都可能不存在（火车头除外），找车厢要判空。
 - 列车对象是全局常量 `trainMotion`（不在 window 上），其他脚本直接写 `trainMotion`，不要写 `window.trainMotion`。

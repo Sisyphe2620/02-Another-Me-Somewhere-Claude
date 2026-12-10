@@ -23,7 +23,7 @@
  // 咖啡车厢的饮品优先用哪种自家豆（按顺序找有库存的）
  const DRINK_BEAN={latte:['geisha','arabica'],americano:['robusta','arabica'],seasalt:['arabica','geisha'],'maple-latte':['geisha','arabica'],sakura:['arabica'],cocoa:['cacao'],'cloud-cocoa':['cacao']};
  const COST={'d-flowers':3,'d-bush':4,'d-tree':8,'d-rock':2,plot:6,path:1,prism:18,nest:30,well:20,silo:15,jar:25};
- const NAMES={plot:'咖啡田',path:'小路',prism:'阳光棱镜',nest:'精灵小窝',well:'露水井','d-flowers':'花丛','d-bush':'灌木','d-tree':'小树','d-rock':'石头',silo:'豆仓',jar:'光之瓶',grass:'草地'};
+ const NAMES={stump:'小树桩',plot:'咖啡田',path:'小路',prism:'阳光棱镜',nest:'精灵小窝',well:'露水井','d-flowers':'花丛','d-bush':'灌木','d-tree':'小树','d-rock':'石头',silo:'豆仓',jar:'光之瓶',grass:'草地'};
  const TOOLS=['plot','path','prism','jar','well','silo','d-flowers','d-bush','d-tree','d-rock'];
 // 咖啡童话装饰：x- 是立在格子上的（可高出格子），f- 是铺在地上的地块
 const DECO_CATS=[['flower','魔法花'],['big','大植物'],['prop','小物件'],['floor','地面']];
@@ -39,6 +39,12 @@ Object.entries(DECO).forEach(([k,d])=>{COST[k]=d[2];NAMES[k]=d[0]});
  // 光之瓶：玩家主动接光存进瓶里，有光时作物长得快 60%，并按田数慢慢消耗
  const LIGHT_PER_JAR=60,LIGHT_BOOST=1.6,LIGHT_DRAIN=1/30; // 每块在长的田每 30 秒耗 1 点光
  const lightCap=()=>countType('jar')*LIGHT_PER_JAR;
+ /* V2.59.69 每个光之瓶各存各的光（st.jl，键 'c,r'，每瓶上限 LIGHT_PER_JAR）；st.light 仍是总和，给作物加速、慢慢耗掉。
+    syncJars：拆掉的瓶子去掉；总光被作物用掉时各瓶按比例变少；老存档的总光平均分给各瓶 */
+ function syncJars(){st.jl=st.jl||{};const ks=cellsOf('jar').map(p=>p.c+','+p.r);for(const k of Object.keys(st.jl))if(!ks.includes(k))delete st.jl[k];ks.forEach(k=>{if(st.jl[k]==null)st.jl[k]=0});
+  let sum=ks.reduce((a,k)=>a+st.jl[k],0);const L=Math.min(st.light||0,ks.length*LIGHT_PER_JAR);
+  if(sum>L+1e-6&&sum>0)ks.forEach(k=>st.jl[k]*=L/sum);else if(L>sum+1e-6){let extra=L-sum;for(const k of ks){const d=Math.min(extra,LIGHT_PER_JAR-st.jl[k]);st.jl[k]+=d;extra-=d}}
+  st.light=ks.reduce((a,k)=>a+st.jl[k],0)}
  const ROLE={plant:'播种精灵',water:'浇水精灵',haul:'搬运精灵'};
  const DRY_SEC=200,TASK_SUN=1,ANT_SPEED=1.25,NEST_CAP=4;
  // 主建筑（精灵之家）：占 3×3 格，4 个等级
@@ -79,7 +85,12 @@ Object.entries(DECO).forEach(([k,d])=>{COST[k]=d[2];NAMES[k]=d[0]});
   g[1][14]='home';g[2][15]='path';g[2][16]='path';g[4][16]='well';g[4][20]='silo';g[1][28]='prism';g[2][17]='path';
   return {v:4,light:0,home:{c:14,r:1,lv:0,h2:1,l5:1},col:{v2:1,rooms:{'2,0':'rest'}},lo,hi,g,plots:{},bag:old?.bag||{arabica:10,robusta:0,cacao:0,geisha:0},seeds:old?.seeds||['arabica','robusta'],seed:old?.seed||'arabica',gold:old?.gold||0,sun:30,ants:(old?.ants||[{role:'plant'},{role:'water'},{role:'haul'}]).map(a=>({role:a.role})),lastAt:Date.now(),total:old?.total||0,hatching:null};
  }
+ /* V2.59.69 新玩家：一开始整片都是森林（own 模式：哪些格子开垦了存在 st.own，'c,r' 为键），没有树桩、没有小精灵；
+    咖啡精灵的引导一步步带玩家清出 2×2 空地、建树桩、水井、咖啡田（js 里 farmGuide）。老存档照旧按左右列（lo/hi）算 */
+ function freshForest(){const g=[];for(let r=0;r<ROWS;r++)g.push(new Array(COLS).fill('grass'));
+  return {v:4,light:0,own:{},home:null,col:{v2:1,rooms:{'2,0':'rest'}},lo:0,hi:COLS,g,plots:{},bag:{arabica:12,robusta:0,cacao:0,geisha:0},seeds:['arabica','robusta'],seed:'arabica',gold:0,sun:30,ants:[],total:0,tut:0}}
  let st;try{st=JSON.parse(localStorage.getItem(KEY))}catch{}
+ if(!st)st=freshForest();
  if(st&&st.light==null)st.light=0;
  // 旧存档补上主建筑：放在最左边 3×3，原来占着的东西退还豆子
  // 主建筑从 3×3 改成 3×2：把最下面一行还给草地并铺一段路
@@ -97,7 +108,10 @@ Object.entries(DECO).forEach(([k,d])=>{COST[k]=d[2];NAMES[k]=d[0]});
  const save=()=>{st.lastAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify({...st,ants:st.ants.map(a=>({role:a.role}))}))}catch{}};
  const pk=(c,r)=>c+','+r;
  const plot=(c,r)=>{const k=pk(c,r),p=st.plots[k]||(st.plots[k]={g:0,m:.6,planted:false,v:st.seed});p.v=p.v||'arabica';return p};
- const inside=(c,r)=>c>=st.lo&&c<st.hi&&r>=0&&r<ROWS;
+ const inside=(c,r)=>st.own?!!st.own[c+','+r]:c>=st.lo&&c<st.hi&&r>=0&&r<ROWS;
+ /* 野地离开垦区多远（决定树有多密）：own 模式按离最近开垦格的格数算，结果按开垦格数缓存 */
+ let wdSig='',wdMap=new Map();
+ function wdist(c,r){if(!st.own)return c<st.lo?st.lo-c:c-st.hi+1;const ks=Object.keys(st.own);const sig=ks.length+'|'+ks.join(';').length;if(sig!==wdSig){wdSig=sig;wdMap=new Map()}const k=c+','+r;let d=wdMap.get(k);if(d==null){d=99;for(const q of ks){const [a,b]=q.split(',').map(Number);d=Math.min(d,Math.max(Math.abs(a-c),Math.abs(b-r)))}wdMap.set(k,d)}return d}
  function cellsOf(t){const o=[];for(let r=0;r<ROWS;r++)for(let c=st.lo;c<st.hi;c++)if(st.g[r][c]===t)o.push({c,r});return o}
  const countType=t=>cellsOf(t).length;
  const sunCap=()=>40+countType('prism')*30+colBonus().sunCap;
@@ -337,7 +351,7 @@ Object.entries(DECO).forEach(([k,d])=>{COST[k]=d[2];NAMES[k]=d[0]});
   if(s===3&&Math.floor(tt*2+c+r)%7===0)px(cx+4,base-h-2,'#fff6b0');
  }
  function drawJar(x0,y0,tt,si){
-  const cx=x0+8,by=y0+T,f=lightCap()?Math.min(1,(st.light||0)/lightCap()):0;
+  const cx=x0+8,by=y0+T,f=Math.min(1,(st.jl?.[(x0/T)+','+(y0/T)]||0)/LIGHT_PER_JAR);   /* V2.59.69 每个瓶子显示自己的光 */
   {const n=f>=.95?'jar2':f>.05?'jar1':'jar0';if(ok(n)){g.fillStyle='#00000030';g.beginPath();g.ellipse(cx,by-1.5,7,2,0,0,7);g.fill();if(f>=.95){g.fillStyle=`rgba(255,214,110,${(.18+.1*Math.sin(tt*3)).toFixed(2)})`;g.beginPath();g.ellipse(cx,by-11,11,13,0,0,7);g.fill()}spr(n,cx,by);for(let k=0;k<2;k++){const yy=by-6-((tt*5+k*7)%14);if(f>.05)px(cx-3+k*5,yy,'#fff6c0')}if(si===3){g.fillStyle='#ffffffdd';g.fillRect(cx-3,by-IMG[n].naturalHeight/2,6,1)}return}}
   g.fillStyle='#00000030';g.beginPath();g.ellipse(cx,by-1.5,6.5,2,0,0,7);g.fill();
   // 瓶身
@@ -395,7 +409,7 @@ Object.entries(DECO).forEach(([k,d])=>{COST[k]=d[2];NAMES[k]=d[0]});
  function cheerHeart(a,top,tt){if(Math.sin(tt*10+a.x*.9+a.y*.5)>.85){px(a.x-2,top-6,'#f08aa6',2,1);px(a.x+1,top-6,'#f08aa6',2,1);px(a.x-2,top-5,'#f08aa6',5,1);px(a.x-1,top-4,'#f08aa6',3,1);px(a.x,top-3,'#f08aa6',1,1)}}
  function ant(a,tt){
   {const ch=cheering(),moving=a.path&&a.step<a.path.length-1&&a.wait<=0,ph=tt*7+a.x*.7,f=ch?(Math.sin(tt*10+a.x*.9+a.y*.5)>0?'b':'a'):a.sleep||(!moving&&a.job&&a.job.kind==='rest')?'z':moving?(Math.sin(ph)>0?'b':'a'):'a',n='sp-'+a.role+'-'+f;
-   if(ok(n)){const hop=ch?cheerHop(a,tt):moving?Math.abs(Math.sin(ph))*1.6:0;if(ch)cheerHeart(a,a.y-8-hop,tt);g.fillStyle='#00000030';g.beginPath();g.ellipse(a.x,a.y+3,5,1.2,0,0,7);g.fill();spr(n,a.x,a.y+3.5-hop,a.dir===2);
+   if(ok(n)){const hop=ch?cheerHop(a,tt):moving?Math.abs(Math.sin(ph))*1.6:0;if(ch)cheerHeart(a,a.y-8-hop,tt);g.fillStyle='#00000030';g.beginPath();g.ellipse(a.x,a.y+3,5,1.2,0,0,7);g.fill();spr(n,a.x,a.y+3.5-hop,a.dir===2,.8);   /* V2.59.69 小精灵缩到 0.8 倍 */
     if(a.carry==='water'&&a.role!=='water'){px(a.x-1,a.y-8,'#5fb6e8',2,2)}else if(a.carry&&a.carry.beans){const by=a.y-10-hop;px(a.x-2,by,a.carry.gold?'#f2c230':'#7a2e1e',4,3);px(a.x-1,by,a.carry.gold?'#fff2b0':'#a94a2e')}return}}
   const moving=a.path&&a.step<a.path.length-1&&a.wait<=0,ph=tt*7+a.x*.7;
   const ch=cheering(),hop=ch?cheerHop(a,tt):moving?Math.abs(Math.sin(ph))*2.2:Math.abs(Math.sin(tt*2+a.x))*.6,squash=!ch&&moving&&Math.sin(ph)<.15?1:0;if(ch)cheerHeart(a,a.y-10-hop,tt);
@@ -424,7 +438,7 @@ Object.entries(DECO).forEach(([k,d])=>{COST[k]=d[2];NAMES[k]=d[0]});
  }
 
  // 野地一格：树、灌木、小物件（离农场越远树越密）。主画面和两侧延伸画布共用
- function wildCell(c,r,si){const d=N(c,r,9),z=SZ[si],dist=c<st.lo?st.lo-c:c-st.hi+1,pT=treeP(dist),pB=pT+.09,pP=pB+.05,pW=pP+.12;
+ function wildCell(c,r,si){const d=N(c,r,9),z=SZ[si],dist=wdist(c,r),pT=treeP(dist),pB=pT+.09,pP=pB+.05,pW=pP+.12;
     const k0=d<pT?'tree':d<pB?'bush':d<pP?(propKey(c,r,si)||(ok('gx0')?'gx'+pick(c,r,12,z==='wi'?[0,4,7,8]:G_WILDX):'rock')):d<pW?(weed(c,r,si,1)||(z!=='wi'?'flowers':null)):null,k=k0==='tree'&&treeKey(c,r,si)?treeKey(c,r,si):k0==='bush'&&bushKey(c,r,si)?bushKey(c,r,si):k0&&(k0==='tree'||k0==='bush')&&ok(k0+'-'+z)?k0+'-'+z:k0;if(!k)return;
     const isTree=k.startsWith('tr'),sc=isTree?1.4+N(c,r,19)*.3:k.startsWith('bu')?1.1:1,ox=isTree?Math.round((N(c,r,17)-.5)*8):0,oy=isTree?Math.round((N(c,r,18)-.5)*4):0,cx=c*T+8+ox,by=r*T+T+oy;
     if(isProp(k)&&!/^rk[01]$/.test(k)||k.startsWith('gx')&&G_WILDX.includes(+k.slice(2))){g.fillStyle='#00000028';g.beginPath();g.ellipse(cx,by-1,isTree?10:7,isTree?2.6:2,0,0,7);g.fill()}
@@ -451,7 +465,7 @@ Object.entries(DECO).forEach(([k,d])=>{COST[k]=d[2];NAMES[k]=d[0]});
    for(const [x0,x1] of [[st.lo*T,0],[st.hi*T,LW]]){if(x0===x1)continue;const gr=g.createLinearGradient(x0,0,x1,0);gr.addColorStop(0,'rgba(29,42,24,.10)');gr.addColorStop(Math.min(1,4*T/Math.abs(x1-x0)),'rgba(29,42,24,.30)');gr.addColorStop(1,'rgba(29,42,24,.36)');g.fillStyle=gr;g.fillRect(Math.min(x0,x1),0,Math.abs(x1-x0),LH)}
    if(EX){g.fillStyle='rgba(29,42,24,.36)';g.fillRect(XL,0,EX*T,LH);g.fillRect(LW,0,EX*T,LH)}
    // 树荫：每棵野地树底下一团深色，树挤在一起的地方连成一片
-   g.fillStyle='rgba(20,34,18,.16)';for(let r=0;r<ROWS;r++)for(let c=-EX;c<COLS+EX;c++){if(inside(c,r)||inPond(c,r))continue;const dist=c<st.lo?st.lo-c:c-st.hi+1;if(N(c,r,9)>=treeP(dist))continue;g.beginPath();g.ellipse(c*T+8,r*T+T-3,13,7,0,0,7);g.fill()}}
+   g.fillStyle='rgba(20,34,18,.16)';for(let r=0;r<ROWS;r++)for(let c=-EX;c<COLS+EX;c++){if(inside(c,r)||inPond(c,r))continue;const dist=wdist(c,r);if(N(c,r,9)>=treeP(dist))continue;g.beginPath();g.ellipse(c*T+8,r*T+T-3,13,7,0,0,7);g.fill()}}
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const v=st.g[r][c],lock=!inside(c,r);
    if(!lock&&v==='f-stone'&&ok('ss0')){stoneTile(c,r);if(si===3){g.fillStyle='#eef4fa30';g.fillRect(c*T,r*T,T,T)}}else if(!lock&&v.startsWith('f-')&&ok(v)){g.drawImage(IMG[v],c*T,r*T,T,T);if(si===3){g.fillStyle='#eef4fa30';g.fillRect(c*T,r*T,T,T)}}if(!lock&&v==='path')pathTile(c,r);if(!lock&&v==='plot')plotTile(c,r,si)}
   if(NEWG)g.drawImage(pathLayer(si),0,0,LW,LH);
@@ -487,6 +501,8 @@ Object.entries(DECO).forEach(([k,d])=>{COST[k]=d[2];NAMES[k]=d[0]});
   particles=particles.filter(p=>p.c&&p.y<LH&&(p.life==null||p.life>0));for(const p of particles){if(p.ring){p.life-=.066;const r=(.4-p.life)*8;g.strokeStyle='#cfe6ffaa';g.lineWidth=.5;g.strokeRect(p.x-r,p.y-r/3,r*2,r*.66);continue}p.y+=p.vy/20;p.x+=Math.sin(tt*2+p.y*.3)*.25;px(p.x,p.y,p.c)}
   // 玻璃罩的反光
   g.fillStyle='#ffffff18';g.fillRect(0,0,LW,1);g.fillStyle='#ffffff0c';for(let k=0;k<5;k++)g.fillRect(60+k*150,0,1,LH);
+  // V2.59.69 扩建模式：能开垦的森林格子亮起来
+  if(mode==='expand'&&st.own){g.fillStyle='rgba(255,236,150,.32)';g.strokeStyle='#fff3c4';g.lineWidth=1;for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(canExpand(c,r)&&(ownN()>0||(c+r)%2===0)){g.fillRect(c*T+1,r*T+1,T-2,T-2);g.strokeRect(c*T+1.5,r*T+1.5,T-3,T-3)}}
   // 规划模式
   if(mode==='build'){g.fillStyle='#ffffff30';for(let c=st.lo;c<=st.hi;c++)g.fillRect(c*T,0,1,LH);for(let r=1;r<ROWS;r++)g.fillRect(st.lo*T,r*T,(st.hi-st.lo)*T,1);
    if(hover&&inside(hover.c,hover.r)){g.strokeStyle=canPlace(tool,hover.c,hover.r)?'#fff':'#ff6b5a';g.lineWidth=1;g.strokeRect(hover.c*T+.5,hover.r*T+.5,T-1,T-1)}}
@@ -509,19 +525,31 @@ Object.entries(DECO).forEach(([k,d])=>{COST[k]=d[2];NAMES[k]=d[0]});
   if(!t||!inside(c,r))return false;const cur=st.g[r][c];
   if(t==='erase')return cur!=='grass';
   if(t==='seed')return cur==='plot'&&plot(c,r).v!==st.seed;
+  if(t==='stump')return !st.home&&cur==='grass';
   return cur!==t;
  }
  function place(t,c,r){
   if(!canPlace(t,c,r))return;const cur=st.g[r][c];
   if(['nest','silo','well'].includes(cur)&&t!=='seed'&&countType(cur)<=1){toast('至少要留一个'+NAMES[cur]);return}
+  if(t==='stump'){st.home={c,r,lv:0,h2:1,l5:1};markHome();tool=null;renderPal();window.sfx?.sparkle?.();toast('小树桩建好了！咖啡精灵有家了');if(!st.ants.length){st.ants.push({role:'plant'});initAnt(st.ants[0],0)}else st.ants.forEach(initAnt);save();hud();return}
+  const free=st.own&&st.tut<1&&['well','plot'].includes(t)&&countType(t)===0;   /* 引导里第一口井、第一块田免费 */
   if(t==='erase'){st.g[r][c]='grass';delete st.plots[pk(c,r)];window.sfx?.soil()}
   else if(t==='seed'){const p=plot(c,r);p.v=st.seed;p.planted=false;p.g=0;window.sfx?.soil()}
-  else{const k=COST[t],kc=coinCost(t),cs=window.cafe?.state();if(kc){if(!cs||cs.coins<kc){toast('金币不够，需要 '+kc+' 金币');return}cs.coins-=kc;window.cafe.save()}else if(!spend(k)){toast('咖啡豆不够，需要 '+k+' 颗');return}delete st.plots[pk(c,r)];st.g[r][c]=t;if(t==='plot')plot(c,r).v=st.seed;window.sfx?.soil()}
+  else{const k=free?0:COST[t],kc=free?0:coinCost(t),cs=window.cafe?.state();if(kc){if(!cs||cs.coins<kc){toast('金币不够，需要 '+kc+' 金币');return}cs.coins-=kc;window.cafe.save()}else if(!spend(k)){toast('咖啡豆不够，需要 '+k+' 颗');return}delete st.plots[pk(c,r)];st.g[r][c]=t;if(t==='plot')plot(c,r).v=st.seed;window.sfx?.soil()}
   claimed.clear();st.ants.forEach(a=>{if(a.job&&a.job.kind!=='store'){a.job=null;a.path=null;if(a.carry==='water')a.carry=null}});
   save();hud();
  }
+ /* ---------- V2.59.69 own 模式扩建：第一次在森林里任意一处清出 2×2（免费），之后每次开垦紧挨空地的 1 格，越大越贵 ---------- */
+ const ownN=()=>Object.keys(st.own||{}).length,cellCost=()=>Math.round(6+ownN()*.6);
+ const canExpand=(c,r)=>c>=0&&c<COLS&&r>=0&&r<ROWS&&!st.own[c+','+r]&&(ownN()===0||[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>st.own[(c+a)+','+(r+b)]));
+ function toggleExpand(){mode=mode==='expand'?null:'expand';tool=null;pal.hidden=true;q('[data-mode]')?.classList.remove('on');q('[data-expand]').classList.toggle('on',mode==='expand');
+  q('.fm-tip').textContent=mode==='expand'?(ownN()?'点空地边上的森林，开垦 1 格（'+cellCost()+' 颗豆）。再点「扩建」结束':'点森林里任意一处，清出一块 2×2 的空地（这次免费）'):''}
+ function expandAt(c,r){if(!canExpand(c,r))return;
+  if(ownN()===0){const c0=Math.max(0,Math.min(COLS-2,c)),r0=Math.max(0,Math.min(ROWS-2,r));for(const [a,b] of [[0,0],[1,0],[0,1],[1,1]]){st.own[(c0+a)+','+(r0+b)]=1;st.g[r0+b][c0+a]='grass'}}
+  else{const k=cellCost();if(!spend(k)){toast('咖啡豆不够，需要 '+k+' 颗');return}st.own[c+','+r]=1;st.g[r][c]='grass'}
+  window.sfx?.soil?.();window.sfx?.sparkle?.();claimed.clear();save();hud();if(ownN()===4&&st.tut<1)toggleExpand();else if(mode==='expand')q('.fm-tip').textContent='点空地边上的森林，开垦 1 格（'+cellCost()+' 颗豆）。再点「扩建」结束'}
  const pal=q('.fm-palette');
- function renderPal(){pal.innerHTML='<button type="button" class="fm-palx" aria-label="关闭规划" title="关闭">✕</button><div class="fm-seeds"><span>种子</span>'+Object.entries(VARIETY).map(([v,V])=>st.seeds.includes(v)?`<button data-seed="${v}" class="${st.seed===v?'on':''}" title="${V.tip}"><i class="fm-bean" style="background:${V.color}"></i>${V.name}<em>${V.grow}分</em></button>`:`<button data-unlock="${v}" title="${V.tip}">🔒 ${V.name}<em>${V.unlock.beans}豆${V.unlock.gold?'+'+V.unlock.gold+'金豆':''}</em></button>`).join('')+'</div><div class="fm-tlist">'+[...TOOLS,'seed','erase'].map(t=>`<button data-tool="${t}" class="${tool===t?'on':''}"><span class="fm-sw fm-sw-${t}"></span>${t==='erase'?'拆除':t==='seed'?'换种子':NAMES[t]}<em${coinCost(t)?' class="fm-coin"':''}>${coinCost(t)||COST[t]||''}</em></button>`).join('')+'</div><div class="fm-deco"><div class="fm-dtabs">'+DECO_CATS.map(([k,n])=>`<button data-dtab="${k}" class="${dtab===k?'on':''}">${n}</button>`).join('')+'</div><div class="fm-dlist">'+Object.entries(DECO).filter(([,d])=>d[1]===dtab).map(([k,d])=>`<button data-tool="${k}" class="${tool===k?'on':''}" title="${d[0]} · ${d[2]*DECO_COIN} 金币"><img src="assets/farm/${k}.png" alt=""><span>${d[0]}</span><em class="fm-coin">${d[2]*DECO_COIN}</em></button>`).join('')+'</div></div><p>先选种子，再点"咖啡田"开新田，或用"换种子"点已有的田；小路和拆除可以按住拖着画。咖啡小精灵走小路快一倍、穿过田地慢一点——把小窝、井、仓和田用小路连起来最省时间。</p>'}
+ function renderPal(){pal.innerHTML='<button type="button" class="fm-palx" aria-label="关闭规划" title="关闭">✕</button><div class="fm-seeds"><span>种子</span>'+Object.entries(VARIETY).map(([v,V])=>st.seeds.includes(v)?`<button data-seed="${v}" class="${st.seed===v?'on':''}" title="${V.tip}"><i class="fm-bean" style="background:${V.color}"></i>${V.name}<em>${V.grow}分</em></button>`:`<button data-unlock="${v}" title="${V.tip}">🔒 ${V.name}<em>${V.unlock.beans}豆${V.unlock.gold?'+'+V.unlock.gold+'金豆':''}</em></button>`).join('')+'</div><div class="fm-tlist">'+[...(st.own&&!st.home?['stump']:[]),...TOOLS,'seed','erase'].map(t=>`<button data-tool="${t}" class="${tool===t?'on':''}"><span class="fm-sw fm-sw-${t}"></span>${t==='erase'?'拆除':t==='seed'?'换种子':NAMES[t]}<em${coinCost(t)?' class="fm-coin"':''}>${coinCost(t)||COST[t]||''}</em></button>`).join('')+'</div><div class="fm-deco"><div class="fm-dtabs">'+DECO_CATS.map(([k,n])=>`<button data-dtab="${k}" class="${dtab===k?'on':''}">${n}</button>`).join('')+'</div><div class="fm-dlist">'+Object.entries(DECO).filter(([,d])=>d[1]===dtab).map(([k,d])=>`<button data-tool="${k}" class="${tool===k?'on':''}" title="${d[0]} · ${d[2]*DECO_COIN} 金币"><img src="assets/farm/${k}.png" alt=""><span>${d[0]}</span><em class="fm-coin">${d[2]*DECO_COIN}</em></button>`).join('')+'</div></div><p>先选种子，再点"咖啡田"开新田，或用"换种子"点已有的田；小路和拆除可以按住拖着画。咖啡小精灵走小路快一倍、穿过田地慢一点——把小窝、井、仓和田用小路连起来最省时间。</p>'}
  renderPal();
  pal.addEventListener('click',e=>{
   const sd=e.target.closest('[data-seed]');if(sd){st.seed=sd.dataset.seed;if(tool!=='plot')tool='seed';renderPal();return}
@@ -531,9 +559,9 @@ Object.entries(DECO).forEach(([k,d])=>{COST[k]=d[2];NAMES[k]=d[0]});
  const hit=wrap.querySelector('.fm-hit');
  function cell(e){const b=hit.getBoundingClientRect();return {c:Math.floor((e.clientX-b.left)*LW/b.width/T),r:Math.floor((e.clientY-b.top)*LH/b.height/T)}}
  let dragging=false;
- hit.addEventListener('pointerdown',e=>{const h=cell(e);if(mode==='build'&&tool){dragging=true;place(tool,h.c,h.r);return}
+ hit.addEventListener('pointerdown',e=>{const h=cell(e);if(mode==='expand'&&st.own){expandAt(h.c,h.r);return}if(mode==='build'&&tool){dragging=true;place(tool,h.c,h.r);return}
   if(!inside(h.c,h.r))return;const v=st.g[h.r][h.c];
-  if(v==='jar'){openJar();return}
+  if(v==='jar'){openJar(h.c,h.r);return}
   if(v==='home'){window.colony?.toggle();return}
   if(v==='plot'){const p=plot(h.c,h.r);if(p.giant){p.giant--;window.sfx?.pop();if(p.giant<=0){const S=SEASONS[seasonAt(Date.now())],n=VARIETY[p.v].yield*4*(S.yield/2)|0;st.bag[p.v]+=n;st.total+=n;p.giant=0;p.planted=false;p.g=0;window.sfx?.sparkle();toast('巨型咖啡树收获 '+n+' 颗'+VARIETY[p.v].name+'！');save()}}}});
  addEventListener('pointerup',()=>dragging=false);
@@ -558,45 +586,74 @@ Object.entries(DECO).forEach(([k,d])=>{COST[k]=d[2];NAMES[k]=d[0]});
   if(e.target.closest('[data-upgrade]')){const nx=HOME[st.home.lv+1];if(!nx)return;const cs=window.cafe?.state();if(!cs||cs.coins<nx.cost.coins||st.gold<(nx.cost.gold||0)||!spend(nx.cost.beans))return;cs.coins-=nx.cost.coins;st.gold-=nx.cost.gold||0;st.home.lv++;const back=markHome();if(back)setTimeout(()=>toast('房子变大了，占到的建筑已拆掉，退还 '+back+' 颗咖啡豆'),1200);upAt=performance.now();window.cafe.save();window.sfx?.sparkle();setTimeout(()=>window.sfx?.bell(),300);toast('精灵之家升级成了'+nx.name+'！');st.ants.forEach(a=>{a.wait=Math.max(a.wait,.6)});save();pop.hidden=true;hud()}
   if(e.target.closest('[data-doexpand]')){const w=st.hi-st.lo,k=expandCost(w);if(!spend(k)){toast('咖啡豆不够，需要 '+k+' 颗');return}if(st.lo>0)st.lo--;if(st.hi<COLS)st.hi++;window.sfx?.sparkle();save();pop.hidden=true;hud()}});
  q('[data-hatch]').onclick=showHatch;
- q('[data-expand]').onclick=()=>{const w=st.hi-st.lo;pop.innerHTML=w>=COLS?'<b>沙盘已经铺满了</b><button data-x>关闭</button>':`<b>扩建沙盘</b><p>左右各开垦 1 列（现在 ${w} 列，最多 ${COLS}）· 需要 ${expandCost(w)} 颗咖啡豆</p><button data-doexpand>扩建</button><button data-x>关闭</button>`;pop.hidden=false};
+ q('[data-expand]').onclick=()=>{if(st.own){toggleExpand();return}const w=st.hi-st.lo;pop.innerHTML=w>=COLS?'<b>沙盘已经铺满了</b><button data-x>关闭</button>':`<b>扩建沙盘</b><p>左右各开垦 1 列（现在 ${w} 列，最多 ${COLS}）· 需要 ${expandCost(w)} 颗咖啡豆</p><button data-doexpand>扩建</button><button data-x>关闭</button>`;pop.hidden=false};
  pal.addEventListener('click',e=>{if(e.target.closest('.fm-palx')){mode=null;pal.hidden=true;q('[data-mode]').classList.remove('on')}});/* V2.57.2：规划面板右上角关闭按钮 */
- q('[data-mode]').onclick=e=>{mode=mode==='build'?null:'build';pal.hidden=mode!=='build';e.target.classList.toggle('on',mode==='build');if(mode&&!tool)tool='plot';renderPal()};
+ q('[data-mode]').onclick=e=>{mode=mode==='build'?null:'build';q('[data-expand]').classList.remove('on');q('.fm-tip').textContent='';pal.hidden=mode!=='build';e.target.classList.toggle('on',mode==='build');if(mode&&!tool)tool='plot';renderPal()};
  // ---------- 光之瓶：接光小游戏 ----------
  const jar=document.createElement('div');jar.className='fm-jar';jar.hidden=true;
- jar.innerHTML='<div class="fm-jarhead"><b>光之瓶</b><span data-jl></span><button data-jx aria-label="关闭">✕</button></div><canvas width="224" height="280"></canvas><p>左右移动鼠标，让咖啡小精灵用碗接住落下的光。瓶里有光时，咖啡树长得快 60%。</p>';
+ jar.innerHTML='<div class="fm-jarhead"><b>光之瓶</b><span data-jl></span><button data-jx aria-label="关闭">✕</button></div><div class="fm-jrow"><canvas width="224" height="280"></canvas><div class="fm-jbar" aria-hidden="true"><i></i></div></div><p>左右移动鼠标，让咖啡小精灵用碗接住落下的光。小心灰尘团和小甲虫，接到了光会漏掉一些！每个光之瓶要分别装满；瓶里有光时，咖啡树长得快 60%。</p>';
  wrap.append(jar);
  const jc=jar.querySelector('canvas'),jg=jc.getContext('2d');jg.imageSmoothingEnabled=false;
- let jarOn=false,jt=null,motes=[],bx=110,dx=110,jv=0,jface=1,jph=0,catchAt=0,combo=0,jlast=0,spawn=0;
- function openJar(){if(!lightCap())return;jarOn=true;jar.hidden=false;motes=[];combo=0;jlast=performance.now();window.sfx?.open();jt=setInterval(jarTick,33)}
+ let jarKey='',jarOn=false,jt=null,motes=[],bx=110,dx=110,jv=0,jface=1,jph=0,catchAt=0,combo=0,jlast=0,spawn=0;
+ function openJar(c,r){if(!lightCap())return;syncJars();jarKey=c!=null?c+','+r:Object.keys(st.jl)[0];if(!jarKey)return;jarOn=true;jar.hidden=false;motes=[];combo=0;jlast=performance.now();window.sfx?.open();jt=setInterval(jarTick,33)}
  function closeJar(){jarOn=false;jar.hidden=true;clearInterval(jt)}
  jar.querySelector('[data-jx]').onclick=closeJar;
  jc.addEventListener('pointermove',e=>{const b=jc.getBoundingClientRect();bx=Math.max(30,Math.min(194,(e.clientX-b.left)*224/b.width))});
  addEventListener('keydown',e=>{if(!jarOn)return;if(e.key==='ArrowLeft')bx=Math.max(30,bx-14);if(e.key==='ArrowRight')bx=Math.min(194,bx+14);if(e.key==='Escape'){closeJar();e.stopImmediatePropagation()}},true);
  function jarTick(){
-  const now=performance.now(),dt=Math.min(.1,(now-jlast)/1000);jlast=now;const full=(st.light||0)>=lightCap();
-  spawn-=dt;if(!full&&spawn<=0){spawn=.35+Math.random()*.5;motes.push({x:70+Math.random()*84,y:22,vy:28+Math.random()*30,vx:(Math.random()-.5)*14,gold:Math.random()<.08})}
+  syncJars();const now=performance.now(),dt=Math.min(.1,(now-jlast)/1000);jlast=now;const mine=()=>st.jl[jarKey]||0,full=mine()>=LIGHT_PER_JAR-.01;
+  spawn-=dt;if(!full&&spawn<=0){spawn=.35+Math.random()*.5;const bad=Math.random()<.14+.12*mine()/LIGHT_PER_JAR;motes.push({x:70+Math.random()*84,y:22,vy:28+Math.random()*30,vx:(Math.random()-.5)*14,gold:!bad&&Math.random()<.08,bad:bad?(Math.random()<.5?'dust':'bug'):null})}   /* V2.59.69 也会掉灰尘团、小甲虫，越满越多 */
   const G=jg;G.clearRect(0,0,224,280);
   if(ok('jar-inside'))G.drawImage(IMG['jar-inside'],0,0,224,280);
-  const f=Math.min(1,(st.light||0)/lightCap()),lh=Math.round(200*f);
+  const f=Math.min(1,mine()/LIGHT_PER_JAR),lh=Math.round(200*f);jar.querySelector('.fm-jbar i').style.height=Math.round(f*100)+'%';
   if(lh){const gr=G.createLinearGradient(0,246-lh,0,246);gr.addColorStop(0,'#ffd24a00');gr.addColorStop(.25,'#ffd24a55');gr.addColorStop(1,'#ffc23088');G.fillStyle=gr;G.fillRect(8,246-lh,208,lh)}
-  for(const m of motes){m.y+=m.vy*dt;m.x+=m.vx*dt+Math.sin(now/300+m.y/20)*.3;G.fillStyle=m.gold?'#ffb02060':'#ffe68060';G.fillRect(m.x-4,m.y-4,9,9);G.fillStyle=m.gold?'#ffb020':'#ffe680';G.fillRect(m.x-3,m.y-2,7,5);G.fillRect(m.x-2,m.y-3,5,7);G.fillStyle='#fffbe8';G.fillRect(m.x-1,m.y-1,3,3)}
+  for(const m of motes){if(m.bad){m.y+=m.vy*dt;m.x+=m.vx*dt+Math.sin(now/250+m.y/15)*.5;if(m.bad==='dust'){G.fillStyle='#8a8378';G.fillRect(m.x-4,m.y-3,9,7);G.fillRect(m.x-3,m.y-4,7,9);G.fillStyle='#b5aea2';G.fillRect(m.x-2,m.y-2,4,3);G.fillStyle='#2b2622';G.fillRect(m.x-2,m.y,1,1);G.fillRect(m.x+1,m.y,1,1)}else{G.fillStyle='#2b2230';G.fillRect(m.x-3,m.y-3,7,6);G.fillStyle='#5b4a6a';G.fillRect(m.x-2,m.y-2,2,2);G.fillStyle='#2b2230';G.fillRect(m.x-5,m.y-1,2,1);G.fillRect(m.x+4,m.y-1,2,1);G.fillRect(m.x-5,m.y+2,2,1);G.fillRect(m.x+4,m.y+2,2,1);G.fillRect(m.x-1,m.y-5,1,2);G.fillRect(m.x+1,m.y-5,1,2)}continue}
+   m.y+=m.vy*dt;m.x+=m.vx*dt+Math.sin(now/300+m.y/20)*.3;G.fillStyle=m.gold?'#ffb02060':'#ffe68060';G.fillRect(m.x-4,m.y-4,9,9);G.fillStyle=m.gold?'#ffb020':'#ffe680';G.fillRect(m.x-3,m.y-2,7,5);G.fillRect(m.x-2,m.y-3,5,7);G.fillStyle='#fffbe8';G.fillRect(m.x-1,m.y-1,3,3)}
   // 精灵和碗
   // 小精灵跟着鼠标追过去：跑起来换两帧、一蹦一蹦、身子往前倾，停下来轻轻呼吸，接到光时弹一下
   const prev=dx;dx+=(bx-dx)*Math.min(1,dt*10);jv=(dx-prev)/Math.max(dt,.001);const run=Math.abs(jv)>25;if(Math.abs(jv)>8)jface=jv>0?1:-1;jph+=dt*(run?14:3);
   const hop=run?Math.abs(Math.sin(jph))*7:Math.sin(jph)*1.2,sq=run?(Math.sin(jph)>0?.92:1.08):1+Math.sin(jph)*.03,pop=Math.max(0,1-(now-catchAt)/250),tilt=Math.max(-.25,Math.min(.25,jv/900));
-  const FL=246,sp=IMG[run&&Math.sin(jph*.5)>0?'sp-plant-b':'sp-plant-a'],sh=sp?.naturalHeight*2||40;
-  if(sp?.complete){const W=sp.naturalWidth*2*(2-sq)*(1+pop*.15),Hh=sh*sq*(1+pop*.2);G.fillStyle='#00000030';G.beginPath();G.ellipse(dx,FL,22-hop,4,0,0,7);G.fill();
+  const FL=246,JS=.7,sp=IMG[run&&Math.sin(jph*.5)>0?'sp-plant-b':'sp-plant-a'],sh=(sp?.naturalHeight*2||40)*JS;   /* V2.59.69 小精灵缩到 0.7 倍，头顶的碗不变 */
+  if(sp?.complete){const W=sp.naturalWidth*2*JS*(2-sq)*(1+pop*.15),Hh=sh*sq*(1+pop*.2);G.fillStyle='#00000030';G.beginPath();G.ellipse(dx,FL,22-hop,4,0,0,7);G.fill();
    G.save();G.translate(dx,FL+2-hop);G.rotate(tilt);G.scale(jface,1);G.drawImage(sp,-W/2,-Hh,W,Hh);G.restore();
    if(run&&Math.sin(jph)>.9)for(let k=0;k<3;k++){G.fillStyle='#d9c79e';G.fillRect(dx-jface*(14+k*5),FL-2-k,3,3)}}
   const BY=FL+2-sh*sq-6-hop-pop*6;G.fillStyle='#7a5028';G.fillRect(dx-17,BY,34,2);G.fillStyle='#c98a4a';G.fillRect(dx-16,BY+2,32,4);G.fillRect(dx-13,BY+6,26,3);G.fillStyle='#e6b070';G.fillRect(dx-14,BY+2,10,1);
-  const BY2=248-(IMG['sp-plant-a']?.naturalHeight*2||40)-6;motes=motes.filter(m=>{if(m.y>=BY2-4&&m.y<=BY2+6&&Math.abs(m.x-dx)<=17){catchAt=now;const gain=m.gold?5:1;st.light=Math.min(lightCap(),(st.light||0)+gain);combo++;if(combo%5===0)st.light=Math.min(lightCap(),st.light+1);window.sfx?.[m.gold?'sparkle':'plop']?.();return false}if(m.y>FL){combo=0;return false}return true});
-  jar.querySelector('[data-jl]').textContent=full?'✨ 瓶子装满了！等它慢慢用掉再来':'✨ '+Math.floor(st.light||0)+' / '+lightCap()+(combo>=5?' · 连接 '+combo:'');
+  const BY2=248-(IMG['sp-plant-a']?.naturalHeight*2||40)*JS-6;motes=motes.filter(m=>{if(m.y>=BY2-4&&m.y<=BY2+6&&Math.abs(m.x-dx)<=17){catchAt=now;
+   if(m.bad){st.jl[jarKey]=Math.max(0,mine()-4);st.light=Object.values(st.jl).reduce((a,b)=>a+b,0);combo=0;window.sfx?.poof?.();return false}   /* 接到灰尘团或小甲虫：这瓶的光漏掉 4 点 */
+   const gain=m.gold?5:1;st.jl[jarKey]=Math.min(LIGHT_PER_JAR,mine()+gain);combo++;if(combo%5===0)st.jl[jarKey]=Math.min(LIGHT_PER_JAR,mine()+1);st.light=Object.values(st.jl).reduce((a,b)=>a+b,0);window.sfx?.[m.gold?'sparkle':'plop']?.();return false}if(m.y>FL){combo=0;return false}return true});
+  jar.querySelector('[data-jl]').textContent=full?'✨ 这个瓶子装满了！去装别的瓶子吧':'✨ '+Math.floor(mine())+' / '+LIGHT_PER_JAR+(combo>=5?' · 连接 '+combo:'');
  }
  // ---------- 打开 / 收起 ----------
  let open=false,drawTimer=null;
- function openFarm(){if(open)return;open=true;cheerT=performance.now()+2400;setTimeout(()=>window.sfx?.cheer?.(),350);wrap.hidden=false;stage.classList.add('farm-open');requestAnimationFrame(()=>wrap.classList.add('on'));hud();
+ /* ---------- V2.59.69 咖啡精灵引导（对话气泡）：只对 own 模式（新玩家森林开局）生效，进度存 st.tut ----------
+    第一阶段（第一次打开）：鹤婆婆的神奇咖啡豆 → 变成咖啡精灵 → 扩建清出 2×2 → 小树桩 → 露水井 → 咖啡田 → 种下咖啡树。
+    第二阶段（之后某次打开、豆子够再开垦几格时）：继续扩建（每次 1 格）、豆仓/阳光棱镜/光之瓶的用处、点树桩进地下挖房间。 */
+ const guide=document.createElement('div');guide.className='fm-guide';guide.hidden=true;wrap.append(guide);
+ const spSrc=()=>IMG['sp-plant-a']?.src||'';
+ const GA=[
+  {say:'口袋里有什么在发光……是鹤婆婆给你的那颗神奇咖啡豆！',img:'assets/story/item-bean.webp',btn:'拿出来看看',go(){st.ants=[{role:'plant'}];initAnt(st.ants[0],0);cheerT=performance.now()+1800;window.sfx?.sparkle?.();window.sfx?.cheer?.()}},
+  {say:'噗！咖啡豆变成了一只小精灵。「你好呀，我是咖啡精灵！这片森林以后就是我们的咖啡农场啦。」',btn:'你好！'},
+  {say:'「先在森林里清出一块空地吧。点下面的「扩建」，再点森林里任意一处，就能清出 2×2 的空地（这次免费）。」',until:()=>ownN()>=4},
+  {say:'「太棒了！先建一个小树桩——它是我们咖啡精灵的家，累了回来休息；以后还能从树桩往地下挖房间，住更多伙伴。点「规划」，选「小树桩」，放到空地上。」',until:()=>!!st.home},
+  {say:'「再建一口露水井。咖啡田要浇水，井离田越近，我们打水跑得越快。在「规划」里选「露水井」放下吧（第一口免费）。」',until:()=>countType('well')>0},
+  {say:'「最后开一块咖啡田。咖啡树种在田里，长大结果就能收咖啡豆——豆子能给咖啡车厢做咖啡，也能在站台卖钱。选「咖啡田」放下（第一块免费）。」',until:()=>countType('plot')>0},
+  {say:'「我这就去把咖啡种子种下！你看着～」',until:()=>Object.values(st.plots).some(p=>p.planted)},
+  {say:'「种好啦！咖啡树长大后我会把豆子收回家。下次来看看，豆子攒多了我再教你怎么把农场建得更大～」',btn:'好的',go(){st.tut=1;save()}}];
+ const GB=[
+  {say:'「欢迎回来！豆子攒了一些，可以继续扩建啦。点「扩建」，再点空地边上的森林，每次开 1 格。地越大，能种的田越多、收的豆越多。」',until:()=>ownN()>gb0},
+  {say:'「再告诉你几样好东西：豆仓能多存豆子；阳光棱镜让我们有更多力气干活；光之瓶能收集阳光，让咖啡树长得更快。豆子够了就在「规划」里建吧。」',btn:'记住了'},
+  {say:'「最后一个秘密：点一下小树桩，就能进到地下！在地下挖房间——休息室能多住伙伴，办公室让大家走得更快。试试看吧！」',btn:'好的',go(){st.tut=2;save()}}];
+ let gSteps=null,gi=0,gb0=0;
+ function gShow(){const s=gSteps?.[gi];if(!s){guide.hidden=true;gSteps=null;return}
+  guide.innerHTML=`<img src="${s.img||spSrc()}" alt=""><p>${s.say}</p>${s.btn?`<button type="button" class="fp-btn">${s.btn}</button>`:''}`;guide.hidden=false;window.sfx?.pop?.();
+  guide.querySelector('button')?.addEventListener('click',()=>{s.go?.();gi++;gShow()})}
+ setInterval(()=>{if(!open||!gSteps)return;const s=gSteps[gi];if(s?.until&&s.until()){s.go?.();gi++;gShow()}},500);
+ function gStart(){if(!st.own||gSteps)return;
+  if(!st.tut){gSteps=GA;gi=st.ants.length?1:0;if(ownN()>=4)gi=3;if(st.home)gi=4;if(countType('well'))gi=5;if(countType('plot'))gi=6;setTimeout(gShow,900)}
+  else if(st.tut===1&&beans()>=cellCost()+8){gSteps=GB;gi=0;gb0=ownN();setTimeout(gShow,900)}}
+ function openFarm(){if(open)return;open=true;cheerT=performance.now()+2400;gStart();setTimeout(()=>window.sfx?.cheer?.(),350);wrap.hidden=false;stage.classList.add('farm-open');requestAnimationFrame(()=>wrap.classList.add('on'));hud();
   drawTimer=setInterval(()=>{draw();hud()},66);window.sfx?.open()}
- function closeFarm(){if(!open)return;open=false;closeJar();wrap.classList.remove('on');stage.classList.remove('farm-open');mode=null;pal.hidden=true;pop.hidden=true;q('[data-mode]').classList.remove('on');clearInterval(drawTimer);setTimeout(()=>{if(!open)wrap.hidden=true},350)}
+ function closeFarm(){if(!open)return;open=false;guide.hidden=true;gSteps=null;closeJar();wrap.classList.remove('on');stage.classList.remove('farm-open');mode=null;pal.hidden=true;pop.hidden=true;q('[data-mode]').classList.remove('on');clearInterval(drawTimer);setTimeout(()=>{if(!open)wrap.hidden=true},350)}
  q('[data-close]').onclick=closeFarm;
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&open&&!document.querySelector('.carview:not([hidden])'))closeFarm()});
  // 专注开始时自动收起，不打扰

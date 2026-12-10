@@ -243,6 +243,9 @@
  box.addEventListener('change',e=>{if(e.target.dataset.set==='autoNext'){pomo.autoNext=e.target.checked;savePomo()}});
  if(work){work.style.cursor='pointer';work.title='打开专注台';work.addEventListener('click',open)}
  if(side){side.style.cursor='pointer';side.title='打开专注台';side.addEventListener('click',open)}
+ /* V2.59.69 番茄钟抽屉里放一个看得见的"打开专注台"按钮，不只靠鼠标悬停提示 */
+ if(side){Object.assign(I18N.zh,{'pm.openDesk':'打开专注台'});Object.assign(I18N.en,{'pm.openDesk':'Open focus desk'});
+  const ob=document.createElement('button');ob.type='button';ob.className='pomo-open';ob.textContent=t('pm.openDesk');ob.addEventListener('click',e=>{e.stopPropagation();open()});side.append(ob)}
 
  window.openPomodoro=open;window.pomodoro={start,pause,reset,nudge,state:()=>({...pomo,remaining:remaining()}),today:()=>today.items,log:()=>log,stickers:stickerCount};
  if(pomo.running){if(remaining()<=0){pomo.running=false;pomo.left=0;finish()}else ensureTick()}

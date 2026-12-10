@@ -199,3 +199,46 @@ html.desk-clear .wallpaper{display:none!important}
 .dk-test{display:block;width:100%;padding:8px 10px;border:1px solid #d9c49a;border-radius:10px;background:#fffaf0;color:#5a4630;font:600 13px system-ui,sans-serif;cursor:pointer;text-align:left}
 .dk-test.on{background:#e7f3df;border-color:#8fbf7a;color:#2f6a3a}
 .dk-testd{display:block;margin-top:4px;color:#8a7350;font-size:11px;line-height:1.4}
+/* V2.59.69 顶部六个图标那一条去掉；右侧小标签改用列车车厢的深色配色（板岩青、蜂蜜木、鼠尾草绿、砖红、炭青＋黄铜边），抽屉里的内容底板仍保持淡色好看字 */
+.toolrow{display:none!important}
+.controls{display:none!important}
+.dk-goals{--tab:#4f7472}.dk-book{--tab:#9a6a3c}.dk-notes{--tab:#5d7a5a}.dk-pomo{--tab:#a8574a}.dk-set{--tab:#3b5554}
+.dk-tab,.dk.on .dk-tab{background:var(--tab,#4f7472);color:#fbf2dc;box-shadow:inset 2px 0 0 #d6b260,inset 0 2px 0 #d6b26088,inset 0 -2px 0 #2a1d1066}
+.dk-tab:hover{background:color-mix(in srgb,var(--tab,#4f7472) 82%,#fff)}
+.dk-tab .dk-time{color:#f3d58a}
+.dk-body{border-left-color:var(--tab,#4f7472)}
+/* 手账抽屉：章节直达按钮 */
+.dk-chs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.dk-chs button{padding:7px 6px;border:1px solid #d9c49a;border-radius:10px;background:#fffaf0;color:#5a4630;font:600 13px "Songti SC",Georgia,serif;cursor:pointer}
+.dk-chs button:hover{background:#fff1d0}
+/* 番茄钟卡片里的"打开专注台"按钮 */
+.pomo-open{display:block;margin:8px auto 0;padding:6px 14px;border:0;border-radius:999px;background:#a8574a;color:#fff8ec;font:600 13px system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 0 #6e3329}
+.pomo-open:hover{background:#b9665a}
+/* V2.59.69 车厢商店、宠物收养卡 */
+.cs-list{display:grid;gap:10px}
+.cs-item{display:flex;gap:14px;align-items:center;padding:10px;background:#efe8d2;border-radius:12px}
+.cs-item img{width:150px;height:90px;object-fit:contain;flex:none}
+.cs-item b{font:600 16px Georgia,"Songti SC",serif;color:#5b4a2a}
+.cs-item p{margin:4px 0 8px;font-size:13px;color:#6a5638}
+.pet-card{text-align:center}
+.pet-card img{height:140px;object-fit:contain}
+/* V2.59.69 新壁纸：观景车厢上的提示气泡、望远镜里的新发现 */
+.wp-bubble{position:fixed;z-index:60;max-width:260px;padding:8px 12px;border:0;border-radius:14px;background:#fffaf0;color:#5b3c14;box-shadow:0 0 0 2.5px #6b4a2a,0 0 18px #ffe28a99,0 6px 14px #0003;font:600 13px/1.45 "Songti SC",Georgia,serif;cursor:pointer;animation:wsbob 1.6s ease-in-out infinite}
+.wp-bubble[hidden]{display:none}
+.wp-new{text-align:center;margin:6px 0 10px;padding:10px;border-radius:14px;background:#fff4dc;box-shadow:inset 0 0 0 2px #e8c88a}
+.wp-new img{display:block;width:100%;max-height:220px;object-fit:cover;border-radius:10px;margin:6px 0}
+.wp-new b{font:600 16px Georgia,"Songti SC",serif;color:#5b4a2a}
+.wp-new small{color:#a0762a}
+/* V2.59.69 第一次玩的鹤婆婆对话气泡 */
+.g2{position:fixed;z-index:80;display:flex;gap:10px;align-items:flex-start;max-width:340px;padding:12px 14px;border-radius:16px;background:#fffaf0;color:#4f3a22;box-shadow:0 0 0 2.5px #6b4a2a,0 10px 24px #0004;font:14px/1.55 "Songti SC",Georgia,serif;transition:left .25s,top .25s}
+.g2[hidden]{display:none}
+.g2 img{width:52px;height:52px;object-fit:contain;flex:none}
+.g2 p{margin:0 0 8px}
+.g2-b{display:flex;gap:8px;align-items:center}
+.g2:after{content:"";position:absolute;width:14px;height:14px;background:#fffaf0;box-shadow:2.5px 2.5px 0 #6b4a2a;display:none}
+.g2[data-tail=down]:after{display:block;left:calc(var(--tx,50%) - 7px);bottom:-7px;transform:rotate(45deg)}
+.g2[data-tail=up]:after{display:block;left:calc(var(--tx,50%) - 7px);top:-7px;transform:rotate(225deg)}
+.g2[data-tail=right]:after{display:block;right:-7px;top:calc(50% - 7px);transform:rotate(-45deg)}
+.g2-ring{position:fixed;z-index:79;pointer-events:none;border-radius:14px;box-shadow:0 0 0 3px #ffe28a,0 0 22px 6px #ffd24a99;animation:g2p 1.4s ease-in-out infinite}
+.g2-ring[hidden]{display:none}
+@keyframes g2p{50%{box-shadow:0 0 0 5px #ffe28a,0 0 30px 10px #ffd24a66}}
