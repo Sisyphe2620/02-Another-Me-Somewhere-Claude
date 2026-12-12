@@ -220,8 +220,8 @@
  const lt=document.createElement('div');lt.className='cf-letter';lt.hidden=true;o.append(lt);
  function showLetters(id){window.sfx?.paper();
   const r=REGULARS[id],ls=st.letters.filter(l=>l.id===id).sort((a,b)=>a.idx-b.idx);ls.forEach(l=>l.read=true);save();render();
-  lt.innerHTML=`<div class="cf-paper"><button class="carview-close" aria-label="关闭">✕</button><h3>${r.name}的来信</h3>${ls.map(l=>`<p>${r.letters[l.idx]}</p>${l.idx===2&&r.gift?`<p class="cf-gift">获得独家配方：${RECIPES[r.gift].name}（已加入可选菜单）</p>`:''}${l.idx===1&&window.cupCollect?`<p class="cf-gift">随信寄来一只杯子：${(window.cupCollect.CUPS.find(c=>c.arg===id)||{}).name||''}</p>`:''}`).join('<hr>')}<p class="cf-sign">—— ${r.name}</p></div>`;
-  lt.hidden=false;lt.querySelector('.carview-close').onclick=()=>lt.hidden=true;lt.querySelector('.carview-close').focus();
+  lt.innerHTML=`<div class="cf-paper"><button type="button" class="cf-bm" aria-label="关闭">✕</button><h3>${r.name}的来信</h3>${ls.map(l=>`<p>${r.letters[l.idx]}</p>${l.idx===2&&r.gift?`<p class="cf-gift">获得独家配方：${RECIPES[r.gift].name}（已加入可选菜单）</p>`:''}${l.idx===1&&window.cupCollect?`<p class="cf-gift">随信寄来一只杯子：${(window.cupCollect.CUPS.find(c=>c.arg===id)||{}).name||''}</p>`:''}`).join('<hr>')}<p class="cf-sign">—— ${r.name}</p></div>`;
+  lt.hidden=false;lt.querySelector('.cf-bm').onclick=()=>lt.hidden=true;lt.querySelector('.cf-bm').focus();
  }
 
  // ---------- 拉花 ----------

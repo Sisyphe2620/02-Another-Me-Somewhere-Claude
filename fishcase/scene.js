@@ -8,8 +8,8 @@ import * as EX from 'papercraft/examples/countryside.js';
 import { createLife } from 'papercraft/lib/paper-life.js';
 import { RoomEnvironment } from 'https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { createHarness } from './harness.js?v=02.59.69';
-import { ASSET_V, NAMES } from './assets.js?v=02.59.69';
+import { createHarness } from './harness.js?v=02.59.70';
+import { ASSET_V, NAMES } from './assets.js?v=02.59.70';
 
 // 这个世界自己的配色：清新的黄绿草地、清透的湖蓝水；箱子是棕色皮革（参考手账封面的质感）
 const C = {
@@ -424,9 +424,14 @@ function buildCase() {
         if (done.some((d) => Math.hypot(d.u - u, d.v - v) < (d.r + r) * 0.72)) continue;   /* 最多压 28% 的边 */
         done.push({ u, v, r }); place(order[pick++ % 40], sz, u, v, (srnd() - 0.5) * 0.4, done.length); } };
     const cornerHoles = (u0, u1, v0, v1, c = 2.7) => [[u0 - 1, u0 + c, v0 - 1, v0 + c], [u1 - c, u1 + 1, v0 - 1, v0 + c], [u0 - 1, u0 + c, v1 - c, v1 + 1], [u1 - c, u1 + 1, v1 - c, v1 + 1]];
-    { const u0 = -OW / 2, u1 = OW / 2, v0 = BOT, v1 = TOP - 0.5;   /* 前面 */
+    { const u0 = -OW / 2, u1 = OW / 2, v0 = BOT, v1 = TOP - 0.5, front = [];   /* 前面 */
       fill(u0, u1, v0, v1, [...cornerHoles(u0, u1, v0, v1), [-6, 6, TOP - 4.6, TOP + 1], [-LX - 1.4, -LX + 1.4, v0 - 1, v1 + 1], [LX - 1.4, LX + 1.4, v0 - 1, v1 + 1], [-LX - 1.6, -LX + 1.6, TOP - 3.4, TOP + 1], [LX - 1.6, LX + 1.6, TOP - 3.4, TOP + 1]], 9, 5, 8,   /* V2.59.41：贴纸放大、张数减少，和箱盖顶的大小差不太多 */
-        (n, sz, u, v, r, k) => stick(n, sz, g, u, v, B.z1 + Tk + 0.03 + k * 0.006, 0, 0, r)); }
+        (n, sz, u, v, r, k) => front.push([n, sz, u, v, r, k]));
+      /* V2.59.70 最左边那张的下沿贴出了箱底：按贴纸实际高度（含歪的角度）把它往上挪，整张收在箱面里 */
+      const L = front.reduce((m, f) => (!m || f[2] < m[2] ? f : m), null);
+      if (L) { const im = IMG['case-st' + L[0]], ar = im.naturalWidth / im.naturalHeight, w = ar >= 1 ? L[1] : L[1] * ar, h = ar >= 1 ? L[1] / ar : L[1];
+        const hh = 0.5 * (Math.abs(w * Math.sin(L[4])) + Math.abs(h * Math.cos(L[4]))); L[3] = Math.max(L[3], v0 + hh + 0.4); }
+      for (const [n, sz, u, v, r, k] of front) stick(n, sz, g, u, v, B.z1 + Tk + 0.03 + k * 0.006, 0, 0, r); }
     for (const sd of [-1, 1]) { const u0 = B.z0 - Tk, u1 = B.z1 + Tk, v0 = BOT, v1 = TOP - 0.5;   /* 左右两面 */
       fill(u0, u1, v0, v1, cornerHoles(u0, u1, v0, v1), 5, 4.6, 7, (n, sz, u, v, r, k) => stick(n, sz, g, sd * (B.x1 + Tk + 0.03 + k * 0.006), v, u, 0, sd * Math.PI / 2, r)); }
     { const u0 = -LW / 2, u1 = LW / 2, v0 = 0, v1 = lidH;   /* 箱盖顶（合上时朝上） */
@@ -667,9 +672,9 @@ H.onStep((t, dt) => {
     if (st.ten >= 1) lose('线断了……鱼带着鱼钩跑了。再试一次');
     else if (st.prog <= 0 && st.t > 3) lose('鱼挣脱了，游回深水里。再试一次');
     else if (st.prog >= 1) { S = 'done'; reelEl.hidden = true; bob.visible = line.visible = false; shadow.material.opacity = 0; line.material.color.set('#f4eee0'); const f = st.fish;
-      cardEl.innerHTML = `${f.img ? `<img src="assets/fish/${f.img}.webp?v=02.59.69" alt="">` : ''}<b>🎣 钓到了：${f.name}${f.rare ? '<em>稀有</em>' : ''}</b>${f.desc ? `<p>${f.desc}</p>` : ''}${(() => { const noTank = GAME && GAME.hasTank && !GAME.hasTank(); if (!noTank) return '<p>要放进鱼缸车厢吗？</p><div><button type="button" data-k="keep">放进鱼缸</button><button type="button" data-k="free">放回池塘</button></div>';
+      cardEl.innerHTML = `${f.img ? `<img src="assets/fish/${f.img}.webp?v=02.59.70" alt="">` : ''}<b>🎣 钓到了：${f.name}${f.rare ? '<em>稀有</em>' : ''}</b>${f.desc ? `<p>${f.desc}</p>` : ''}${(() => { const noTank = GAME && GAME.hasTank && !GAME.hasTank(); if (!noTank) return '<p>要放进鱼缸车厢吗？</p><div><button type="button" data-k="keep">放进鱼缸</button><button type="button" data-k="free">放回池塘</button></div>';
         const bk = GAME.bucket(); if (bk.length < 3) return `<p>还没有鱼缸车厢，只能先放进小水桶（${bk.length} / 3）。</p><div><button type="button" data-k="keep">放进水桶</button><button type="button" data-k="free">放回池塘</button></div>`;
-        return `<p>水桶满了（3 / 3）。要换掉哪一条？买了鱼缸车厢就不用挤了。</p><div class="fc-bucket">${bk.map((k, i) => `<button type="button" data-r="${i}"><img src="assets/fish/${k}.webp?v=02.59.69" alt="">换掉${(GAME.info[k] && GAME.info[k].name) || k}</button>`).join('')}</div><div><button type="button" data-k="free">放回池塘</button></div>`; })()}`; cardEl.hidden = false; say(''); cardEl.fish = f; }
+        return `<p>水桶满了（3 / 3）。要换掉哪一条？买了鱼缸车厢就不用挤了。</p><div class="fc-bucket">${bk.map((k, i) => `<button type="button" data-r="${i}"><img src="assets/fish/${k}.webp?v=02.59.70" alt="">换掉${(GAME.info[k] && GAME.info[k].name) || k}</button>`).join('')}</div><div><button type="button" data-k="free">放回池塘</button></div>`; })()}`; cardEl.hidden = false; say(''); cardEl.fish = f; }
   }
   if (line.visible) { const a = lineGeo.attributes.position; a.setXYZ(0, tipP.x, tipP.y, tipP.z); a.setXYZ(1, bob.position.x, bob.position.y + 0.25, bob.position.z); a.needsUpdate = true; }
 });

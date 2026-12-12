@@ -33,8 +33,9 @@
   g.fillStyle='#8a6b45';g.beginPath();g.roundRect(30,560,W-60,200,40);g.fill();g.fillStyle='#6e5234';for(let i=0;i<40;i++){g.beginPath();g.arc(60+((i*137)%(W-120)),590+((i*71)%150),5,0,7);g.fill()}
   g.fillStyle='#7aa35a';for(let i=0;i<18;i++){const x=50+i*45;g.beginPath();g.moveTo(x,566);g.quadraticCurveTo(x+8,536,x+16,566);g.fill()}
   g.fillStyle='#5a4630';g.textBaseline='top';g.textAlign='left';
-  if(pi===0){g.font='600 44px "Songti SC",Georgia,serif';g.fillText(t('hb.title'),24,10);g.font='24px "Songti SC",Georgia,serif';g.fillStyle='#8a6a40';wrap(g,S.list.length?(allDone()?t('hb.all'):t('hb.hint')):t('hb.empty'),26,66,W-52,32)}
-  else{g.font='24px "Songti SC",Georgia,serif';g.fillStyle='#8a6a40';wrap(g,t('hb.hint'),26,20,W-52,32)}}
+  /* V2.59.70 文字整体下移到页眉（章节英文名/CHAPTER）下面，不再叠在一起 */
+  if(pi===0){g.font='600 44px "Songti SC",Georgia,serif';g.fillText(t('hb.title'),24,118);g.font='24px "Songti SC",Georgia,serif';g.fillStyle='#8a6a40';wrap(g,S.list.length?(allDone()?t('hb.all'):t('hb.hint')):t('hb.empty'),26,176,W-52,32)}
+  else{g.font='24px "Songti SC",Georgia,serif';g.fillStyle='#8a6a40';wrap(g,t('hb.hint'),26,118,W-52,32)}}
  function wrap(g,s,x,y,w,lh){let line='';for(const ch of s){if(g.measureText(line+ch).width>w){g.fillText(line,x,y);y+=lh;line=ch}else line+=ch}g.fillText(line,x,y)}
  function drawPot(a,h){const g=a.cv.getContext('2d'),W=a.cv.width,H=a.cv.height;g.clearRect(0,0,W,H);
   if(!h){g.globalAlpha=.45;pot(g,W,H);g.globalAlpha=1;g.fillStyle='#8a6a40';g.font='600 60px Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.fillText('+',W/2,H-110);return}

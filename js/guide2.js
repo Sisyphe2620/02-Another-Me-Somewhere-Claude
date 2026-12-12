@@ -24,19 +24,21 @@
  if(S.done)return;
  const STEPS=[
   {btn:'g2.start'},
-  {at:'#stage',spot:[.5,.42],until:()=>typeof q!=='undefined'&&q>.3},
+  {at:'#stage',spot:[.5,.42],until:()=>typeof q!=='undefined'&&q>.3,enter(){window.journalShow?.summon?.()}},/* V2.59.70 讲手账时先把手账取出来摆到桌上 */
   {at:'.tcar-cafe'},
   {at:'.tcar-flatbed'},
   {at:'.tcar-locomotive'},
   {at:'.dk-goals'},
   {btn:'g2.end'}
  ];
+ /* V2.59.70 蜡笔描边滤镜：把边缘轻轻抖乱，像蜡笔画的 */
+ document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="g2-crayon" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.2" xChannelSelector="R" yChannelSelector="G"/></filter></svg>');
  const box=document.createElement('div');box.className='g2';box.hidden=true;document.body.append(box);
  const dim=document.createElement('i');dim.className='g2-ring';dim.hidden=true;document.body.append(dim);
  let shownAt=0;
  function finish(){S.done=true;save();box.remove();dim.remove()}
  function next(){S.i++;save();if(S.i>=STEPS.length)return finish();render()}
- function render(){const s=STEPS[S.i];shownAt=performance.now();
+ function render(){const s=STEPS[S.i];shownAt=performance.now();s.enter?.();
   box.innerHTML=`<img src="assets/crane/rest.webp" alt="" onerror="this.remove()"><div><p>${t('g2.'+S.i)}</p><div class="g2-b"><button type="button" class="fp-btn" data-n>${t(s.btn||'g2.next')}</button>${S.i<STEPS.length-1?`<button type="button" class="cf-mini" data-s>${t('g2.skip')}</button>`:''}</div></div>`;
   box.hidden=false;place();window.sfx?.pop?.()}
  function anchor(){const s=STEPS[S.i];if(!s?.at)return null;const el=document.querySelector(s.at);if(!el)return null;const r=el.getBoundingClientRect();if(!r.width)return null;

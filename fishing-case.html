@@ -39,10 +39,17 @@
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js", "papercraft/": "./vendor/papercraft/" } }</script>
 </head>
 <body>
-<div class="fc-load" id="load">正在打开旅行箱……</div>
+<div class="fc-load" id="load">正在翻找旅行箱……</div>
+<script>
+  /* V2.59.70 载入时轮流显示几句翻箱子的小话，不只是干巴巴的"正在加载" */
+  (() => { let en = false; try { en = localStorage.getItem('ams-lang-v1') === 'en'; } catch (e) {}
+    const L = en ? ['Rummaging through the suitcase…', 'The fishing rod is under a sweater somewhere…', 'Found the bait tin!', 'Brushing the dust off the lid…', 'Unfolding the little pond…'] : ['正在翻找旅行箱……', '钓竿好像压在毛衣下面了……', '找到鱼饵罐啦！', '拍掉箱盖上的灰……', '把小池塘展开铺平……'];
+    const el = document.getElementById('load'); let i = 0; el.textContent = L[0];
+    const tm = setInterval(() => { if (!el.isConnected || el.textContent.startsWith('打开失败')) return clearInterval(tm); i = (i + 1) % L.length; el.textContent = L[i]; }, 1500); })();
+</script>
 <button class="fc-close" type="button" aria-label="关闭" title="关闭" onclick="window.fcClose?window.fcClose():(window.parent!==window?parent.postMessage('fishcase-close','*'):history.back())">✕</button>
 <script type="module">
-  import('./fishcase/scene.js?v=02.59.69').then(() => document.getElementById('load')?.remove()).catch((e) => { const l = document.getElementById('load'); if (l) l.textContent = '打开失败：' + e.message; console.error(e); });
+  import('./fishcase/scene.js?v=02.59.70').then(() => document.getElementById('load')?.remove()).catch((e) => { const l = document.getElementById('load'); if (l) l.textContent = '打开失败：' + e.message; console.error(e); });
 </script>
 </body>
 </html>

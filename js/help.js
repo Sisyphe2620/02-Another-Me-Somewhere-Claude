@@ -49,13 +49,17 @@
  addEventListener('keydown',e=>{if(e.key==='Escape'&&!card.hidden){card.hidden=true;e.stopImmediatePropagation()}},true);
  window.gameHelp={show,all:()=>show(ORDER)};
  // V2.58.0 旅行箱钓鱼场（占位版，fishing-case.html，papercraft 立体书做法）：全屏 iframe 打开，页面里的 ✕ 发 fishcase-close 关掉
- function openFishCase(){if(document.querySelector('.fc-frame'))return;const f=document.createElement('iframe');f.className='fc-frame';f.src='fishing-case.html?v='+Date.now();f.title='旅行箱钓鱼';document.body.append(f);document.body.classList.add('fishcase-on')}
+ /* V2.59.70 手账在桌上时：先合上手账、收走，再打开旅行箱，两个不再叠在一起 */
+ let fcWait=false;
+ function openFishCase(){if(document.querySelector('.fc-frame')||fcWait)return;const J=window.journalShow;
+  if(J&&!J.away()){fcWait=true;const wasOpen=typeof q!=='undefined'&&q>.05;J.dismiss();setTimeout(()=>{fcWait=false;openFishCase()},wasOpen?1750:250);return}
+  const f=document.createElement('iframe');f.className='fc-frame';f.src='fishing-case.html?v='+Date.now();f.title='旅行箱钓鱼';document.body.append(f);document.body.classList.add('fishcase-on')}
  const closeFC=()=>{document.querySelector('.fc-frame')?.remove();document.body.classList.remove('fishcase-on')};
  addEventListener('message',e=>{if(e.data==='fishcase-close')closeFC();else if(e.data&&e.data.fcClip){const f=document.querySelector('.fc-frame');if(f)f.style.clipPath=`path('${e.data.fcClip}')`}});   /* V2.59.25：只留箱子和按钮那块能点，其余点穿到火车、农场 */
  addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.fc-frame'))closeFC()});   /* 兜底：iframe 没反应时在外面按 Esc 也能关 */
  window.openFishCase=openFishCase;
  /* V2.59.44 番茄钟第一次开始（专注或休息）时，在后台空闲时预载旅行箱钓鱼场：图片、场景代码、three.js；之后打开钓鱼场直接用缓存 */
- window.prefetchFishCase=()=>{if(window.__fcPre)return;window.__fcPre=1;const V='02.59.69',U=p=>new URL(p,location.href).href;
+ window.prefetchFishCase=()=>{if(window.__fcPre)return;window.__fcPre=1;const V='02.59.70',U=p=>new URL(p,location.href).href;
   (window.requestIdleCallback||(f=>setTimeout(f,1500)))(async()=>{try{
    const m=await import(U('fishcase/assets.js?v='+V));for(const n of m.NAMES){const i=new Image();i.src=U('assets/fishcase/'+n+'.webp?a='+m.ASSET_V)}
    const T='https://cdn.jsdelivr.net/npm/three@0.187.0/';
@@ -84,7 +88,7 @@
  const IDLE=35000;let lastAct=Date.now();['pointerdown','keydown','wheel'].forEach(ev=>addEventListener(ev,()=>{lastAct=Date.now()},{passive:true,capture:true}));
  /* 纸鹤贴纸帧（V2.59.8，tools/cut_crane.py 切）：飞行时 up/mid/down 循环，停下用 rest，离开用 glide */
  const CF=['flap-up','flap-mid','flap-down','glide','rest'],FLAP=['flap-up','flap-mid','flap-down','flap-mid'];
- const SVG=CF.map(n=>`<img class="cf" data-f="${n}" src="assets/crane/${n}.webp?v=02.59.69" alt="" draggable="false" hidden>`).join('');
+ const SVG=CF.map(n=>`<img class="cf" data-f="${n}" src="assets/crane/${n}.webp?v=02.59.70" alt="" draggable="false" hidden>`).join('');
  const el=document.createElement('button');el.type='button';el.className='crane-guide';el.hidden=true;el.innerHTML=SVG;el.setAttribute('aria-label',t('gd.from'));document.body.append(el);
  const RM=matchMedia('(prefers-reduced-motion:reduce)');let fi=0,flapT=0,lastX=null;
  function frame(n){el.querySelectorAll('.cf').forEach(i=>{i.hidden=i.dataset.f!==n})}

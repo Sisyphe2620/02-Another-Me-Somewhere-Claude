@@ -14,6 +14,6 @@
  let act=Date.now();for(const ev of ['pointerdown','pointermove','keydown','wheel','touchstart'])addEventListener(ev,()=>{act=Date.now()},{passive:true,capture:true});
  const quiet=()=>{const h=new Date().getHours();return (h>=23||h<7)&&Date.now()-act>120000};
  window.amsQuiet=quiet;
- const S=window.sfx;if(S)for(const k of Object.keys(S)){const f=S[k];if(typeof f!=='function'||['muted','mode','out','ctx','quiet'].includes(k))continue;S[k]=(...a)=>quiet()?undefined:f(...a)}
+ const S=window.sfx;if(S)for(const k of Object.keys(S)){const f=S[k];if(typeof f!=='function'||['muted','mode','musicOn','fxOn','out','ctx','quiet'].includes(k))continue;S[k]=(...a)=>quiet()?undefined:f(...a)}
  setInterval(()=>document.body.classList.toggle('ams-quiet',quiet()),5000);
 })();

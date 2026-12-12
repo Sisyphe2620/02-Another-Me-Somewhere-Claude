@@ -203,7 +203,7 @@ html.desk-clear .wallpaper{display:none!important}
 .toolrow{display:none!important}
 .controls{display:none!important}
 .dk-goals{--tab:#4f7472}.dk-book{--tab:#9a6a3c}.dk-notes{--tab:#5d7a5a}.dk-pomo{--tab:#a8574a}.dk-set{--tab:#3b5554}
-.dk-tab,.dk.on .dk-tab{background:var(--tab,#4f7472);color:#fbf2dc;box-shadow:inset 2px 0 0 #d6b260,inset 0 2px 0 #d6b26088,inset 0 -2px 0 #2a1d1066}
+.dk-tab,.dk.on .dk-tab{background:var(--tab,#4f7472);color:#fbf2dc;box-shadow:0 0 0 3px #fff}/* V2.59.70 去掉黄铜边和厚度，改成一圈贴纸白边 */
 .dk-tab:hover{background:color-mix(in srgb,var(--tab,#4f7472) 82%,#fff)}
 .dk-tab .dk-time{color:#f3d58a}
 .dk-body{border-left-color:var(--tab,#4f7472)}
@@ -230,15 +230,28 @@ html.desk-clear .wallpaper{display:none!important}
 .wp-new b{font:600 16px Georgia,"Songti SC",serif;color:#5b4a2a}
 .wp-new small{color:#a0762a}
 /* V2.59.69 第一次玩的鹤婆婆对话气泡 */
-.g2{position:fixed;z-index:80;display:flex;gap:10px;align-items:flex-start;max-width:340px;padding:12px 14px;border-radius:16px;background:#fffaf0;color:#4f3a22;box-shadow:0 0 0 2.5px #6b4a2a,0 10px 24px #0004;font:14px/1.55 "Songti SC",Georgia,serif;transition:left .25s,top .25s}
+.g2{position:fixed;z-index:80;display:flex;gap:10px;align-items:flex-start;max-width:340px;padding:14px 16px;border-radius:18px;background:transparent;color:#4a3422;isolation:isolate;filter:drop-shadow(0 8px 14px #0003);font:14px/1.55 "Songti SC",Georgia,serif;transition:left .25s,top .25s}
+/* V2.59.70 蜡笔手账风：底板米白纸纹（带一点指纹似的斑驳），描边用 SVG 滤镜抖成蜡笔边 */
+.g2:before{content:"";position:absolute;inset:0;z-index:-1;border-radius:18px;border:3px solid #4a3422;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .32 0 0 0 0 .2 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(120% 90% at 30% 20%,#fbf5e8,#f1e7d2);filter:url(#g2-crayon)}
 .g2[hidden]{display:none}
 .g2 img{width:52px;height:52px;object-fit:contain;flex:none}
 .g2 p{margin:0 0 8px}
 .g2-b{display:flex;gap:8px;align-items:center}
-.g2:after{content:"";position:absolute;width:14px;height:14px;background:#fffaf0;box-shadow:2.5px 2.5px 0 #6b4a2a;display:none}
-.g2[data-tail=down]:after{display:block;left:calc(var(--tx,50%) - 7px);bottom:-7px;transform:rotate(45deg)}
-.g2[data-tail=up]:after{display:block;left:calc(var(--tx,50%) - 7px);top:-7px;transform:rotate(225deg)}
-.g2[data-tail=right]:after{display:block;right:-7px;top:calc(50% - 7px);transform:rotate(-45deg)}
+.g2 .g2-b button{position:relative;isolation:isolate;border:0;background:transparent;box-shadow:none;font:600 13px/1 "Songti SC",Georgia,serif;padding:9px 16px;min-width:0;min-height:0;animation:none;cursor:pointer;color:#4a3422;transform:rotate(-.6deg)}
+.g2 .g2-b button:before{content:"";position:absolute;inset:0;z-index:-1;border-radius:999px;border:2.5px solid #4a3422;background:#efe4cc;filter:url(#g2-crayon)}
+.g2 .g2-b [data-n]{color:#fffaf0;transform:rotate(.6deg)}
+.g2 .g2-b [data-n]:before{background:radial-gradient(90% 90% at 35% 30%,#9cb487,#7f9a6c)}
+.g2 .g2-b button:hover:before{filter:url(#g2-crayon) brightness(1.06)}
+.g2 .g2-b button:active{transform:translateY(1px)}
+.g2:after{content:"";position:absolute;width:14px;height:14px;background:#f6eedd;box-shadow:3px 3px 0 #4a3422;display:none;filter:url(#g2-crayon)}
+.g2[data-tail=down]:after{display:block;left:calc(var(--tx,50%) - 7px);bottom:-8px;transform:rotate(45deg)}
+.g2[data-tail=up]:after{display:block;left:calc(var(--tx,50%) - 7px);top:-8px;transform:rotate(225deg)}
+.g2[data-tail=right]:after{display:block;right:-8px;top:calc(50% - 7px);transform:rotate(-45deg)}
 .g2-ring{position:fixed;z-index:79;pointer-events:none;border-radius:14px;box-shadow:0 0 0 3px #ffe28a,0 0 22px 6px #ffd24a99;animation:g2p 1.4s ease-in-out infinite}
 .g2-ring[hidden]{display:none}
 @keyframes g2p{50%{box-shadow:0 0 0 5px #ffe28a,0 0 30px 10px #ffd24a66}}
+/* V2.59.70 声音：音乐、音效两个开关并排 */
+.snd-pair{position:absolute;top:4px;right:150px;z-index:8;display:flex;gap:6px;pointer-events:auto}
+.dk-st .snd-pair{position:static}
+.snd-pair .trainctl{position:static!important;flex:1;min-width:0;text-align:center}
+.snd-pair .trainctl.off{opacity:.55;text-decoration:line-through}

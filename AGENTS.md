@@ -22,7 +22,7 @@
 - `js/cafe.js` + `css/cafe.css`：咖啡车厢经营（菜单、整点结账、熟客、拉花），存储键 `ams-cafe-v1`，图在 `assets/cafe/`；`window.cafe.onFocusDone` 由 pomodoro.js 在专注结束时调用。
 - `js/workshop.js`：站台小摊、温室车厢、实验室车厢，数据存在 `ams-cafe-v1`（inv/cars/plots/stall），食材与配方表在 cafe.js（`INGREDIENTS`、`LAB`）。
 - `js/cups.js`：奇异咖啡杯收藏（`window.cupCollect`、`window.cupPerk`），数据在 `ams-cafe-v1`（cups/cup/focusCount）；咖啡杯展示墙 id `cup-display` 由 `window.cupWall` 用代码画隔板和杯子。
-- `js/sfx.js`（在 train-data.js 之前加载）：合成音效 `window.sfx`、车轮声、声音模式按钮，存储键 `ams-sfx-v1`；新玩法要出声就调 `window.sfx?.xxx()`。`js/bgm.js`：车厢背景音乐，按当前打开的面板自动切换（`window.carViewKey` 由 car-view.js 设置），预设在 `P` 表里。
+- `js/sfx.js`（在 train-data.js 之前加载）：合成音效 `window.sfx`、车轮声、音乐/音效两个开关（V2.59.70 起存 `ams-snd-v2` {mus,fx}，`sfx.musicOn()`/`sfx.fxOn()`；旧的 `ams-sfx-v1` 自动换算）；新玩法要出声就调 `window.sfx?.xxx()`。`js/bgm.js`：车厢背景音乐，按当前打开的面板自动切换（`window.carViewKey` 由 car-view.js 设置），预设在 `P` 表里。
 - `js/me.js`：列车生活层——主角在可进入的车厢间走动（活动表 `ACTS`、选择逻辑 `choose()`），咖啡车厢乘客胸像坐在椅子上；主角正式图放 `assets/me/<pose>.webp` 并登记到 `ART`。
 - `js/farm.js` + `css/farm.css`：玻璃沙盘蚂蚁农场（底部像素横条，俯视 4×30 格，`window.farm`），存储键 `ams-farm-v1`，像素素材 `assets/farm/`（由 tools 切图，32 像素一格），光之瓶接光小游戏、巨型树在 farm.js，站台收豆在 workshop.js（`STATION_WANT`、`BEAN_PRICE`）；品种表 `VARIETY`、饮品对应 `DRINK_BEAN`；cafe.js 结账时调 `farm.useBean(order)`。打开时 `#stage` 加 `farm-open`，列车缩小上移。
 - `js/farm-hires.js`（farm.js 之前加载，V2.56.0）：农场/地下高清素材表 `FARM_HIRES` 和 `farmImg(n)`；高清图（4 倍像素）的 naturalWidth/Height 报成实际一半，农场画布 R=4、地下画布 S=4。重切素材用 `tools/hires_run.py` 包着原切图脚本跑。

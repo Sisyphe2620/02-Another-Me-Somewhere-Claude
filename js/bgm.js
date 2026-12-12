@@ -98,7 +98,7 @@
   return null;
  }
  setInterval(()=>{
-  const want=S.mode()==='all'&&!document.hidden?scene():null;
+  const want=(S.musicOn?S.musicOn():S.mode()==='all')&&!document.hidden?scene():null;
   if(want===cur)return;
   if(!want){stop();return}
   start(want);

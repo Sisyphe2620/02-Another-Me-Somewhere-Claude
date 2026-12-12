@@ -1,8 +1,10 @@
 // Another Me Somewhere · 音效：全部用 Web Audio 现场合成（不需要音频文件）。
-// 模式：all = 音效 + 车轮声；sfx = 只有音效；off = 静音。存储键 ams-sfx-v1。
+// V2.59.70 起音乐和音效分开开关：snd={mus,fx}，存储键 ams-snd-v2（旧的 ams-sfx-v1 all/sfx/off 自动换算）。车轮声算音效。
 (()=>{
- const KEY='ams-sfx-v1';let mode='all';
- try{mode=localStorage.getItem(KEY)||'all'}catch{}
+ const KEY='ams-snd-v2';let snd={mus:true,fx:true};
+ try{const v=JSON.parse(localStorage.getItem(KEY));if(v)snd={mus:!!v.mus,fx:!!v.fx};else{const old=localStorage.getItem('ams-sfx-v1');if(old==='sfx')snd={mus:false,fx:true};else if(old==='off')snd={mus:false,fx:false}}}catch{}
+ /* 兼容旧接口：all=两个都开，sfx=只有音效，music=只有音乐，off=全关 */
+ const modeOf=()=>snd.mus&&snd.fx?'all':snd.fx?'sfx':snd.mus?'music':'off';
  let ac=null,master=null,noiseBuf=null;
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
  function ctx(){
@@ -12,7 +14,7 @@
  }
  // 浏览器要求用户先有一次点击才允许出声
  addEventListener('pointerdown',()=>ctx(),{once:true,capture:true});
- const on=()=>mode!=='off';
+ const on=()=>snd.fx;
  function tone(f,dur,{type='sine',gain=.15,at=0,to=null,attack=.005}={}){
   const c=ctx();if(!c||!on())return;const t=c.currentTime+at,o=c.createOscillator(),g=c.createGain();
   o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+dur);
@@ -55,25 +57,27 @@
  function clack(at,soft){noise(.09,{freq:420,type:'lowpass',gain:soft?.05:.08,at,attack:.003});tone(95,.08,{gain:soft?.025:.04,at,to:60})}
  setInterval(()=>{
   const now=performance.now(),dt=(now-lastNow)/1000;lastNow=now;
-  if(mode!=='all'||!ac||ac.state!=='running'||document.hidden||typeof trainMotion==='undefined')return;
+  if(!snd.fx||!ac||ac.state!=='running'||document.hidden||typeof trainMotion==='undefined')return;
   const v=trainMotion.getState().speed;if(v<.08){clackT=0;return}
   clackT-=dt*v;if(clackT<=0){clack(0,false);clack(.13/Math.max(.4,v),true);clackT+=1.25}
  },50);
 
- // ---------- 静音按钮 ----------
- const LABEL={all:'🔊 音乐+音效',sfx:'🔉 只有音效',off:'🔇 静音'};
- const btn=document.createElement('button');btn.className='trainctl sfx-btn';btn.type='button';
- const sync=()=>{btn.textContent=LABEL[mode];btn.setAttribute('aria-label','声音：'+LABEL[mode].slice(3))};sync();
- btn.onclick=()=>{mode=mode==='all'?'sfx':mode==='sfx'?'off':'all';try{localStorage.setItem(KEY,mode)}catch{}sync();if(mode!=='off'){ctx();S.click()}};
+ // ---------- 声音开关：音乐、音效两个按钮并排（V2.59.70） ----------
+ if(typeof I18N!=='undefined'){Object.assign(I18N.zh,{'snd.mus':'🎵 音乐','snd.fx':'🔔 音效','snd.on':'开','snd.off':'关'});Object.assign(I18N.en,{'snd.mus':'🎵 Music','snd.fx':'🔔 Sound FX','snd.on':'on','snd.off':'off'})}
+ const tt=(k,d)=>typeof t==='function'?t(k):d;
+ const btn=document.createElement('span');btn.className='sfx-btn snd-pair';
+ btn.innerHTML='<button type="button" class="trainctl" data-snd="mus"></button><button type="button" class="trainctl" data-snd="fx"></button>';
+ const sync=()=>{btn.querySelectorAll('[data-snd]').forEach(b=>{const k=b.dataset.snd,v=snd[k];b.textContent=tt('snd.'+k,k==='mus'?'🎵 音乐':'🔔 音效')+' · '+tt(v?'snd.on':'snd.off',v?'开':'关');b.setAttribute('aria-pressed',v);b.classList.toggle('off',!v)})};sync();
+ btn.addEventListener('click',e=>{const b=e.target.closest('[data-snd]');if(!b)return;snd[b.dataset.snd]=!snd[b.dataset.snd];try{localStorage.setItem(KEY,JSON.stringify(snd))}catch{}sync();ctx();if(snd.fx)S.click()});
  addEventListener('DOMContentLoaded',()=>document.querySelector('.railscene')?.append(btn));
  if(document.readyState!=='loading')document.querySelector('.railscene')?.append(btn);
 
  // ---------- 通用按钮点击声 ----------
  document.addEventListener('click',e=>{
-  const b=e.target.closest('button,[role="button"]');if(!b||b===btn||b.disabled)return;
+  const b=e.target.closest('button,[role="button"]');if(!b||btn.contains(b)||b.disabled)return;
   if(b.matches('[data-buy],[data-buycup],[data-mix],[data-harvest],[data-plant],[data-ldone],[data-unlock]'))return;// 这些有专门的声音
   S.click();
  },true);
 
- window.sfx={...S,muted:()=>mode==='off',mode:()=>mode,quiet:reduce,ctx,out:()=>master};
+ window.sfx={...S,muted:()=>!snd.fx,mode:modeOf,musicOn:()=>snd.mus,fxOn:()=>snd.fx,quiet:reduce,ctx,out:()=>master};
 })();

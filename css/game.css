@@ -60,3 +60,8 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden}body{display:block;pos
 body.story-on .wallpaper{filter:brightness(.42) saturate(.8)}
 /* V2.49.0 去掉顶部标题栏和左下角两行提示（只隐藏，代码还会往里写字） */
 .windowbar,.notice,.journeylabel{display:none!important}
+/* V2.59.70 翻开后皮扣在右边：封面上的那条隐藏，封底右缘伸出一条 */
+.cssbook .belt-r{position:absolute;z-index:3;background:linear-gradient(#6e452d,#ab7044 19%,#97613c 72%,#68432b);box-shadow:0 3px 4px #3d2c2780,inset 0 1px 2px #dbad71;left:calc(100% - 4px);right:auto;width:84px;top:48%;height:47px;border-radius:0 12px 12px 0;transform:translateZ(2px);opacity:0;pointer-events:none;transition:opacity .2s}
+.cssbook .belt-r .buckle{width:37px;height:45px;right:auto;left:18px;top:1px}
+.cssbook.belt-open .belt-r{opacity:1}
+.cssbook.belt-open .cover .leatherbelt{visibility:hidden}
