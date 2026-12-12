@@ -1,7 +1,7 @@
 /* 旅程目标卡片（桌面左侧，FOCUS NOTES 下面） */
 .goals{position:absolute;top:398px;left:52px;width:250px;padding:14px 18px 12px;background:#fcf8eaf0;backdrop-filter:blur(7px);border-radius:13px;box-shadow:0 5px 24px #243e6650;border:1px solid #fff9ec;transform:rotate(.6deg);color:#4f6656;z-index:6;font-size:12px}
 .goals small{font-size:11px;letter-spacing:1.6px;color:#768a79}
-.goals h3{font:600 16px Georgia,"Songti SC",serif;margin:8px 0 6px;color:#3f5546}
+.goals h3{font:600 16px "AMS Type",Georgia,"Songti SC",serif;margin:8px 0 6px;color:#3f5546}
 .gl-hint{margin:0 0 8px;line-height:1.55;color:#5f7565}
 .gl-steps{display:flex;gap:4px;margin:6px 0}
 .gl-steps i{flex:1;height:5px;border-radius:3px;background:#dcd8c6}
@@ -19,7 +19,7 @@
 .gl-pop{position:absolute;top:150px;left:320px;width:330px;max-height:560px;overflow:auto;background:#fcf8eaf8;border-radius:14px;box-shadow:0 10px 40px #243e6670;padding:12px 16px;z-index:30;color:#4f6656;font-size:12px}
 .gl-pop[hidden]{display:none}
 .gl-pophead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
-.gl-pophead b{font:600 15px Georgia,"Songti SC",serif}
+.gl-pophead b{font:600 15px "AMS Type",Georgia,"Songti SC",serif}
 .gl-pophead button{border:0;background:none;font-size:14px;color:#7a8a7a}
 .gl-pop ul{list-style:none;margin:0;padding:0}
 .gl-pop li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed #ddd6c0}

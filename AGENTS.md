@@ -37,6 +37,7 @@
 - `js/rhythm.js`（album.js 之后，V2.59.66）：今日特色站 `window.amsFeature`（today/isToday）、夜里静音 `window.amsQuiet`（包了 window.sfx 的方法，body.ams-quiet 隐藏提示条）。
 - `js/help.js`（desktop.js 之后，V2.57.0）：游戏说明 `H` 表与 `window.gameHelp`、面板右上角"？"、设置抽屉总说明；纸鹤指路读 goals.js 写的 `window.tutStep`（存 ams-guide-v1）。新玩法要在 `H`/`ORDER` 里补一节说明。
 - `fishing-case.html` + `fishcase/`（V2.58.0）：旅行箱钓鱼场，ES module + three.js，用 `vendor/papercraft`（MIT，不要改动）的立体书工具；从 help.js 的 `openFishCase` 以 iframe 打开，关闭靠 postMessage 'fishcase-close'。素材在 `assets/fishcase/`（`tools/cut_fishcase.py` 从原图切），地面贴图里池塘的位置对应 scene.js 的 `POND`。
+- 字体（V2.59.71）：英文数字用打字机字 "AMS Type"（assets/fonts/SpecialElite-latin.woff，unicode-range 只含拉丁），中文照旧。新写的 CSS font / canvas font 都把 "AMS Type" 放在最前面。
 - `js/i18n.js`（在 sfx.js 之前加载）：多语言，全局 `LANGS`、`LANG`、`I18N`、`t(key,vars)`，右下角语言按钮，存储键 `ams-lang-v1`。新文字写成 `I18N.zh` / `I18N.en` 的条目再用 `t()` 取，不要再直接写死中文。目前已抽出：开场故事、旅程目标卡；其余界面待抽。
 - `js/story.js` + `css/story.css`：开场故事（鹤婆婆、车票写名、纸片分身、旅人衣柜六个形象、三件礼物），存储键 `ams-story-v1`（name/form/done），`window.story.replay()` 重看；形象正式图放 `assets/me/<形象>/<动作>.webp` 后把形象名加进 `FORM_ART`，me.js 自动换图。
 - `js/stall.js` + `css/stall.css`：手账「咖啡」章节的站外小摊（场景贴纸推进 journal.js 的 `assets`，带 `stall:true`；`rise` 被包了一层控制前后排立起；journal-3d.js 的 `api.retex` 换图、`api.pose` 每次同步小摊贴纸位置）。存储键 `ams-stall-v1`；`window.stall.holding()` 让 pomodoro.js 整点停站时多等；正式图放 `assets/stall/`。

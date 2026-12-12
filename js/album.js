@@ -28,21 +28,21 @@
   if(!imgs[src]){const im=new Image();im.onload=()=>draw();im.onerror=()=>{if(v){const o=new Image();o.onload=()=>draw();o.src='assets/stations/station-'+NN(p.i)+'.webp';imgs[src]=o}};im.src=src;imgs[src]=im}return imgs[src]}
  const SKY=h=>h>=5&&h<8?['#f7c6b0','#fbe6c4']:h>=8&&h<17?['#8cc4ec','#d8eefa']:h>=17&&h<20?['#e98b5d','#f6c98a']:['#1d2a52','#3f4f86'];
  function polaroid(g,p,x,y,rot,seed){const W=360,H=330,ph=260;g.save();g.translate(x,y);g.rotate(rot);
-  g.shadowColor='rgba(60,40,20,.3)';g.shadowBlur=10;g.shadowOffsetY=4;g.fillStyle=p.feat?'#f3d27a':'#fffdf7';g.fillRect(-W/2,-H/2,W,H);g.shadowColor='transparent';if(p.feat){g.strokeStyle='#b8862a';g.lineWidth=4;g.strokeRect(-W/2+5,-H/2+5,W-10,H-10);g.fillStyle='#b8862a';g.font='28px serif';g.textAlign='center';g.textBaseline='middle';g.fillText('★',W/2-24,-H/2+24)}   /* V2.59.66 今日特色站的照片带金边 */
+  g.shadowColor='rgba(60,40,20,.3)';g.shadowBlur=10;g.shadowOffsetY=4;g.fillStyle=p.feat?'#f3d27a':'#fffdf7';g.fillRect(-W/2,-H/2,W,H);g.shadowColor='transparent';if(p.feat){g.strokeStyle='#b8862a';g.lineWidth=4;g.strokeRect(-W/2+5,-H/2+5,W-10,H-10);g.fillStyle='#b8862a';g.font='28px "AMS Type",serif';g.textAlign='center';g.textBaseline='middle';g.fillText('★',W/2-24,-H/2+24)}   /* V2.59.66 今日特色站的照片带金边 */
   const px=-W/2+16,py=-H/2+16,pw=W-32,phh=ph-24;const [a,b]=SKY(p.h);const gr=g.createLinearGradient(0,py,0,py+phh);gr.addColorStop(0,a);gr.addColorStop(1,b);g.fillStyle=gr;g.fillRect(px,py,pw,phh);
   if(p.h<5||p.h>=20){g.fillStyle='rgba(255,255,230,.9)';for(let k=0;k<14;k++){const r=(seed*31+k*97)%1000;g.fillRect(px+(r*7)%pw,py+(r*3)%(phh*.5),2,2)}}
   g.fillStyle='#8fb37a';g.fillRect(px,py+phh-26,pw,26);
   const im=photoImg(p);if(im&&im.complete&&im.naturalWidth){const s=Math.min(pw*.94/im.naturalWidth,(phh-14)/im.naturalHeight),w=im.naturalWidth*s,h=im.naturalHeight*s;g.save();g.beginPath();g.rect(px,py,pw,phh);g.clip();g.drawImage(im,px+(pw-w)/2,py+phh-h-6,w,h);g.restore()}
   if(p.h<5||p.h>=20){g.fillStyle='rgba(20,30,70,.28)';g.fillRect(px,py,pw,phh)}
   g.strokeStyle='rgba(0,0,0,.08)';g.strokeRect(px,py,pw,phh);
-  const d=new Date(p.ts);g.fillStyle='#4a3a28';g.font='600 26px "Songti SC",Georgia,serif';g.textAlign='left';g.textBaseline='alphabetic';g.fillText(HOUR_STATIONS[p.i],-W/2+20,H/2-22);
-  g.font='20px Georgia,serif';g.textAlign='right';g.fillStyle='#8a7350';g.fillText((d.getMonth()+1)+'/'+d.getDate()+' '+String(p.h).padStart(2,'0')+':00',W/2-18,H/2-22);
+  const d=new Date(p.ts);g.fillStyle='#4a3a28';g.font='600 26px "AMS Type","Songti SC",Georgia,serif';g.textAlign='left';g.textBaseline='alphabetic';g.fillText(HOUR_STATIONS[p.i],-W/2+20,H/2-22);
+  g.font='20px "AMS Type",Georgia,serif';g.textAlign='right';g.fillStyle='#8a7350';g.fillText((d.getMonth()+1)+'/'+d.getDate()+' '+String(p.h).padStart(2,'0')+':00',W/2-18,H/2-22);
   g.fillStyle=['rgba(232,160,150,.75)','rgba(150,200,190,.75)','rgba(240,205,120,.75)'][seed%3];g.save();g.translate(0,-H/2);g.rotate(-rot*1.5+(seed%2?.12:-.1));g.fillRect(-55,-14,110,28);g.restore();
   g.restore()}
  let dt=0;function draw(){clearTimeout(dt);dt=setTimeout(()=>{const n=Math.max(1,Math.ceil(S.list.length/PER));if(page>=n)page=n-1;const L=S.list.slice(page*PER,page*PER+PER);
   pages.forEach((a,pi)=>{const g=a.cv.getContext('2d'),W=a.cv.width,H=a.cv.height;g.clearRect(0,0,W,H);
-   if(pi===0){g.fillStyle='#5a4630';g.font='600 40px "Songti SC",Georgia,serif';g.textAlign='left';g.textBaseline='top';g.fillText(t('al.title'),24,8)}
-   if(!L.length&&pi===1){g.fillStyle='#8a6a40';g.font='26px "Songti SC",Georgia,serif';g.textAlign='left';g.textBaseline='top';wrap(g,t('al.empty'),30,60,W-60,36)}
+   if(pi===0){g.fillStyle='#5a4630';g.font='600 40px "AMS Type","Songti SC",Georgia,serif';g.textAlign='left';g.textBaseline='top';g.fillText(t('al.title'),24,8)}
+   if(!L.length&&pi===1){g.fillStyle='#8a6a40';g.font='26px "AMS Type","Songti SC",Georgia,serif';g.textAlign='left';g.textBaseline='top';wrap(g,t('al.empty'),30,60,W-60,36)}
    const spots=pi===0?[[230,250],[640,330],[300,620]]:[[230,230],[640,300],[440,620]];
    L.slice(pi*3,pi*3+3).forEach((p,k)=>{const seed=(p.ts/1000|0)%997;polaroid(g,p,spots[k][0],spots[k][1],((seed%9)-4)*.025,seed)})});
   pages.forEach(a=>{const url=a.cv.toDataURL('image/png');a.src=url;a.img.src=url;if(three?.retex)three.retex(a,url)})},60)}
@@ -57,4 +57,5 @@
  bar.addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;page=Math.max(0,page+ +b.dataset.p);window.sfx?.pop?.();render();draw()});
  let shown=false;setInterval(()=>{const show=section===CH&&q>.97;if(show!==shown){shown=show;bar.hidden=!show;if(show)render()}},300);
  window.album={state:()=>S,draw};
+ document.fonts?.load('20px "AMS Type"').then(()=>draw()).catch(()=>{});/* V2.59.71 打字机字体载入后重画 */
 })();

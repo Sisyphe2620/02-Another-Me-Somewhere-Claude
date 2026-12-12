@@ -1,16 +1,16 @@
 /* Another Me Somewhere · 专注台：辉光管番茄钟 + 今日小事 + 专注记录 */
 .nixie-wrap{position:absolute}
 .nixie-digits{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-.nx-d{font:300 98px/1 "Avenir Next Condensed","Arial Narrow","Helvetica Neue",Arial,sans-serif;fill:#ffd08a;stroke:#ff8a1e;stroke-width:1.6;text-anchor:middle;dominant-baseline:central;filter:url(#nx-glow);paint-order:stroke}
+.nx-d{font:300 98px/1 "AMS Type","Avenir Next Condensed","Arial Narrow","Helvetica Neue",Arial,sans-serif;fill:#ffd08a;stroke:#ff8a1e;stroke-width:1.6;text-anchor:middle;dominant-baseline:central;filter:url(#nx-glow);paint-order:stroke}
 .nx-c{fill:#ffc06a;filter:url(#nx-glow);transition:opacity .2s}
 
 /* board */
 .pomo-board{width:1180px;background:#f6ecd6;border-radius:28px;padding:18px 22px 16px;box-shadow:0 22px 60px #0e1f1f75,0 0 0 5px #fffaf0,0 0 0 8px #c9a25a;
- background-image:radial-gradient(#e7d6b3 .8px,transparent 1.2px);background-size:10px 10px;opacity:0;transform:translateY(16px) scale(.97);transition:opacity .2s,transform .2s;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#4b3b28}
+ background-image:radial-gradient(#e7d6b3 .8px,transparent 1.2px);background-size:10px 10px;opacity:0;transform:translateY(16px) scale(.97);transition:opacity .2s,transform .2s;font-family:"AMS Type",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#4b3b28}
 .carview.on .pomo-board{opacity:1;transform:none}
 .pb-head{display:flex;align-items:baseline;gap:12px;margin:0 4px 12px}
-.pb-head h2{margin:0;font:600 26px Georgia,"Songti SC",serif;color:#5a4630}
-.pb-sub{font:italic 14px Georgia,serif;color:#a08a68}
+.pb-head h2{margin:0;font:600 26px "AMS Type",Georgia,"Songti SC",serif;color:#5a4630}
+.pb-sub{font:italic 14px "AMS Type",Georgia,serif;color:#a08a68}
 .pb-head .carview-close{margin-left:auto;align-self:center}
 .pb-grid{display:grid;grid-template-columns:470px minmax(0,1fr);gap:18px}
 .pb-card{position:relative;background:#fffaf0;border-radius:22px;box-shadow:0 3px 0 #e2d0aa,0 0 0 2px #ead9b5}
@@ -18,7 +18,7 @@
 .pb-right{display:grid;grid-template-rows:auto 1fr;grid-template-columns:minmax(0,1fr);gap:18px;min-width:0}
 .pb-right>*{min-width:0}
 .pb-row{display:flex;align-items:center;gap:10px}
-.pb-row h3{margin:0;font:600 18px Georgia,"Songti SC",serif;color:#5a4630}
+.pb-row h3{margin:0;font:600 18px "AMS Type",Georgia,"Songti SC",serif;color:#5a4630}
 .pb-spacer{flex:1}
 
 /* clock card */
@@ -69,7 +69,7 @@
 .pb-ticket::before{content:"";position:absolute;left:0;right:0;top:0;height:30px;background:var(--band,#8fb7a0)}
 .pb-ticket::after{content:"";position:absolute;left:12px;right:12px;top:50%;border-top:2px dashed #e3d3b0}
 .pb-ticket.c0{--band:#8fb7a0}.pb-ticket.c1{--band:#e8a07f}.pb-ticket.c2{--band:#94bcd6}.pb-ticket.c3{--band:#e7c26a}.pb-ticket.c4{--band:#c79bb0}
-.pb-tno{position:relative;z-index:1;font:600 11px ui-monospace,Menlo,monospace;color:#fff;letter-spacing:1px}
+.pb-tno{position:relative;z-index:1;font:600 11px "AMS Type",ui-monospace,Menlo,monospace;color:#fff;letter-spacing:1px}
 .pb-ticket p{position:relative;z-index:1;margin:16px 0 0;font:600 15px/1.35 inherit;font-family:inherit;height:41px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .pb-pomos{position:absolute;left:14px;bottom:14px;font-size:13px}
 .pb-pomos i{font-style:normal;color:#b8a78c;font-size:12px}
@@ -100,7 +100,7 @@
 .pb-link{border:0;background:none;color:#8a7a62;text-decoration:underline;font-size:13px;cursor:pointer}
 .pb-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 10px}
 .pb-stats div{background:#f4e8cf;border-radius:14px;padding:8px 12px;display:flex;align-items:baseline;gap:8px}
-.pb-stats b{font:600 26px Georgia,serif;color:#c0583f}
+.pb-stats b{font:600 26px "AMS Type",Georgia,serif;color:#c0583f}
 .pb-stats span{font-size:12px;color:#7a6a55}
 .pb-table{overflow:auto;max-height:150px;border-radius:12px;background:#fbf3e2}
 .pb-tr{display:grid;grid-template-columns:70px 1fr 80px;gap:10px;padding:8px 14px;font-size:14px;border-bottom:1px dashed #e6d6b4}
@@ -120,7 +120,7 @@
 .pb-switch input:checked+span::after{left:23px}
 .pb-switch input:focus-visible+span{outline:3px solid #f2c46b;outline-offset:2px}
 
-.pomo-toast{position:absolute;left:50%;bottom:210px;transform:translate(-50%,20px);z-index:70;background:#fbf5e6;color:#4b3b28;padding:12px 20px;border-radius:14px;box-shadow:0 8px 24px #0e1f1f40,0 0 0 3px #fff;font:600 14px system-ui,sans-serif;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s}
+.pomo-toast{position:absolute;left:50%;bottom:210px;transform:translate(-50%,20px);z-index:70;background:#fbf5e6;color:#4b3b28;padding:12px 20px;border-radius:14px;box-shadow:0 8px 24px #0e1f1f40,0 0 0 3px #fff;font:600 14px "AMS Type",system-ui,sans-serif;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s}
 .pomo-toast.on{opacity:1;transform:translate(-50%,0)}
 .work,.side{transition:transform .15s}
 .work:hover,.side:hover{transform:translateY(-2px)}
@@ -248,10 +248,10 @@
 .pb-log .pb-row{flex-wrap:wrap}
 .pb-log .pb-stats{display:flex;gap:6px;margin:0 0 0 auto}
 .pb-log .pb-stats span{background:#f4e8cf;border-radius:999px;padding:3px 10px;font-size:12px;color:#7a6a55;display:inline}
-.pb-log .pb-stats b{font:600 15px Georgia,serif;color:#c0583f}
+.pb-log .pb-stats b{font:600 15px "AMS Type",Georgia,serif;color:#c0583f}
 .pb-reward{margin:12px 0 8px;padding:10px 12px 12px;border-radius:14px;background:repeating-linear-gradient(0deg,#fffdf5 0 23px,#efe2c2 23px 24px)}
 .pb-rhead{display:flex;align-items:baseline;gap:8px;font-size:13px;color:#7a6a55}
-.pb-rhead b{color:#c0583f;font:600 14px Georgia,serif}
+.pb-rhead b{color:#c0583f;font:600 14px "AMS Type",Georgia,serif}
 .pb-rtip{margin-left:auto;font-size:11px;color:#a39279}
 .pb-rgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px 10px;margin-top:8px;justify-items:center}
 .pb-slot{width:46px;height:46px;border-radius:50%;border:2px dashed #dccaa4}

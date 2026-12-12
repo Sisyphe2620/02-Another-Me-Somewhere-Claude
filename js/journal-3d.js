@@ -30,7 +30,7 @@ async function mount(){
  // Approved V2.8.3 rear: matching quiet woven fabric, without duplicated art.
  const rear=document.createElement('canvas');rear.width=768;rear.height=960;const rc=rear.getContext('2d');
  for(let y=0;y<960;y+=128)for(let x=0;x<768;x+=128)rc.drawImage(cloth.image,x,y,128,128);
- rc.strokeStyle='#caa367';rc.lineWidth=3;rc.setLineDash([8,5]);rc.strokeRect(25,25,718,910);rc.setLineDash([]);rc.fillStyle='#d7b574';rc.textAlign='center';rc.font='58px Georgia';rc.fillText('✧',384,679);rc.fillRect(351,700,66,1);rc.font='italic 21px Georgia';rc.fillText('Somewhere, the journey continues.',384,734);
+ rc.strokeStyle='#caa367';rc.lineWidth=3;rc.setLineDash([8,5]);rc.strokeRect(25,25,718,910);rc.setLineDash([]);rc.fillStyle='#d7b574';rc.textAlign='center';rc.font='58px "AMS Type",Georgia';rc.fillText('✧',384,679);rc.fillRect(351,700,66,1);rc.font='italic 21px "AMS Type",Georgia';rc.fillText('Somewhere, the journey continues.',384,734);
  const rearTex=new T.CanvasTexture(rear);rearTex.colorSpace=T.SRGBColorSpace;const rearFace=new T.Mesh(surface(W+.18,D+.20,.17),new T.MeshStandardMaterial({map:rearTex,roughness:.94}));rearFace.rotation.x=Math.PI/2;rearFace.position.set(W/2,-.327,0);base.add(rearFace);
  // Leather corner patches have a raised curved outline, not a painted-on silhouette.
  function cornerPatch(parent,cx,cz,sx,sz,y){const sh=new T.Shape();sh.moveTo(0,.12);sh.quadraticCurveTo(0,0,.12,0);sh.lineTo(.61,0);sh.quadraticCurveTo(.53,.19,.31,.31);sh.quadraticCurveTo(.10,.46,0,.61);sh.closePath();const g=new T.ExtrudeGeometry(sh,{depth:.032,bevelEnabled:true,bevelSize:.012,bevelThickness:.01,bevelSegments:1,curveSegments:8});g.rotateX(-Math.PI/2);const mesh=new T.Mesh(g,leather);mesh.scale.set(sx,1,-sz);mesh.position.set(cx,y,cz);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);rivet(parent,cx+sx*.15,y-.025,cz+sz*.15,.056)}
@@ -51,7 +51,7 @@ async function mount(){
  const disk=new T.Mesh(new T.CylinderGeometry(.245,.245,.082,40),brass);disk.position.z=.55;disk.castShadow=true;charm.add(disk);
  const dialCanvas=document.createElement('canvas');dialCanvas.width=dialCanvas.height=256;const dc=dialCanvas.getContext('2d');dc.fillStyle='#f0dfb7';dc.beginPath();dc.arc(128,128,121,0,Math.PI*2);dc.fill();dc.strokeStyle='#94703b';dc.lineWidth=3;dc.beginPath();dc.arc(128,128,107,0,Math.PI*2);dc.stroke();
  for(let i=0;i<32;i++){dc.save();dc.translate(128,128);dc.rotate(i*Math.PI/16);dc.beginPath();dc.moveTo(0,-105);dc.lineTo(0,-(i%4?97:89));dc.stroke();dc.restore()}
- dc.textAlign='center';dc.textBaseline='middle';dc.font='24px Georgia';dc.fillStyle='#694a25';for(const [c,x,y] of [['N',128,41],['S',128,215],['W',41,128],['E',215,128]])dc.fillText(c,x,y);
+ dc.textAlign='center';dc.textBaseline='middle';dc.font='24px "AMS Type",Georgia';dc.fillStyle='#694a25';for(const [c,x,y] of [['N',128,41],['S',128,215],['W',41,128],['E',215,128]])dc.fillText(c,x,y);
  for(let i=0;i<8;i++){dc.save();dc.translate(128,128);dc.rotate(i*Math.PI/4);dc.fillStyle=i%2?'#a87933':'#d5b36a';dc.beginPath();dc.moveTo(0,-(i%2?46:73));dc.lineTo(10,-9);dc.lineTo(0,0);dc.lineTo(-10,-9);dc.closePath();dc.fill();dc.restore()}
  const dt=new T.CanvasTexture(dialCanvas);dt.colorSpace=T.SRGBColorSpace;const dial=new T.Mesh(new T.PlaneGeometry(.445,.445),new T.MeshBasicMaterial({map:dt,transparent:true}));dial.rotation.x=Math.PI/2;dial.rotation.z=Math.PI;dial.position.set(0,-.044,.55);charm.add(dial);
  const ray=new T.Raycaster(),mouse=new T.Vector2();
@@ -129,13 +129,15 @@ async function mount(){
   const chapter=chapters[i],number=chapterNumber(i);
   for(let n=0;n<2;n++){
    const ctx=chapterCanvases[n].getContext('2d');ctx.drawImage(print,0,0);ctx.fillStyle='#806343';
-   ctx.font='bold 25px Georgia';ctx.fillText(n?'CHAPTER '+String(number).padStart(2,'0'):chapter.en,42,65);
-   ctx.font='20px sans-serif';ctx.fillText(n?'Another Me Somewhere':chapter.sub,42,96);
-   ctx.font='17px Georgia';ctx.fillText(String(number*2+n-1).padStart(2,'0'),710,736);
+   ctx.font='bold 25px "AMS Type",Georgia';ctx.fillText(n?'CHAPTER '+String(number).padStart(2,'0'):chapter.en,42,65);
+   ctx.font='20px "AMS Type",sans-serif';ctx.fillText(n?'Another Me Somewhere':chapter.sub,42,96);
+   ctx.font='17px "AMS Type",Georgia';ctx.fillText(String(number*2+n-1).padStart(2,'0'),710,736);
    chapterTextures[n].needsUpdate=true;
   }
  }
  chapterArt(section);
+ /* V2.59.71 打字机字体载入后重画章节页眉 */
+ document.fonts?.load('25px "AMS Type"').then(()=>{chapterArt(section);render()}).catch(()=>{});
  const textureLoader=new T.TextureLoader();const load=src=>new Promise((ok,bad)=>textureLoader.load(src,ok,undefined,bad));
  await Promise.all(assets.map(async a=>{const tex=await load(a.src||art[a.key]);if(a.crop){tex.repeat.set(a.crop[1]-a.crop[0],1);tex.offset.x=a.crop[0]}tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());const parent=a.side==='left'?left:right;const g=new T.Group(),w=a.w/100,h=a.h/100;g.position.set((a.side==='left'?-W:0)+(a.x+a.w/2)/100,.041,(a.y+a.h)/100-2.35);parent.add(g);const m=new T.MeshStandardMaterial({map:tex,alphaTest:.35,side:T.DoubleSide,roughness:.94});const plane=new T.Mesh(new T.PlaneGeometry(w,h),m);plane.position.y=h/2;plane.castShadow=true;plane.receiveShadow=true;plane.customDepthMaterial=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map:tex,alphaTest:.35,side:T.DoubleSide});g.add(plane);a.g=g;a.plane=plane;const support=new T.Mesh(new T.PlaneGeometry(w*.22,h*.35),new T.MeshStandardMaterial({color:0xdcc7a2,side:T.DoubleSide}));support.position.set(0,h*.17,-h*.08);support.rotation.x=.6;g.add(support);a.support=support}));
  // The wallpaper sits outside the 3D scene. Journal meshes still receive shadows.

@@ -34,17 +34,17 @@
   g.fillStyle='#7aa35a';for(let i=0;i<18;i++){const x=50+i*45;g.beginPath();g.moveTo(x,566);g.quadraticCurveTo(x+8,536,x+16,566);g.fill()}
   g.fillStyle='#5a4630';g.textBaseline='top';g.textAlign='left';
   /* V2.59.70 文字整体下移到页眉（章节英文名/CHAPTER）下面，不再叠在一起 */
-  if(pi===0){g.font='600 44px "Songti SC",Georgia,serif';g.fillText(t('hb.title'),24,118);g.font='24px "Songti SC",Georgia,serif';g.fillStyle='#8a6a40';wrap(g,S.list.length?(allDone()?t('hb.all'):t('hb.hint')):t('hb.empty'),26,176,W-52,32)}
-  else{g.font='24px "Songti SC",Georgia,serif';g.fillStyle='#8a6a40';wrap(g,t('hb.hint'),26,118,W-52,32)}}
+  if(pi===0){g.font='600 44px "AMS Type","Songti SC",Georgia,serif';g.fillText(t('hb.title'),24,118);g.font='24px "AMS Type","Songti SC",Georgia,serif';g.fillStyle='#8a6a40';wrap(g,S.list.length?(allDone()?t('hb.all'):t('hb.hint')):t('hb.empty'),26,176,W-52,32)}
+  else{g.font='24px "AMS Type","Songti SC",Georgia,serif';g.fillStyle='#8a6a40';wrap(g,t('hb.hint'),26,118,W-52,32)}}
  function wrap(g,s,x,y,w,lh){let line='';for(const ch of s){if(g.measureText(line+ch).width>w){g.fillText(line,x,y);y+=lh;line=ch}else line+=ch}g.fillText(line,x,y)}
  function drawPot(a,h){const g=a.cv.getContext('2d'),W=a.cv.width,H=a.cv.height;g.clearRect(0,0,W,H);
-  if(!h){g.globalAlpha=.45;pot(g,W,H);g.globalAlpha=1;g.fillStyle='#8a6a40';g.font='600 60px Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.fillText('+',W/2,H-110);return}
+  if(!h){g.globalAlpha=.45;pot(g,W,H);g.globalAlpha=1;g.fillStyle='#8a6a40';g.font='600 60px "AMS Type",Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.fillText('+',W/2,H-110);return}
   const st=stageOf(h),P=PLANTS[h.plant]||PLANTS[0],im=img(h.plant,st);
   if(im){const s=Math.min(W/im.naturalWidth,(H-40)/im.naturalHeight),w=im.naturalWidth*s,hh=im.naturalHeight*s;g.drawImage(im,(W-w)/2,H-40-hh,w,hh)}
   else{pot(g,W,H,st===4?P:null);plant(g,W,H,st,P)}
   g.fillStyle='#fffaf0';g.strokeStyle='#8a6a40';g.lineWidth=2;g.beginPath();g.roundRect(10,H-36,W-20,32,10);g.fill();g.stroke();
-  g.fillStyle='#5a4630';g.font='600 20px "Songti SC",Georgia,serif';g.textAlign='center';g.textBaseline='middle';let n=h.name;while(g.measureText(n).width>W-30&&n.length>1)n=n.slice(0,-1);g.fillText(n===h.name?n:n+'…',W/2,H-20);
-  if(h.last===DAY()){g.font='26px serif';g.fillText('💧',W-26,26)}}
+  g.fillStyle='#5a4630';g.font='600 20px "AMS Type","Songti SC",Georgia,serif';g.textAlign='center';g.textBaseline='middle';let n=h.name;while(g.measureText(n).width>W-30&&n.length>1)n=n.slice(0,-1);g.fillText(n===h.name?n:n+'…',W/2,H-20);
+  if(h.last===DAY()){g.font='26px "AMS Type",serif';g.fillText('💧',W-26,26)}}
  function pot(g,W,H,fancy){const top=H-150;g.fillStyle=fancy?fancy.pot:'#c9774a';g.strokeStyle='#6b3f22';g.lineWidth=4;g.beginPath();g.moveTo(W*.22,top);g.lineTo(W*.78,top);g.lineTo(W*.7,H-44);g.lineTo(W*.3,H-44);g.closePath();g.fill();g.stroke();
   g.fillStyle=fancy?'#e2b84a':'#d98a5c';g.beginPath();g.roundRect(W*.18,top-18,W*.64,26,8);g.fill();g.stroke();if(fancy){g.strokeStyle='#e2b84a';g.lineWidth=5;g.beginPath();g.moveTo(W*.25,top+40);g.lineTo(W*.75,top+40);g.stroke();g.fillStyle='#ffe9a0';for(const x of [.36,.5,.64]){g.beginPath();g.arc(W*x,top+70,6,0,7);g.fill()}}g.fillStyle='#5b3d26';g.beginPath();g.ellipse(W/2,top-14,W*.28,8,0,0,7);g.fill()}
  function plant(g,W,H,st,P){const base=H-168,cx=W/2;g.lineCap='round';g.strokeStyle='#4f7d3a';g.fillStyle='#6fa64c';
@@ -75,4 +75,5 @@
  // 只在翻到习惯页、书完全打开时显示；跨天时重画（水滴消失）
  let day=DAY();setInterval(()=>{const show=section===CH&&q>.97;if(show!==shown){shown=show;bar.hidden=!show;if(show)render()}if(DAY()!==day){day=DAY();render();draw()}},300);
  window.habits={tip:()=>allDone()?15:0,state:()=>S,draw};
+ document.fonts?.load('20px "AMS Type"').then(()=>draw()).catch(()=>{});/* V2.59.71 打字机字体载入后重画 */
 })();

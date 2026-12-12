@@ -1,31 +1,31 @@
 /* Another Me Somewhere · 咖啡车厢经营 */
 .cafe-board{width:1120px}
 .cafe-board .pb-head{align-items:center}
-.cf-coins{margin-left:auto;display:inline-flex;align-items:center;gap:7px;font:700 20px Georgia,serif;color:#ffe7a8;background:#2a180ecc;border-radius:999px;padding:5px 14px 5px 8px;box-shadow:inset 0 0 0 2px #8a5c22}
+.cf-coins{margin-left:auto;display:inline-flex;align-items:center;gap:7px;font:700 20px "AMS Type",Georgia,serif;color:#ffe7a8;background:#2a180ecc;border-radius:999px;padding:5px 14px 5px 8px;box-shadow:inset 0 0 0 2px #8a5c22}
 .cf-coins i{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c8 0,#ecc068 35%,#b07a2c 100%);box-shadow:inset 0 0 0 2px #8a5c22}
-.cf-mini{border:0;border-radius:999px;padding:7px 14px;background:#f6e7c8;color:#5b3c14;font:600 13px system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 0 #b8925a}
+.cf-mini{border:0;border-radius:999px;padding:7px 14px;background:#f6e7c8;color:#5b3c14;font:600 13px "AMS Type",system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 0 #b8925a}
 .cf-mini:hover{background:#fff3d6}
 .cf-mini.new{background:#f08a75;color:#fff;box-shadow:0 2px 0 #a9452f}
 .cafe-board .pb-head .carview-close{margin-left:6px}
 .cf-grid{display:grid;grid-template-columns:420px minmax(0,1fr);gap:22px;align-items:start}
 .cf-left,.cf-right{display:flex;flex-direction:column;gap:16px}
 .cf-chalk{background:#2f4a3f radial-gradient(#ffffff0d 1px,transparent 1.4px) 0 0/6px 6px;border-radius:14px;padding:16px 18px 12px;box-shadow:0 0 0 9px #8a5c34,0 0 0 11px #5a3a1e,0 14px 22px #1a0d0688;color:#f4efe2;margin:10px}
-.cf-chalk h3{color:#f8f3e6;font:600 22px "Songti SC",Georgia,serif;text-align:center;letter-spacing:6px;margin:0 0 10px}
+.cf-chalk h3{color:#f8f3e6;font:600 22px "AMS Type","Songti SC",Georgia,serif;text-align:center;letter-spacing:6px;margin:0 0 10px}
 .cf-slots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .cf-slot{border:2px dashed #f4efe255;border-radius:12px;background:#ffffff08;color:#f4efe2;padding:8px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font:inherit;min-height:104px;justify-content:center}
-.cf-slot b{font:600 14px "Songti SC",Georgia,serif}
-.cf-slot em{font:italic 12px Georgia,serif;color:#f2d58a}
+.cf-slot b{font:600 14px "AMS Type","Songti SC",Georgia,serif}
+.cf-slot em{font:italic 12px "AMS Type",Georgia,serif;color:#f2d58a}
 .cf-slot:hover,.cf-slot.sel{border-color:#f2d58a;background:#ffffff14}
 .cf-slot.add{border-style:dotted;color:#f4efe2aa;font-size:13px}
 .cf-chalk-tip{font-size:11px;color:#f4efe299;text-align:center;margin:10px 0 0}
 .cf-picks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.cf-pick{border:2px solid #e8dcc2;border-radius:12px;background:#fff;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px;cursor:pointer;font:13px system-ui;color:#4b3b28}
-.cf-pick em{font:italic 12px Georgia,serif;color:#a07a3a}
+.cf-pick{border:2px solid #e8dcc2;border-radius:12px;background:#fff;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px;cursor:pointer;font:13px "AMS Type",system-ui;color:#4b3b28}
+.cf-pick em{font:italic 12px "AMS Type",Georgia,serif;color:#a07a3a}
 .cf-pick:hover{border-color:#507164}
 .cf-pick:disabled{opacity:.4;cursor:default}
 .cf-ledger p{display:flex;gap:10px;margin:6px 0;font-size:13px;color:#6f5f49}
 .cf-ledger p span:first-child{flex:1}
-.cf-ledger b{color:#a07a3a;font-family:Georgia,serif}
+.cf-ledger b{color:#a07a3a;font-family:"AMS Type",Georgia,serif}
 .cf-riders{display:flex;flex-direction:column;gap:10px;max-height:330px;overflow:auto;padding:2px}
 .cf-rider{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:6px 14px 6px 8px;box-shadow:0 0 0 3px #fff,0 3px 8px #5a462f30}
 .cf-rider.reg{background:#fff6e3}
@@ -33,38 +33,38 @@
 .cf-face{width:66px;flex:none;display:grid;place-items:center}.cf-face img{display:block;height:auto;filter:drop-shadow(0 2px 2px #5a462f40)}
 .cf-face.sm{width:46px}
 .cf-rinfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.cf-rinfo b{font:600 15px "Songti SC",Georgia,serif;color:#4b3b28}
+.cf-rinfo b{font:600 15px "AMS Type","Songti SC",Georgia,serif;color:#4b3b28}
 .cf-rinfo small{font-size:12px;color:#a39279}
 .cf-order{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:#6f5f49}
 .cf-order i{color:#e2384d;font-style:normal}
-.cf-pay{font:700 16px Georgia,serif;color:#a07a3a}
-.cf-artbtn{border:0;border-radius:999px;padding:8px 14px;background:linear-gradient(#f08a75,#e0634f);color:#fff;font:600 13px system-ui;cursor:pointer;box-shadow:0 2px 0 #a9452f;animation:cfpulse 1.2s ease-in-out infinite alternate}
+.cf-pay{font:700 16px "AMS Type",Georgia,serif;color:#a07a3a}
+.cf-artbtn{border:0;border-radius:999px;padding:8px 14px;background:linear-gradient(#f08a75,#e0634f);color:#fff;font:600 13px "AMS Type",system-ui;cursor:pointer;box-shadow:0 2px 0 #a9452f;animation:cfpulse 1.2s ease-in-out infinite alternate}
 @keyframes cfpulse{to{transform:scale(1.06)}}
 .cf-art{width:52px;height:52px;border-radius:50%;box-shadow:0 0 0 3px #fff,0 2px 5px #0003}
 .cf-empty{font-size:13px;color:#a39279;margin:8px 0}
 .cf-regs{display:flex;flex-direction:column;gap:10px}
 .cf-reg{display:flex;align-items:center;gap:12px}
 .cf-reg>div:nth-child(2){flex:1;display:flex;flex-direction:column;gap:3px}
-.cf-reg b{font:600 14px "Songti SC",Georgia,serif}
+.cf-reg b{font:600 14px "AMS Type","Songti SC",Georgia,serif}
 .cf-reg small{font-size:12px;color:#a39279}
 .cf-hearts{display:flex;gap:3px}
 .cf-hearts i{width:12px;height:11px;background:#e6dccb;clip-path:path("M6 11L1 6A3 3 0 0 1 6 2A3 3 0 0 1 11 6Z")}
 .cf-hearts i.on{background:#e2627a}
 .cf-letter,.cf-latte{position:absolute;inset:0;display:grid;place-items:center;background:#1d2f2e99;z-index:3}
 .cf-letter[hidden],.cf-latte[hidden]{display:none}
-.cf-paper{position:relative;width:520px;max-height:80%;overflow:auto;background:#fbf4e2 repeating-linear-gradient(#0000 0 31px,#d9c9a6 31px 32px);padding:26px 34px;border-radius:6px;box-shadow:0 0 0 6px #fff,0 18px 40px #0008;font:16px/32px "Songti SC",Georgia,serif;color:#4b3b28;transform:rotate(-1deg)}
-.cf-paper h3{margin:0 0 8px;font:600 20px "Songti SC",Georgia,serif}
+.cf-paper{position:relative;width:520px;max-height:80%;overflow:auto;background:#fbf4e2 repeating-linear-gradient(#0000 0 31px,#d9c9a6 31px 32px);padding:26px 34px;border-radius:6px;box-shadow:0 0 0 6px #fff,0 18px 40px #0008;font:16px/32px "AMS Type","Songti SC",Georgia,serif;color:#4b3b28;transform:rotate(-1deg)}
+.cf-paper h3{margin:0 0 8px;font:600 20px "AMS Type","Songti SC",Georgia,serif}
 .cf-paper p{margin:0 0 6px}
 .cf-paper hr{border:0;border-top:1px dashed #b8a47c;margin:10px 0}
 .cf-paper .carview-close{position:absolute;right:12px;top:12px}
 .cf-gift{color:#c0413d;font-weight:600}
 .cf-sign{text-align:right;color:#8a7658}
 .cf-lcard{background:#fbf4e2;border-radius:24px;padding:20px 26px;box-shadow:0 0 0 6px #fff,0 18px 40px #0008;display:flex;flex-direction:column;align-items:center;gap:10px}
-.cf-lcard h3{margin:0;font:600 20px "Songti SC",Georgia,serif;color:#4b3b28}
+.cf-lcard h3{margin:0;font:600 20px "AMS Type","Songti SC",Georgia,serif;color:#4b3b28}
 .cf-ltip{margin:0;font-size:13px;color:#8a7658}
 .cf-lcard canvas{width:420px;height:420px;cursor:crosshair;touch-action:none;filter:drop-shadow(0 10px 12px #5a3a1e55)}
 .cf-lbtns{display:flex;gap:14px;align-items:center}
-.cafe-badge{position:absolute;left:50%;top:-120px;transform:translateX(-50%);white-space:nowrap;background:#fbf4e2;color:#5b3c14;font:600 76px system-ui,sans-serif;padding:14px 44px;border-radius:999px;box-shadow:0 0 0 12px #fff,0 12px 24px #0004;pointer-events:none}
+.cafe-badge{position:absolute;left:50%;top:-120px;transform:translateX(-50%);white-space:nowrap;background:#fbf4e2;color:#5b3c14;font:600 76px "AMS Type",system-ui,sans-serif;padding:14px 44px;border-radius:999px;box-shadow:0 0 0 12px #fff,0 12px 24px #0004;pointer-events:none}
 .cafe-badge[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){.cf-artbtn{animation:none}}
 .cf-dish{display:block;object-fit:contain;filter:drop-shadow(0 2px 2px #0003)}
@@ -73,7 +73,7 @@
 .cf-inv{display:flex;flex-wrap:wrap;gap:8px}
 .cf-inv>span,.cf-inv>button{position:relative;display:grid;place-items:center;width:48px;height:48px;border:0;border-radius:12px;background:#fff;box-shadow:0 0 0 2px #efe3c8;padding:0;cursor:default}
 .cf-inv>button{cursor:pointer}.cf-inv>button:hover{box-shadow:0 0 0 2px #507164}
-.cf-inv b{position:absolute;right:-4px;bottom:-4px;min-width:18px;height:18px;border-radius:9px;background:#507164;color:#fff;font:700 11px/18px system-ui;text-align:center;padding:0 4px}
+.cf-inv b{position:absolute;right:-4px;bottom:-4px;min-width:18px;height:18px;border-radius:9px;background:#507164;color:#fff;font:700 11px/18px "AMS Type",system-ui;text-align:center;padding:0 4px}
 .ws-board{width:1000px}
 .ws-board .pb-head{align-items:center}
 .ws-lock{text-align:center;padding:34px}.ws-lock p{color:#6f5f49}
@@ -82,7 +82,7 @@
 .ws-stallcard h3{font-size:24px}
 .ws-stall .ws-board{width:640px}
 .fp-btn:disabled{opacity:.5;cursor:default;animation:none}
-.ws-stallbtn{position:absolute;left:478px;bottom:104px;z-index:9;pointer-events:auto;border:0;padding:0 16px 8px;background:#fbf4e2;border-radius:0 0 12px 12px;box-shadow:0 0 0 3px #fff,0 6px 12px #0004;cursor:pointer;font:700 14px "Songti SC",Georgia,serif;color:#5b3c14;animation:wsbob 1.6s ease-in-out infinite}
+.ws-stallbtn{position:absolute;left:478px;bottom:104px;z-index:9;pointer-events:auto;border:0;padding:0 16px 8px;background:#fbf4e2;border-radius:0 0 12px 12px;box-shadow:0 0 0 3px #fff,0 6px 12px #0004;cursor:pointer;font:700 14px "AMS Type","Songti SC",Georgia,serif;color:#5b3c14;animation:wsbob 1.6s ease-in-out infinite}
 .ws-stallbtn[hidden]{display:none}
 .ws-awning{display:block;height:18px;margin:0 -16px 8px;border-radius:6px 6px 0 0;background:repeating-linear-gradient(90deg,#e0634f 0 16px,#fff5e2 16px 32px);clip-path:polygon(0 0,100% 0,100% 70%,96% 100%,92% 70%,88% 100%,84% 70%,80% 100%,76% 70%,72% 100%,68% 70%,64% 100%,60% 70%,56% 100%,52% 70%,48% 100%,44% 70%,40% 100%,36% 70%,32% 100%,28% 70%,24% 100%,20% 70%,16% 100%,12% 70%,8% 100%,4% 70%,0 100%)}
 @keyframes wsbob{50%{transform:translateY(-5px)}}
@@ -95,9 +95,9 @@
 .ws-bar{width:80%;height:10px;border-radius:5px;background:#e6dccb;overflow:hidden}.ws-bar i{display:block;height:100%;background:linear-gradient(90deg,#8ab86a,#5f9a4e)}
 .ws-labgrid{display:grid;grid-template-columns:430px minmax(0,1fr);gap:20px;align-items:start}
 .ws-bench{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0 14px}
-.ws-bench>b{font:700 28px Georgia;color:#a07a3a}
+.ws-bench>b{font:700 28px "AMS Type",Georgia;color:#a07a3a}
 .ws-flask{width:130px;height:150px;border:3px dashed #d7c6a6;border-radius:50% 50% 24px 24px/40% 40% 24px 24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#a39279;font-size:13px;background:#fff8}
-.ws-flask.full{border-style:solid;border-color:#9cc9c0;background:radial-gradient(circle at 50% 70%,#e3f4ef,#fff);cursor:pointer;font:600 14px system-ui;color:#4b3b28}
+.ws-flask.full{border-style:solid;border-color:#9cc9c0;background:radial-gradient(circle at 50% 70%,#e3f4ef,#fff);cursor:pointer;font:600 14px "AMS Type",system-ui;color:#4b3b28}
 .ws-labgrid .fp-btn{display:block;margin:0 auto}
 .ws-result{min-height:20px;margin-top:10px}
 .ws-fail{color:#8a7658;font-size:14px;text-align:center}
@@ -107,17 +107,17 @@
 .ws-book{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:430px;overflow:auto}
 .ws-recipe{display:flex;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:8px 10px;box-shadow:0 0 0 2px #efe3c8}
 .ws-recipe.got{background:#fff6e3}
-.ws-recipe b{font:600 14px "Songti SC",Georgia,serif;display:block}
+.ws-recipe b{font:600 14px "AMS Type","Songti SC",Georgia,serif;display:block}
 .ws-recipe small{font-size:11.5px;color:#a39279}
-.ws-q{width:40px;height:40px;border-radius:50%;background:#efe3c8;display:grid;place-items:center;font:700 20px Georgia;color:#b8a47c;flex:none}
+.ws-q{width:40px;height:40px;border-radius:50%;background:#efe3c8;display:grid;place-items:center;font:700 20px "AMS Type",Georgia;color:#b8a47c;flex:none}
 @media(prefers-reduced-motion:reduce){.ws-stallbtn{animation:none}}
 /* 咖啡杯收藏 */
 .cups-board{width:980px}
 .cups-shelf{display:grid;grid-template-columns:repeat(10,1fr);gap:10px;padding:16px;border-radius:16px;background:#a95f2c repeating-linear-gradient(90deg,#b86a32 0 46px,#a65b28 46px 48px);box-shadow:inset 0 0 30px #5a2e1255}
-.cups-slot{border:0;background:#fff3;border-radius:14px;padding:8px 2px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;color:#fff8ec;font:12px system-ui;min-height:104px;justify-content:flex-end;box-shadow:inset 0 -6px 0 #6b3a18}
+.cups-slot{border:0;background:#fff3;border-radius:14px;padding:8px 2px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;color:#fff8ec;font:12px "AMS Type",system-ui;min-height:104px;justify-content:flex-end;box-shadow:inset 0 -6px 0 #6b3a18}
 .cups-slot small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .cups-slot.got{background:#fff6}.cups-slot.sel{outline:3px solid #ffe7a8}.cups-slot.on{background:#ffe7a8aa;color:#5b3c14}
-.cups-q{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:#0002;color:#fff9;font:700 26px Georgia}
+.cups-q{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:#0002;color:#fff9;font:700 26px "AMS Type",Georgia}
 .cups-q.big{width:100px;height:100px;font-size:44px;background:#efe3c8;color:#b8a47c}
 .cups-detail{display:flex;gap:24px;align-items:center;margin-top:16px;min-height:150px}
 .cups-detail h3{margin:0 0 6px}.cups-detail p{margin:4px 0;color:#6f5f49}
@@ -137,12 +137,12 @@
 .cf-mini:disabled{opacity:.45;cursor:default}
 
 /* V2.59.52：站台小摊改成车站冒出的对话气泡（workshop.js 按车站位置定 left/bottom） */
-.ws-bubble{position:absolute;z-index:9;pointer-events:auto;transform:translateX(-30%);max-width:230px;padding:10px 14px 9px;border:0;border-radius:16px;background:#fffaf0;color:#5b3c14;box-shadow:0 0 0 2.5px #6b4a2a,0 6px 14px #0003;font:14px/1.45 "Songti SC",Georgia,serif;text-align:left;cursor:pointer;transform-origin:30% 100%}
+.ws-bubble{position:absolute;z-index:9;pointer-events:auto;transform:translateX(-30%);max-width:230px;padding:10px 14px 9px;border:0;border-radius:16px;background:#fffaf0;color:#5b3c14;box-shadow:0 0 0 2.5px #6b4a2a,0 6px 14px #0003;font:14px/1.45 "AMS Type","Songti SC",Georgia,serif;text-align:left;cursor:pointer;transform-origin:30% 100%}
 .ws-bubble::after{content:'';position:absolute;left:30%;bottom:-11px;width:16px;height:16px;background:#fffaf0;border-right:2.5px solid #6b4a2a;border-bottom:2.5px solid #6b4a2a;transform:translateX(-50%) rotate(45deg) skew(8deg,8deg)}
 .ws-bubble[hidden]{display:none}
 .ws-bubble b{color:#b5532f}
 .ws-btxt{display:block}
-.ws-bgo{display:block;margin-top:4px;text-align:right;font:700 12px system-ui,sans-serif;color:#2f7f6a}
+.ws-bgo{display:block;margin-top:4px;text-align:right;font:700 12px "AMS Type",system-ui,sans-serif;color:#2f7f6a}
 .ws-bubble:hover .ws-bgo{text-decoration:underline}
 .ws-bubble.pop{animation:wsPop .45s cubic-bezier(.3,1.6,.5,1) both}
 @keyframes wsPop{from{opacity:0;scale:.4}to{opacity:1;scale:1}}
@@ -152,7 +152,7 @@
 .eco-pop[hidden]{display:none}
 .eco-pop .cf-paper{max-height:80vh;width:min(520px,92vw)}
 .eco-post{display:flex;gap:16px;align-items:center}
-.eco-card{flex:none;width:150px;padding:8px 8px 6px;background:#fffdf6;border-radius:4px;box-shadow:0 0 0 1px #d9c9a6,0 4px 10px #0002;rotate:-3deg;text-align:center;font:600 13px "Songti SC",Georgia,serif;color:#6b4a2a}
+.eco-card{flex:none;width:150px;padding:8px 8px 6px;background:#fffdf6;border-radius:4px;box-shadow:0 0 0 1px #d9c9a6,0 4px 10px #0002;rotate:-3deg;text-align:center;font:600 13px "AMS Type","Songti SC",Georgia,serif;color:#6b4a2a}
 .eco-card img{display:block;width:100%;height:96px;object-fit:contain;background:#e8f1ea;border-radius:2px;margin-bottom:4px}
 .eco-bar{height:10px;border-radius:5px;background:#eadfc6;overflow:hidden;margin:6px 0}
 .eco-bar i{display:block;height:100%;background:linear-gradient(90deg,#e2a54a,#c9753a);border-radius:5px}
@@ -164,7 +164,7 @@
 .wl-item.wl-lock i{opacity:.55}
 .wl-item.wl-lock span{color:#8a6a2a}
 /* V2.59.58 车站上的地图碎片 / 升级按钮（economy.js 按 .tstation 位置放） */
-.eco-tok{position:absolute;z-index:9;pointer-events:auto;display:flex;align-items:center;gap:6px;padding:6px 12px 6px 8px;border:0;border-radius:999px;background:#fffaf0;color:#5b3c14;box-shadow:0 0 0 2.5px #6b4a2a,0 0 16px #ffd56a99,0 6px 12px #0003;font:700 13px "Songti SC",Georgia,serif;cursor:pointer;animation:wsbob 1.6s ease-in-out infinite}
+.eco-tok{position:absolute;z-index:9;pointer-events:auto;display:flex;align-items:center;gap:6px;padding:6px 12px 6px 8px;border:0;border-radius:999px;background:#fffaf0;color:#5b3c14;box-shadow:0 0 0 2.5px #6b4a2a,0 0 16px #ffd56a99,0 6px 12px #0003;font:700 13px "AMS Type","Songti SC",Georgia,serif;cursor:pointer;animation:wsbob 1.6s ease-in-out infinite}
 .eco-tok[hidden]{display:none}
 .eco-tok i{font-style:normal;font-size:18px}
 .eco-tok-frag{background:#fff4d6}
@@ -175,6 +175,6 @@
 /* V2.59.66 夜里静音：深夜无人操作时不弹提示条 */
 body.ams-quiet .pomo-toast{display:none}
 /* V2.59.70 来信的关闭键：从信纸上沿垂下的一小段低饱和粉色书签（燕尾），代替黄铜圆钮 */
-.cf-bm{position:absolute;top:0;right:26px;width:36px;height:50px;padding:0 0 12px;border:0;background:#c9a4a0;color:#fffaf2;font:600 16px/1 system-ui,sans-serif;cursor:pointer;clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%);box-shadow:inset 0 3px 0 #0000001a;transition:height .15s,background .15s}
+.cf-bm{position:absolute;top:0;right:26px;width:36px;height:50px;padding:0 0 12px;border:0;background:#c9a4a0;color:#fffaf2;font:600 16px/1 "AMS Type",system-ui,sans-serif;cursor:pointer;clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%);box-shadow:inset 0 3px 0 #0000001a;transition:height .15s,background .15s}
 .cf-bm:hover{height:56px;background:#bf9692}
 .cf-bm:focus-visible{outline:none;background:#b5857f}

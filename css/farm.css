@@ -8,17 +8,17 @@
 .farm.on{transform:none}
 .farm>canvas{position:absolute;left:0;bottom:0;display:block;width:100%;height:248px;pointer-events:none;image-rendering:pixelated;image-rendering:crisp-edges;cursor:default}
 .fm-hud{position:absolute;right:300px;top:-36px;display:flex;gap:8px;pointer-events:none}
-.fm-chip{display:inline-flex;align-items:center;gap:6px;background:#2b1a10cc;color:#fff4dc;border-radius:8px;padding:4px 10px;font:600 13px/1.2 ui-monospace,Menlo,monospace;box-shadow:0 0 0 2px #fff5}
+.fm-chip{display:inline-flex;align-items:center;gap:6px;background:#2b1a10cc;color:#fff4dc;border-radius:8px;padding:4px 10px;font:600 13px/1.2 "AMS Type",ui-monospace,Menlo,monospace;box-shadow:0 0 0 2px #fff5}
 .fm-chip small{font-weight:400;opacity:.75;margin-left:4px}
 .fm-chip b{color:#ffd24a}
 .fm-chip span{display:inline-flex;align-items:center;gap:3px}
 .fm-bean{display:inline-block;width:10px;height:8px;border-radius:50%;background:#7a2e1e;box-shadow:inset -2px 0 0 #0003}
 .fm-bean.gold{background:#f2c230}
 .fm-tools{position:absolute;right:10px;top:-38px;display:flex;gap:6px}
-.fm-tools button,.fm-palette button,.fm-pop button{border:0;border-radius:6px;padding:5px 11px;background:#fbf4e2;color:#5b3c14;font:600 13px ui-monospace,Menlo,monospace;cursor:pointer;box-shadow:0 3px 0 #8a5c34}
+.fm-tools button,.fm-palette button,.fm-pop button{border:0;border-radius:6px;padding:5px 11px;background:#fbf4e2;color:#5b3c14;font:600 13px "AMS Type",ui-monospace,Menlo,monospace;cursor:pointer;box-shadow:0 3px 0 #8a5c34}
 .fm-tools button.on,.fm-palette button.on{background:#ffd24a}
 .fm-tools button:active,.fm-palette button:active{transform:translateY(2px);box-shadow:0 1px 0 #8a5c34}
-.fm-palette{position:absolute;right:10px;bottom:198px;width:560px;background:#2b1a10ee;border-radius:10px;padding:10px;color:#fff4dc;font:12px ui-monospace,Menlo,monospace;box-shadow:0 0 0 2px #fff5}
+.fm-palette{position:absolute;right:10px;bottom:198px;width:560px;background:#2b1a10ee;border-radius:10px;padding:10px;color:#fff4dc;font:12px "AMS Type",ui-monospace,Menlo,monospace;box-shadow:0 0 0 2px #fff5}
 .fm-palette[hidden],.fm-pop[hidden]{display:none}
 .fm-seeds,.fm-tlist{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
 .fm-seeds>span{font-weight:700;margin-right:4px}
@@ -26,14 +26,14 @@
 .fm-palette p{margin:2px 0 0;opacity:.8}
 .fm-sw{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px;border-radius:2px}
 .fm-sw-plot{background:#6b4426}.fm-sw-path{background:#c9c2b4}.fm-sw-prism{background:#a8e6f0}.fm-sw-seed{background:#d63a2e;border-radius:50%}.fm-sw-tunnel{background:#4a2e1a}.fm-sw-nest{background:#7caa4a}.fm-sw-well{background:#4aa3d9}.fm-sw-silo{background:#7a2e1e}.fm-sw-erase{background:repeating-linear-gradient(45deg,#e06a5a 0 2px,#fff 2px 4px)}
-.fm-pop{position:absolute;right:10px;bottom:198px;width:360px;background:#2b1a10ee;color:#fff4dc;border-radius:10px;padding:12px;font:13px ui-monospace,Menlo,monospace;display:flex;flex-wrap:wrap;gap:6px;box-shadow:0 0 0 2px #fff5}
+.fm-pop{position:absolute;right:10px;bottom:198px;width:360px;background:#2b1a10ee;color:#fff4dc;border-radius:10px;padding:12px;font:13px "AMS Type",ui-monospace,Menlo,monospace;display:flex;flex-wrap:wrap;gap:6px;box-shadow:0 0 0 2px #fff5}
 .fm-pop b{width:100%}.fm-pop p{width:100%;margin:2px 0 6px;opacity:.85}
-.fm-tip{position:absolute;left:10px;bottom:6px;color:#fff;font:12px ui-monospace,Menlo,monospace;text-shadow:0 1px 2px #000;pointer-events:none}
+.fm-tip{position:absolute;left:10px;bottom:6px;color:#fff;font:12px "AMS Type",ui-monospace,Menlo,monospace;text-shadow:0 1px 2px #000;pointer-events:none}
 .ws-farmrow{display:flex;align-items:center;gap:14px;margin-bottom:14px;background:#fff6e3;border-radius:14px;padding:10px 14px;box-shadow:0 0 0 2px #f2c46b}
 .ws-farmrow span{font-size:13px;color:#6f5f49}
-.cf-home{display:block;font:11px system-ui;color:#5f8a4a;text-align:right}
+.cf-home{display:block;font:11px "AMS Type",system-ui;color:#5f8a4a;text-align:right}
 .gh-sandbox{position:absolute;z-index:3;pointer-events:none;filter:drop-shadow(0 3px 2px #0003)}
-.fm-jar{position:absolute;left:50%;bottom:198px;transform:translateX(-50%);width:300px;background:#2b1a10f2;border-radius:14px;padding:10px 12px 12px;color:#fff4dc;font:12px ui-monospace,Menlo,monospace;box-shadow:0 0 0 2px #fff6,0 10px 30px #0006;z-index:2}
+.fm-jar{position:absolute;left:50%;bottom:198px;transform:translateX(-50%);width:300px;background:#2b1a10f2;border-radius:14px;padding:10px 12px 12px;color:#fff4dc;font:12px "AMS Type",ui-monospace,Menlo,monospace;box-shadow:0 0 0 2px #fff6,0 10px 30px #0006;z-index:2}
 .fm-jar[hidden]{display:none}
 .fm-jarhead{display:flex;align-items:center;gap:10px;margin-bottom:6px}.fm-jarhead b{font-size:14px;color:#ffd24a}.fm-jarhead span{flex:1}
 .fm-jarhead button{border:0;border-radius:6px;background:#fbf4e2;color:#5b3c14;font-weight:700;cursor:pointer;padding:2px 8px}
@@ -45,7 +45,7 @@
 .fm-hit{position:absolute;inset:0}
 .fm-hud,.fm-tools,.fm-palette,.fm-pop,.fm-jar,.fm-tip{z-index:3}
 /* 精灵之家地下：贴在屏幕右侧的竖长剖面（参考 Rusty's Retirement 竖屏模式） */
-.colony{position:absolute;top:0;right:0;bottom:236px;z-index:31;color:#fff4dc;font:12px ui-monospace,Menlo,monospace;box-shadow:-6px 0 16px #0005;transform:translateX(110%);transition:transform .35s cubic-bezier(.3,.8,.3,1)}
+.colony{position:absolute;top:0;right:0;bottom:236px;z-index:31;color:#fff4dc;font:12px "AMS Type",ui-monospace,Menlo,monospace;box-shadow:-6px 0 16px #0005;transform:translateX(110%);transition:transform .35s cubic-bezier(.3,.8,.3,1)}
 .colony.on{transform:none}.colony[hidden]{display:none}
 .colony canvas{display:block;height:100%;width:auto;image-rendering:pixelated;cursor:pointer}
 .cl-head{position:absolute;bottom:6px;left:6px;right:6px;display:flex;align-items:center;gap:6px;pointer-events:none}
@@ -58,12 +58,12 @@
 .cl-info[hidden]{display:none}
 .cl-info p{margin:6px 0}.cl-tip{opacity:.75}
 .cl-types{display:flex;flex-wrap:wrap;gap:5px}
-.cl-types button,.cl-go{border:0;border-radius:6px;padding:4px 9px;background:#fbf4e2;color:#5b3c14;font:600 12px ui-monospace,Menlo,monospace;cursor:pointer;box-shadow:inset 0 -3px 0 var(--c,#c9955a)}
+.cl-types button,.cl-go{border:0;border-radius:6px;padding:4px 9px;background:#fbf4e2;color:#5b3c14;font:600 12px "AMS Type",ui-monospace,Menlo,monospace;cursor:pointer;box-shadow:inset 0 -3px 0 var(--c,#c9955a)}
 .cl-types button.on{background:var(--c);color:#2b1a10}.cl-types button:disabled,.cl-go:disabled{opacity:.45;cursor:default}
 .cl-go{background:#ffd24a;box-shadow:0 2px 0 #8a5c34;padding:5px 12px}
 .cl-stats{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;opacity:.9}.cl-stats span{background:#ffffff14;border-radius:6px;padding:1px 6px}
 .cl-up{border-top:1px dashed #fff3;margin-top:6px;padding-top:4px}.cl-need .no{color:#ff8a7a}
-.cl-close{position:absolute;top:8px;right:8px;z-index:2;border:0;border-radius:8px;background:#fbf4e2;color:#5b3c14;font:700 13px system-ui,'Microsoft YaHei',sans-serif;padding:5px 11px;cursor:pointer;box-shadow:0 2px 0 #8a5c34,0 0 0 2px #fff6}.cl-close:hover{background:#ffd24a}
+.cl-close{position:absolute;top:8px;right:8px;z-index:2;border:0;border-radius:8px;background:#fbf4e2;color:#5b3c14;font:700 13px "AMS Type",system-ui,'Microsoft YaHei',sans-serif;padding:5px 11px;cursor:pointer;box-shadow:0 2px 0 #8a5c34,0 0 0 2px #fff6}.cl-close:hover{background:#ffd24a}
 .cl-x{position:absolute;top:8px;right:8px;border:0;background:none;color:#fff4dc;cursor:pointer;font-size:14px}
 .fm-sw-d-flowers{background:#e07aa8;border-radius:50%}.fm-sw-d-bush{background:#4f9a3a;border-radius:50%}.fm-sw-d-tree{background:#2f6e2a}.fm-sw-d-rock{background:#9a958a;border-radius:3px}
 /* 咖啡童话装饰 */
@@ -75,7 +75,7 @@
 .fm-dlist img{height:34px;image-rendering:pixelated;object-fit:contain}
 .fm-dlist button em{margin:0}
 /* V2.59.69 咖啡精灵引导气泡 */
-.fm-guide{position:absolute;left:12px;bottom:34px;z-index:6;display:flex;align-items:center;gap:10px;max-width:min(560px,70%);padding:10px 14px;border-radius:16px;background:#fff9ee;color:#5a4630;box-shadow:0 0 0 2.5px #6b4a2a,0 8px 18px #0004;font:14px/1.5 "Songti SC",Georgia,serif}
+.fm-guide{position:absolute;left:12px;bottom:34px;z-index:6;display:flex;align-items:center;gap:10px;max-width:min(560px,70%);padding:10px 14px;border-radius:16px;background:#fff9ee;color:#5a4630;box-shadow:0 0 0 2.5px #6b4a2a,0 8px 18px #0004;font:14px/1.5 "AMS Type","Songti SC",Georgia,serif}
 .fm-guide[hidden]{display:none}
 .fm-guide img{width:56px;height:56px;object-fit:contain;image-rendering:pixelated;flex:none;animation:wsbob 1.6s ease-in-out infinite}
 .fm-guide p{margin:0;flex:1}

@@ -9,9 +9,11 @@
 <!-- 旅行箱钓鱼场（占位版）：用 papercraft 技能（vendor/papercraft，MIT）的立体书做法搭的 three.js 场景，场景在 fishcase/scene.js。
      游戏里从设置抽屉"🎣 旅行箱钓鱼（试玩）"用 iframe 打开；也可以单独打开这个页面。 -->
 <style>
+  /* V2.59.71 方案 B 打字机字体（只换英文和数字） */
+  @font-face { font-family: "AMS Type"; src: url(assets/fonts/SpecialElite-latin.woff) format("woff"); unicode-range: U+0020-007E, U+00A0-00FF, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026, U+20AC; font-display: swap; }
   html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
   canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: pointer; }
-  .fc-ui { position: fixed; inset: 0; pointer-events: none; font: 14px/1.5 system-ui, "Microsoft YaHei", sans-serif; color: #4f3a22; }
+  .fc-ui { position: fixed; inset: 0; pointer-events: none; font: 14px/1.5 "AMS Type", system-ui, "Microsoft YaHei", sans-serif; color: #4f3a22; }
   .fc-tip { position: absolute; left: 50%; top: 18px; transform: translateX(-50%); background: #fcf8eaf0; padding: 8px 18px; border-radius: 999px; box-shadow: 0 4px 14px #5a3a2040; font-weight: 600; white-space: nowrap; }
   .fc-tip:empty { display: none; }
   .fc-card[hidden], .fc-reel[hidden] { display: none; }
@@ -27,14 +29,14 @@
   .fc-reel.hot .fc-spool { box-shadow: 0 0 0 5px #e0634f, 0 8px 24px #c62f2280; }
   .fc-reel small { display: inline-block; margin-top: 18px; padding: 2px 10px; border-radius: 999px; background: #fcf8eaf0; font-weight: 600; font-size: 12px; }
   .fc-card { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(80vw, 320px); background: #fcf8eaf8; border-radius: 16px; padding: 16px 20px; box-shadow: 0 0 0 4px #fff, 0 14px 40px #3a241240; text-align: center; }
-  .fc-card b { display: block; font: 600 18px Georgia, "Songti SC", serif; margin-bottom: 6px; }
+  .fc-card b { display: block; font: 600 18px "AMS Type", Georgia, "Songti SC", serif; margin-bottom: 6px; }
   .fc-card { pointer-events: auto; } .fc-card img { display: block; width: 70%; max-height: 140px; object-fit: contain; margin: 0 auto 8px; filter: drop-shadow(0 4px 6px #3a241240); }
   .fc-card em { font-style: normal; font-size: 12px; margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: #f6c64a; color: #5b3c14; vertical-align: middle; }
   .fc-card p { margin: 0 0 8px; } .fc-card div { display: flex; gap: 8px; justify-content: center; }
-  .fc-card button { border: 0; border-radius: 10px; padding: 7px 14px; font: 600 14px system-ui, "Microsoft YaHei", sans-serif; background: #efe8d2; color: #557367; cursor: pointer; } .fc-card button[data-k=keep] { background: #e8b84a; color: #3a2a10; }
-  .fc-close { position: fixed; right: max(14px, env(safe-area-inset-right)); top: max(14px, env(safe-area-inset-top)); z-index: 50; width: 44px; height: 44px; pointer-events: auto; border: 0; border-radius: 50%; background: #fcf8eaf2; color: #5b3c14; font: 700 16px system-ui, sans-serif; cursor: pointer; box-shadow: 0 0 0 2px #fff, 0 4px 12px #5a3a2050; }
+  .fc-card button { border: 0; border-radius: 10px; padding: 7px 14px; font: 600 14px "AMS Type", system-ui, "Microsoft YaHei", sans-serif; background: #efe8d2; color: #557367; cursor: pointer; } .fc-card button[data-k=keep] { background: #e8b84a; color: #3a2a10; }
+  .fc-close { position: fixed; right: max(14px, env(safe-area-inset-right)); top: max(14px, env(safe-area-inset-top)); z-index: 50; width: 44px; height: 44px; pointer-events: auto; border: 0; border-radius: 50%; background: #fcf8eaf2; color: #5b3c14; font: 700 16px "AMS Type", system-ui, sans-serif; cursor: pointer; box-shadow: 0 0 0 2px #fff, 0 4px 12px #5a3a2050; }
   .fc-close:hover { background: #ffe3a0; }
-  .fc-load { position: fixed; inset: 0; display: grid; place-items: center; font: italic 15px Georgia, "Songti SC", serif; color: #6a4a2a; pointer-events: none; }
+  .fc-load { position: fixed; inset: 0; display: grid; place-items: center; font: italic 15px "AMS Type", Georgia, "Songti SC", serif; color: #6a4a2a; pointer-events: none; }
 </style>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js", "papercraft/": "./vendor/papercraft/" } }</script>
 </head>
@@ -49,7 +51,7 @@
 </script>
 <button class="fc-close" type="button" aria-label="关闭" title="关闭" onclick="window.fcClose?window.fcClose():(window.parent!==window?parent.postMessage('fishcase-close','*'):history.back())">✕</button>
 <script type="module">
-  import('./fishcase/scene.js?v=02.59.70').then(() => document.getElementById('load')?.remove()).catch((e) => { const l = document.getElementById('load'); if (l) l.textContent = '打开失败：' + e.message; console.error(e); });
+  import('./fishcase/scene.js?v=02.59.71').then(() => document.getElementById('load')?.remove()).catch((e) => { const l = document.getElementById('load'); if (l) l.textContent = '打开失败：' + e.message; console.error(e); });
 </script>
 </body>
 </html>

@@ -19,6 +19,8 @@
 - 用户测试时会开设置抽屉里的「测试模式」（3 分钟一站，一圈 12 站算一天）；按"天"算的玩法一律用 `amsDay(ts)`，时间一律用 `journeyNow()`。
 - 出图提示词页改动用 artifact 的 edit_version（先 get_artifact 拿 version）；插提示词时别用花哨的 JS（V2.59.61 的 `...map` 写错过，整组没显示）。
 
+**2026-12-12 V2.59.71**：打字机字体方案 B：英文数字 Special Elite（@font-face "AMS Type"，unicode-range 限拉丁，所有 css font 前面插了它；canvas 字在 journal-3d/habits/album/economy）。只跑了 node --check。
+
 **2026-12-12 V2.59.70**：用户实测新手流程后 11 条：纸鹤咖啡田提示改对（不需温室）+ 新增"看看车厢商店"步骤；习惯页字不叠；讲手账时取出手账；鹤婆婆气泡蜡笔风（SVG 滤镜 #g2-crayon）；右侧标签白边；来信粉色书签关闭；音乐/音效分开（ams-snd-v2，sfx.musicOn/fxOn）；CSS 手账皮扣在右；开旅行箱先收手账 + 载入小话；旅行箱最左贴纸上移。打字机字体只出了样张（A/B），等用户选。只跑了 node --check。
 
 **2026-12-09 V2.59.69**：开局只有火车头/咖啡/平板车，车厢商店（js/cars.js，OWNED_CARS），功能按车厢解锁；鹤婆婆新手气泡（js/guide2.js）；新农场从森林开始由咖啡精灵引导；光之瓶各瓶独立+坏东西；壁纸靠观景车厢前台 24 小时发现（WP-07~12 待出图）。设置测试区"重新体验开局"可重走。只跑了 node --check。

@@ -1,7 +1,7 @@
 /* 手账咖啡页 · 站外小摊栏 */
 .sl-bar{position:absolute;right:26px;top:372px;width:250px;z-index:12;display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:12px 14px;background:#fcf6e6f2;border:1px solid #e8d8b4;border-radius:14px;box-shadow:0 6px 22px #2a3a5a40;font-size:12px;color:#5a4a30;max-width:900px}
 .sl-bar[hidden]{display:none}
-.sl-name{font:600 13px Georgia,"Songti SC",serif;color:#7a4a24;white-space:nowrap}
+.sl-name{font:600 13px "AMS Type",Georgia,"Songti SC",serif;color:#7a4a24;white-space:nowrap}
 .sl-st{color:#7a6a50}
 .sl-orders{display:flex;flex-wrap:wrap;gap:6px;min-height:52px;align-items:center}
 .sl-orders button{position:relative;display:flex;flex-direction:column;align-items:center;border:0;border-radius:10px;background:#fff;box-shadow:0 2px 0 #d8c49a;padding:4px 8px 6px;cursor:pointer;overflow:hidden}
