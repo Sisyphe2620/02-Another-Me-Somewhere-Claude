@@ -4,6 +4,8 @@
 ## 本仓库说明
 `Sisyphe2620/02-Another-Me-Somewhere-Claude` 是从 `Another-Me-Somewhere` 导入的独立副本，由 Claude 接手开发，与 ChatGPT/Codex 仓库并行、互不合并，用于对比效果。下方 V2.9.2 及以前的记录是导入时的历史。
 
+## V2.59.73 · 引导气泡按钮文字垂直居中（已提交 main）
+
 ## V2.59.72 · 引导气泡小尾巴和描边衔接修正（已提交 main）
 
 ## V2.59.71 · 打字机字体方案 B（已提交 main）
