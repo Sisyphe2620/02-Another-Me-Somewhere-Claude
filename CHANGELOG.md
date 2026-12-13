@@ -1,5 +1,10 @@
 # 版本记录
 下列历史根据 GitHub 提交记录整理；未独立验证全部视觉与交互。
+## V2.59.72 — 引导气泡小尾巴衔接修正
+- 用户反馈：引导气泡的浅色块和描边线衔接不对（尾巴是一个单独的菱形，浅色方角露在描边外、和气泡描边断开）。
+- 改法（css/dock.css）：尾巴改成一张小 SVG——浅色只填在两条斜线之间，并往上盖住气泡描边那一段；两条 3px 深棕斜线正好从描边线上长出来；纹理噪点限制在形状内（以前会铺出一个淡淡的方块）。向上、向右的尾巴同一张图旋转。
+- 验证：单独页面截图看了向下、向上、向右三种；没在真实游戏流程里逐步走一遍。
+
 ## V2.59.71 — 打字机字体（方案 B：只换英文和数字）
 - 用户看了样张选方案 B：英文、数字和西文标点换成打字机字体 Special Elite（Apache 2.0，子集化成 assets/fonts/SpecialElite-latin.woff，约 61KB，许可证 SpecialElite-LICENSE.txt）；中文照旧。
 - 做法：game.css 和 fishing-case.html 加 @font-face "AMS Type"，unicode-range 只含拉丁字符；所有 css 的 font / font-family 前面插 "AMS Type"（inherit 不动），中文自动落到原来的字体。
