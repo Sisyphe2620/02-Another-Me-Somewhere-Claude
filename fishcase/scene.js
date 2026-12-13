@@ -5,7 +5,7 @@
 import * as P2 from 'papercraft/lib/paperkit-2d.js';
 import { makeCard, layeredCard, clusterLayout, platform, imageCard } from 'papercraft/lib/paperkit-3d.js';
 import * as EX from 'papercraft/examples/countryside.js';
-import { createLife } from 'papercraft/lib/paper-life.js';
+import { createLife } from 'papercraft/lib/paper-life.js?v=02.59.74';
 import { RoomEnvironment } from 'https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { createHarness } from './harness.js?v=02.59.71';
@@ -473,7 +473,7 @@ buildWorld(); buildCase();
 if (!flags.TEST) {
   const life = createLife({ scene: H.scene, camera: H.camera, heroHeight: H.heroHeight, seed: 41, wind: [0.94, 0.34], box: { w: 44, d: 28, h: 7 } });
   life.flock({ size: 4, height: 6, colors: ['#f6f1e6', '#e9e2d4'] });
-  life.flyers({ count: 7, colors: ['#fff6e0', '#f6c64a', '#f2a0b4'], anchors: LIFE.flowers.slice(0, 7), roam: 1.4 });
+  life.flyers({ count: 7, colors: ['#fff6e0', '#f6c64a', '#f2a0b4'], anchors: LIFE.flowers.slice(0, 7), roam: 1.4, bounds: [B.x0 + 1.2, B.x1 - 1.2, B.z0 + 1.2, B.z1 - 1.2] });   /* V2.59.74：蝴蝶不飞出箱壁 */
   life.puffs({ at: [[18.2, 1.6, 2.6]], perEmitter: 3, life: 4, rise: 0.4, size: [0.2, 0.4], colors: ['#f3e8d2', '#ece0c8'] });
   life.reset(H.target);
   H.onStep((t, dt) => life.update(dt, H.target));

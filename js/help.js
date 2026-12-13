@@ -63,7 +63,7 @@
   (window.requestIdleCallback||(f=>setTimeout(f,1500)))(async()=>{try{
    const m=await import(U('fishcase/assets.js?v='+V));for(const n of m.NAMES){const i=new Image();i.src=U('assets/fishcase/'+n+'.webp?a='+m.ASSET_V)}
    const T='https://cdn.jsdelivr.net/npm/three@0.187.0/';
-   for(const u of ['fishcase/scene.js?v='+V,'fishcase/harness.js?v='+V,'vendor/papercraft/lib/paperkit-2d.js','vendor/papercraft/lib/paperkit-3d.js','vendor/papercraft/lib/paper-life.js','vendor/papercraft/lib/paper-motion.js','vendor/papercraft/lib/paper-sound.js','vendor/papercraft/lib/paper-music.js','vendor/papercraft/examples/countryside.js'])fetch(U(u)).catch(()=>{});
+   for(const u of ['fishcase/scene.js?v='+V,'fishcase/harness.js?v='+V,'vendor/papercraft/lib/paperkit-2d.js','vendor/papercraft/lib/paperkit-3d.js','vendor/papercraft/lib/paper-life.js?v=02.59.74','vendor/papercraft/lib/paper-motion.js','vendor/papercraft/lib/paper-sound.js','vendor/papercraft/lib/paper-music.js','vendor/papercraft/examples/countryside.js'])fetch(U(u)).catch(()=>{});
    for(const u of ['build/three.module.js','examples/jsm/geometries/RoundedBoxGeometry.js','examples/jsm/environments/RoomEnvironment.js'])fetch(T+u).catch(()=>{});
   }catch{}})};
  // ---------- 右上角"？"：有面板开着时出现，讲当前这个 ----------

@@ -145,7 +145,9 @@ export function createLife({ scene, camera, heroHeight = 3.6, seed = 1, wind = [
   }
 
   /** Small flyers that roam: butterflies, moths, bees (paired wings), fireflies (glow > 0: a pulsing dot, no wings). */
-  function flyers({ count = 12, colors = ['#efe6d2'], size = 0.22, roam = 1.8, height = [0.5, 1.25], flap = 11, anchors = null, glow = 0, cut = 'wing', day = 1, night: nt = 0 } = {}) {
+  function flyers({ count = 12, colors = ['#efe6d2'], size = 0.22, roam = 1.8, height = [0.5, 1.25], flap = 11, anchors = null, glow = 0, cut = 'wing', bounds = null, day = 1, night: nt = 0 } = {}) {
+    /* bounds = [x0, x1, z0, z1]（世界坐标）：飞出边界就镜像折回来，速度方向跟着翻，不会穿过箱壁 */
+    const fold = (v, a, b) => { let f = 1; for (let k = 0; k < 4 && (v < a || v > b); k++) { v = v < a ? 2 * a - v : 2 * b - v; f = -f; } return [Math.min(b, Math.max(a, v)), f]; };
     const wings = !glow, A = wings ? pool(shapeGeo(cut), count) : pool(shapeGeo('disc'), count, { glow }), B = wings ? pool(shapeGeo(cut, true), count) : null;
     const S = new Float32Array(count * 8); // anchor x, z, phase a, b, c, height, size, colourIdx
     let cols = [];
@@ -162,8 +164,10 @@ export function createLife({ scene, camera, heroHeight = 3.6, seed = 1, wind = [
         const n = Math.round(count * factor(this)); A.count = n; if (B) B.count = n;
         for (let i = 0; i < n; i++) {
           const o = i * 8, t = time, R = roam * H;
-          const x = S[o] + R * (Math.sin(t * 0.37 + S[o + 2]) + 0.45 * Math.sin(t * 0.91 + S[o + 3])), z = S[o + 1] + R * (Math.cos(t * 0.29 + S[o + 3]) + 0.45 * Math.sin(t * 0.83 + S[o + 4]));
-          const vx = R * (0.37 * Math.cos(t * 0.37 + S[o + 2]) + 0.41 * Math.cos(t * 0.91 + S[o + 3])), vz = R * (-0.29 * Math.sin(t * 0.29 + S[o + 3]) + 0.37 * Math.cos(t * 0.83 + S[o + 4]));
+          const x0 = S[o] + R * (Math.sin(t * 0.37 + S[o + 2]) + 0.45 * Math.sin(t * 0.91 + S[o + 3])), z0 = S[o + 1] + R * (Math.cos(t * 0.29 + S[o + 3]) + 0.45 * Math.sin(t * 0.83 + S[o + 4]));
+          const vx0 = R * (0.37 * Math.cos(t * 0.37 + S[o + 2]) + 0.41 * Math.cos(t * 0.91 + S[o + 3])), vz0 = R * (-0.29 * Math.sin(t * 0.29 + S[o + 3]) + 0.37 * Math.cos(t * 0.83 + S[o + 4]));
+          let x = x0, z = z0, vx = vx0, vz = vz0;
+          if (bounds) { const [fx, sx] = fold(x0, bounds[0], bounds[1]), [fz, sz] = fold(z0, bounds[2], bounds[3]); x = fx; z = fz; vx *= sx; vz *= sz; }
           const y = gy(x, z) + S[o + 5] + 0.18 * H * Math.sin(t * 1.7 + S[o + 4]);
           if (!wings) {
             const pulse = 0.45 + 0.55 * Math.max(0, Math.sin(t * 2.1 + S[o + 2])) ** 2;
